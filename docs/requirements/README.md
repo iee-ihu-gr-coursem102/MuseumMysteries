@@ -14,6 +14,7 @@
 | 4. Game engine | `4-game-engine.md` | ΠΑ |
 | 5. Κοινότητα & API | `5-koinotita-api.md` | ΚΟ |
 | 6. UX & εμφάνιση | `6-ux-emfanisi.md` | ΕΜ |
+| Βάση δεδομένων | `database-requirements.md` | ΒΔ |
 
 ## Πρότυπο (αντιγράψτε το στο αρχείο σας)
 
