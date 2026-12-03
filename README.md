@@ -69,7 +69,15 @@
 
 | Φάκελος | Περιεχόμενο |
 |---|---|
-| `frontend/` | HTML, CSS, JavaScript |
-| `backend/` | PHP |
+| `frontend/` | CSS, JavaScript, εικόνες |
+| `backend/` | PHP: σελίδες, REST API, σύνδεση με βάση και Europeana |
 | `database/` | Σχήμα και δεδομένα MySQL |
 | `docs/` | Τεκμηρίωση: λειτουργικές απαιτήσεις, διαγράμματα, mockups |
+
+## Εγκατάσταση (XAMPP)
+
+1. Κλωνοποίησε το repository μέσα στο `C:\xampp\htdocs\`, ώστε να υπάρχει ο φάκελος `C:\xampp\htdocs\MuseumMysteries`.
+2. Άνοιξε το XAMPP Control Panel και ξεκίνα **Apache** και **MySQL**.
+3. Στο phpMyAdmin (http://localhost/phpmyadmin) φτιάξε βάση `museum_mysteries` με collation `utf8mb4_unicode_ci` και κάνε **Import** πρώτα το `database/schema.sql` και μετά το `database/seed.sql`.
+4. Αντέγραψε το `backend/config.example.php` ως `backend/config.php` και συμπλήρωσε τις ρυθμίσεις (βάση, Europeana API key). Το `config.php` δεν ανεβαίνει στο GitHub.
+5. Άνοιξε http://localhost/MuseumMysteries/. Αν όλα είναι σωστά, εμφανίζεται «Σύνδεση με τη βάση: επιτυχής».

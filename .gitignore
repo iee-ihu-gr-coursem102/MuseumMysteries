@@ -3,6 +3,7 @@ node_modules/
 
 # Κωδικοί και κλειδιά (π.χ. Europeana API key, κωδικός βάσης)
 .env
+backend/config.php
 
 # Αρχεία καταγραφής
 *.log

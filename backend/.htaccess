@@ -1,0 +1,7 @@
+# Το config.php (κωδικοί, API key) δεν ανοίγει από τον browser
+<Files "config.php">
+    Require all denied
+</Files>
+<Files "config.example.php">
+    Require all denied
+</Files>
