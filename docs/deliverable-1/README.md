@@ -12,3 +12,7 @@
 6. [Mockups](6-mockups.md)
 
 Κώδικας και τεκμηρίωση: [repository](https://github.com/iee-ihu-gr-coursem102/MuseumMysteries)
+
+
+> Η επίσημη έκδοση του παραδοτέου είναι στο [Wiki](https://github.com/iee-ihu-gr-coursem102/MuseumMysteries/wiki).
+> Ο φάκελος αυτός κρατιέται ως ιστορικό: εδώ γράφτηκε και ελέγχθηκε κάθε ενότητα μέσα από pull requests.
