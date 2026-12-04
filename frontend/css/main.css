@@ -414,7 +414,6 @@ textarea.input {
   border-radius: 999px;                          /* «χάπι»: πολύ μεγάλο νούμερο */
   font: 600 14px var(--font-ui);
   color: var(--ink);
-  background: var(--paper);                             /* χαρτί: χρώμα + υφή, όπως στο .paper (χωρίς βινιέτα) */
   box-shadow: 0 1px 2px rgb(0 0 0 / .15);                             /* ελαφριά, σαν ακουμπισμένο */
   cursor: pointer;
   background: var(--tex-paper) var(--paper);
@@ -433,5 +432,5 @@ textarea.input {
   color: #fff;
   background: var(--red);                             /* κόκκινο */
   border-color: transparent;
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25),             /* πατημένο: η σκιά πάει μέσα */
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25)             /* πατημένο: η σκιά πάει μέσα */
 }                           
