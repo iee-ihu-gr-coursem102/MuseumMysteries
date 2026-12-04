@@ -40,8 +40,8 @@
             </div>
         </div>
 
-         <h2>Kraft</h2>
-         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px;">
+        <h2>Kraft</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px;">
 
             <div class="paper paper--kraft folder">
             <h3>.paper--kraft .folder</h3>
@@ -52,7 +52,12 @@
             <h3>paper paper--kraft paper--folded</h3>
             <p>Τσακισμένη γωνία με ::after.</p>
             </div>
-        </div>            
+        </div>  
+        
+        <h2>Φελλός</h2>
+        <div class="corkboard">
+        <!-- εδώ θα καρφιτσώσουμε χαρτιά στο επόμενο βήμα -->
+        </div>
     </main>
 </body>
 </html>

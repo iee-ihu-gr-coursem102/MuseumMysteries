@@ -142,3 +142,23 @@ body {
   border-radius: 6px 6px 0 0;       /* στρογγυλεμένες μόνο οι πάνω γωνίες */
   box-shadow: 0 -1px 3px rgb(0 0 0 / .18); 
 }
+
+/* =========================================================
+   Πίνακας φελλού
+   ========================================================= */
+.corkboard {
+  position: relative;
+  min-height: 300px;
+  padding: 32px;
+  border: 18px solid transparent;          /* πάχος κορνίζας: διάφανο, για να φανεί το ξύλο από πίσω */
+  border-radius: 4px;
+  background:
+    var(--tex-cork) padding-box,          /* φελλός: μόνο μέσα */
+    linear-gradient(135deg, rgb(255 255 255 / .10), rgb(0 0 0 / .35)) border-box,  /* φως πάνω-αριστερά, σκιά κάτω-δεξιά */
+    var(--tex-wood) border-box;           /* ξύλο: και κάτω από το border */
+  background-size: 300px, auto, 512px;            /* μέγεθος υφής φελλού */
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / .6), 
+    inset 0 0 20px rgb(0 0 0 / .45),       /* σκιά μέσα: η κορνίζα «πέφτει» πάνω στον φελλό */
+    var(--shadow-rest);                   /* σκιά έξω: ο πίνακας πάνω στο γραφείο */
+}
