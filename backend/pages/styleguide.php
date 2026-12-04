@@ -55,9 +55,22 @@
         </div>  
         
         <h2>Φελλός</h2>
-        <div class="corkboard">
-        <!-- εδώ θα καρφιτσώσουμε χαρτιά στο επόμενο βήμα -->
+        <div class="corkboard" style="display: flex; gap: 40px; flex-wrap: wrap;">
+            <div class="paper paper--tilt-left" style="width: 220px;">
+                <span class="pin"></span>
+                <h3>Ύποπτος 1</h3>
+                <p>Μαρί Λεφέβρ</p>
+            </div>
+            <div class="paper paper--aged paper--tilt-right" style="width: 220px;">
+                <span class="pin pin--gold"></span>
+                <h3>Σημείωση</h3>
+                <p>Πού ήταν στις 9;</p>
+            </div>
         </div>
+
+
+
+        
     </main>
 </body>
 </html>

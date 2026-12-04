@@ -108,10 +108,13 @@ body {
 /* ---- Kraft (χαρτόνι φακέλου) ---- */
 .paper--kraft {
   --fold-back: #B89D72;
-  background-color: #F3E6CF;
+  background-color: var(--kraft);             /* φαίνεται μόνο όσο φορτώνει η υφή */
   background-image:
     radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    linear-gradient(rgb(255 245 225 / .30), rgb(255 245 225 / .30)),
     var(--tex-kraft);
+  background-blend-mode: normal;              /* χωρίς multiply: η υφή φαίνεται όπως είναι */
+  background-size: auto, auto, 400px;         /* βινιέτα, πέπλο, υφή */
 }
 
 /* ----  Cork (φελός) ---- */
@@ -162,3 +165,27 @@ body {
     inset 0 0 20px rgb(0 0 0 / .45),       /* σκιά μέσα: η κορνίζα «πέφτει» πάνω στον φελλό */
     var(--shadow-rest);                   /* σκιά έξω: ο πίνακας πάνω στο γραφείο */
 }
+
+/* =========================================================
+   Πινέζα
+   ========================================================= */
+.pin {
+  --pin-color: var(--red);                  /* αλλάζει με τροποποιητή: .pin--gold κ.λπ. */
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  translate: -50% 0;                        /* κέντρο, ανεξάρτητα από το πλάτος του χαρτιού */
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;                       /* κύκλος */
+  background: radial-gradient(
+    circle at 35% 30%,                      /* από πού έρχεται το φως */
+    color-mix(in srgb, var(--pin-color), white 70%) 0,                                  /* λάμψη: σχεδόν άσπρο */
+    var(--pin-color) 40%,                   /* το χρώμα της πινέζας */
+    color-mix(in srgb, var(--pin-color), black 55%) 100%                              /* σκιασμένη πλευρά: πολύ πιο σκούρο */
+  );
+  box-shadow: 2px 0 3px rgb(0 0 0 / .45); /* η σκιά πέφτει κάτω-δεξιά, αντίθετα από το φως */
+  z-index: 2;                               /* πάνω από το χαρτί */
+}
+
+.pin--gold { --pin-color: var(--gold); }
