@@ -282,7 +282,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;                                       /* για εικονίδιο + κείμενο */
-  min-height: 4px;                                /* μέγεθος για το δάχτυλο */
+  min-height: 44px;                                /* μέγεθος για το δάχτυλο */
   padding: 10px 20px;
   border: 0;
   border-radius: 6px;
@@ -332,7 +332,7 @@ body {
   --btn-fg: var(--red);
   background: none;                         /* καθόλου γέμισμα: φαίνεται το χαρτί από πίσω */
   border: 2px solid var(--red);              /* πάχος, είδος, χρώμα */
-  box-shadow: 0px;                         /* ούτε βάση ούτε σκιά: είναι «επίπεδο» κουμπί */
+  box-shadow: none;                         /* ούτε βάση ούτε σκιά: είναι «επίπεδο» κουμπί */
 }
 .btn--outline-red:hover {
   background: rgb(185 56 41 / .08);        /* ελαφρύ κόκκινο φόντο στο hover */
