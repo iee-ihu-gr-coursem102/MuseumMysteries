@@ -189,3 +189,56 @@ body {
 }
 
 .pin--gold { --pin-color: var(--gold); }
+
+/* =========================================================
+   Polaroid
+   ========================================================= */
+.polaroid {
+  width: 240px;
+  margin: 0;                                /* το <figure> έχει δικό του margin από τον browser */
+  padding: 12px 12px 48px;                   /* η polaroid έχει πολύ πιο φαρδύ περιθώριο ΚΑΤΩ, για τη λεζάντα */
+}
+
+.polaroid img {
+  display: block;                           /* χωρίς αυτό μένει ένα κενό από κάτω (η εικόνα θεωρείται «κείμενο») */
+  width: 100%;
+  aspect-ratio: 10/9;                        /* τετράγωνη, όπως οι πραγματικές polaroid */
+  object-fit: cover;                          /* γέμισε το κουτί χωρίς παραμόρφωση· ό,τι περισσεύει κόβεται */
+  filter: sepia(.25) contrast(1.05) saturate(.9);   /* ελαφρώς «ξεθωριασμένη» παλιά φωτογραφία */
+}
+
+.polaroid figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-style: italic;                       /* μέχρι να βάλουμε χειρόγραφη γραμματοσειρά */
+  color: var(--ink);
+  font-size: 15px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;              /* μέγιστο 2 γραμμές */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* =========================================================
+   Σελοτέιπ
+   ========================================================= */
+.tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 90px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -3deg;                              /* το σελοτέιπ δεν κολλάει ποτέ τέλεια ίσια: λίγες μοίρες */
+  background: rgb(255 250 230 / 0.7);       /* ημιδιάφανο: να φαίνεται από κάτω η φωτογραφία */
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);
+  z-index: 2;
+  clip-path: polygon(
+    0 0, 100% 0,                            /* πάνω πλευρά, ίσια */
+    97% 25%, 100% 50%, 97% 75%,             /* δεξιά άκρη: δόντια */
+    100% 100%, 0 100%,                      /* κάτω πλευρά, ίσια */
+    3% 75%, 0 50%, 3% 25%                                    
+  );
+}
+

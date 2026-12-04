@@ -55,7 +55,7 @@
         </div>  
         
         <h2>Φελλός</h2>
-        <div class="corkboard" style="display: flex; gap: 40px; flex-wrap: wrap;">
+        <div class="corkboard" style="display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start;">
             <div class="paper paper--tilt-left" style="width: 220px;">
                 <span class="pin"></span>
                 <h3>Ύποπτος 1</h3>
@@ -66,6 +66,12 @@
                 <h3>Σημείωση</h3>
                 <p>Πού ήταν στις 9;</p>
             </div>
+
+            <figure class="paper paper--white polaroid paper--tilt-right">
+                <span class="tape"></span>
+                <img src="<?= url('frontend/img/sample.jpg') ?>" alt="HAPAG-Dampfer Vaterland auf der Elbe und Schule an der Krausestraße in Hamburg-Dulsberg">
+                <figcaption>HAPAG-Dampfer "Vaterland" auf der Elbe und Schule an der Krausestraße in Hamburg-Dulsberg</figcaption>
+            </figure>
         </div>
 
 
