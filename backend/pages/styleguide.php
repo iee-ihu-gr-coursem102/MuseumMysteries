@@ -73,8 +73,22 @@
                 <figcaption>HAPAG-Dampfer "Vaterland" auf der Elbe und Schule an der Krausestraße in Hamburg-Dulsberg</figcaption>
             </figure>
         </div>
-
-
+        
+        <h2>Σφραγίδες</h2>
+        <div style="display: flex; gap: 40px; flex-wrap: wrap; align-items: flex-start;">
+            <div class="paper" style="width: 260px;">
+                <h3>Αναφορά</h3>
+                <span class="stamp">ΦΟΝΟΣ</span>
+            </div>
+            <div class="paper paper--kraft folder" style="width: 260px;">
+                <h3>Θάνατος στο ατελιέ</h3>
+                <span class="stamp stamp--green stamp--double">ΛΥΘΗΚΕ</span>
+            </div>
+            <div class="paper paper--aged" style="width: 260px;">
+                <h3>Φάκελος</h3>
+                <span class="stamp stamp--grey">ΑΠΟΡΡΗΤΟ</span>
+            </div>
+        </div>
 
         
     </main>
