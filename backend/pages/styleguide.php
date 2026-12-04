@@ -134,7 +134,12 @@
             <button class="btn btn--primary">Αποθήκευση</button>
         </form>
 
-        
+        <h2>Φίλτρα</h2>
+        <div class="paper" style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="chip" aria-pressed="true">Όλες</button>
+            <button class="chip" aria-pressed="false">Φόνος</button>
+            <button class="chip" aria-pressed="false">Escape room</button>
+        </div>
     </main>
 </body>
 </html>
