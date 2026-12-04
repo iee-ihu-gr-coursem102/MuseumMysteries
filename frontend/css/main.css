@@ -271,3 +271,70 @@ body {
   border-style: double;                   /* διπλή γραμμή περιγράμματος */
   border-width: 6px;                   /* η διπλή χρειάζεται πάχος για να φανούν οι δύο γραμμές */
 }
+
+/* =========================================================
+   Κουμπιά
+   ========================================================= */
+.btn {
+  --btn-bg: var(--paper);
+  --btn-fg: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;                                       /* για εικονίδιο + κείμενο */
+  min-height: 4px;                                /* μέγεθος για το δάχτυλο */
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 6px;
+  font: 600 16px var(--font-ui);                  /* βάρος, μέγεθος, γραμματοσειρά σε μία γραμμή */
+  color: var(--btn-fg);
+  text-decoration: none;                          /* για τα <a class="btn"> */
+  cursor: pointer;
+  background:
+    linear-gradient(rgb(255 255 255 / .18), rgb(0 0 0 / .10)),   /* όγκος: φως πάνω, σκιά κάτω */
+    var(--btn-bg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .35),         /* λεπτή λάμψη στην πάνω άκρη */
+    0 2px 0 color-mix(in srgb, var(--btn-bg), black 35%),   /* η «βάση» του κουμπιού */
+    0 3px 6px rgb(0 0 0 / .25);
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+
+.btn:hover { filter: brightness(1.1); }           /* λίγο πιο φωτεινό*/
+
+.btn:active {
+  transform: translateY(2px);                     /* «βυθίζεται» τόσο όσο είναι η βάση του */
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / .25),             /* πατημένο: η σκιά πάει μέσα */
+    0 0 0 color-mix(in srgb, var(--btn-bg), black 35%);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;                            /* λίγο κενό ανάμεσα σε κουμπί και περίγραμμα */
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: grayscale(1) opacity(.55);
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---- Χρώματα ---- */
+.btn--primary   { --btn-bg: var(--red);   --btn-fg: #fff; }
+.btn--secondary { --btn-bg: var(--paper); --btn-fg: var(--ink); }
+.btn--success   { --btn-bg: var(--green);   --btn-fg: #fff; }
+.btn--gold   { --btn-bg: var(--gold);   --btn-fg: var(--ink); }
+.btn--on-dark   { --btn-bg: var(--paper);   --btn-fg: var(--dark); }
+.btn--outline-red {
+  --btn-fg: var(--red);
+  background: none;                         /* καθόλου γέμισμα: φαίνεται το χαρτί από πίσω */
+  border: 2px solid var(--red);              /* πάχος, είδος, χρώμα */
+  box-shadow: 0px;                         /* ούτε βάση ούτε σκιά: είναι «επίπεδο» κουμπί */
+}
+.btn--outline-red:hover {
+  background: rgb(185 56 41 / .08);        /* ελαφρύ κόκκινο φόντο στο hover */
+  filter: none;
+}

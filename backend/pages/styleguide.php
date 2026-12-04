@@ -90,7 +90,21 @@
             </div>
         </div>
 
-        
+        <h2>Κουμπιά</h2>
+        <div class="paper" style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center;">
+            <button class="btn btn--primary">Άνοιξε τον φάκελο</button>
+            <button class="btn btn--secondary">Άλλη υπόθεση</button>
+            <button class="btn btn--outline-red">Αποσύνδεση</button>
+            <button class="btn btn--success">Δημοσίευση</button>
+            <button class="btn btn--gold">Ξεκλείδωσε</button>
+            <button class="btn btn--primary" disabled>Κατηγόρησε</button>
+            <a href="#" class="btn btn--secondary">Σύνδεσμος σαν κουμπί</a>
+        </div>
+
+        <div style="background: var(--dark); padding: 24px; margin-top: 24px; border-radius: 8px;">
+            <button class="btn btn--on-dark">Κλείδωσε την είσοδο</button>
+        </div>
+
     </main>
 </body>
 </html>
