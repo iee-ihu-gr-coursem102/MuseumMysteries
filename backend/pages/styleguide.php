@@ -1,0 +1,58 @@
+<?php require __DIR__ . '/../includes/bootstrap.php'; ?>
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Styleguide – Museum Mysteries</title>
+  <link rel="stylesheet" href="<?= url('frontend/css/main.css') ?>">
+</head>
+<body>
+    <main style="max-width: 960px; margin: 40px auto; padding: 0 16px;">
+        <h1 style="font-family: var(--font-title);">Styleguide</h1>
+
+        <h2>Χαρτί</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px;">
+
+            <div class="paper">
+            <h3>.paper</h3>
+            <p>Βασικό χαρτί: υφή, κιτρίνισμα στις άκρες, σκιά.</p>
+            </div>
+
+            <div class="paper paper--aged paper--tilt-left">
+            <h3>--aged --tilt-left</h3>
+            <p>Παλιό έγγραφο με κλίση.</p>
+            </div>
+
+            <div class="paper paper--white paper--tilt-right paper--interactive" tabindex="0">
+            <h3>--interactive</h3>
+            <p>Πέρασε το ποντίκι από πάνω.</p>
+            </div>
+
+            <div class="paper paper--folded">
+            <h3>--folded</h3>
+            <p>Τσακισμένη γωνία με ::after.</p>
+            </div>
+
+            <div class="paper paper--lined">
+            <h3>--lined</h3>
+            <p>Σημειώσεις ντετέκτιβ<br>πάνω σε γραμμές<br>τετραδίου.</p>
+            </div>
+        </div>
+
+         <h2>Kraft</h2>
+         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px;">
+
+            <div class="paper paper--kraft folder">
+            <h3>.paper--kraft .folder</h3>
+            <p>Βασικό kraft: υφή, κιτρίνισμα στις άκρες, σκιά.</p>
+            </div>
+
+            <div class="paper paper--kraft paper--folded">
+            <h3>paper paper--kraft paper--folded</h3>
+            <p>Τσακισμένη γωνία με ::after.</p>
+            </div>
+        </div>            
+    </main>
+</body>
+</html>

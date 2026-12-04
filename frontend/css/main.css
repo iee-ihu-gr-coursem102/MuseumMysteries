@@ -1,0 +1,144 @@
+:root {
+  /* Χρώματα (από το Figma) */
+  --dark: #1C1917;
+  --kraft: #D6BE96;
+  --paper: #F5EFE6;
+  --red: #B93829;
+  --green: #2E7D32;
+  --ink: #2A211B;
+  --muted: #7A6A58;
+  --gold: #D9A441;
+  --wood: #4A3426;
+  --cork: #B5814B;
+
+  /* Υφές */
+  --tex-wood: url("../img/textures/wood.jpg");
+  --tex-paper: url("../img/textures/paper.jpg");
+  --tex-kraft: url("../img/textures/kraft.jpg");
+  --tex-cork: url("../img/textures/cork.jpg");
+
+  /* Σκιές: μία για «ακουμπισμένο», μία για «σηκωμένο» */
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .25), 0 3px 8px rgb(0 0 0 / .15);
+  --shadow-lift: 0 3px 5px rgb(0 0 0 / .10), 0 20px 12px rgb(0 0 0 / .20);
+
+  /* Γραμματοσειρές */
+  --font-ui: Inter, "Segoe UI", Arial, sans-serif;
+  --font-title: Georgia, "Times New Roman", serif;
+  --font-type: "Courier New", Courier, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }   /* το padding μετράει μέσα στο πλάτος */
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: var(--paper);                          /* ανοιχτό κείμενο πάνω στο σκούρο ξύλο */
+  background-color: var(--wood);                /* φαίνεται όσο φορτώνει η εικόνα */
+  background-image: var(--tex-wood);
+  background-size: 512px;                       /* εικόνα 1024px σε μισό μέγεθος → πιο καθαρή σε οθόνες υψηλής ανάλυσης */
+}
+
+.paper {
+  position: relative;                           /* για να «κρεμάμε» ::before/::after πάνω του */
+  padding: 24px 28px;
+  color: var(--ink);
+  background-color: var(--paper);               /* ο τόνος του χαρτιού */
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(120 90 40 / .18) 100%), /* κιτρίνισμα στις άκρες */
+    var(--tex-paper);                           /* η ίνα του χαρτιού */
+  background-size: auto, 400px;                 /* ένα μέγεθος για κάθε στρώμα, με τη σειρά */
+  background-blend-mode: multiply;              /* η υφή «βάφεται» με το background-color */
+  border-radius: 2px;                           /* το χαρτί δεν έχει στρογγυλές γωνίες, απλώς όχι ξυράφι */
+  box-shadow: var(--shadow-rest);
+
+  /* κλίση και ανύψωση με μεταβλητές, για να συνδυάζονται χωρίς να «σβήνει» η μία την άλλη */
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--lift, 0px));
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.paper h2, .paper h3 {
+  margin-top: 0;
+  font-family: var(--font-title);
+}
+
+/* ---- Τόνοι ---- */
+.paper--aged  { background-color: #EFE2C4; }    /* παλιό έγγραφο */
+.paper--white { background-color: #FFFFFF; }    /* καινούριο / polaroid */
+
+/* ---- Κλίση ---- */
+.paper--tilt-left  { --tilt: -1.2deg; }
+.paper--tilt-right { --tilt:  1deg; }
+
+/* ---- Χαρτί που πατιέται (κάρτες, φάκελοι): σηκώνεται στο hover ---- */
+.paper--interactive { cursor: pointer; }
+.paper--interactive:hover,
+.paper--interactive:focus-visible {
+  --lift: -3px;
+  box-shadow: var(--shadow-lift);
+}
+
+/* ---- Τσακισμένη γωνία (πρώτο παράδειγμα ::after) ---- */
+.paper--folded::after {
+  content: "";                                  /* χωρίς content, το ::after δεν εμφανίζεται */
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(225deg, var(--wood) 50%,var(--fold-back, #DCCDB2) 50%); /* μισό «τρύπα» (ξύλο), μισό πίσω όψη χαρτιού */
+  box-shadow: -2px 2px 3px rgb(0 0 0 / .2);
+}
+
+/* ---- Χαρτί με γραμμές (σημειώσεις, φόρμες) ---- */
+.paper--lined {
+  line-height: 28px;                            /* ίδιο με την απόσταση των γραμμών */
+  background-position: 0 10px, 0 0;
+  background-image:
+    repeating-linear-gradient(transparent 0 27px, rgb(80 110 160 / .25) 27px 28px),
+    var(--tex-paper); 
+  background-size: auto, 400px;
+}
+
+/* ---- Σεβασμός σε όσους έχουν κλειστά τα animations ---- */
+@media (prefers-reduced-motion: reduce) {
+  .paper { transition: none; }
+}
+
+/* ---- Kraft (χαρτόνι φακέλου) ---- */
+.paper--kraft {
+  --fold-back: #B89D72;
+  background-color: #F3E6CF;
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    var(--tex-kraft);
+}
+
+/* ----  Cork (φελός) ---- */
+.paper--cork {
+  background-color: var(--cork);
+  background-blend-mode: normal;
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    var(--tex-cork);
+}
+
+/* =========================================================
+   Φάκελος υπόθεσης
+   ========================================================= */
+.folder {
+  margin-top: 22px;                 /* χώρος για το αυτάκι που βγαίνει από πάνω */
+}
+
+.folder::before {                   /* το αυτάκι */
+  content: "";
+  position: absolute;
+  top: -22px;                         /* πάνω από τον φάκελο */
+  left: 16px;
+  width: 30%;                       /* περίπου το 1/3 του φακέλου */
+  height: 22px;
+  background: inherit;              /* ίδιο χρώμα και υφή με τον φάκελο */
+  background-blend-mode: inherit;
+  border-radius: 6px 6px 0 0;       /* στρογγυλεμένες μόνο οι πάνω γωνίες */
+  box-shadow: 0 -1px 3px rgb(0 0 0 / .18); 
+}
