@@ -510,19 +510,19 @@ textarea.input {
   left: -1.5px;
   width: 6px;
   height: 6px;
-  border-radius: ___;                                   /* στρογγυλή */
+  border-radius: 50%;                                   /* στρογγυλή */
   background: inherit;
 }
 
 .drip--1 { left: 14%; animation-delay: 0s; }
-.drip--2 { left: ___; animation-delay: ___; }          /* κάτω από άλλο γράμμα, άλλη στιγμή */
-.drip--3 { left: ___; animation-delay: ___; }
+.drip--2 { left: 47%; animation-delay: 2.5s; }          /* κάτω από άλλο γράμμα, άλλη στιγμή */
+.drip--3 { left: 83%; animation-delay: 4.8s; }
 
 @keyframes drip {
   0%   { height: 0;    opacity: 0; }
   10%  {               opacity: 1; }
   70%  { height: 14px; opacity: 1; }
-  100% { height: ___;  opacity: 0; }                   /* συνεχίζει να τρέχει και ξεθωριάζει */
+  100% { height: 22px; opacity: 0; }                   /* συνεχίζει να τρέχει και ξεθωριάζει */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -542,6 +542,7 @@ textarea.input {
   text-decoration: none;
   padding: 20px 0;                            /* μεγάλη περιοχή για κλικ */
   border-bottom: 3px solid transparent;       /* «κρατάει θέση», ώστε να μη χοροπηδάει το μενού στο ενεργό */
+  white-space: nowrap;                        /* «Οι υποθέσεις μου» σε μία γραμμή */
 }
 
 .navbar__menu a:hover { color: #fff; }
@@ -563,8 +564,8 @@ textarea.input {
   clip-path: inset(50%); white-space: nowrap;
 }
 .navbar__search {
-  flex: 1;
-  max-width: 560px;
+  flex: 0 1 260px;                     /* βάση 260px, μικραίνει αν χρειαστεί */
+  min-width: 160px;
   margin-inline: auto;                 /* κεντράρει την αναζήτηση στον ελεύθερο χώρο */
   margin-block: 0;          /* χωρίς το «κρυφό» περιθώριο του <form> */
   align-self: center;       /* κάθετα στο κέντρο της μπάρας */
@@ -588,7 +589,7 @@ textarea.input {
   text-transform: uppercase;
   font-size: 14px;
 }
-.link-flicker:hover { animation: flicker .6s ___; }    /* πόσες φορές; μία αρκεί */
+.link-flicker:hover { animation: flicker .6s 1; }    /* πόσες φορές; μία αρκεί */
 
 @keyframes flicker {
   0%, 100% { opacity: 1; }
@@ -602,7 +603,7 @@ textarea.input {
   --btn-fg: var(--paper);
   background: var(--dark);
   border: 1px solid var(--red);
-  animation: candle 3s ease-in-out infinite ___;       /* πήγαινε-έλα: από τη μία κατάσταση στην άλλη και πίσω */
+  animation: candle 3s ease-in-out infinite alternate;       /* πήγαινε-έλα: από τη μία κατάσταση στην άλλη και πίσω */
 }
 
 @keyframes candle {
@@ -613,3 +614,112 @@ textarea.input {
 @media (prefers-reduced-motion: reduce) {
   .btn--candle, .link-flicker:hover { animation: none; }
 }
+
+.mode-switch { 
+  display: flex; 
+  gap: 6px; 
+  margin: 0; 
+}
+
+/* Εναλλαγή λειτουργίας */
+.mode-switch .chip { white-space: nowrap; }
+
+/* Avatar: σφραγίδα από βουλοκέρι με τα αρχικά.
+   Τρία στρώματα: το χείλος (ο ίδιος ο summary), ο πατημένος δίσκος (::before)
+   και ένα «ξεχείλισμα» κεριού στην άκρη (::after). */
+.account { position: relative; }               /* το μενού «κρέμεται» από εδώ */
+
+.avatar {
+  --wax: #9e1f17;
+  --wax-light: #c8402f;
+  --wax-dark: #5c0d08;
+  position: relative;
+  isolation: isolate;                          /* τα ::before/::after μένουν πίσω από τα γράμματα */
+  list-style: none;                            /* χωρίς το βελάκι του <summary> */
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  transform: rotate(-8deg);                    /* πατημένη «στο χέρι», όχι τέλεια ίσια */
+  border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;   /* ακανόνιστο σχήμα, σαν χυμένο κερί */
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / .35), transparent 30%),   /* γυαλάδα */
+    radial-gradient(circle at 50% 50%, var(--wax-light), var(--wax) 55%, var(--wax-dark));
+  box-shadow:
+    inset 2px 2px 3px rgb(255 255 255 / .30),  /* φως στο πάνω χείλος */
+    inset -3px -4px 6px rgb(0 0 0 / .45),      /* σκιά στο κάτω χείλος */
+    1px 3px 5px rgb(0 0 0 / .55);              /* η σφραγίδα πάνω στη μπάρα */
+
+  /* Χαραγμένα γράμματα: σκοτεινά, με φως στην κάτω-δεξιά άκρη της «αυλακιάς» */
+  font: 19px "IM Fell English", var(--font-title);
+  color: var(--wax-dark);
+  text-shadow:
+    1px 1px 0 rgb(255 255 255 / .28),
+    -1px -1px 1px rgb(0 0 0 / .35);
+}
+
+/* Ο πατημένος δίσκος στο κέντρο: εκεί που ακούμπησε η σφραγίδα */
+.avatar::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 65%, var(--wax-light), var(--wax) 70%);
+  box-shadow:
+    inset 2px 3px 4px rgb(0 0 0 / .45),        /* βαθαίνει πάνω-αριστερά */
+    inset -1px -2px 2px rgb(255 255 255 / .20),
+    0 0 0 1px rgb(0 0 0 / .15);                /* λεπτό χείλος του δίσκου */
+}
+
+/* Λίγο κερί που ξεχείλισε στο πλάι */
+.avatar::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  right: -4px;
+  bottom: 6px;
+  width: 12px;
+  height: 10px;
+  border-radius: 60% 40% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, var(--wax-light), var(--wax) 60%, var(--wax-dark));
+  box-shadow: inset -1px -2px 2px rgb(0 0 0 / .35), 1px 2px 3px rgb(0 0 0 / .4);
+}
+
+.avatar::-webkit-details-marker { display: none; }
+.avatar:hover { filter: brightness(1.08); }
+.account[open] .avatar { transform: rotate(-8deg) translateY(1px); }   /* «πατιέται» όταν ανοίγει */
+.avatar:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+.account__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 10;
+  min-width: 200px;
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+}
+.account__menu form { margin: 0; }
+.account__name {
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgb(42 33 27 / .3);
+  font-weight: 600;
+}
+.account__item {
+  display: block;
+  width: 100%;
+  min-height: 44px;                            /* αρκετά μεγάλο για δάχτυλο */
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account__item:hover { background: rgb(42 33 27 / .08); }

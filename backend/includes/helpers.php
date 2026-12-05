@@ -51,3 +51,14 @@ function current_mode(): string
     }
     return $_SESSION['mode'] ?? current_user()['roles'][0];
 }
+
+/** Τα αρχικά του ονόματος για το avatar, π.χ. «Ελένη Τσότσου» → «ΕΤ» */
+function initials(string $name): string
+{
+    $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+    $letters = '';
+    foreach (array_slice($words, 0, 2) as $word) {
+        $letters .= mb_substr($word, 0, 1);   // mb_: τα ελληνικά γράμματα πιάνουν 2 bytes
+    }
+    return mb_strtoupper($letters);
+}

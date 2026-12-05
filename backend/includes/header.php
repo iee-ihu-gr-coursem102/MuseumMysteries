@@ -57,7 +57,43 @@ $layout = $layout ?? 'default';    // μόνο στις σελίδες χωρί�
       <a class="link-flicker" href="<?= url('backend/pages/login.php') ?>">Σύνδεση</a>
       <a class="btn btn--candle" href="<?= url('backend/pages/register.php') ?>">Γίνε ντετέκτιβ</a>
     <?php endif; ?>
-    <!-- Βήμα 4: εναλλαγή λειτουργίας + avatar -->
+    <?php
+        $modes = ['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέας', 'admin' => 'Διαχείριση'];
+        $modes = array_filter($modes, fn($mode) => has_role($mode), ARRAY_FILTER_USE_KEY);
+        // Η «Διαχείριση» φαίνεται στη μπάρα μόνο όταν είσαι ήδη σε αυτήν· αλλιώς μπαίνεις από το avatar
+        if (current_mode() !== 'admin') {
+            unset($modes['admin']);
+        }
+        ?>
+        <?php if (count($modes) > 1): ?>
+        <form class="mode-switch" action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
+            <?php foreach ($modes as $mode => $label): ?>
+            <button class="chip" name="mode" value="<?= e($mode) ?>"
+                    aria-pressed="<?= $mode === current_mode() ? 'true' : 'false'  ?>">
+                <?= e($label) ?>
+            </button>
+            <?php endforeach; ?>
+        </form>
+    <?php endif; ?>
+    <?php if ($user = current_user()): ?>
+    <details class="account">
+        <summary class="avatar" aria-label="Λογαριασμός: <?= e($user['name']) ?>">
+        <?= e(initials($user['name'])) ?>
+        </summary>
+        <div class="account__menu paper">
+        <p class="account__name"><?= e($user['name']) ?></p>
+        <a class="account__item" href="<?= url('backend/pages/profile.php') ?>">Προφίλ</a>
+        <?php if (has_role('admin') && current_mode() !== 'admin'): ?>
+        <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
+            <button class="account__item" name="mode" value="admin">Διαχείριση</button>
+        </form>
+        <?php endif; ?>
+        <form action="<?= url('backend/actions/logout.php') ?>" method="post">
+            <button class="account__item" type="submit">Αποσύνδεση</button>
+        </form>
+        </div>
+    </details>
+    <?php endif; ?>
   </div>
 </header>
 <?php endif; ?>
