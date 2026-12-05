@@ -22,7 +22,12 @@ $seconds = $game['seconds'];
 $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
 ?>
 <header class="navbar navbar--game">
-  <h1 class="game__title"><?= e($game['title']) ?></h1>
+  <h1 class="game__title">
+    <span class="game__title-text"><?= e($game['title']) ?></span>
+    <span class="drip drip--1" aria-hidden="true"></span>
+    <span class="drip drip--2" aria-hidden="true"></span>
+    <span class="drip drip--3" aria-hidden="true"></span>
+  </h1>
 
   <!-- Πρόοδος -->
   <div class="game__progress">

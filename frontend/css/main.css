@@ -817,13 +817,18 @@ textarea.input {
 .navbar--game { gap: 40px; }
 
 .game__title {
+  position: relative;                        /* οι σταγόνες μετρούν από τον τίτλο, όπως στο .logo */
   margin: 0;
   min-width: 0;                              /* επιτρέπει στον τίτλο να μικρύνει μέσα στο flex */
   font: 26px "IM Fell English", var(--font-title);
   color: var(--red);
+}
+
+.game__title-text {
+  display: block;            /* χωρίς αυτό, το overflow δεν δουλεύει σε <span> */
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;                   /* μεγάλος τίτλος → «Θάνατος στο…» */
+  text-overflow: ellipsis;
 }
 
 /* Πρόοδος */
