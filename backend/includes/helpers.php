@@ -30,3 +30,24 @@ function json_response($data, int $status = 200): void
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
+
+/** Ο συνδεδεμένος χρήστης ή null για επισκέπτη */
+function current_user(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+
+/** Έχει ο χρήστης αυτόν τον ρόλο; */
+function has_role(string $role): bool
+{
+    return in_array($role, current_user()['roles'] ?? [], true);
+}
+
+/** Σε ποια λειτουργία είναι: 'visitor', 'player', 'creator' ή 'admin' */
+function current_mode(): string
+{
+    if (!current_user()) {
+        return 'visitor';
+    }
+    return $_SESSION['mode'] ?? current_user()['roles'][0];
+}
