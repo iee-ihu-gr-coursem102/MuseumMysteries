@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Σελίδα-1" id="zJerbyXcs1f6SoY5gePX">
-    <mxGraphModel dx="4111" dy="2843" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="light-dark(#E6D0DE,#121212)" math="0" shadow="0">
+    <mxGraphModel dx="2457" dy="3311" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" background="light-dark(#E6D0DE,#121212)" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -20,7 +20,7 @@
           <mxGeometry height="60" width="30" x="-640" y="1106" as="geometry" />
         </mxCell>
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-6" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;" value="Διαχειριστής" vertex="1">
-          <mxGeometry height="60" width="30" x="-660" y="1360" as="geometry" />
+          <mxGeometry height="60" width="30" x="-750" y="1365" as="geometry" />
         </mxCell>
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-8" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;" value="Europeana API" vertex="1">
           <mxGeometry height="60" width="30" x="640" y="870" as="geometry" />
@@ -28,8 +28,8 @@
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-9" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;labelPerimeter=1;" value="Εξωτερική εφαρμογή" vertex="1">
           <mxGeometry height="60" width="30" x="640" y="1510" as="geometry" />
         </mxCell>
-        <mxCell id="kf8AqF0vvVjqeTkx4bL8-24" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-01&lt;div&gt;Εγγραφή, σύνδεση &amp;amp; προφίλ&lt;/div&gt;" vertex="1">
-          <mxGeometry height="70" width="175" x="239" y="110" as="geometry" />
+        <mxCell id="kf8AqF0vvVjqeTkx4bL8-24" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-04&lt;br&gt;&lt;div&gt;Πλοήγηση, σελίδες &amp;amp; σφάλματα&lt;/div&gt;" vertex="1">
+          <mxGeometry height="70" width="175" x="239" y="120" as="geometry" />
         </mxCell>
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-26" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-02&lt;div&gt;Ομάδες &amp;amp; είσοδος με κωδικό&lt;/div&gt;" vertex="1">
           <mxGeometry height="70" width="175" x="239" y="200" as="geometry" />
@@ -37,7 +37,7 @@
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-27" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-03&lt;div&gt; Διαχείριση χρηστών &amp;amp; δικαιωμάτων&lt;/div&gt;" vertex="1">
           <mxGeometry height="70" width="175" x="239" y="1360" as="geometry" />
         </mxCell>
-        <mxCell id="kf8AqF0vvVjqeTkx4bL8-28" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-04&lt;br&gt;&lt;div&gt;Πλοήγηση, σελίδες &amp;amp; σφάλματα&lt;/div&gt;" vertex="1">
+        <mxCell id="kf8AqF0vvVjqeTkx4bL8-28" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-01&lt;div&gt;Εγγραφή, σύνδεση &amp;amp; προφίλ&lt;/div&gt;" vertex="1">
           <mxGeometry height="70" width="175" x="239" y="280" as="geometry" />
         </mxCell>
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-29" parent="1" style="ellipse;whiteSpace=wrap;html=1;shapeInside=1;" value="UC-05&lt;div&gt;Αναζήτηση &amp;amp; φίλτρα Europeana&lt;/div&gt;" vertex="1">
@@ -106,14 +106,15 @@
             <mxPoint x="50" y="180" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="kf8AqF0vvVjqeTkx4bL8-68" edge="1" parent="1" source="kf8AqF0vvVjqeTkx4bL8-3" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.75;exitY=0.1;exitDx=0;exitDy=0;exitPerimeter=0;" target="kf8AqF0vvVjqeTkx4bL8-24" value="">
-          <mxGeometry height="50" relative="1" width="50" x="0.4705" as="geometry">
+        <mxCell id="kf8AqF0vvVjqeTkx4bL8-68" edge="1" parent="1" source="kf8AqF0vvVjqeTkx4bL8-3" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.75;exitY=0.1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.054;entryY=0.701;entryDx=0;entryDy=0;entryPerimeter=0;" target="kf8AqF0vvVjqeTkx4bL8-24" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.4428" as="geometry">
             <Array as="points">
               <mxPoint x="40" y="291" />
-              <mxPoint x="40" y="145" />
+              <mxPoint x="40" y="170" />
+              <mxPoint x="140" y="170" />
             </Array>
             <mxPoint x="-30" y="280" as="sourcePoint" />
-            <mxPoint x="249" y="128" as="targetPoint" />
+            <mxPoint x="240.73" y="161.92" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-70" edge="1" parent="1" source="kf8AqF0vvVjqeTkx4bL8-3" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="kf8AqF0vvVjqeTkx4bL8-38" value="">
@@ -173,10 +174,10 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="kf8AqF0vvVjqeTkx4bL8-95" edge="1" parent="1" source="kf8AqF0vvVjqeTkx4bL8-6" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=1;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;" target="kf8AqF0vvVjqeTkx4bL8-41" value="">
-          <mxGeometry height="50" relative="1" width="50" x="0.01" as="geometry">
+          <mxGeometry height="50" relative="1" width="50" x="-0.0343" as="geometry">
             <Array as="points">
-              <mxPoint y="1420" />
-              <mxPoint y="1480" />
+              <mxPoint x="40" y="1425" />
+              <mxPoint x="40" y="1485" />
             </Array>
             <mxPoint x="-580" y="1440" as="sourcePoint" />
             <mxPoint x="238" y="1430" as="targetPoint" />
@@ -274,6 +275,15 @@
             </Array>
             <mxPoint x="-320" y="800" as="sourcePoint" />
             <mxPoint x="239" y="805" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="KkOjLzU8Z8vCbKxPZhER-8" edge="1" parent="1" source="kf8AqF0vvVjqeTkx4bL8-6" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.004;entryY=0.425;entryDx=0;entryDy=0;entryPerimeter=0;" target="kf8AqF0vvVjqeTkx4bL8-24" value="">
+          <mxGeometry height="50" relative="1" width="50" x="0.0047" as="geometry">
+            <Array as="points">
+              <mxPoint x="-735" y="149.75" />
+            </Array>
+            <mxPoint x="-280" y="1050" as="sourcePoint" />
+            <mxPoint x="-230" y="1000" as="targetPoint" />
           </mxGeometry>
         </mxCell>
       </root>
