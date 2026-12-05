@@ -1,0 +1,23 @@
+<?php
+/**
+ * Τα στοιχεία του μενού για κάθε λειτουργία.
+ * κλειδί => [κείμενο, διαδρομή]
+ * Το κλειδί είναι αυτό που βάζει η σελίδα στο $activeNav.
+ */
+return [
+    'visitor' => [],
+    'player' => [
+        'my-cases'    => ['Οι υποθέσεις μου', 'backend/pages/my-cases.php'],
+    ],
+    'creator' => [
+        'archive'     => ['Αρχείο μουσείου', 'backend/pages/archive.php'],
+        'collection'  => ['Η συλλογή μου', 'backend/pages/collection.php'],
+        'scenarios'   => ['Τα σενάριά μου', 'backend/pages/scenarios.php'],
+    ],
+    'admin' => [
+        'dashboard' => ['Πίνακας ελέγχου', 'backend/pages/dashboard.php'],
+        'review' => ['Έλεγχος σεναρίων', 'backend/pages/review.php'],
+        'users'         => ['Χρήστες', 'backend/pages/users.php'],
+        'reports'       => ['Αναφορές', 'backend/pages/reports.php']
+    ],
+];

@@ -30,3 +30,35 @@ function json_response($data, int $status = 200): void
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
+
+/** Ο συνδεδεμένος χρήστης ή null για επισκέπτη */
+function current_user(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+
+/** Έχει ο χρήστης αυτόν τον ρόλο; */
+function has_role(string $role): bool
+{
+    return in_array($role, current_user()['roles'] ?? [], true);
+}
+
+/** Σε ποια λειτουργία είναι: 'visitor', 'player', 'creator' ή 'admin' */
+function current_mode(): string
+{
+    if (!current_user()) {
+        return 'visitor';
+    }
+    return $_SESSION['mode'] ?? current_user()['roles'][0];
+}
+
+/** Τα αρχικά του ονόματος για το avatar, π.χ. «Ελένη Τσότσου» → «ΕΤ» */
+function initials(string $name): string
+{
+    $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY);
+    $letters = '';
+    foreach (array_slice($words, 0, 2) as $word) {
+        $letters .= mb_substr($word, 0, 1);   // mb_: τα ελληνικά γράμματα πιάνουν 2 bytes
+    }
+    return mb_strtoupper($letters);
+}

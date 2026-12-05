@@ -1,0 +1,35 @@
+// ☰ για κινητά: ανοίγει/κλείνει το #nav-panel.
+// Το CSS «ακούει» το aria-expanded, οπότε εδώ αλλάζουμε μόνο αυτό.
+const toggle = document.querySelector('.navbar__toggle');
+
+if (toggle) {                                   // ο επισκέπτης δεν έχει ☰
+  toggle.addEventListener('click', () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!isOpen));
+  });
+
+  // Escape: κλείνει το μενού και γυρίζει την εστίαση στο ☰
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    }
+  });
+}
+
+// «Γύρισε τη συσκευή»: το «Συνέχεια έτσι κι αλλιώς» το κρύβει για όλη την επίσκεψη
+// (sessionStorage: σβήνει όταν κλείσει η καρτέλα)
+const skipRotate = document.querySelector('.rotate-hint__skip');
+
+try {
+  if (sessionStorage.getItem('rotate-dismissed')) {
+    document.documentElement.classList.add('rotate-dismissed');
+  }
+} catch (e) { /* χωρίς storage: απλώς ξαναεμφανίζεται */ }
+
+if (skipRotate) {
+  skipRotate.addEventListener('click', () => {
+    document.documentElement.classList.add('rotate-dismissed');
+    try { sessionStorage.setItem('rotate-dismissed', '1'); } catch (e) {}
+  });
+}

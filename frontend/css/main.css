@@ -30,6 +30,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "IM Fell English";
+  src: url("../fonts/IMFellEnglish-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   /* Χρώματα (από το Figma) */
   --dark: #1C1917;
@@ -465,4 +471,573 @@ textarea.input {
   background: var(--red);                             /* κόκκινο */
   border-color: transparent;
   box-shadow: inset 0 2px 4px rgb(0 0 0 / .25)             /* πατημένο: η σκιά πάει μέσα */
-}                           
+}   
+
+/* =========================================================
+   Navbar
+   ========================================================= */
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  min-height: 64px;
+  padding: 0 32px;
+  background: var(--dark);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .4);
+}
+
+.logo {
+  position: relative;                                   /* οι σταγόνες μετρούν από εδώ */
+  white-space: nowrap;                                  /* «Museum Mysteries» πάντα σε μία γραμμή */
+  font: 30px "IM Fell English", var(--font-title);
+  color: var(--red);
+  text-decoration: none;
+  filter: url(#ink);
+}
+
+.drip {
+  position: absolute;
+  top: 80%;                                             /* ξεκινά από τη βάση των γραμμάτων */
+  width: 3px;
+  height: 0;
+  border-radius: 0 0 3px 3px;
+  background: var(--red);
+  animation: drip 7s ease-in infinite;
+}
+.drip::after {                                          /* η «σταγόνα» στην άκρη */
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: -1.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;                                   /* στρογγυλή */
+  background: inherit;
+}
+
+.drip--1 { left: 14%; animation-delay: 0s; }
+.drip--2 { left: 47%; animation-delay: 2.5s; }          /* κάτω από άλλο γράμμα, άλλη στιγμή */
+.drip--3 { left: 83%; animation-delay: 4.8s; }
+
+@keyframes drip {
+  0%   { height: 0;    opacity: 0; }
+  10%  {               opacity: 1; }
+  70%  { height: 14px; opacity: 1; }
+  100% { height: 22px; opacity: 0; }                   /* συνεχίζει να τρέχει και ξεθωριάζει */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drip { animation: none; height: 6px; }               /* μένει μια μικρή σταγόνα, χωρίς κίνηση */
+}
+
+.navbar__menu ul {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;                            /* χωρίς κουκκίδες */
+}
+
+.navbar__menu a {
+  color: var(--paper);
+  text-decoration: none;
+  padding: 20px 0;                            /* μεγάλη περιοχή για κλικ */
+  border-bottom: 3px solid transparent;       /* «κρατάει θέση», ώστε να μη χοροπηδάει το μενού στο ενεργό */
+  white-space: nowrap;                        /* «Οι υποθέσεις μου» σε μία γραμμή */
+}
+
+.navbar__menu a:hover { color: #fff; }
+
+.navbar__menu a[aria-current="page"] {
+  border-bottom-color: var(--gold);                   /* χρυσή γραμμή κάτω από το ενεργό */
+  font-weight: 600;
+}
+
+.navbar__actions {
+  margin-left: auto;                           /* σπρώχνει τα κουμπιά τέρμα δεξιά */
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.navbar__search {
+  flex: 1 1 420px;                     /* απλώνεται στον ελεύθερο χώρο, μικραίνει αν χρειαστεί */
+  max-width: 560px;                    /* αλλά όχι σε όλη τη μπάρα */
+  min-width: 160px;
+  margin-inline: auto;                 /* κεντράρει την αναζήτηση στον ελεύθερο χώρο */
+  margin-block: 0;          /* χωρίς το «κρυφό» περιθώριο του <form> */
+  align-self: center;       /* κάθετα στο κέντρο της μπάρας */
+}
+
+.navbar__search .input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.75rem; /* αρκετό padding-left για να μη πέφτει το κείμενο πάνω στο εικονίδιο */
+  background-color: #ffffff;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.9rem center;
+  background-size: 1.1rem 1.1rem;
+}
+
+/* «Σύνδεση»: σαν ετικέτα φακέλου που τρεμοπαίζει στο hover */
+.link-flicker {
+  color: var(--paper);
+  text-decoration: none;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+.link-flicker:hover { animation: flicker .6s 1; }    /* πόσες φορές; μία αρκεί */
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  20% { opacity: .3; }
+  40% { opacity: 1; }
+  60% { opacity: .5; }
+}
+
+/* «Γίνε ντετέκτιβ»: κουμπί με φως σαν κερί που αναπνέει */
+.btn--candle {
+  --btn-fg: var(--paper);
+  background: var(--dark);
+  border: 1px solid var(--red);
+  animation: candle 3s ease-in-out infinite alternate;       /* πήγαινε-έλα: από τη μία κατάσταση στην άλλη και πίσω */
+}
+
+@keyframes candle {
+  from { box-shadow: 0 0 6px  rgb(185 56 41 / .35); }
+  to   { box-shadow: 0 0 18px rgb(185 56 41 / .70); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--candle, .link-flicker:hover { animation: none; }
+}
+
+.mode-switch {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 0 auto;                          /* δεξιά, δίπλα στο avatar */
+}
+
+/* Εναλλαγή λειτουργίας */
+.mode-switch .chip { white-space: nowrap; }
+
+/* Avatar: σφραγίδα από βουλοκέρι με τα αρχικά.
+   Τρία στρώματα: το χείλος (ο ίδιος ο summary), ο πατημένος δίσκος (::before)
+   και ένα «ξεχείλισμα» κεριού στην άκρη (::after). */
+.account { position: relative; }               /* το μενού «κρέμεται» από εδώ */
+
+.avatar {
+  --wax: #9e1f17;
+  --wax-light: #c8402f;
+  --wax-dark: #5c0d08;
+  position: relative;
+  isolation: isolate;                          /* τα ::before/::after μένουν πίσω από τα γράμματα */
+  list-style: none;                            /* χωρίς το βελάκι του <summary> */
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  transform: rotate(-8deg);                    /* πατημένη «στο χέρι», όχι τέλεια ίσια */
+  border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;   /* ακανόνιστο σχήμα, σαν χυμένο κερί */
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / .35), transparent 30%),   /* γυαλάδα */
+    radial-gradient(circle at 50% 50%, var(--wax-light), var(--wax) 55%, var(--wax-dark));
+  box-shadow:
+    inset 2px 2px 3px rgb(255 255 255 / .30),  /* φως στο πάνω χείλος */
+    inset -3px -4px 6px rgb(0 0 0 / .45),      /* σκιά στο κάτω χείλος */
+    1px 3px 5px rgb(0 0 0 / .55);              /* η σφραγίδα πάνω στη μπάρα */
+
+  /* Χαραγμένα γράμματα: σκοτεινά, με φως στην κάτω-δεξιά άκρη της «αυλακιάς» */
+  font: 19px "IM Fell English", var(--font-title);
+  color: var(--wax-dark);
+  text-shadow:
+    1px 1px 0 rgb(255 255 255 / .28),
+    -1px -1px 1px rgb(0 0 0 / .35);
+}
+
+/* Ο πατημένος δίσκος στο κέντρο: εκεί που ακούμπησε η σφραγίδα */
+.avatar::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 65%, var(--wax-light), var(--wax) 70%);
+  box-shadow:
+    inset 2px 3px 4px rgb(0 0 0 / .45),        /* βαθαίνει πάνω-αριστερά */
+    inset -1px -2px 2px rgb(255 255 255 / .20),
+    0 0 0 1px rgb(0 0 0 / .15);                /* λεπτό χείλος του δίσκου */
+}
+
+/* Λίγο κερί που ξεχείλισε στο πλάι */
+.avatar::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  right: -4px;
+  bottom: 6px;
+  width: 12px;
+  height: 10px;
+  border-radius: 60% 40% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, var(--wax-light), var(--wax) 60%, var(--wax-dark));
+  box-shadow: inset -1px -2px 2px rgb(0 0 0 / .35), 1px 2px 3px rgb(0 0 0 / .4);
+}
+
+.avatar::-webkit-details-marker { display: none; }
+.avatar:hover { filter: brightness(1.08); }
+.account[open] .avatar { transform: rotate(-8deg) translateY(1px); }   /* «πατιέται» όταν ανοίγει */
+.avatar:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+.account__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 10;
+  min-width: 200px;
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+}
+.account__menu form { margin: 0; }
+.account__name {
+  margin: 0 0 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgb(42 33 27 / .3);
+  font-weight: 600;
+}
+.account__item {
+  display: block;
+  width: 100%;
+  min-height: 44px;                            /* αρκετά μεγάλο για δάχτυλο */
+  padding: 10px 8px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account__item:hover { background: rgb(42 33 27 / .08); }
+
+.navbar__panel { display: contents; }        /* στον υπολογιστή: σαν να μην υπάρχει, τα παιδιά του μένουν στη μπάρα */
+
+.navbar:has(.mode-switch) .navbar__actions { margin-left: 0; }   /* το auto το έχει ήδη το mode-switch */
+
+.navbar__toggle { display: none; }               /* έξω από το media: κρυφό στον υπολογιστή */
+
+/* ---------- Κινητό και tablet: λογότυπο + ☰ + avatar, τα υπόλοιπα στο πάνελ ----------
+   Όριο 1200px, όχι 768px: η πιο γεμάτη μπάρα (admin: 4 στοιχεία μενού + 3 chips) θέλει ~1200px.
+   Κάτω από αυτό, π.χ. κινητό οριζόντια (~800px) ή tablet, δεν χωράει και έβγαζε οριζόντια κύλιση. */
+@media (max-width: 1200px) {
+  .navbar {
+    position: relative;                          /* το πάνελ «κρέμεται» από τη μπάρα */
+    gap: 12px;
+    padding: 8px 16px;
+  }
+
+  .logo { font-size: 24px; }
+
+  /* Το κουμπί ☰ */
+  .navbar__toggle {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;                           /* δεξιά, δίπλα στο avatar */
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    cursor: pointer;
+  }
+  .navbar__toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .navbar__bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    margin: 5px auto;
+    background: currentColor;
+    transition: transform .2s, opacity .2s;
+  }
+
+  /* Ανοιχτό: οι γραμμές γίνονται ✕ */
+  .navbar__toggle[aria-expanded="true"] .navbar__bar:nth-child(2) { transform: translateY(7px) rotate(45deg); }
+  .navbar__toggle[aria-expanded="true"] .navbar__bar:nth-child(3) { opacity: 0; }
+  .navbar__toggle[aria-expanded="true"] .navbar__bar:nth-child(4) { transform: translateY(-7px) rotate(-45deg); }
+
+  .navbar__actions,
+  .navbar:has(.mode-switch) .navbar__actions { margin-left: 0; }
+
+  /* Το πάνελ: κρυφό μέχρι να πατηθεί το ☰ */
+  .navbar__panel {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: var(--dark);
+    box-shadow: 0 6px 12px rgb(0 0 0 / .5);
+  }
+  .navbar__toggle[aria-expanded="true"] ~ .navbar__panel { display: flex; }
+
+  /* Μέσα στο πάνελ: όλα το ένα κάτω από το άλλο, σε όλο το πλάτος */
+  .navbar__panel .navbar__search {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .navbar__panel .navbar__menu ul { flex-direction: column; gap: 0; }
+  .navbar__panel .navbar__menu a {
+    display: block;
+    padding: 12px 12px;                          /* ψηλές γραμμές για δάχτυλο */
+    border-bottom: 0;
+    border-left: 3px solid transparent;          /* η χρυσή γραμμή πάει αριστερά */
+  }
+  .navbar__panel .navbar__menu a[aria-current="page"] { border-left-color: var(--gold); }
+
+  .navbar__panel .mode-switch { margin: 0; flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__bar { transition: none; }
+}
+
+/* ---------- Μπάρα παιχνιδιού (Navbar/Game) ---------- */
+.navbar--game { gap: 40px; }
+
+.game__title {
+  position: relative;                        /* οι σταγόνες μετρούν από τον τίτλο, όπως στο .logo */
+  margin: 0;
+  min-width: 0;                              /* επιτρέπει στον τίτλο να μικρύνει μέσα στο flex */
+  font: 26px "IM Fell English", var(--font-title);
+  color: var(--red);
+}
+
+.game__title-text {
+  display: block;            /* χωρίς αυτό, το overflow δεν δουλεύει σε <span> */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Πρόοδος */
+.game__progress {
+  margin-left: auto;                         /* από εδώ και πέρα, όλα δεξιά */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--paper);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.progress {
+  width: 160px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / .2);
+  overflow: hidden;                          /* η κόκκινη γέμιση μένει μέσα στις στρογγυλές άκρες */
+}
+.progress__fill {
+  display: block;
+  height: 100%;
+  width: var(--value);                       /* το ποσοστό που έδωσε η PHP */
+  background: linear-gradient(90deg, #7a1a12, var(--red));   /* σαν αίμα που απλώνεται */
+  transition: width .4s ease-out;            /* «κυλάει» όταν βρίσκεις στοιχείο */
+}
+
+/* Βοήθειες */
+.game__hints { display: flex; align-items: center; gap: 2px; }
+.bulb {
+  color: var(--gold);
+  filter: drop-shadow(0 0 4px rgb(217 164 65 / .7));   /* σαν να καίει */
+}
+.bulb path:first-child { fill: currentColor; fill-opacity: .35; }   /* ζεστό φως μέσα στη λάμπα */
+.bulb--used { color: #6b6460; filter: none; }
+.bulb--used path:first-child { fill: none; }
+.game__hints-label { margin-left: 6px; color: #8a827c; font-size: 14px; }
+
+/* Χρόνος */
+.game__time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;        /* ίδιο πλάτος σε όλα τα ψηφία, δεν «χοροπηδάει» */
+}
+.game__time--low { color: var(--red); animation: pulse 1s ease-in-out infinite; }   /* τελευταίο λεπτό */
+@keyframes pulse { 50% { opacity: .5; } }
+
+/* Παύση: περίγραμμα, όπως στο mockup */
+.game__pause {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--paper);
+  box-shadow: none;                          /* επίπεδο περίγραμμα, όχι «κουμπί» */
+}
+
+/* Κινητό */
+@media (max-width: 768px) {
+  /* Δύο σειρές: ο τίτλος μόνος του πάνω, τα στοιχεία του παιχνιδιού από κάτω */
+  .navbar--game {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    column-gap: 14px;
+    padding-block: 10px;
+  }
+  .game__title { flex-basis: 100%; font-size: 22px; }
+  .game__progress { margin-left: 0; flex: 1; }     /* η μπάρα παίρνει όσο χώρο περισσεύει */
+  .progress { width: 100%; min-width: 50px; }
+  .game__pause { width: 44px; padding: 0; }        /* τετράγωνο, μόνο το ❚❚ */
+  .game__progress-label, .game__hints-label, .game__pause-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }                                          /* κρυφά στο μάτι, τα διαβάζει ο αναγνώστης οθόνης */
+  .game__time { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__fill { transition: none; }
+  .game__time--low { animation: none; }
+}
+
+/* ---------- Κινητό οριζόντια: λεπτή μπάρα, να μείνει χώρος για το παιχνίδι ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .navbar--game {
+    flex-wrap: nowrap;
+    min-height: 48px;
+    padding-block: 2px;
+    gap: 16px;
+  }
+  .game__title { flex-basis: auto; font-size: 20px; }
+  .game__progress { flex: 0 1 160px; margin-left: auto; }
+  .game__progress-label, .game__hints-label, .game__pause-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .game__time { font-size: 18px; }
+  .game__pause { width: 44px; padding: 0; }
+}
+
+/* ---------- «Γύρισε τη συσκευή» (μόνο κινητό σε κάθετη θέση) ---------- */
+.rotate-hint { display: none; }
+
+@media (orientation: portrait) and (max-width: 768px) {
+  html:not(.rotate-dismissed) .rotate-hint {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 50% 40%, rgb(185 56 41 / .18), transparent 60%),   /* φως κεριού */
+      rgb(12 10 9 / .96);
+    color: var(--paper);
+    text-align: center;
+  }
+}
+
+.rotate-hint__card { max-width: 300px; }
+
+.rotate-hint__icon {
+  color: var(--gold);
+  filter: drop-shadow(0 0 8px rgb(217 164 65 / .5));
+  animation: rotate-phone 2.4s ease-in-out infinite;
+}
+@keyframes rotate-phone {
+  0%, 20%   { transform: rotate(0); }
+  50%, 80%  { transform: rotate(-90deg); }   /* γυρίζει οριζόντια… */
+  100%      { transform: rotate(0); }        /* …και πάλι από την αρχή */
+}
+
+.rotate-hint__title {
+  margin: 20px 0 8px;
+  font: 26px "IM Fell English", var(--font-title);
+  color: var(--red);
+}
+.rotate-hint__text { margin: 0 0 28px; opacity: .8; }
+
+.rotate-hint__skip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  opacity: .7;
+  cursor: pointer;
+}
+.rotate-hint__skip:hover { opacity: 1; }
+.rotate-hint__skip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint__icon { animation: none; transform: rotate(-90deg); }   /* δείχνει απλώς οριζόντιο κινητό */
+}
+
+/* ---------- Footer ---------- */
+/* Το body γίνεται στήλη, ώστε ο footer να μένει κάτω ακόμα κι όταν η σελίδα έχει λίγο περιεχόμενο */
+body { display: flex; flex-direction: column; }
+.page { flex: 1; }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 16px 32px;
+  background: var(--dark);
+  border-top: 1px solid rgb(217 164 65 / .35);     /* λεπτή χρυσή γραμμή, σαν άκρη γραφείου */
+  color: rgb(245 239 230 / .7);
+  font-size: 14px;
+}
+.site-footer p { margin: 0; }
+
+.site-footer__motto {
+  font: italic 17px "IM Fell English", var(--font-title);
+  color: var(--red);
+}
+
+.site-footer__links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-footer__links a {
+  display: inline-block;
+  padding-block: 12px;                          /* αρκετό ύψος για δάχτυλο */
+  color: var(--paper);
+  text-underline-offset: 3px;
+}
+.site-footer__links a:hover { color: var(--gold); }
+.site-footer__links a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Κινητό: μικρό και κεντραρισμένο, σαν σφραγίδα στο κάτω μέρος της σελίδας */
+@media (max-width: 768px) {
+  .site-footer {
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px 32px;                    /* επιπλέον κάτω: να μην κρύβεται πίσω από τη μπάρα του Safari */
+    text-align: center;
+  }
+  .site-footer__motto { font-size: 16px; }
+  .site-footer__links { justify-content: center; gap: 0 20px; }
+  .site-footer__links a { padding-block: 10px; font-size: 14px; }
+  .site-footer__meta { font-size: 12px; opacity: .8; }
+}
