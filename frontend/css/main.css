@@ -1063,7 +1063,7 @@ body { display: flex; flex-direction: column; }
 
 .paperclip {
   position: absolute;
-  top: -18px;                                  /* πιάνει την πάνω άκρη: μισός έξω, μισός πάνω στη φωτογραφία */
+  top: -30px;                                  /* η πάνω θηλιά πάνω στο kraft του φακέλου, η κάτω στη φωτογραφία: «δένει» τα δύο */
   left: 22px;
   z-index: 2;                                  /* πάνω από την εικόνα */
   transform: rotate(-8deg);                    /* λίγο στραβός, όπως μπαίνει με το χέρι */
@@ -1167,8 +1167,10 @@ body { display: flex; flex-direction: column; }
   padding: 22px 12px 14px;
   text-align: center;
   background-image:
-    linear-gradient(transparent 14px, rgb(185 56 41 / .55) 14px, rgb(185 56 41 / .55) 15px, transparent 15px),   /* κόκκινη γραμμή πάνω */
-    repeating-linear-gradient(transparent 0 23px, rgb(47 74 122 / .12) 23px 24px),                                  /* αχνές μπλε γραμμές */
+    /* Οι γραμμές έχουν «μαλακές» άκρες (μισό pixel fade): με την κλίση των καρτών,
+       οι απότομες άκρες ζωγραφίζονταν σκαλωτές και έμοιαζαν σπασμένες */
+    linear-gradient(transparent 13.5px, rgb(185 56 41 / .55) 14px, rgb(185 56 41 / .55) 15px, transparent 15.5px),   /* κόκκινη γραμμή πάνω */
+    repeating-linear-gradient(transparent 0 22.5px, rgb(47 74 122 / .14) 23px 23.6px, transparent 24px),              /* αχνές μπλε γραμμές */
     var(--tex-paper);
 }
 
@@ -1562,7 +1564,10 @@ body { display: flex; flex-direction: column; }
    Λουκέτο (SVG): ορειχάλκινο σώμα, ατσάλινος κρίκος
    Με .padlock--open ο κρίκος σηκώνεται: ξεκλείδωσε.
    ========================================================= */
-.padlock { filter: drop-shadow(0 3px 3px rgb(0 0 0 / .5)); }
+.padlock {
+  overflow: visible;                            /* ο ανοιχτός κρίκος βγαίνει πάνω από τα όρια του SVG: να μη κόβεται */
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / .5));
+}
 .padlock__shackle {
   transform-origin: 42px 46px;                 /* γυρίζει γύρω από το μακρύ (δεξί) πόδι */
   transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);   /* μικρό «τίναγμα» στο άνοιγμα */
