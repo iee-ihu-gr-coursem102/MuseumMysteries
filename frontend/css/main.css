@@ -513,6 +513,7 @@ textarea.input {
 
 .logo {
   position: relative;                                   /* οι σταγόνες μετρούν από εδώ */
+  white-space: nowrap;                                  /* «Museum Mysteries» πάντα σε μία γραμμή */
   font: 30px "IM Fell English", var(--font-title);
   color: var(--red);
   text-decoration: none;
@@ -756,8 +757,10 @@ textarea.input {
 
 .navbar__toggle { display: none; }               /* έξω από το media: κρυφό στον υπολογιστή */
 
-/* ---------- Κινητό: λογότυπο + ☰ + avatar, τα υπόλοιπα στο πάνελ ---------- */
-@media (max-width: 768px) {
+/* ---------- Κινητό και tablet: λογότυπο + ☰ + avatar, τα υπόλοιπα στο πάνελ ----------
+   Όριο 1200px, όχι 768px: η πιο γεμάτη μπάρα (admin: 4 στοιχεία μενού + 3 chips) θέλει ~1200px.
+   Κάτω από αυτό, π.χ. κινητό οριζόντια (~800px) ή tablet, δεν χωράει και έβγαζε οριζόντια κύλιση. */
+@media (max-width: 1200px) {
   .navbar {
     position: relative;                          /* το πάνελ «κρέμεται» από τη μπάρα */
     gap: 12px;
