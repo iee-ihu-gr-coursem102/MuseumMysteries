@@ -1,5 +1,5 @@
 </main>
-<?php if ($layout === 'default'): ?>
+<?php if (($layout ?? 'default') === 'default'): ?>
 <!-- Footer: μόνο στις κανονικές σελίδες (όχι στο παιχνίδι, όχι στις «bare») -->
 <footer class="site-footer">
   <p class="site-footer__motto">Κάθε έργο κρύβει ένα μυστικό.</p>
