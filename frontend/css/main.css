@@ -564,7 +564,8 @@ textarea.input {
   clip-path: inset(50%); white-space: nowrap;
 }
 .navbar__search {
-  flex: 0 1 260px;                     /* βάση 260px, μικραίνει αν χρειαστεί */
+  flex: 1 1 420px;                     /* απλώνεται στον ελεύθερο χώρο, μικραίνει αν χρειαστεί */
+  max-width: 560px;                    /* αλλά όχι σε όλη τη μπάρα */
   min-width: 160px;
   margin-inline: auto;                 /* κεντράρει την αναζήτηση στον ελεύθερο χώρο */
   margin-block: 0;          /* χωρίς το «κρυφό» περιθώριο του <form> */
@@ -615,10 +616,10 @@ textarea.input {
   .btn--candle, .link-flicker:hover { animation: none; }
 }
 
-.mode-switch { 
-  display: flex; 
-  gap: 6px; 
-  margin: 0; 
+.mode-switch {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 0 auto;                          /* δεξιά, δίπλα στο avatar */
 }
 
 /* Εναλλαγή λειτουργίας */
@@ -723,3 +724,91 @@ textarea.input {
   cursor: pointer;
 }
 .account__item:hover { background: rgb(42 33 27 / .08); }
+
+.navbar__panel { display: contents; }        /* στον υπολογιστή: σαν να μην υπάρχει, τα παιδιά του μένουν στη μπάρα */
+
+.navbar:has(.mode-switch) .navbar__actions { margin-left: 0; }   /* το auto το έχει ήδη το mode-switch */
+
+.navbar__toggle { display: none; }               /* έξω από το media: κρυφό στον υπολογιστή */
+
+/* ---------- Κινητό: λογότυπο + ☰ + avatar, τα υπόλοιπα στο πάνελ ---------- */
+@media (max-width: 768px) {
+  .navbar {
+    position: relative;                          /* το πάνελ «κρέμεται» από τη μπάρα */
+    gap: 12px;
+    padding: 8px 16px;
+  }
+
+  .logo { font-size: 24px; }
+
+  /* Το κουμπί ☰ */
+  .navbar__toggle {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;                           /* δεξιά, δίπλα στο avatar */
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--paper);
+    cursor: pointer;
+  }
+  .navbar__toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .navbar__bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    margin: 5px auto;
+    background: currentColor;
+    transition: transform .2s, opacity .2s;
+  }
+
+  /* Ανοιχτό: οι γραμμές γίνονται ✕ */
+  .navbar__toggle[aria-expanded="true"] .navbar__bar:nth-child(2) { transform: translateY(7px) rotate(45deg); }
+  .navbar__toggle[aria-expanded="true"] .navbar__bar:nth-child(3) { opacity: 0; }
+  .navbar__toggle[aria-expanded="true"] .navbar__bar:nth-child(4) { transform: translateY(-7px) rotate(-45deg); }
+
+  .navbar__actions,
+  .navbar:has(.mode-switch) .navbar__actions { margin-left: 0; }
+
+  /* Το πάνελ: κρυφό μέχρι να πατηθεί το ☰ */
+  .navbar__panel {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: var(--dark);
+    box-shadow: 0 6px 12px rgb(0 0 0 / .5);
+  }
+  .navbar__toggle[aria-expanded="true"] ~ .navbar__panel { display: flex; }
+
+  /* Μέσα στο πάνελ: όλα το ένα κάτω από το άλλο, σε όλο το πλάτος */
+  .navbar__panel .navbar__search {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .navbar__panel .navbar__menu ul { flex-direction: column; gap: 0; }
+  .navbar__panel .navbar__menu a {
+    display: block;
+    padding: 12px 12px;                          /* ψηλές γραμμές για δάχτυλο */
+    border-bottom: 0;
+    border-left: 3px solid transparent;          /* η χρυσή γραμμή πάει αριστερά */
+  }
+  .navbar__panel .navbar__menu a[aria-current="page"] { border-left-color: var(--gold); }
+
+  .navbar__panel .mode-switch { margin: 0; flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__bar { transition: none; }
+}
