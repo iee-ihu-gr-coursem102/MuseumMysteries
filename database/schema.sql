@@ -1,6 +1,49 @@
 -- MuseumMysteries | Σχήμα βάσης δεδομένων | ΒΔ-01 έως ΒΔ-36
--- Επιλέξτε κενή βάση πριν την εισαγωγή.
+-- ΠΡΟΣΟΧΗ: Η επανεισαγωγή διαγράφει όλους τους παρακάτω πίνακες και τα δεδομένα τους.
+-- Χρήση μόνο σε βάση ανάπτυξης/δοκιμών. Επιλέξτε τη σωστή βάση πριν την εισαγωγή.
 SET NAMES utf8mb4;
+
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS
+  `user_sessions`,
+  `admin_action_log`,
+  `user_achievements`,
+  `achievements`,
+  `accusation_evidence`,
+  `reports`,
+  `comments`,
+  `ratings`,
+  `player_notes`,
+  `used_hints`,
+  `unlocked_evidence`,
+  `puzzle_progress`,
+  `accusations`,
+  `player_answers`,
+  `game_attempts`,
+  `participants`,
+  `game_sessions`,
+  `artifact_cache_log`,
+  `metadata_corrections`,
+  `collection_artifacts`,
+  `puzzle_artifacts`,
+  `locks`,
+  `puzzle_unlocks`,
+  `suspect_evidence`,
+  `evidence`,
+  `scenario_artifacts`,
+  `artifacts`,
+  `suspects`,
+  `hints`,
+  `puzzle_answers`,
+  `puzzles`,
+  `scenarios`,
+  `team_members`,
+  `teams`,
+  `creator_profiles`,
+  `user_roles`,
+  `roles`,
+  `users`;
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- Χρήστες
 CREATE TABLE `users` (
@@ -29,8 +72,8 @@ CREATE TABLE `user_roles` (
   `role_id` INT UNSIGNED NOT NULL,
   `granted_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id, role_id),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Προφίλ συγγραφέων
@@ -40,7 +83,7 @@ CREATE TABLE `creator_profiles` (
   `organization` VARCHAR(150) NULL,
   `bio` TEXT NULL,
   PRIMARY KEY (user_id),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ομάδες
@@ -52,7 +95,7 @@ CREATE TABLE `teams` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE (join_code),
-  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Μέλη ομάδων
@@ -61,8 +104,8 @@ CREATE TABLE `team_members` (
   `user_id` INT UNSIGNED NOT NULL,
   `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (team_id, user_id),
-  FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Σενάρια
@@ -72,12 +115,12 @@ CREATE TABLE `scenarios` (
   `title` VARCHAR(255) NOT NULL,
   `story` TEXT NOT NULL,
   `type` ENUM('mystery','escape_room') NOT NULL,
-  `difficulty` VARCHAR(30) NOT NULL,
+  `difficulty` ENUM('easy','medium','hard') NOT NULL,
   `duration` INT UNSIGNED NULL,
   `era` VARCHAR(100) NULL,
   `age_min` TINYINT UNSIGNED NULL,
   `age_max` TINYINT UNSIGNED NULL,
-  `publication_status` ENUM('draft','in_review','published') NOT NULL DEFAULT 'draft',
+  `publication_status` ENUM('draft','in_review','returned','published') NOT NULL DEFAULT 'draft',
   `max_accusations` INT UNSIGNED NULL,
   `did_you_know` TEXT NULL,
   `admin_feedback` TEXT NULL,
@@ -91,8 +134,8 @@ CREATE TABLE `scenarios` (
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   CHECK (age_min IS NULL OR age_max IS NULL OR age_min <= age_max),
-  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Γρίφοι
@@ -106,7 +149,7 @@ CREATE TABLE `puzzles` (
   `points` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE (scenario_id, position),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`)
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Αποδεκτές απαντήσεις
@@ -116,7 +159,7 @@ CREATE TABLE `puzzle_answers` (
   `answer_value` TEXT NOT NULL,
   `is_primary` BOOLEAN NOT NULL DEFAULT FALSE,
   PRIMARY KEY (id),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`)
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Βοήθειες
@@ -127,7 +170,7 @@ CREATE TABLE `hints` (
   `point_cost` INT UNSIGNED NOT NULL DEFAULT 0,
   `position` INT UNSIGNED NOT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`),
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE CASCADE,
   UNIQUE (puzzle_id, position)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -142,7 +185,7 @@ CREATE TABLE `suspects` (
   `occupation` VARCHAR(255) NULL,
   `image_ref` TEXT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`)
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Πολιτιστικά αντικείμενα
@@ -170,8 +213,8 @@ CREATE TABLE `scenario_artifacts` (
   `artifact_id` INT UNSIGNED NOT NULL,
   `in_mystery` TEXT NULL,
   PRIMARY KEY (scenario_id, artifact_id),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`),
-  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`)
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Αποδεικτικά στοιχεία
@@ -182,10 +225,10 @@ CREATE TABLE `evidence` (
   `artifact_id` INT UNSIGNED NOT NULL,
   `position` INT UNSIGNED NOT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`),
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,
   UNIQUE (scenario_id, position),
-  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`),
-  FOREIGN KEY (`scenario_id`, `artifact_id`) REFERENCES `scenario_artifacts` (`scenario_id`, `artifact_id`)
+  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`scenario_id`, `artifact_id`) REFERENCES `scenario_artifacts` (`scenario_id`, `artifact_id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Στοιχεία υπόπτων
@@ -193,8 +236,8 @@ CREATE TABLE `suspect_evidence` (
   `suspect_id` INT UNSIGNED NOT NULL,
   `evidence_id` INT UNSIGNED NOT NULL,
   PRIMARY KEY (suspect_id, evidence_id),
-  FOREIGN KEY (`suspect_id`) REFERENCES `suspects` (`id`),
-  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`)
+  FOREIGN KEY (`suspect_id`) REFERENCES `suspects` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ξεκλείδωμα στοιχείων
@@ -202,8 +245,8 @@ CREATE TABLE `puzzle_unlocks` (
   `puzzle_id` INT UNSIGNED NOT NULL,
   `evidence_id` INT UNSIGNED NOT NULL,
   PRIMARY KEY (puzzle_id, evidence_id),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`),
-  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`)
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Λουκέτα
@@ -213,8 +256,8 @@ CREATE TABLE `locks` (
   `puzzle_id` INT UNSIGNED NULL,
   `correct_code` VARCHAR(100) NOT NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`)
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Αντικείμενα γρίφων
@@ -224,8 +267,8 @@ CREATE TABLE `puzzle_artifacts` (
   `correct_position` INT UNSIGNED NULL,
   PRIMARY KEY (puzzle_id, artifact_id),
   UNIQUE (puzzle_id, correct_position),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`),
-  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`)
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Προσωπική συλλογή
@@ -234,8 +277,8 @@ CREATE TABLE `collection_artifacts` (
   `artifact_id` INT UNSIGNED NOT NULL,
   `added_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (creator_id, artifact_id),
-  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`)
+  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Διορθώσεις μεταδεδομένων
@@ -250,9 +293,9 @@ CREATE TABLE `metadata_corrections` (
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `reviewed_at` DATETIME NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`),
-  FOREIGN KEY (`proposed_by`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`proposed_by`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`reviewed_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Καταγραφή προσωρινής αποθήκευσης
@@ -265,7 +308,7 @@ CREATE TABLE `artifact_cache_log` (
   `message` TEXT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`)
+  FOREIGN KEY (`artifact_id`) REFERENCES `artifacts` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Συνεδρίες παιχνιδιού
@@ -282,9 +325,9 @@ CREATE TABLE `game_sessions` (
   `ended_at` DATETIME NULL,
   PRIMARY KEY (id),
   UNIQUE (join_code),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`),
-  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`)
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`team_id`) REFERENCES `teams` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Συμμετοχές
@@ -296,8 +339,8 @@ CREATE TABLE `participants` (
   `joined_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE (session_id, nickname),
-  FOREIGN KEY (`session_id`) REFERENCES `game_sessions` (`id`),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`session_id`) REFERENCES `game_sessions` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Προσπάθειες παιχνιδιού
@@ -314,9 +357,9 @@ CREATE TABLE `game_attempts` (
   `mistake_count` INT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   CHECK ((participant_id IS NULL) <> (user_id IS NULL)),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`),
-  FOREIGN KEY (`participant_id`) REFERENCES `participants` (`id`),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`participant_id`) REFERENCES `participants` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Απαντήσεις παικτών
@@ -328,8 +371,8 @@ CREATE TABLE `player_answers` (
   `is_correct` BOOLEAN NOT NULL,
   `answered_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`)
+  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Κατηγορίες υπόπτων
@@ -340,8 +383,8 @@ CREATE TABLE `accusations` (
   `is_correct` BOOLEAN NOT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`),
-  FOREIGN KEY (`suspect_id`) REFERENCES `suspects` (`id`)
+  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`suspect_id`) REFERENCES `suspects` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Πρόοδος γρίφων
@@ -351,8 +394,8 @@ CREATE TABLE `puzzle_progress` (
   `status` ENUM('available','solved','failed') NOT NULL DEFAULT 'available',
   `solved_at` DATETIME NULL,
   PRIMARY KEY (attempt_id, puzzle_id),
-  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`),
-  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`)
+  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`puzzle_id`) REFERENCES `puzzles` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ξεκλειδωμένα στοιχεία
@@ -361,8 +404,8 @@ CREATE TABLE `unlocked_evidence` (
   `evidence_id` INT UNSIGNED NOT NULL,
   `unlocked_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (attempt_id, evidence_id),
-  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`),
-  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`)
+  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Χρησιμοποιημένες βοήθειες
@@ -372,8 +415,8 @@ CREATE TABLE `used_hints` (
   `used_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `points_charged` INT UNSIGNED NOT NULL,
   PRIMARY KEY (attempt_id, hint_id),
-  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`),
-  FOREIGN KEY (`hint_id`) REFERENCES `hints` (`id`)
+  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`hint_id`) REFERENCES `hints` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Σημειώσεις παικτών
@@ -383,7 +426,7 @@ CREATE TABLE `player_notes` (
   `note_text` TEXT NOT NULL,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`)
+  FOREIGN KEY (`attempt_id`) REFERENCES `game_attempts` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Αξιολογήσεις
@@ -396,8 +439,8 @@ CREATE TABLE `ratings` (
   PRIMARY KEY (id),
   UNIQUE (user_id, scenario_id),
   CHECK (rating BETWEEN 1 AND 5),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Σχόλια
@@ -408,8 +451,8 @@ CREATE TABLE `comments` (
   `body` TEXT NOT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Αναφορές
@@ -421,8 +464,8 @@ CREATE TABLE `reports` (
   `status` ENUM('pending','resolved','dismissed') NOT NULL DEFAULT 'pending',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Στοιχεία κατηγορίας
@@ -430,8 +473,8 @@ CREATE TABLE `accusation_evidence` (
   `accusation_id` INT UNSIGNED NOT NULL,
   `evidence_id` INT UNSIGNED NOT NULL,
   PRIMARY KEY (accusation_id, evidence_id),
-  FOREIGN KEY (`accusation_id`) REFERENCES `accusations` (`id`),
-  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`)
+  FOREIGN KEY (`accusation_id`) REFERENCES `accusations` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`evidence_id`) REFERENCES `evidence` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Διακρίσεις
@@ -449,8 +492,8 @@ CREATE TABLE `user_achievements` (
   `achievement_id` INT UNSIGNED NOT NULL,
   `awarded_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (user_id, achievement_id),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`achievement_id`) REFERENCES `achievements` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`achievement_id`) REFERENCES `achievements` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Καταγραφή ενεργειών διαχειριστή
@@ -462,8 +505,8 @@ CREATE TABLE `admin_action_log` (
   `details` TEXT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  FOREIGN KEY (`admin_id`) REFERENCES `users` (`id`),
-  FOREIGN KEY (`target_user_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`admin_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  FOREIGN KEY (`target_user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ενεργές συνδέσεις
@@ -478,7 +521,7 @@ CREATE TABLE `user_sessions` (
   `remember_expires_at` DATETIME NULL,
   `revoked_at` DATETIME NULL,
   PRIMARY KEY (id),
-  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO roles (name) VALUES ('player'), ('creator'), ('admin');
