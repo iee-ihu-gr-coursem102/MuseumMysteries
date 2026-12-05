@@ -1,0 +1,468 @@
+/* =========================================================
+   Γραμματοσειρές (self-hosted: ίδιες σε κάθε συσκευή)
+   ========================================================= */
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../fonts/Inter-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Χρώματα (από το Figma) */
+  --dark: #1C1917;
+  --kraft: #D6BE96;
+  --paper: #F5EFE6;
+  --red: #B93829;
+  --green: #2E7D32;
+  --ink: #2A211B;
+  --muted: #7A6A58;
+  --gold: #D9A441;
+  --wood: #4A3426;
+  --cork: #B5814B;
+
+  /* Υφές */
+  --tex-wood: url("../img/textures/wood.jpg");
+  --tex-paper: url("../img/textures/paper.jpg");
+  --tex-kraft: url("../img/textures/kraft.jpg");
+  --tex-cork: url("../img/textures/cork.jpg");
+
+  /* Σκιές: μία για «ακουμπισμένο», μία για «σηκωμένο» */
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .25), 0 3px 8px rgb(0 0 0 / .15);
+  --shadow-lift: 0 3px 5px rgb(0 0 0 / .10), 0 20px 12px rgb(0 0 0 / .20);
+
+  /* Γραμματοσειρές */
+  --font-ui: Inter, "Segoe UI", Arial, sans-serif;
+  --font-title: Georgia, "Times New Roman", serif;
+  --font-type: "Courier New", Courier, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }   /* το padding μετράει μέσα στο πλάτος */
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: var(--paper);                          /* ανοιχτό κείμενο πάνω στο σκούρο ξύλο */
+  background-color: var(--wood);                /* φαίνεται όσο φορτώνει η εικόνα */
+  background-image: var(--tex-wood);
+  background-size: 512px;                       /* εικόνα 1024px σε μισό μέγεθος → πιο καθαρή σε οθόνες υψηλής ανάλυσης */
+}
+
+.paper {
+  position: relative;                           /* για να «κρεμάμε» ::before/::after πάνω του */
+  padding: 24px 28px;
+  color: var(--ink);
+  background-color: var(--paper);               /* ο τόνος του χαρτιού */
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(120 90 40 / .18) 100%), /* κιτρίνισμα στις άκρες */
+    var(--tex-paper);                           /* η ίνα του χαρτιού */
+  background-size: auto, 400px;                 /* ένα μέγεθος για κάθε στρώμα, με τη σειρά */
+  background-blend-mode: multiply;              /* η υφή «βάφεται» με το background-color */
+  border-radius: 2px;                           /* το χαρτί δεν έχει στρογγυλές γωνίες, απλώς όχι ξυράφι */
+  box-shadow: var(--shadow-rest);
+
+  /* κλίση και ανύψωση με μεταβλητές, για να συνδυάζονται χωρίς να «σβήνει» η μία την άλλη */
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--lift, 0px));
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.paper h2, .paper h3 {
+  margin-top: 0;
+  font-family: var(--font-title);
+}
+
+/* ---- Τόνοι ---- */
+.paper--aged  { background-color: #EFE2C4; }    /* παλιό έγγραφο */
+.paper--white { background-color: #FFFFFF; }    /* καινούριο / polaroid */
+
+/* ---- Κλίση ---- */
+.paper--tilt-left  { --tilt: -1.2deg; }
+.paper--tilt-right { --tilt:  1deg; }
+
+/* ---- Χαρτί που πατιέται (κάρτες, φάκελοι): σηκώνεται στο hover ---- */
+.paper--interactive { cursor: pointer; }
+.paper--interactive:hover,
+.paper--interactive:focus-visible {
+  --lift: -3px;
+  box-shadow: var(--shadow-lift);
+}
+
+/* ---- Τσακισμένη γωνία (πρώτο παράδειγμα ::after) ---- */
+.paper--folded::after {
+  content: "";                                  /* χωρίς content, το ::after δεν εμφανίζεται */
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(225deg, var(--wood) 50%,var(--fold-back, #DCCDB2) 50%); /* μισό «τρύπα» (ξύλο), μισό πίσω όψη χαρτιού */
+  box-shadow: -2px 2px 3px rgb(0 0 0 / .2);
+}
+
+/* ---- Χαρτί με γραμμές (σημειώσεις, φόρμες) ---- */
+.paper--lined {
+  line-height: 28px;                            /* ίδιο με την απόσταση των γραμμών */
+  background-position: 0 10px, 0 0;
+  background-image:
+    repeating-linear-gradient(transparent 0 27px, rgb(80 110 160 / .25) 27px 28px),
+    var(--tex-paper); 
+  background-size: auto, 400px;
+}
+
+/* ---- Σεβασμός σε όσους έχουν κλειστά τα animations ---- */
+@media (prefers-reduced-motion: reduce) {
+  .paper { transition: none; }
+}
+
+/* ---- Kraft (χαρτόνι φακέλου) ---- */
+.paper--kraft {
+  --fold-back: #B89D72;
+  background-color: var(--kraft);             /* φαίνεται μόνο όσο φορτώνει η υφή */
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    linear-gradient(rgb(255 245 225 / .30), rgb(255 245 225 / .30)),
+    var(--tex-kraft);
+  background-blend-mode: normal;              /* χωρίς multiply: η υφή φαίνεται όπως είναι */
+  background-size: auto, auto, 400px;         /* βινιέτα, πέπλο, υφή */
+}
+
+/* ----  Cork (φελός) ---- */
+.paper--cork {
+  background-color: var(--cork);
+  background-blend-mode: normal;
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    var(--tex-cork);
+}
+
+/* =========================================================
+   Φάκελος υπόθεσης
+   ========================================================= */
+.folder {
+  margin-top: 22px;                 /* χώρος για το αυτάκι που βγαίνει από πάνω */
+}
+
+.folder::before {                   /* το αυτάκι */
+  content: "";
+  position: absolute;
+  top: -22px;                         /* πάνω από τον φάκελο */
+  left: 16px;
+  width: 30%;                       /* περίπου το 1/3 του φακέλου */
+  height: 22px;
+  background: inherit;              /* ίδιο χρώμα και υφή με τον φάκελο */
+  background-blend-mode: inherit;
+  border-radius: 6px 6px 0 0;       /* στρογγυλεμένες μόνο οι πάνω γωνίες */
+  box-shadow: 0 -1px 3px rgb(0 0 0 / .18); 
+}
+
+/* =========================================================
+   Πίνακας φελλού
+   ========================================================= */
+.corkboard {
+  position: relative;
+  min-height: 300px;
+  padding: 32px;
+  border: 18px solid transparent;          /* πάχος κορνίζας: διάφανο, για να φανεί το ξύλο από πίσω */
+  border-radius: 4px;
+  background:
+    var(--tex-cork) padding-box,          /* φελλός: μόνο μέσα */
+    linear-gradient(135deg, rgb(255 255 255 / .10), rgb(0 0 0 / .35)) border-box,  /* φως πάνω-αριστερά, σκιά κάτω-δεξιά */
+    var(--tex-wood) border-box;           /* ξύλο: και κάτω από το border */
+  background-size: 300px, auto, 512px;            /* μέγεθος υφής φελλού */
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / .6), 
+    inset 0 0 20px rgb(0 0 0 / .45),       /* σκιά μέσα: η κορνίζα «πέφτει» πάνω στον φελλό */
+    var(--shadow-rest);                   /* σκιά έξω: ο πίνακας πάνω στο γραφείο */
+}
+
+/* =========================================================
+   Πινέζα
+   ========================================================= */
+.pin {
+  --pin-color: var(--red);                  /* αλλάζει με τροποποιητή: .pin--gold κ.λπ. */
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  translate: -50% 0;                        /* κέντρο, ανεξάρτητα από το πλάτος του χαρτιού */
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;                       /* κύκλος */
+  background: radial-gradient(
+    circle at 35% 30%,                      /* από πού έρχεται το φως */
+    color-mix(in srgb, var(--pin-color), white 70%) 0,                                  /* λάμψη: σχεδόν άσπρο */
+    var(--pin-color) 40%,                   /* το χρώμα της πινέζας */
+    color-mix(in srgb, var(--pin-color), black 55%) 100%                              /* σκιασμένη πλευρά: πολύ πιο σκούρο */
+  );
+  box-shadow: 2px 0 3px rgb(0 0 0 / .45); /* η σκιά πέφτει κάτω-δεξιά, αντίθετα από το φως */
+  z-index: 2;                               /* πάνω από το χαρτί */
+}
+
+.pin--gold { --pin-color: var(--gold); }
+
+/* =========================================================
+   Polaroid
+   ========================================================= */
+.polaroid {
+  width: 240px;
+  margin: 0;                                /* το <figure> έχει δικό του margin από τον browser */
+  padding: 12px 12px 48px;                   /* η polaroid έχει πολύ πιο φαρδύ περιθώριο ΚΑΤΩ, για τη λεζάντα */
+}
+
+.polaroid img {
+  display: block;                           /* χωρίς αυτό μένει ένα κενό από κάτω (η εικόνα θεωρείται «κείμενο») */
+  width: 100%;
+  aspect-ratio: 10/9;                        /* τετράγωνη, όπως οι πραγματικές polaroid */
+  object-fit: cover;                          /* γέμισε το κουτί χωρίς παραμόρφωση· ό,τι περισσεύει κόβεται */
+  filter: sepia(.25) contrast(1.05) saturate(.9);   /* ελαφρώς «ξεθωριασμένη» παλιά φωτογραφία */
+}
+
+.polaroid figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font-family: var(--font-title);
+  font-style: italic;                       /* μέχρι να βάλουμε χειρόγραφη γραμματοσειρά */
+  color: var(--ink);
+  font-size: 15px;
+  display: -webkit-box;
+  line-clamp: 2;              /* μέγιστο 2 γραμμές */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* =========================================================
+   Σελοτέιπ
+   ========================================================= */
+.tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 90px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -3deg;                              /* το σελοτέιπ δεν κολλάει ποτέ τέλεια ίσια: λίγες μοίρες */
+  background: rgb(255 250 230 / 0.7);       /* ημιδιάφανο: να φαίνεται από κάτω η φωτογραφία */
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);
+  z-index: 2;
+  clip-path: polygon(
+    0 0, 100% 0,                            /* πάνω πλευρά, ίσια */
+    97% 25%, 100% 50%, 97% 75%,             /* δεξιά άκρη: δόντια */
+    100% 100%, 0 100%,                      /* κάτω πλευρά, ίσια */
+    3% 75%, 0 50%, 3% 25%                                    
+  );
+}
+
+/* =========================================================
+   Σφραγίδα
+   ========================================================= */
+.stamp {
+  --stamp-color: var(--red);
+  display: inline-block;
+  padding: 4px 14px;
+  border: 3px solid var(--stamp-color);
+  border-radius: 4px;
+  color: var(--stamp-color);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 18px;
+  text-transform: uppercase;                 /* ΚΕΦΑΛΑΙΑ, όποια κι αν γραφτούν στο HTML */
+  letter-spacing: 0.1em;                 /* αραιά γράμματα, όπως στις σφραγίδες: δοκίμασε σε em */
+  rotate: -4deg;                         /* λίγο στραβή: λίγες μοίρες, προς όποια μεριά θες */
+  opacity: .85;
+  mix-blend-mode: multiply;                 /* το μελάνι «πίνεται» από το χαρτί */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 160px;
+}
+
+.stamp--green { --stamp-color: var(--green); }
+.stamp--grey  { --stamp-color: var(--muted); }
+
+.stamp--double {
+  border-style: double;                   /* διπλή γραμμή περιγράμματος */
+  border-width: 6px;                   /* η διπλή χρειάζεται πάχος για να φανούν οι δύο γραμμές */
+}
+
+/* =========================================================
+   Κουμπιά
+   ========================================================= */
+.btn {
+  --btn-bg: var(--paper);
+  --btn-fg: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;                                       /* για εικονίδιο + κείμενο */
+  min-height: 44px;                                /* μέγεθος για το δάχτυλο */
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 6px;
+  font: 600 16px var(--font-ui);                  /* βάρος, μέγεθος, γραμματοσειρά σε μία γραμμή */
+  color: var(--btn-fg);
+  text-decoration: none;                          /* για τα <a class="btn"> */
+  cursor: pointer;
+  background:
+    linear-gradient(rgb(255 255 255 / .18), rgb(0 0 0 / .10)),   /* όγκος: φως πάνω, σκιά κάτω */
+    var(--btn-bg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .35),         /* λεπτή λάμψη στην πάνω άκρη */
+    0 2px 0 color-mix(in srgb, var(--btn-bg), black 35%),   /* η «βάση» του κουμπιού */
+    0 3px 6px rgb(0 0 0 / .25);
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+
+.btn:hover { filter: brightness(1.1); }           /* λίγο πιο φωτεινό*/
+
+.btn:active {
+  transform: translateY(2px);                     /* «βυθίζεται» τόσο όσο είναι η βάση του */
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / .25),             /* πατημένο: η σκιά πάει μέσα */
+    0 0 0 color-mix(in srgb, var(--btn-bg), black 35%);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;                            /* λίγο κενό ανάμεσα σε κουμπί και περίγραμμα */
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: grayscale(1) opacity(.55);
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---- Χρώματα ---- */
+.btn--primary   { --btn-bg: var(--red);   --btn-fg: #fff; }
+.btn--secondary { --btn-bg: var(--paper); --btn-fg: var(--ink); }
+.btn--success   { --btn-bg: var(--green);   --btn-fg: #fff; }
+.btn--gold   { --btn-bg: var(--gold);   --btn-fg: var(--ink); }
+.btn--on-dark   { --btn-bg: var(--paper);   --btn-fg: var(--dark); }
+.btn--outline-red {
+  --btn-fg: var(--red);
+  background: none;                         /* καθόλου γέμισμα: φαίνεται το χαρτί από πίσω */
+  border: 2px solid var(--red);              /* πάχος, είδος, χρώμα */
+  box-shadow: none;                         /* ούτε βάση ούτε σκιά: είναι «επίπεδο» κουμπί */
+}
+.btn--outline-red:hover {
+  background: rgb(185 56 41 / .08);        /* ελαφρύ κόκκινο φόντο στο hover */
+  filter: none;
+}
+
+/* =========================================================
+   Πεδία φόρμας
+   ========================================================= */
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;                                   /* ίδιο με τα κουμπιά: για το δάχτυλο */
+  padding: 10px 12px;
+  border: 1px solid rgb(0 0 0 / .18);
+  border-radius: 4px;
+  font: 16px var(--font-type);                        /* γραφομηχανή: σαν να συμπληρώνεις έντυπο */
+  color: var(--ink);
+  background: rgb(255 255 255 / .55);                 /* λίγο πιο ανοιχτό από το χαρτί γύρω */
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / .12);         /* σκιά ΜΕΣΑ: το πεδίο είναι «πατημένο» στο χαρτί */
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;                                       /* πιο αχνό από το κανονικό κείμενο */
+}
+
+.input:focus {
+  outline: none;                                      /* το αντικαθιστούμε αμέσως από κάτω */
+  border-color: var(--gold);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / .12),
+    0 0 0 3px rgb(217 164 65 / .35);                  /* χρυσή «λάμψη» γύρω, όπως το focus των κουμπιών */
+}
+
+textarea.input {
+  min-height: 120px;
+  resize: vertical;                                        /* να μεγαλώνει μόνο κάθετα, όχι να «σπάει» το πλάτος */
+}
+
+/* ---- Λάθος ---- */
+.field--error .input {
+  border-color: var(--red);
+}
+.field__error {
+  margin: 0;
+  font-size: 14px;
+  color: var(--red);
+}
+
+.input--select {
+  appearance: none;
+  padding-right: 36px;                                 /* χώρος στα δεξιά για να μην πέφτει το κείμενο πάνω στο βελάκι */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%237A6A58' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* =========================================================
+   Φίλτρα (chips)
+   ========================================================= */
+.chip {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid rgb(0 0 0 / .15);
+  border-radius: 999px;                          /* «χάπι»: πολύ μεγάλο νούμερο */
+  font: 600 14px var(--font-ui);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);                             /* ελαφριά, σαν ακουμπισμένο */
+  cursor: pointer;
+  background: var(--tex-paper) var(--paper);
+  background-size: 200px;
+  background-blend-mode: multiply;
+}
+
+.chip:hover { filter: brightness(1.1); }                            
+
+.chip:focus-visible { 
+  outline: 3px solid var(--gold);
+  outline-offset: 2px; 
+}                    
+
+.chip[aria-pressed="true"] {
+  color: #fff;
+  background: var(--red);                             /* κόκκινο */
+  border-color: transparent;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25)             /* πατημένο: η σκιά πάει μέσα */
+}                           
