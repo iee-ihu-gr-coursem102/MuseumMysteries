@@ -3,6 +3,7 @@
  * Κοινό header. Πριν το include, η σελίδα ορίζει:
  *   $pageTitle  – τίτλος της σελίδας
  *   $activeNav  – κλειδί του ενεργού στοιχείου μενού
+ *   $layout     – 'bare' για σελίδες χωρίς μπάρα (σύνδεση, εγγραφή, είσοδος επισκέπτη)
  */
 $pageTitle = $pageTitle ?? 'Museum Mysteries';
 $activeNav = $activeNav ?? '';
@@ -60,4 +61,4 @@ $layout = $layout ?? 'default';    // μόνο στις σελίδες χωρί�
   </div>
 </header>
 <?php endif; ?>
-<main class="page<?= $layout === 'bare' ? ' page--bare' : '' ?>"
+<main class="page<?= $layout === 'bare' ? ' page--bare' : '' ?>">

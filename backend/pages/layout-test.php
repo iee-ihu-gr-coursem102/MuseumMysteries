@@ -13,7 +13,7 @@ if (config('debug') && isset($_GET['as'])) {
 }
 
 $pageTitle = 'Δοκιμή layout';
-$activeNav = 'catalog';
+$activeNav = 'my-cases';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
   <div class="paper" style="margin: 40px auto; max-width: 600px;">
