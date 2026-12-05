@@ -35,6 +35,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require APP_ROOT . '/backend/includes/helpers.php';
 require APP_ROOT . '/backend/includes/db.php';
+require APP_ROOT . '/backend/includes/svg.php';      // padlock(), paperclip(), svg_defs()
 
 /** Τιμή από το config.php, π.χ. config('base_url') */
 function config(string $key, $default = null)

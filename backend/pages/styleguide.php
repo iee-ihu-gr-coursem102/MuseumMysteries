@@ -37,6 +37,7 @@ require __DIR__ . '/../includes/bootstrap.php';
   </style>
 </head>
 <body>
+<?= svg_defs() ?>
   <main class="sg">
     <h1>Styleguide</h1>
     <p class="sg-intro">Τα κοινά στοιχεία του Museum Mysteries. Τα στυλ τους είναι στο <code>frontend/css/main.css</code>.</p>
@@ -274,13 +275,7 @@ require __DIR__ . '/../includes/bootstrap.php';
               <article class="case-card paper paper--kraft folder">
                 <figure class="case-card__photo polaroid paper paper--white">
                   <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
-                  <!-- Μόνο τα <use>: το σχήμα (#clip-shape) ορίζεται μία φορά -->
-                  <svg class="paperclip" aria-hidden="true" width="18" height="70" viewBox="0 0 18 70">
-                    <use href="#clip-shape" fill="none" stroke="#5f6267" stroke-width="2.4" stroke-linecap="round"/>
-                    <use href="#clip-shape" fill="none" stroke="#c9ccd1" stroke-width="1.6" stroke-linecap="round"/>
-                    <use href="#clip-shape" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5"
-                         stroke-linecap="round" transform="translate(-.4 -.3)"/>
-                  </svg>
+                  <?= paperclip() ?>
                   <figcaption>
                     <h3 class="case-card__title"><a href="#"><?= e($case['title']) ?></a></h3>
                   </figcaption>
@@ -341,17 +336,7 @@ require __DIR__ . '/../includes/bootstrap.php';
         <figure class="case-card__photo polaroid paper paper--white">
           <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
 
-          <!-- Συνδετήρας: σκούρο σύρμα + μεταλλικό χρώμα + λεπτή γυαλάδα (το ίδιο σχήμα 3 φορές).
-               Στον κατάλογο το <defs> μπαίνει μία φορά στο header.php, εδώ μένουν μόνο τα <use> -->
-          <svg class="paperclip" aria-hidden="true" width="18" height="70" viewBox="0 0 18 70">
-            <defs>
-              <path id="clip-shape" d="M12 46 V14 a3 3 0 0 0 -6 0 V58 a5 5 0 0 0 10 0 V8 a7 7 0 0 0 -14 0 V60"/>
-            </defs>
-            <use href="#clip-shape" fill="none" stroke="#5f6267" stroke-width="2.4" stroke-linecap="round"/>
-            <use href="#clip-shape" fill="none" stroke="#c9ccd1" stroke-width="1.6" stroke-linecap="round"/>
-            <use href="#clip-shape" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5"
-                 stroke-linecap="round" transform="translate(-.4 -.3)"/>
-          </svg>
+          <?= paperclip() ?>
 
           <figcaption>
             <h3 class="case-card__title"><a href="#">Θάνατος στο ατελιέ</a></h3>
@@ -445,6 +430,338 @@ require __DIR__ . '/../includes/bootstrap.php';
           <button class="btn btn--primary" value="continue" autofocus>Συνέχεια</button>
         </form>
       </dialog>
+    </section>
+
+    <!-- =========================================================
+         12. Πίνακας
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Πίνακας <code>.table-wrap .table .badge .status .user-cell .table__row--alert</code></h2>
+      <p>Για τον admin (χρήστες, αναφορές) και τα στατιστικά. Στο κινητό σέρνεται οριζόντια μέσα στο χαρτί.</p>
+
+      <!-- Το χαρτί είναι το .table-wrap· ο πίνακας μέσα «σέρνεται» αν δεν χωράει -->
+      <div class="paper table-wrap">
+        <table class="table">
+          <!-- caption: ο τίτλος του πίνακα για αναγνώστες οθόνης (κρυφός στο μάτι) -->
+          <caption class="visually-hidden">Εγγεγραμμένοι χρήστες</caption>
+          <thead>
+            <tr>
+              <!-- scope="col": «αυτή η επικεφαλίδα αφορά όλη τη στήλη» -->
+              <th scope="col">Χρήστης</th>
+              <th scope="col">Ρόλοι</th>
+              <th scope="col">Εγγραφή</th>
+              <th scope="col">Σενάρια / Παιχνίδια</th>
+              <th scope="col">Κατάσταση</th>
+              <th scope="col"><span class="visually-hidden">Ενέργειες</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <span class="user-cell__avatar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></span>
+                  <div>
+                    <span class="user-cell__name">Ελένη Τ.</span>
+                    <span class="user-cell__email">eleni.t@…</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge--creator">Δημιουργός</span><span class="badge badge--player">Παίκτης</span></td>
+              <td class="table__num">02/11/26</td>
+              <td class="table__num">4 / 12</td>
+              <td><span class="status status--ok">ενεργός</span></td>
+              <td>
+                <div class="table__actions">
+                  <!-- aria-label: «Ρόλοι» σκέτο δεν λέει ΠΟΙΟΥ χρήστη -->
+                  <button class="btn btn--secondary btn--sm" type="button" aria-label="Ρόλοι: Ελένη Τ.">Ρόλοι</button>
+                  <button class="btn btn--outline-red btn--sm" type="button" aria-label="Αναστολή: Ελένη Τ.">Αναστολή</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <span class="user-cell__avatar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></span>
+                  <div>
+                    <span class="user-cell__name">detective_42</span>
+                    <span class="user-cell__email">d42@…</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge--player">Παίκτης</span></td>
+              <td class="table__num">09/11/26</td>
+              <td class="table__num">— / 31</td>
+              <td><span class="status status--ok">ενεργός</span></td>
+              <td>
+                <div class="table__actions">
+                  <button class="btn btn--secondary btn--sm" type="button" aria-label="Ρόλοι: detective_42">Ρόλοι</button>
+                  <button class="btn btn--outline-red btn--sm" type="button" aria-label="Αναστολή: detective_42">Αναστολή</button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Σειρά σε αναστολή: ροζ φόντο + κόκκινη κατάσταση -->
+            <tr class="table__row--alert">
+              <td>
+                <div class="user-cell">
+                  <span class="user-cell__avatar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></span>
+                  <div>
+                    <span class="user-cell__name">troll_2026</span>
+                    <span class="user-cell__email">tr@…</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge--player">Παίκτης</span></td>
+              <td class="table__num">15/11/26</td>
+              <td class="table__num">— / 4</td>
+              <td><span class="status status--warn">αναστολή</span></td>
+              <td>
+                <div class="table__actions">
+                  <button class="btn btn--success btn--sm" type="button" aria-label="Άρση αναστολής: troll_2026">Άρση αναστολής</button>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <span class="user-cell__avatar"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"/></svg></span>
+                  <div>
+                    <span class="user-cell__name">admin_mm</span>
+                    <span class="user-cell__email">admin@…</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge--admin">Admin</span></td>
+              <td class="table__num">31/10/26</td>
+              <td class="table__num">— / —</td>
+              <td><span class="status status--ok">ενεργός</span></td>
+              <td>
+                <div class="table__actions">
+                  <button class="btn btn--secondary btn--sm" type="button" aria-label="Ρόλοι: admin_mm">Ρόλοι</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         13. Chips και πεδία σε σκούρο / kraft φόντο
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Σκούρο και kraft φόντο <code>.chip--dark .chip--kraft .input--dark .field--dark</code></h2>
+      <p>Τα ίδια στοιχεία με τις ενότητες 6 και 7, για όταν το φόντο δεν είναι ανοιχτό χαρτί. Το πατημένο chip μένει πάντα κόκκινο.</p>
+
+      <p class="sg-label">Σε σκούρο φόντο</p>
+      <div class="sg-dark">
+        <div class="sg-row" style="gap: 10px;">
+          <button class="chip chip--dark" aria-pressed="true">Όλα</button>
+          <button class="chip chip--dark" aria-pressed="false">Φόνος</button>
+          <button class="chip chip--dark" aria-pressed="false">Escape room</button>
+        </div>
+
+        <!-- .field--dark: ανοιχτή ετικέτα πάνω από σκούρο πεδίο -->
+        <div class="field field--dark" style="max-width: 320px; margin-top: 24px;">
+          <label for="sg-code">Κωδικός συνεδρίας</label>
+          <input class="input input--dark" id="sg-code" type="text" placeholder="π.χ. K7M 42Q" autocomplete="off">
+        </div>
+      </div>
+
+      <p class="sg-label">Πάνω σε φάκελο kraft</p>
+      <div class="paper paper--kraft sg-row" style="gap: 10px;">
+        <button class="chip chip--kraft" aria-pressed="true">Όλα</button>
+        <button class="chip chip--kraft" aria-pressed="false">19ος αιώνας</button>
+        <button class="chip chip--kraft" aria-pressed="false">Ζωγραφική</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         14. Αντικείμενα της υπόθεσης
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Αντικείμενα υπόθεσης <code>.object-frame .polaroid--empty .polaroid--locked .padlock .suspect</code></h2>
+      <p>Έργα Europeana, στοιχεία που δεν βρέθηκαν ή είναι κλειδωμένα, λουκέτα και ύποπτοι.</p>
+
+      <p class="sg-label">Κορνίζα έργου Europeana (με πηγή) και χωρίς εικόνα</p>
+      <div class="sg-row">
+        <figure class="object-frame" style="width: 300px;">
+          <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
+          <!-- Η Europeana ζητά να φαίνονται ο φορέας και η άδεια κάθε έργου -->
+          <figcaption>
+            <strong>Το «Vaterland» στον Έλβα</strong>
+            Πηγή: Europeana · Φορέας · Άδεια χρήσης
+          </figcaption>
+        </figure>
+
+        <figure class="object-frame" style="width: 300px;">
+          <!-- Όταν η εικόνα λείπει ή δεν φόρτωσε -->
+          <div class="object-frame__placeholder">αντικείμενο Europeana</div>
+          <figcaption><strong>Χάρτης του Παρισιού</strong> 1850–1900</figcaption>
+        </figure>
+      </div>
+
+      <p class="sg-label">Polaroid: κανονική, άδεια (δεν βρέθηκε ακόμα), κλειδωμένη</p>
+      <div class="corkboard sg-row">
+        <figure class="paper paper--white polaroid paper--tilt-left">
+          <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland">
+          <figcaption>Βρέθηκε στο λιμάνι</figcaption>
+        </figure>
+
+        <!-- Άδεια: δεν υπάρχει εικόνα, μόνο «;» -->
+        <figure class="paper paper--white polaroid polaroid--empty">
+          <div class="polaroid__blank" aria-hidden="true">?</div>
+          <figcaption>Δεν βρέθηκε ακόμα</figcaption>
+        </figure>
+
+        <!-- Κλειδωμένη: θολή εικόνα + λουκέτο. Το alt ΔΕΝ προδίδει τι δείχνει -->
+        <figure class="paper paper--white polaroid polaroid--locked paper--tilt-right">
+          <div class="polaroid__photo">
+            <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Κλειδωμένο στοιχείο">
+            <?= padlock() ?>
+          </div>
+          <figcaption>Λύσε τον γρίφο για να το δεις</figcaption>
+        </figure>
+      </div>
+
+      <p class="sg-label">Λουκέτο: &lt;?= padlock() ?&gt; και ανοιχτό &lt;?= padlock(true) ?&gt;</p>
+      <div class="paper sg-row" style="align-items: flex-end;">
+        <?= padlock() ?>
+        <?= padlock(true) ?>
+      </div>
+
+      <p class="sg-label">Ύποπτοι: πορτρέτα, επιλεγμένος (.suspect--selected)</p>
+      <div class="sg-dark sg-row" style="color: var(--paper);">
+        <figure class="suspect">
+          <div class="suspect__photo">
+            <!-- Πορτρέτο από τα 10 έτοιμα (frontend/img/suspects/) -->
+            <img src="<?= url('frontend/img/suspects/suspect-02.svg') ?>" alt="">
+          </div>
+          <figcaption class="suspect__name">Μαρί Λεγκράν</figcaption>
+        </figure>
+
+        <figure class="suspect">
+          <div class="suspect__photo">
+            <img src="<?= url('frontend/img/suspects/suspect-08.svg') ?>" alt="">
+          </div>
+          <figcaption class="suspect__name">Ανρί Ντιμπουά</figcaption>
+        </figure>
+
+        <figure class="suspect suspect--selected">
+          <div class="suspect__photo">
+            <img src="<?= url('frontend/img/suspects/suspect-05.svg') ?>" alt="">
+          </div>
+          <figcaption class="suspect__name">Λουί Μορό</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         15. Επιλογή φιγούρας υπόπτου (οδηγός σεναρίου)
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Φιγούρα υπόπτου <code>.suspect-picker</code> <code>frontend/img/suspects/suspect-01…10.svg</code></h2>
+      <p>10 πορτρέτα σαν χαρακτικά από παλιό βιβλίο μυστηρίου, για όταν ο συγγραφέας δεν θέλει φωτογραφία. Αποθηκεύεται το όνομα του αρχείου (π.χ. suspect-03).</p>
+
+      <!-- Radio buttons: ένα μόνο επιλεγμένο, δουλεύει με βελάκια και χωρίς JavaScript.
+           Το radio είναι κρυφό στο μάτι, αλλά ο αναγνώστης οθόνης το διαβάζει μαζί με το όνομα -->
+      <fieldset class="paper suspect-picker">
+        <legend>Φιγούρα υπόπτου</legend>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-01">
+            <img src="<?= url('frontend/img/suspects/suspect-01.svg') ?>" alt="">
+            <span>Νεαρός</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-02">
+            <img src="<?= url('frontend/img/suspects/suspect-02.svg') ?>" alt="">
+            <span>Νεαρή</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-03" checked>
+            <img src="<?= url('frontend/img/suspects/suspect-03.svg') ?>" alt="">
+            <span>Ηλικιωμένος</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-04">
+            <img src="<?= url('frontend/img/suspects/suspect-04.svg') ?>" alt="">
+            <span>Ηλικιωμένη</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-05">
+            <img src="<?= url('frontend/img/suspects/suspect-05.svg') ?>" alt="">
+            <span>Ψηλός λεπτός</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-06">
+            <img src="<?= url('frontend/img/suspects/suspect-06.svg') ?>" alt="">
+            <span>Κοντόχοντρος</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-07">
+            <img src="<?= url('frontend/img/suspects/suspect-07.svg') ?>" alt="">
+            <span>Γυναίκα με καπέλο</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-08">
+            <img src="<?= url('frontend/img/suspects/suspect-08.svg') ?>" alt="">
+            <span>Άντρας με μουστάκι</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-09">
+            <img src="<?= url('frontend/img/suspects/suspect-09.svg') ?>" alt="">
+            <span>Γυναίκα με μπούκλες</span>
+          </label>
+          <label class="suspect-picker__option">
+            <input class="visually-hidden" type="radio" name="sg-figure" value="suspect-10">
+            <img src="<?= url('frontend/img/suspects/suspect-10.svg') ?>" alt="">
+            <span>Άντρας με γένια</span>
+          </label>
+      </fieldset>
+    </section>
+
+
+    <!-- =========================================================
+         16. Μπάρα προόδου
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Μπάρα προόδου <code>.progress .progress__fill --green --amber .progress-row</code></h2>
+      <p>Το ποσοστό μπαίνει στη μεταβλητή --value. Για ανάγνωση: role="progressbar" ή, σε στατιστικά, το ποσοστό γραμμένο δίπλα.</p>
+
+      <!-- Μόνη της, π.χ. πρόοδος υπόθεσης -->
+      <div class="paper" style="max-width: 420px;">
+        <p class="sg-label" style="margin-top: 0;" id="sg-prog-label">Στοιχεία 2/5</p>
+        <div class="progress" role="progressbar" aria-labelledby="sg-prog-label"
+             aria-valuemin="0" aria-valuemax="5" aria-valuenow="2" style="--value: 40%">
+          <span class="progress__fill"></span>
+        </div>
+      </div>
+
+      <!-- Σε στατιστικά: «Πού κολλάνε οι παίκτες» (λίστα: ετικέτα, μπάρα, ποσοστό, σημείωση) -->
+      <p class="sg-label">Σε στατιστικά (.progress-row)</p>
+      <ol class="paper progress-list">
+        <li class="progress-row">
+          <span class="progress-row__label">Πίνακας</span>
+          <span class="progress" style="--value: 92%"><span class="progress__fill progress__fill--green"></span></span>
+          <span class="progress-row__value">92%</span>
+          <span class="progress-row__note">0,2 hints</span>
+        </li>
+        <li class="progress-row">
+          <span class="progress-row__label">Επιστολή</span>
+          <span class="progress" style="--value: 81%"><span class="progress__fill progress__fill--green"></span></span>
+          <span class="progress-row__value">81%</span>
+          <span class="progress-row__note">0,6 hints</span>
+        </li>
+        <!-- Κάτω από 50%: πορτοκαλί, «εδώ δυσκολεύονται» -->
+        <li class="progress-row">
+          <span class="progress-row__label">Χάρτης</span>
+          <span class="progress" style="--value: 47%"><span class="progress__fill progress__fill--amber"></span></span>
+          <span class="progress-row__value progress-row__value--amber">47%</span>
+          <span class="progress-row__note">2,1 hints</span>
+        </li>
+      </ol>
     </section>
 
   </main>
