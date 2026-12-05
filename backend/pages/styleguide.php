@@ -13,6 +13,7 @@ require __DIR__ . '/../includes/bootstrap.php';
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Styleguide · Museum Mysteries</title>
   <link rel="stylesheet" href="<?= url('frontend/css/main.css') ?>">
+  <script src="<?= url('frontend/js/main.js') ?>" defer></script>
   <style>
     /* Διάταξη μόνο για τη styleguide */
     .sg { max-width: 1040px; margin: 40px auto 80px; padding: 0 16px; }
@@ -419,6 +420,31 @@ require __DIR__ . '/../includes/bootstrap.php';
           <span class="stat__label">μέση βαθμολογία</span>
         </li>
       </ul>
+    </section>
+
+    <!-- =========================================================
+         11. Modal
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Modal <code>&lt;dialog&gt; .modal .modal__actions [data-open]</code></h2>
+      <p>Σημείωμα πάνω στο γραφείο, με το δωμάτιο να σκοτεινιάζει. Ο browser κλείνει με Escape και κρατάει την εστίαση μέσα.</p>
+
+      <!-- Το κουμπί που το ανοίγει: data-open = το id του <dialog> (main.js) -->
+      <button class="btn btn--primary" type="button" data-open="sg-modal">Άνοιξε το modal</button>
+
+      <!-- aria-labelledby: ο αναγνώστης οθόνης διαβάζει τον τίτλο όταν ανοίγει -->
+      <dialog class="modal paper paper--aged" id="sg-modal" aria-labelledby="sg-modal-title">
+        <h2 id="sg-modal-title">Παύση</h2>
+        <p>Ο χρόνος σταμάτησε. Η υπόθεση σε περιμένει.</p>
+
+        <!-- method="dialog": κάθε κουμπί κλείνει το modal χωρίς JavaScript.
+             Το value λέει ποιο πατήθηκε (dialog.returnValue). -->
+        <form method="dialog" class="modal__actions">
+          <button class="btn btn--secondary" value="exit">Έξοδος</button>
+          <!-- autofocus: η εστίαση πάει στην ασφαλή επιλογή -->
+          <button class="btn btn--primary" value="continue" autofocus>Συνέχεια</button>
+        </form>
+      </dialog>
     </section>
 
   </main>
