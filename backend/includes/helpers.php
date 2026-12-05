@@ -71,3 +71,17 @@ function require_role(string $role): void
         exit;                                             // και ΔΕΝ συνεχίζει στο υπόλοιπο της σελίδας
     }
 }
+
+/** Μήνυμα για την επόμενη σελίδα. $type: 'success', 'error' ή 'info' */
+function flash(string $type, string $msg): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg];   // [] = πρόσθεσε στο τέλος της λίστας
+}
+
+/** Παίρνει τα μηνύματα και τα σβήνει, ώστε να εμφανιστούν μόνο μία φορά */
+function flash_messages(): array
+{
+    $messages = $_SESSION['flash'] ?? [];       // αν δεν υπάρχουν: άδεια λίστα
+    unset($_SESSION['flash']);                  // σβήσε τα από το session
+    return $messages;
+}
