@@ -1704,3 +1704,41 @@ body { display: flex; flex-direction: column; }
 .suspect-picker__option:has(input:checked) span { font-weight: 700; color: var(--red); }
 /* Εστίαση με πληκτρολόγιο (βελάκια/Tab) */
 .suspect-picker__option:has(input:focus-visible) img { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+/* ===== Σελίδες σφαλμάτων ===== */
+
+.error-page {
+  max-width: 560px;
+  margin: 80px auto;                 /* στο κέντρο, με χώρο πάνω-κάτω */
+  padding: 48px 40px;
+  text-align: center;
+}
+
+.error-page__code {
+  margin: 0;
+  font: 800 96px var(--font-ui);      /* πολύ μεγάλο*/
+  line-height: 1;
+  color: var(--red);
+}
+
+.error-page .stamp { margin: 16px 0 8px; }
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;                   /* στο κινητό το ένα κάτω από το άλλο */
+  justify-content: center;              /* κεντραρισμένα */
+  gap: 12px;
+  margin-top: 28px;
+}
+
+@media (max-width: 768px) {
+  .error-page {
+    margin: 32px 16px;                /* λιγότερο κενό πάνω-κάτω 32px και 16px στα πλάγια, να φαίνεται το ξύλο */
+    padding: 32px 20px;
+  }
+  .error-page__code { font-size: 72px; }      /* μικρότερο */
+  .error-page h1 { font-size: 24px; }         /* για να χωράει σε μία γραμμή */
+  .error-page__actions .btn { width: 100%; }  /* και τα δύο κουμπιά ίδιο πλάτος, σε όλη τη γραμμή */
+}
+
+.error-page__icon .padlock { width: 72px; height: auto; }   /* λίγο μεγαλύτερο από το κανονικό */
