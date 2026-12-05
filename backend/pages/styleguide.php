@@ -88,6 +88,18 @@
                 <h3>Φάκελος</h3>
                 <span class="stamp stamp--grey">ΑΠΟΡΡΗΤΟ</span>
             </div>
+            <div class="paper" style="width: 260px;">
+                <h3>Αναφορά</h3>
+                <span class="stamp stamp--blue">ΣΕ ΕΛΕΓΧΟ</span>
+            </div>
+            <div class="paper" style="width: 260px;">
+                <h3>Αναφορά</h3>
+                <span class="stamp stamp--purple">ΜΟΝΟ ΓΙΑ ΤΙΣ ΟΜΑΔΕΣ ΜΟΥ</span>
+            </div>
+            <div class="paper" style="width: 260px;">
+                <h3>Αναφορά</h3>
+                <span class="stamp stamp--gold">ESCAPE</span>
+            </div>
         </div>
 
         <h2>Κουμπιά</h2>
@@ -140,6 +152,59 @@
             <button class="chip" aria-pressed="false">Φόνος</button>
             <button class="chip" aria-pressed="false">Escape room</button>
         </div>
+
+        <article class="case-card paper paper--kraft folder">
+            <figure class="case-card__photo polaroid paper paper--white">
+                <img src="<?= url('frontend/img/sample.jpg') ?>" alt="HAPAG-Dampfer Vaterland auf der Elbe und Schule an der Krausestraße in Hamburg-Dulsberg">
+                <!-- Συνδετήρας: σκούρο σύρμα + μεταλλικό χρώμα + λεπτή γυαλάδα (το ίδιο σχήμα 3 φορές) -->
+                <svg class="paperclip" aria-hidden="true" width="18" height="70" viewBox="0 0 18 70">
+                    <defs>
+                        <path id="clip-shape" d="M12 46 V14 a3 3 0 0 0 -6 0 V58 a5 5 0 0 0 10 0 V8 a7 7 0 0 0 -14 0 V60"/>
+                    </defs>
+                    <use href="#clip-shape" fill="none" stroke="#5f6267" stroke-width="2.4" stroke-linecap="round"/>
+                    <use href="#clip-shape" fill="none" stroke="#c9ccd1" stroke-width="1.6" stroke-linecap="round"/>
+                    <use href="#clip-shape" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5"
+                         stroke-linecap="round" transform="translate(-.4 -.3)"/>
+                </svg>
+                <figcaption>
+                    <h3 class="case-card__title"><a href="#">Θάνατος στο ατελιέ</a></h3>
+                </figcaption>
+            </figure>
+
+            <div class="case-card__meta">
+                <span class="case-card__difficulty" aria-label="Δυσκολία: 2 από 3">
+                <svg class="case-card__lens" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <svg class="case-card__lens" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <svg class="case-card__lens, case-card__lens--off" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                </span>
+                <span class="case-card__time">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg> 
+                    20'
+                </span>
+                <span class="stamp case-card__stamp">ΦΟΝΟΣ</span>
+            </div>
+
+            <p class="case-card__rating">
+                <span aria-hidden="true">★</span> 4.6 <span class="case-card__votes">(32)</span>
+            </p>
+
+            <!-- Κάνει όλη την κάρτα να πατιέται. Κρυφό από αναγνώστες οθόνης και Tab:
+                 αυτοί χρησιμοποιούν το link του τίτλου -->
+            <a class="case-card__cover" href="#" tabindex="-1" aria-hidden="true"></a>
+        </article>
+
     </main>
 </body>
 </html>
