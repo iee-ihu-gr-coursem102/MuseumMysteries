@@ -205,6 +205,11 @@
             <a class="case-card__cover" href="#" tabindex="-1" aria-hidden="true"></a>
         </article>
 
+        <section class="paper paper--kraft folder folder--labeled">
+            <h2 class="folder__tab">Φάκελος αντικειμένου</h2>
+            <p>Περιεχόμενο του φακέλου…</p>
+        </section>
+
     </main>
 </body>
 </html>

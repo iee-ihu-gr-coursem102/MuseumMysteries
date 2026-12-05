@@ -1131,3 +1131,26 @@ body { display: flex; flex-direction: column; }
   .case-card { transition: none; }
   .case-card:hover { transform: none; }
 }
+
+/* Ο φάκελος με επιγραφή δεν θέλει το άδειο αυτάκι */
+.folder--labeled::before { display: none; }
+
+.folder--labeled { margin-top: 40px; }              /* χώρος για το ψηλότερο αυτάκι */
+
+.folder .folder__tab {                /* δύο κλάσεις: κερδίζει τον .paper h2 */
+  position: absolute;
+  bottom: calc(100% - 1px); 
+  left: 16px;
+  margin: 0;
+  padding: 10px 24px 6px;
+  background: inherit;             /* ίδια υφή kraft με τον φάκελο, όπως το ::before */
+  background-blend-mode: inherit;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 -1px 3px rgb(0 0 0 / .18);
+  clip-path: inset(-6px -6px 0 -6px);     /* κόβει τη σκιά μόνο από κάτω, εκεί που ενώνεται με τον φάκελο */
+  color: var(--ink);
+  font: 700 14px var(--font-ui);
+  text-transform: uppercase;             /* ΚΕΦΑΛΑΙΑ, όπως στο mockup */
+  letter-spacing: .08em;
+  clip-path: inset(-6px -6px 0 -6px); 
+}
