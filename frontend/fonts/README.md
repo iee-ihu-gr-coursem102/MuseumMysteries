@@ -1,0 +1,1 @@
+Inter – Rasmus Andersson (rsms.me/inter) – SIL Open Font License 1.1
