@@ -3,11 +3,17 @@
  * Κοινό header. Πριν το include, η σελίδα ορίζει:
  *   $pageTitle  – τίτλος της σελίδας
  *   $activeNav  – κλειδί του ενεργού στοιχείου μενού
- *   $layout     – 'bare' για σελίδες χωρίς μπάρα (σύνδεση, εγγραφή, είσοδος επισκέπτη)
+ *   $layout     – 'bare' για σελίδες χωρίς μπάρα (σύνδεση, εγγραφή, είσοδος επισκέπτη), 'game' για τα παιχνίδια
  */
 $pageTitle = $pageTitle ?? 'Museum Mysteries';
 $activeNav = $activeNav ?? '';
-$layout = $layout ?? 'default';    // μόνο στις σελίδες χωρίς μπάρα· οι υπόλοιπες δεν τη γράφουν καθόλου
+$layout = $layout ?? 'default';
+$game = [
+  'title'       => 'Θάνατος στο ατελιέ',
+  'found'       => 2,   'total'      => 5,     // στοιχεία
+  'hints_left'  => 2,   'hints_max'  => 3,     // βοήθειες
+  'seconds'     => 750,                        // 12:30
+];
 ?>
 <!DOCTYPE html>
 <html lang="el">
@@ -19,7 +25,9 @@ $layout = $layout ?? 'default';    // μόνο στις σελίδες χωρί�
   <script src="<?= url('frontend/js/main.js') ?>" defer></script>
 </head>
 <body>
-<?php if ($layout !== 'bare'): ?>
+<?php if ($layout === 'game'): ?>
+<?php require APP_ROOT . '/backend/includes/game-header.php'; ?>
+<?php elseif ($layout !== 'bare'): ?>
 <?php
   $menu  = (require APP_ROOT . '/backend/includes/nav.php')[current_mode()] ?? [];
 

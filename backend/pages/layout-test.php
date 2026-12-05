@@ -12,6 +12,17 @@ if (config('debug') && isset($_GET['as'])) {
     }
 }
 
+// ?game=1 → μπάρα παιχνιδιού με ψεύτικα δεδομένα
+if (isset($_GET['game'])) {
+    $layout = 'game';
+    $game = [
+        'title'      => 'Θάνατος στο ατελιέ',
+        'found'      => 2, 'total'     => 5,
+        'hints_left' => 2, 'hints_max' => 3,
+        'seconds'    => 750,
+    ];
+}
+
 $pageTitle = 'Δοκιμή layout';
 $activeNav = 'my-cases';
 require APP_ROOT . '/backend/includes/header.php';

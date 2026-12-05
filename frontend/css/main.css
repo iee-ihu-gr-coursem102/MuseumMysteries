@@ -812,3 +812,176 @@ textarea.input {
 @media (prefers-reduced-motion: reduce) {
   .navbar__bar { transition: none; }
 }
+
+/* ---------- Μπάρα παιχνιδιού (Navbar/Game) ---------- */
+.navbar--game { gap: 40px; }
+
+.game__title {
+  margin: 0;
+  min-width: 0;                              /* επιτρέπει στον τίτλο να μικρύνει μέσα στο flex */
+  font: 26px "IM Fell English", var(--font-title);
+  color: var(--red);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;                   /* μεγάλος τίτλος → «Θάνατος στο…» */
+}
+
+/* Πρόοδος */
+.game__progress {
+  margin-left: auto;                         /* από εδώ και πέρα, όλα δεξιά */
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--paper);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.progress {
+  width: 160px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / .2);
+  overflow: hidden;                          /* η κόκκινη γέμιση μένει μέσα στις στρογγυλές άκρες */
+}
+.progress__fill {
+  display: block;
+  height: 100%;
+  width: var(--value);                       /* το ποσοστό που έδωσε η PHP */
+  background: linear-gradient(90deg, #7a1a12, var(--red));   /* σαν αίμα που απλώνεται */
+  transition: width .4s ease-out;            /* «κυλάει» όταν βρίσκεις στοιχείο */
+}
+
+/* Βοήθειες */
+.game__hints { display: flex; align-items: center; gap: 2px; }
+.bulb {
+  color: var(--gold);
+  filter: drop-shadow(0 0 4px rgb(217 164 65 / .7));   /* σαν να καίει */
+}
+.bulb path:first-child { fill: currentColor; fill-opacity: .35; }   /* ζεστό φως μέσα στη λάμπα */
+.bulb--used { color: #6b6460; filter: none; }
+.bulb--used path:first-child { fill: none; }
+.game__hints-label { margin-left: 6px; color: #8a827c; font-size: 14px; }
+
+/* Χρόνος */
+.game__time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;        /* ίδιο πλάτος σε όλα τα ψηφία, δεν «χοροπηδάει» */
+}
+.game__time--low { color: var(--red); animation: pulse 1s ease-in-out infinite; }   /* τελευταίο λεπτό */
+@keyframes pulse { 50% { opacity: .5; } }
+
+/* Παύση: περίγραμμα, όπως στο mockup */
+.game__pause {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--paper);
+  box-shadow: none;                          /* επίπεδο περίγραμμα, όχι «κουμπί» */
+}
+
+/* Κινητό */
+@media (max-width: 768px) {
+  /* Δύο σειρές: ο τίτλος μόνος του πάνω, τα στοιχεία του παιχνιδιού από κάτω */
+  .navbar--game {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    column-gap: 14px;
+    padding-block: 10px;
+  }
+  .game__title { flex-basis: 100%; font-size: 22px; }
+  .game__progress { margin-left: 0; flex: 1; }     /* η μπάρα παίρνει όσο χώρο περισσεύει */
+  .progress { width: 100%; min-width: 50px; }
+  .game__pause { width: 44px; padding: 0; }        /* τετράγωνο, μόνο το ❚❚ */
+  .game__progress-label, .game__hints-label, .game__pause-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }                                          /* κρυφά στο μάτι, τα διαβάζει ο αναγνώστης οθόνης */
+  .game__time { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__fill { transition: none; }
+  .game__time--low { animation: none; }
+}
+
+/* ---------- Κινητό οριζόντια: λεπτή μπάρα, να μείνει χώρος για το παιχνίδι ---------- */
+@media (orientation: landscape) and (max-height: 500px) {
+  .navbar--game {
+    flex-wrap: nowrap;
+    min-height: 48px;
+    padding-block: 2px;
+    gap: 16px;
+  }
+  .game__title { flex-basis: auto; font-size: 20px; }
+  .game__progress { flex: 0 1 160px; margin-left: auto; }
+  .game__progress-label, .game__hints-label, .game__pause-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .game__time { font-size: 18px; }
+  .game__pause { width: 44px; padding: 0; }
+}
+
+/* ---------- «Γύρισε τη συσκευή» (μόνο κινητό σε κάθετη θέση) ---------- */
+.rotate-hint { display: none; }
+
+@media (orientation: portrait) and (max-width: 768px) {
+  html:not(.rotate-dismissed) .rotate-hint {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    padding: 24px;
+    background:
+      radial-gradient(circle at 50% 40%, rgb(185 56 41 / .18), transparent 60%),   /* φως κεριού */
+      rgb(12 10 9 / .96);
+    color: var(--paper);
+    text-align: center;
+  }
+}
+
+.rotate-hint__card { max-width: 300px; }
+
+.rotate-hint__icon {
+  color: var(--gold);
+  filter: drop-shadow(0 0 8px rgb(217 164 65 / .5));
+  animation: rotate-phone 2.4s ease-in-out infinite;
+}
+@keyframes rotate-phone {
+  0%, 20%   { transform: rotate(0); }
+  50%, 80%  { transform: rotate(-90deg); }   /* γυρίζει οριζόντια… */
+  100%      { transform: rotate(0); }        /* …και πάλι από την αρχή */
+}
+
+.rotate-hint__title {
+  margin: 20px 0 8px;
+  font: 26px "IM Fell English", var(--font-title);
+  color: var(--red);
+}
+.rotate-hint__text { margin: 0 0 28px; opacity: .8; }
+
+.rotate-hint__skip {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  opacity: .7;
+  cursor: pointer;
+}
+.rotate-hint__skip:hover { opacity: 1; }
+.rotate-hint__skip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint__icon { animation: none; transform: rotate(-90deg); }   /* δείχνει απλώς οριζόντιο κινητό */
+}

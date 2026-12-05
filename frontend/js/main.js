@@ -16,3 +16,20 @@ if (toggle) {                                   // ο επισκέπτης δε�
     }
   });
 }
+
+// «Γύρισε τη συσκευή»: το «Συνέχεια έτσι κι αλλιώς» το κρύβει για όλη την επίσκεψη
+// (sessionStorage: σβήνει όταν κλείσει η καρτέλα)
+const skipRotate = document.querySelector('.rotate-hint__skip');
+
+try {
+  if (sessionStorage.getItem('rotate-dismissed')) {
+    document.documentElement.classList.add('rotate-dismissed');
+  }
+} catch (e) { /* χωρίς storage: απλώς ξαναεμφανίζεται */ }
+
+if (skipRotate) {
+  skipRotate.addEventListener('click', () => {
+    document.documentElement.classList.add('rotate-dismissed');
+    try { sessionStorage.setItem('rotate-dismissed', '1'); } catch (e) {}
+  });
+}

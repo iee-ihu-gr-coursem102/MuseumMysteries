@@ -1,0 +1,81 @@
+<?php
+/**
+ * Μπάρα μέσα στο παιχνίδι (mockup Navbar/Game).
+ * Τη φορτώνει το header.php όταν η σελίδα έχει $layout = 'game'.
+ * Η σελίδα δίνει τον πίνακα $game:
+ *   title, found, total, hints_left, hints_max, seconds
+ */
+
+/** @var array{title: string, found: int, total: int, hints_left: int, hints_max: int, seconds: int} $game */
+
+// Πρόοδος: πόσα στοιχεία βρέθηκαν, σε ποσοστό για τη μπάρα (προσοχή στο total = 0)
+$found   = $game['found'];
+$total   = $game['total'];
+$percent = $total > 0 ? round($found / $total * 100) : 0;
+
+// Βοήθειες
+$hintsLeft = $game['hints_left'];
+$hintsMax  = $game['hints_max'];
+
+// Χρόνος σε λεπτά:δευτερόλεπτα (%02d = πάντα δύο ψηφία, π.χ. 05:07)
+$seconds = $game['seconds'];
+$time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
+?>
+<header class="navbar navbar--game">
+  <h1 class="game__title"><?= e($game['title']) ?></h1>
+
+  <!-- Πρόοδος -->
+  <div class="game__progress">
+    <span class="game__progress-label" id="progress-label">Στοιχεία <?= $found ?>/<?= $total ?></span>
+    <div class="progress" role="progressbar" aria-labelledby="progress-label"
+         aria-valuemin="0" aria-valuemax="<?= $total ?>" aria-valuenow="<?= $found ?>"
+         style="--value: <?= $percent ?>%">
+      <span class="progress__fill"></span>
+    </div>
+  </div>
+
+  <!-- Βοήθειες: αναμμένα λαμπάκια = όσες έμειναν -->
+  <div class="game__hints" role="img" aria-label="Βοήθειες: <?= $hintsLeft ?> από <?= $hintsMax ?>">
+    <?php for ($i = 1; $i <= $hintsMax; $i++): ?>
+      <svg class="bulb<?= $i > $hintsLeft ? ' bulb--used' : '' ?>" aria-hidden="true"
+           width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/>
+        <path d="M9 18h6"/>
+        <path d="M10 22h4"/>
+      </svg>
+    <?php endfor; ?>
+    <span class="game__hints-label" aria-hidden="true">βοήθειες</span>
+  </div>
+
+  <!-- Χρόνος (θα τον μετράει αργότερα η JS της μηχανής του παιχνιδιού) -->
+  <div class="game__time">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <polyline points="12 6 12 12 16 14"/>
+    </svg>
+    <time id="game-timer"><?= $time ?></time>
+  </div>
+
+  <!-- Η Παύση θα ανοίγει modal (Συνέχεια / Έξοδος): το συνδέει η μηχανή του παιχνιδιού -->
+  <button class="btn btn--on-dark game__pause" type="button">
+    <span aria-hidden="true">❚❚</span>
+    <span class="game__pause-label">Παύση</span>
+  </button>
+</header>
+
+<!-- Κινητό σε κάθετη θέση: «γύρισε τη συσκευή». Φεύγει μόνο του όταν γυρίσει (CSS),
+     ή με το κουμπί, για όποιον δεν μπορεί να το γυρίσει (WCAG 1.3.4) -->
+<div class="rotate-hint" role="dialog" aria-labelledby="rotate-title" aria-describedby="rotate-text">
+  <div class="rotate-hint__card">
+    <svg class="rotate-hint__icon" aria-hidden="true" width="72" height="72" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect width="10" height="16" x="7" y="4" rx="1.5"/>
+      <path d="M12 17h.01"/>
+    </svg>
+    <h2 class="rotate-hint__title" id="rotate-title">Γύρισε τη συσκευή σου, ντετέκτιβ</h2>
+    <p class="rotate-hint__text" id="rotate-text">Η υπόθεση φαίνεται καλύτερα οριζόντια.</p>
+    <button class="rotate-hint__skip" type="button">Συνέχεια έτσι κι αλλιώς</button>
+  </div>
+</div>
