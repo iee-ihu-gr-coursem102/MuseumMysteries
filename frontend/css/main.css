@@ -2099,24 +2099,35 @@ body { display: flex; flex-direction: column; }
    ========================================================= */
 
 .newspaper {
-  --newsprint: #e8e1cf;                         /* χαρτί εφημερίδας: γκριζοκίτρινο, όχι λευκό */
+  --newsprint: #dcd6c8;                         /* χαρτί εφημερίδας: γκρίζο, φτηνό, όχι λευκό ή κρεμ */
   max-width: 1100px;
   padding: 28px 40px 32px;
-  color: var(--ink);
-  font-family: var(--font-title) ;                              
-  /* Χαρτί + τσάκισμα στη μέση (η εφημερίδα ήταν διπλωμένη): μια σκούρα και μια φωτεινή λεπτή γραμμή */
-   background:
-    linear-gradient(transparent 49.7%, rgb(0 0 0 / .08) 50%, rgb(255 255 255 / .55) 50.3%, transparent 50.8%),        /* τσάκισμα οριζόντιο */
-    linear-gradient(90deg, transparent 49.8%, rgb(0 0 0 / .05) 50%, rgb(255 255 255 / .4) 50.2%, transparent 50.6%),  /* τσάκισμα κάθετο */
-    radial-gradient(ellipse at 30% 20%, rgb(255 255 255 / .25), transparent 60%),                                     /* λίγο φως πάνω αριστερά */
-    radial-gradient(ellipse at center, transparent 55%, rgb(110 85 40 / .18) 100%),                                   /* κιτρίνισμα στις άκρες */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .18  0 0 0 0 .15  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"),  /* κόκκος χαρτιού */
+  color: #2e2b28;                               /* μελάνι εφημερίδας: σκούρο γκρι, όχι μαύρο */
+  font-family: var(--font-title);
+  background:
+    linear-gradient(transparent 49.7%, rgb(0 0 0 / .07) 50%, rgb(255 255 255 / .45) 50.3%, transparent 50.8%),       /* τσάκισμα οριζόντιο */
+    linear-gradient(90deg, transparent 49.8%, rgb(0 0 0 / .05) 50%, rgb(255 255 255 / .35) 50.2%, transparent 50.6%), /* τσάκισμα κάθετο */
+    radial-gradient(ellipse at 70% 80%, rgb(150 120 60 / .10), transparent 60%),                                     /* άνισο κιτρίνισμα */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2 .3' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .22  0 0 0 0 .18  0 0 0 .5 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),   /* ίνες: μακρόστενες, προς μία κατεύθυνση */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),     /* ψιλός κόκκος */
     var(--newsprint);
-  text-shadow: 0 0 .6px rgb(37 34 31 / .55);    /* το μελάνι «απλώνει» λίγο στο χαρτί */
-  box-shadow: var(--shadow-lift);
+  text-shadow: 0 0 .7px rgb(46 43 40 / .6);     /* το μελάνι «απλώνει» στο χαρτί που ρουφάει */
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 6px 10px rgb(0 0 0 / .18);   /* λεπτό χαρτί: ακουμπάει, δεν «σηκώνεται» */
+}
+/* Το χαρτί είναι λεπτό: στο σώμα του άρθρου διαφαίνονται αχνά οι στήλες κειμένου από την πίσω σελίδα */
+.newspaper__body { position: relative; isolation: isolate; }   /* το ::before με z-index -1 μένει κάτω από το κείμενο */
+.newspaper__body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(transparent 0 13px, rgb(40 36 30 / .05) 13px 19px);   /* «γραμμές κειμένου» */
+  mask: repeating-linear-gradient(90deg, #000 0 180px, transparent 180px 200px);              /* σε στήλες με κενά */
+  filter: blur(1.4px);                          /* θολές, γιατί είναι από την άλλη μεριά */
+  pointer-events: none;
 }
 /* Ανεξιχνίαστη: παλιότερο, πιο κιτρινισμένο χαρτί */
-.newspaper--unsolved { --newsprint: #ddd0b4 ; }       /* πιο σκούρο */
+.newspaper--unsolved { --newsprint: #d3c7ab; }        /* πιο κιτρινισμένο, παλιό */
 
 /* Πάνω γραμμή: δύο κομμάτια, ένα τέρμα αριστερά κι ένα τέρμα δεξιά */
 .newspaper__top {
@@ -2583,6 +2594,16 @@ body { display: flex; flex-direction: column; }
 .lineup__suspect:has(input:checked) .lineup__stamp { display: inline-block; }   
 .lineup__suspect:has(input:checked) .lineup__name  { color: #fff; }
 .lineup__suspect:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: -3px; }   /* πληκτρολόγιο */
+
+/* Όλες οι φιγούρες μαζί (styleguide): μικρότερες, για να χωράνε 10 στη σειρά. Χωρίς πινακίδα/αριθμούς ύψους */
+.lineup--all {
+  --fig-h: 200px;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%), #3a2f28;   /* ίδιος τοίχος, χωρίς γραμμές ύψους */
+}
+.lineup--all .lineup__list { flex-wrap: wrap; gap: 24px 16px; }
+.lineup--all .lineup__name { height: auto; min-height: var(--name-h); padding-block: 6px; font-size: 13px; white-space: normal; text-align: center; }
 
 /* ---------- Κάτω πάνελ: στοιχεία + κατηγορία ---------- */
 .accuse__panel {

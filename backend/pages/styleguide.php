@@ -1087,6 +1087,29 @@ require __DIR__ . '/../includes/bootstrap.php';
       <p>Ολόσωμοι ύποπτοι (<code>suspect-NN-full.svg</code>) μπροστά σε τοίχο με γραμμές ύψους. Ένας επιλέγεται (radio),
          τα στοιχεία πολλά (checkbox). Το CSS «βλέπει» τι είναι τσεκαρισμένο με <code>:has(input:checked)</code>.</p>
 
+      <!-- Όλες οι 10 ολόσωμες φιγούρες, για να τις βλέπουμε μαζί (στο παιχνίδι μπαίνουν μόνο όσοι ύποπτοι έχει το σενάριο) -->
+      <p class="sg-label">Όλες οι φιγούρες (<code>suspect-01-full.svg</code> … <code>suspect-10-full.svg</code>)</p>
+      <?php
+        $sgFigures = ['Νεαρός', 'Νεαρή', 'Ηλικιωμένος', 'Ηλικιωμένη', 'Ψηλός λεπτός',
+                      'Κοντόχοντρος', 'Γυναίκα με καπέλο', 'Άντρας με μουστάκι', 'Γυναίκα με μπούκλες', 'Άντρας με γένια'];
+      ?>
+      <div class="lineup lineup--all">
+        <ul class="lineup__list">
+          <?php foreach ($sgFigures as $i => $label): $n = sprintf('%02d', $i + 1); ?>
+            <li>
+              <span class="lineup__suspect">
+                <span class="lineup__figure">
+                  <img src="<?= url("frontend/img/suspects/suspect-{$n}-full.svg") ?>" alt="">
+                  <span class="lineup__number"><?= $i + 1 ?></span>
+                </span>
+                <span class="lineup__name"><?= e($label) ?></span>
+              </span>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+
+      <p class="sg-label">Η οθόνη κατηγορίας</p>
       <form class="accuse">
         <!-- <fieldset> + <legend>: ομάδα από radio με τίτλο (το «Παράταξη υπόπτων» είναι η πινακίδα πάνω) -->
         <fieldset class="lineup">
