@@ -1,0 +1,35 @@
+/* stamps.css — Σφραγίδες (.stamp) και χρώματα.
+   Styleguide: ενότητα 4. */
+
+/* =========================================================
+   Σφραγίδα
+   ========================================================= */
+.stamp {
+  --stamp-color: var(--red);
+  display: inline-block;
+  padding: 4px 14px;
+  border: 3px solid var(--stamp-color);
+  border-radius: 4px;
+  color: var(--stamp-color);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-size: 18px;
+  text-transform: uppercase;                 /* ΚΕΦΑΛΑΙΑ, όποια κι αν γραφτούν στο HTML */
+  letter-spacing: 0.1em;                 /* αραιά γράμματα, όπως στις σφραγίδες: δοκίμασε σε em */
+  rotate: -4deg;                         /* λίγο στραβή: λίγες μοίρες, προς όποια μεριά θες */
+  opacity: .85;
+  mix-blend-mode: multiply;                 /* το μελάνι «πίνεται» από το χαρτί */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 160px;
+}
+
+.stamp--green { --stamp-color: var(--green); }
+.stamp--grey  { --stamp-color: var(--muted); }
+.stamp--blue  { --stamp-color: var(--blue); }
+.stamp--purple  { --stamp-color: var(--purple); }
+.stamp--gold  { --stamp-color: var(--amber); }
+
+.stamp--double {
+  border-style: double;                   /* διπλή γραμμή περιγράμματος */
+  border-width: 6px;                   /* η διπλή χρειάζεται πάχος για να φανούν οι δύο γραμμές */
+}

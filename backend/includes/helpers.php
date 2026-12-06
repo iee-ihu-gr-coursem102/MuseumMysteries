@@ -9,10 +9,42 @@ function e($value): string
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
 
-/** Πλήρης διαδρομή μέσα στην εφαρμογή, π.χ. url('frontend/css/main.css') */
+/** Πλήρης διαδρομή μέσα στην εφαρμογή, π.χ. url('frontend/js/main.js') */
 function url(string $path = ''): string
 {
     return rtrim((string) config('base_url', ''), '/') . '/' . ltrim($path, '/');
+}
+
+/**
+ * Τα αρχεία CSS της εφαρμογής, ΜΕ ΤΗ ΣΕΙΡΑ που φορτώνονται (frontend/css/…).
+ * Η σειρά μετράει: πρώτα οι μεταβλητές και τα βασικά, μετά τα υλικά, τα κοινά στοιχεία, η διάταξη και οι οθόνες.
+ * Νέο αρχείο CSS → προστίθεται εδώ, στην ομάδα του.
+ */
+const CSS_FILES = [
+    // Βάση
+    'base/fonts', 'base/variables', 'base/base',
+    // Υλικά: χαρτί, φελλός
+    'materials/paper', 'materials/board',
+    // Κοινά στοιχεία
+    'components/folder', 'components/polaroid', 'components/stamps', 'components/buttons',
+    'components/forms', 'components/chips',
+    // Διάταξη σελίδας
+    'layout/navbar', 'layout/game-header', 'layout/footer',
+    // Κοινά στοιχεία
+    'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
+    'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
+    // Οθόνες
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup',
+];
+
+/** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
+function css_links(): string
+{
+    $html = '';
+    foreach (CSS_FILES as $file) {
+        $html .= '  <link rel="stylesheet" href="' . e(url("frontend/css/{$file}.css")) . "\">\n";
+    }
+    return $html;
 }
 
 /** Ανακατεύθυνση σε άλλη σελίδα της εφαρμογής */

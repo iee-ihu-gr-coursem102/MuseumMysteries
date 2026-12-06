@@ -1,0 +1,61 @@
+/* chips.css — Φίλτρα (.chip) και παραλλαγές για σκούρο / kraft φόντο.
+   Styleguide: ενότητες 7, 13. */
+
+/* =========================================================
+   Φίλτρα (chips)
+   ========================================================= */
+.chip {
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid rgb(0 0 0 / .15);
+  border-radius: 999px;                          /* «χάπι»: πολύ μεγάλο νούμερο */
+  font: 600 14px var(--font-ui);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);                             /* ελαφριά, σαν ακουμπισμένο */
+  cursor: pointer;
+  background: var(--tex-paper) var(--paper);
+  background-size: 200px;
+  background-blend-mode: multiply;
+}
+
+.chip:hover { filter: brightness(1.1); }                            
+
+.chip:focus-visible { 
+  outline: 3px solid var(--gold);
+  outline-offset: 2px; 
+}                    
+
+.chip[aria-pressed="true"] {
+  color: #fff;
+  background: var(--red);                             /* κόκκινο */
+  border-color: transparent;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25)             /* πατημένο: η σκιά πάει μέσα */
+}   
+/* =========================================================
+   Παραλλαγές chips και πεδίων για σκούρο / kraft φόντο
+   Το πατημένο chip μένει κόκκινο παντού (ο κανόνας [aria-pressed="true"] ισχύει και εδώ).
+   ========================================================= */
+
+/* Chip σε σκούρο φόντο (μπάρα, παιχνίδι): σκούρο με ανοιχτά γράμματα */
+.chip--dark {
+  color: var(--paper);
+  background: var(--dark);
+  border-color: rgb(245 239 230 / .25);         /* λεπτό ανοιχτό περίγραμμα, για να ξεχωρίζει από το φόντο */
+  box-shadow: none;
+}
+
+/* Chip πάνω σε φάκελο kraft: λίγο πιο σκούρο kraft, σαν κομμένο από τον ίδιο φάκελο */
+.chip--kraft {
+  background:
+    linear-gradient(rgb(70 40 15 / .12), rgb(70 40 15 / .12)),
+    var(--tex-kraft) 0 0 / 300px var(--kraft);
+  border-color: rgb(42 33 27 / .2);
+}
+
+/* Το κόκκινο του πατημένου κερδίζει και στις δύο παραλλαγές */
+.chip--dark[aria-pressed="true"],
+.chip--kraft[aria-pressed="true"] {
+  color: #fff;
+  background: var(--red);
+  border-color: transparent;
+}

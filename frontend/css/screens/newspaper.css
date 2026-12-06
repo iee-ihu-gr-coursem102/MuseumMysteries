@@ -1,0 +1,228 @@
+/* newspaper.css — Εφημερίδα «Η Ημερησία Ανάκρισις» (λύθηκε / ανεξιχνίαστη).
+   Styleguide: ενότητα 18 · Mockups 11, 14. */
+
+/* =========================================================
+   18. Εφημερίδα (mockups 11 και 14)
+   ========================================================= */
+
+.newspaper {
+  --newsprint: #dcd6c8;                         /* χαρτί εφημερίδας: γκρίζο, φτηνό, όχι λευκό ή κρεμ */
+  max-width: 1100px;
+  padding: 28px 40px 32px;
+  color: #2e2b28;                               /* μελάνι εφημερίδας: σκούρο γκρι, όχι μαύρο */
+  font-family: var(--font-title);
+  background:
+    linear-gradient(transparent 49.7%, rgb(0 0 0 / .07) 50%, rgb(255 255 255 / .45) 50.3%, transparent 50.8%),       /* τσάκισμα οριζόντιο */
+    linear-gradient(90deg, transparent 49.8%, rgb(0 0 0 / .05) 50%, rgb(255 255 255 / .35) 50.2%, transparent 50.6%), /* τσάκισμα κάθετο */
+    radial-gradient(ellipse at 70% 80%, rgb(150 120 60 / .10), transparent 60%),                                     /* άνισο κιτρίνισμα */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2 .3' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .22  0 0 0 0 .18  0 0 0 .5 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),   /* ίνες: μακρόστενες, προς μία κατεύθυνση */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),     /* ψιλός κόκκος */
+    var(--newsprint);
+  text-shadow: 0 0 .7px rgb(46 43 40 / .6);     /* το μελάνι «απλώνει» στο χαρτί που ρουφάει */
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 6px 10px rgb(0 0 0 / .18);   /* λεπτό χαρτί: ακουμπάει, δεν «σηκώνεται» */
+}
+/* Το χαρτί είναι λεπτό: στο σώμα του άρθρου διαφαίνονται αχνά οι στήλες κειμένου από την πίσω σελίδα */
+.newspaper__body { position: relative; isolation: isolate; }   /* το ::before με z-index -1 μένει κάτω από το κείμενο */
+.newspaper__body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(transparent 0 13px, rgb(40 36 30 / .05) 13px 19px);   /* «γραμμές κειμένου» */
+  mask: repeating-linear-gradient(90deg, #000 0 180px, transparent 180px 200px);              /* σε στήλες με κενά */
+  filter: blur(1.4px);                          /* θολές, γιατί είναι από την άλλη μεριά */
+  pointer-events: none;
+}
+/* Ανεξιχνίαστη: παλιότερο, πιο κιτρινισμένο χαρτί */
+.newspaper--unsolved { --newsprint: #d3c7ab; }        /* πιο κιτρινισμένο, παλιό */
+
+/* Πάνω γραμμή: δύο κομμάτια, ένα τέρμα αριστερά κι ένα τέρμα δεξιά */
+.newspaper__top {
+  display: flex;
+  justify-content: space-between;                          /* το ένα αριστερά, το άλλο δεξιά */
+  gap: 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+.newspaper__dateline {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* Το όνομα της εφημερίδας: τεράστιο, έντονο, στο κέντρο, με διπλή γραμμή από κάτω */
+.newspaper__masthead {
+  margin: 0;
+  padding: 6px 0 4px;
+  border-bottom: 4px double var(--ink);                            /* διπλή γραμμή */
+  font-size: clamp(36px, 8vw, 72px);                                /* μεγάλο αλλά να χωράει στο κινητό  */
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
+/* Τίτλος άρθρου: δύο γραμμές, στο κέντρο */
+.newspaper .newspaper__headline {               /* δύο κλάσεις: κερδίζει τον .paper h2 αν μπει σε paper */
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ink);
+  font: 700 clamp(24px, 4.5vw, 44px)/1.15 var(--font-title);
+  text-align: center;
+  text-transform: uppercase;
+}
+.newspaper__headline-accent {
+  display: block;                                  /* σε δική του γραμμή */
+  color: var(--red) ;                                    
+  font-size: 1.25em;                            /* λίγο μεγαλύτερο από την πρώτη γραμμή */
+}
+/* Στην ανεξιχνίαστη η δεύτερη γραμμή δεν είναι κόκκινη ούτε μεγαλύτερη */
+.newspaper--unsolved .newspaper__headline-accent { color: inherit; font-size: 1em; }
+
+/* Σώμα: 3 στήλες */
+.newspaper__body {
+  display: grid;
+  grid-template-columns: 220px 1fr 240px ;                    /* φωτογραφία · άρθρο · κουτί */
+  gap: 28px;
+  padding: 20px 0;
+}
+/* Κάθετες γραμμές δεξιά κι αριστερά του άρθρου, στη μέση του κενού */
+.newspaper__article {
+  padding: 0 28px;
+  margin: 0 -14px;                              /* οι γραμμές πέφτουν στη μέση των 28px κενού */
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);                             /* ίδια με την αριστερή */
+}
+
+.newspaper__photo { margin: 0; }
+.newspaper__stamp {
+  position: absolute;
+  top: 24%;                                      /* πάνω στη φωτογραφία */
+  left: 10%;
+  rotate: -12deg;                                   /* στραβή, σαν να πατήθηκε βιαστικά */
+  background: rgb(255 255 255 / .55);           /* να διαβάζεται πάνω στη φωτογραφία */
+}
+
+.newspaper .newspaper__subhead { margin: 0 0 8px; font: 700 20px var(--font-title); }
+.newspaper__article p { margin: 0 0 16px; line-height: 1.55; text-align: justify; }   /* στοιχισμένο και στις δύο άκρες, σαν εφημερίδα */
+.newspaper .newspaper__clues-title { margin: 16px 0 8px; font: 700 15px var(--font-title); }
+
+/* Μικρές polaroid στοιχείων με το όνομα δίπλα */
+.newspaper__clues { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.newspaper__clues li { display: flex; align-items: center; gap: 8px; font: 14px var(--font-ui); }
+.newspaper__clues img {
+  width: 56px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--ink);                 /* τυπωμένο πλαίσιο, όχι λευκή polaroid */
+  filter: grayscale(1) contrast(1.2);           /* ασπρόμαυρο, όπως τυπώνεται */
+}
+
+/* Το κουτί του ντετέκτιβ */
+.newspaper__box {
+  align-self: start;                            /* όσο ψηλό χρειάζεται, όχι όσο η στήλη */
+  padding: 14px 18px;
+  border: 4px double var(--ink);                                   
+  text-align: center;
+}
+.newspaper__box-title { margin: 0 0 10px; font-weight: 700; text-transform: uppercase; }
+.newspaper__detective {
+  display: block;
+  font: italic 400 24px var(--font-title);      /* το όνομα πλάγιο, σαν υπογραφή */
+  text-transform: none;
+}
+.newspaper__stats { margin: 0; text-align: left; }
+.newspaper__stats div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(42 33 27 / .25);
+}
+.newspaper__stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.newspaper__points { color: var(--red); }
+
+.newspaper__rate { margin: 12px 0 0; font-size: 13px; }
+.newspaper__stars { display: block; margin-top: 4px; color: var(--gold); font-size: 20px; letter-spacing: 3px; }
+.newspaper__star--off { opacity: .3 ; }          
+
+/* Κουμπιά κάτω */
+.newspaper__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+
+/* Κινητό: όλα το ένα κάτω από το άλλο, χωρίς κάθετες γραμμές */
+@media (max-width: 900px) {
+  .newspaper { padding: 18px 16px 22px; }
+  .newspaper__top { align-items: center; flex-direction: column ; gap: 2px; }   /* η μία γραμμή κάτω από την άλλη */
+  .newspaper__dateline { font-size: 11px; }
+  .newspaper__body {
+    grid-template-columns: 110px 1fr;                    /* στενή φωτογραφία + άρθρο */
+    grid-template-areas:
+      "photo article"
+      "box   box";
+    gap: 16px;
+  }
+  .newspaper__article { margin: 0; padding: 0; border: none ; grid-area: article;}   /* χωρίς κάθετες γραμμές */
+  .newspaper__photo { grid-area: photo ; max-width: none; margin: 0;  }
+  .newspaper__actions .btn { flex: 1; text-align: center; }  /* κουμπιά ίσα, όλο το πλάτος */
+  .newspaper__box     { grid-area: box ; }  
+  .newspaper__stats {
+    display: grid;                                  
+    grid-template-columns: 1fr 1fr;                    
+    column-gap: 20px;
+  }
+  .newspaper__actions .btn--primary { flex-basis: 100%; } 
+
+  /* Μικρότερα γράμματα για τη στενή στήλη δίπλα στη φωτογραφία */
+  .newspaper .newspaper__subhead { font-size: 17px; line-height: 1.2; }
+  .newspaper__article p { font-size: 14px; hyphens: auto; }   /* συλλαβισμός: λιγότερα κενά στη στοιχισμένη στενή στήλη */
+  .newspaper__photo figcaption { font-size: 11px; }
+  .newspaper__stamp { font-size: 11px; padding: 2px 6px; border-width: 2px; }   /* η σφραγίδα να χωράει στη μικρή φωτογραφία */
+  .newspaper__clues img { width: 44px; }
+  .newspaper__detective { font-size: 20px; }
+}
+
+/* ---------- 18β. Τυπωμένη φωτογραφία (raster) ---------- */
+
+/* Το «κουτί» της φωτογραφίας: από εδώ μετράνε οι κουκκίδες και η σφραγίδα */
+.newspaper__print {
+  position: relative;                                 
+  display: block;
+  border: 1px solid var(--ink);                 /* λεπτό τυπωμένο πλαίσιο */
+}
+.newspaper__print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25) ;                                   /* ασπρόμαυρη και λίγο πιο «σκληρή» */
+}
+
+/* Οι κουκκίδες: ένα πλέγμα από μικρούς κύκλους πάνω από την εικόνα.
+   radial-gradient = ένας κύκλος· background-size = κάθε πόσο επαναλαμβάνεται */
+.newspaper__print::after {
+  content: "";
+  position: absolute;
+  inset: 0 ;                                    /* να καλύπτει όλη την εικόνα */
+  background:
+    radial-gradient(circle, rgb(30 28 26 / .22) 0 .55px, transparent .8px)
+    0 0 / 2.2px 2.2px;                                   
+  mix-blend-mode: multiply;                     /* οι κουκκίδες «βάφουν» την εικόνα, δεν τη σκεπάζουν */
+  pointer-events: none;
+}
+
+.newspaper__stamp { z-index: 1; }               /* η σφραγίδα πάνω από τις κουκκίδες */
+
+/* Λεζάντα κάτω από τη φωτογραφία: μικρή, πλάγια, σαν εφημερίδα */
+.newspaper__photo figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  font-style: italic;                               
+  text-align: center;
+}

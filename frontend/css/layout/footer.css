@@ -1,0 +1,47 @@
+/* footer.css — Footer.
+   backend/includes/footer.php */
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 16px 32px;
+  background: var(--dark);
+  border-top: 1px solid rgb(217 164 65 / .35);     /* λεπτή χρυσή γραμμή, σαν άκρη γραφείου */
+  color: rgb(245 239 230 / .7);
+  font-size: 14px;
+}
+.site-footer p { margin: 0; }
+
+.site-footer__motto {
+  font: italic 17px "IM Fell English", var(--font-title);
+  color: var(--red);
+}
+
+.site-footer__links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-footer__links a {
+  display: inline-block;
+  padding-block: 12px;                          /* αρκετό ύψος για δάχτυλο */
+  color: var(--paper);
+  text-underline-offset: 3px;
+}
+.site-footer__links a:hover { color: var(--gold); }
+.site-footer__links a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Κινητό: μικρό και κεντραρισμένο, σαν σφραγίδα στο κάτω μέρος της σελίδας */
+@media (max-width: 768px) {
+  .site-footer {
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px 32px;                    /* επιπλέον κάτω: να μην κρύβεται πίσω από τη μπάρα του Safari */
+    text-align: center;
+  }
+  .site-footer__motto { font-size: 16px; }
+  .site-footer__links { justify-content: center; gap: 0 20px; }
+  .site-footer__links a { padding-block: 10px; font-size: 14px; }
+  .site-footer__meta { font-size: 12px; opacity: .8; }
+}
