@@ -23,6 +23,13 @@ if (isset($_GET['game'])) {
     ];
 }
 
+// ?flash=1 → τρία δοκιμαστικά μηνύματα (εμφανίζονται μία φορά)
+if (isset($_GET['flash'])) {
+    flash('success', 'Το σενάριο αποθηκεύτηκε.');
+    flash('error', 'Ο κωδικός συνεδρίας δεν είναι σωστός.');
+    flash('info', 'Η υπόθεση συνεχίζει από εκεί που την άφησες.');
+}
+
 $pageTitle = 'Δοκιμή layout';
 $activeNav = 'my-cases';
 require APP_ROOT . '/backend/includes/header.php';
