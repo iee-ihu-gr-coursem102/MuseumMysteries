@@ -2431,6 +2431,39 @@ body { display: flex; flex-direction: column; }
 .hint-note__label { margin: 0 0 4px; font: 700 12px var(--font-ui); text-transform: uppercase; color: var(--muted); }
 .hint-note__text  { margin: 0; font-size: 17px; line-height: 1.4; }
 
+/* Όλα τα hints που άνοιξε: το ένα κάτω από το άλλο. Τα παλιά «διπλωμένα», ανοίγουν ξανά με ένα πάτημα */
+.hints {
+  display: grid;
+  gap: 18px;                                      
+  margin-top: 22px;
+}
+.hints .hint-note { margin-top: 0; }            /* το κενό το δίνει πλέον το gap */
+
+/* Ο τίτλος «Hint 1 από 3» πατιέται: χωρίς το ▸ του browser, με δικό μας κείμενο δεξιά */
+.hint-note > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;                                   
+}
+.hint-note > summary::-webkit-details-marker { display: none; }   /* Safari */
+.hint-note > summary::after {
+  content: "ξαναδές ▾";
+  font: 600 12px var(--font-ui);
+  text-transform: none;
+  color: var(--red);
+}
+.hint-note[open] > summary::after { content: "κλείσε ▴"; }   
+
+/* Διπλωμένο σημείωμα: πιο μικρό, γέρνει λίγο ανάποδα, χωρίς την κίνηση «πέφτω» */
+.hint-note:not([open]) {
+  padding: 8px 14px;                                  
+  rotate: 1deg;                                   
+  animation: none;
+}
+.hint-note:not([open]) .hint-note__label { margin: 0; }
+
 /* γ. Τελείωσαν τα hints: το .btn:disabled ήδη το κάνει αχνό. Εδώ μόνο λίγο μικρότερα γράμματα */
 .puzzle__hint-btn:disabled { font-size: 14px; }
 

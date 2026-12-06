@@ -976,7 +976,7 @@ require __DIR__ . '/../includes/bootstrap.php';
          19. Γρίφος και hints (mockup 09)
          ========================================================= -->
     <section class="sg-section">
-      <h2>Γρίφος και hints <code>.puzzle --wrong --solved .hint-note .puzzle__hint-btn</code></h2>
+      <h2>Γρίφος και hints <code>.puzzle --wrong --solved .hints .hint-note .puzzle__hint-btn</code></h2>
       <p>Η κάρτα του γρίφου σε 4 καταστάσεις. Το hint ανοίγει σαν χειρόγραφο σημείωμα κολλημένο με ταινία.</p>
 
       <div class="sg-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));">
@@ -1031,10 +1031,19 @@ require __DIR__ . '/../includes/bootstrap.php';
                 Ζήτα hint
               </button>
           </form>
-          <aside class="hint-note" aria-live="polite">
-            <p class="hint-note__label">Hint 2 από 3</p>
-            <p class="hint-note__text">Ψάξε στον λόφο με τους ανεμόμυλους, βόρεια του ποταμού.</p>
-          </aside>
+          <!-- Τα hints που έχει ήδη ανοίξει: το καθένα ένα <details>. Το τελευταίο ανοιχτό (open),
+               τα προηγούμενα «διπλωμένα»: πατάς τον τίτλο και το ξαναβλέπεις, χωρίς να χάσεις πόντους.
+               aria-live: ο αναγνώστης οθόνης διαβάζει το νέο hint μόλις προστεθεί -->
+          <div class="hints" aria-live="polite">
+            <details class="hint-note">
+              <summary class="hint-note__label">Hint 1 από 3</summary>
+              <p class="hint-note__text">Το ατελιέ είναι σε λόφο, όχι δίπλα στο ποτάμι.</p>
+            </details>
+            <details class="hint-note" open>
+              <summary class="hint-note__label">Hint 2 από 3</summary>
+              <p class="hint-note__text">Ψάξε στον λόφο με τους ανεμόμυλους, βόρεια του ποταμού.</p>
+            </details>
+          </div>
         </section>
 
         <!-- γ. Τελείωσαν τα hints: το κουμπί disabled (δεν πατιέται) και το λέει -->
