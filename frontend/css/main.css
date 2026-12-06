@@ -1742,44 +1742,51 @@ body { display: flex; flex-direction: column; }
 .case-file {
   position: relative;                           /* από εδώ μετράει το ✕ */
   display: grid;
-  grid-template-columns: ? ;                    /* 3 στήλες, η μεσαία λίγο φαρδύτερη: π.χ. 1fr 1.3fr 1fr */
-  gap: ? ;                                      /* κενό ανάμεσα στις στήλες, π.χ. 40px */
+  grid-template-columns: 1fr 1.3fr 1fr;                    /* 3 στήλες, η μεσαία λίγο φαρδύτερη */
+  gap: 40px ;                                      /* κενό ανάμεσα στις στήλες*/
   align-items: start;                           /* κάθε στήλη όσο ψηλή χρειάζεται */
-  padding: ? ;                                  /* μεγάλος φάκελος → πιο πολύ «αέρα», π.χ. 40px */
+  padding: 40px ;                                  /* μεγάλος φάκελος → πιο πολύ «αέρα» */
 }
 
 /* Κινητό/tablet: μία στήλη, η μία κάτω από την άλλη */
 @media (max-width: 900px) {
-  .case-file { grid-template-columns: ? ; }     /* μία στήλη */
+  .case-file {
+    grid-template-columns: 1fr;
+    gap: 24px;                         
+    padding: 32px 20px;                      
+  }
+  .case-file .polaroid img {
+    aspect-ratio: 16/9 ;                 
+  }
 }
 
 .case-file__close {
   position: absolute;
-  top: ? ;                                      /* π.χ. 16px */
-  right: ? ;
+  top: 16px ;                                      
+  right: 16px ;
   color: var(--ink);
   font-size: 26px;
   line-height: 1;
   text-decoration: none;
 }
-.case-file__close:hover { color: ? ; }          /* π.χ. το κόκκινο της εφαρμογής */
+.case-file__close:hover { color: var(--red) ; }          
 
-.case-file__title {
+.case-file .case-file__title {
   margin: 0;
-  font: ? ;                                     /* έντονο, μεγάλο, var(--font-ui): π.χ. 700 34px var(--font-ui) */
+  font: 700 34px var(--font-ui) ;                                     
 }
 
 .case-file__meta {
   margin: 4px 0 20px;
-  color: ? ;                                    /* το «αχνό» χρώμα μας */
+  color: var(--muted) ;                                    
   font-size: 14px;
 }
 
 /* Μικροί τίτλοι μέσα στον φάκελο: «ΠΩΣ ΠΑΙΖΕΤΑΙ», «ΟΙ ΥΠΟΠΤΟΙ» */
-.case-file__heading {
+.case-file .case-file__heading {
   margin: 28px 0 12px;
   font: 700 13px var(--font-ui);
-  text-transform: ? ;                           /* ΚΕΦΑΛΑΙΑ */
+  text-transform: uppercase ;                           /* ΚΕΦΑΛΑΙΑ */
   letter-spacing: .08em;
   color: var(--muted);
 }
@@ -1787,11 +1794,11 @@ body { display: flex; flex-direction: column; }
 /* Αναφορά αστυνομίας: γραμμένη στη γραφομηχανή */
 .report {
   padding: 20px 22px;
-  font-family: ? ;                              /* η μεταβλητή της γραφομηχανής */
+  font-family: var(--font-type) ;                              
   font-size: 14px;
-  line-height: ? ;                              /* αραιές γραμμές, σαν δακτυλογραφημένο: π.χ. 1.8 */
+  line-height: 1.8 ;                              
 }
-.report__title {
+.report .report__title {
   margin: 0 0 12px;
   font: inherit;                                /* ίδια γραφομηχανή, όχι Georgia */
   font-weight: 700;
@@ -1799,8 +1806,8 @@ body { display: flex; flex-direction: column; }
 }
 .report__question {
   margin: 28px 0 0;
-  font: ? ;                                     /* πλάγια, serif, λίγο μεγαλύτερη: italic 20px var(--font-title) */
-  color: ? ;                                    /* κόκκινο */
+  font: italic 20px var(--font-title) ;                                     
+  color: var(--red) ;                                    
 }
 
 /* Αριθμημένα βήματα με μαύρο κύκλο */
@@ -1818,14 +1825,214 @@ body { display: flex; flex-direction: column; }
   counter-increment: step;                      /* +1 σε κάθε <li> */
 }
 .steps li::before {
-  content: ? ;                                  /* ο αριθμός του μετρητή: counter(όνομα) */
+  content: counter(step);                                  /* ο αριθμός του μετρητή: counter(όνομα) */
   flex: none;                                   /* να μη «ζουλιέται» ο κύκλος */
   display: grid;
   place-items: center;
-  width: ? ;                                    /* π.χ. 22px */
+  width: 22px ;                                    /* π.χ. 22px */
   aspect-ratio: 1;
-  border-radius: ? ;                            /* κύκλος */
+  border-radius: 100% ;                            /* κύκλος */
   background: var(--ink);
   color: #fff;
   font: 700 12px var(--font-ui);
+}
+
+
+/* ---------- 17β. Στήλη 1 και 3 του μεγάλου φακέλου ---------- */
+
+/* Το ✕ πάνω από την polaroid (στο κινητό η γωνία της το σκέπαζε) */
+.case-file__close { z-index: 2 }               
+
+/* Καρτέλα στοιχείων: 2 στήλες με όρο (αχνό) και τιμή (έντονη) */
+.case-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr) ;                    
+  gap: 18px 24px ;                                      
+  margin: 24px 0 0;
+  padding: 18px 20px;
+}
+.case-facts dt {
+  font-size: 13px;
+  color: var(--muted) ;                                    /* αχνό */
+}
+.case-facts dd {
+  margin: 0 ;                                   
+  font-weight: 700;
+}
+
+/* Άγνωστοι ύποπτοι: μικρές polaroid στη σειρά */
+.suspect-row {
+  display: flex;
+  gap: 14px;                                      
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;                               
+}
+.suspect-unknown {
+  flex: 1;                                      /* μοιράζονται ίσα το πλάτος */
+  max-width: 110px;
+  aspect-ratio: 4 / 5;                             /* πορτρέτο, ίδιο με τους υπόπτους */
+  display: grid;
+  place-items: end center;                      /* το «?» κάτω στη μέση, πάνω στο «σώμα» */
+  padding-bottom: 10px;
+  border: 6px solid #fff;                       /* το λευκό της polaroid */
+  /* Σιλουέτα: κεφάλι (κύκλος) + ώμοι (έλλειψη), πάνω σε σκούρο φόντο */
+  background:
+    radial-gradient(circle at 50% 38%, #1b1714 0 17%, transparent 17.5%),
+    radial-gradient(ellipse 42% 30% at 50% 100%, #1b1714 0 98%, transparent 100%),
+    #3e3631;
+  box-shadow: var(--shadow-rest);
+  color: #fff;
+  font: 700 18px var(--font-ui);
+}
+/* Λίγο στραβές, εναλλάξ: η 1η και η 3η αριστερά, η 2η δεξιά */
+.suspect-unknown:nth-child(odd)  { rotate: -2deg; }  
+.suspect-unknown:nth-child(even) { rotate: 1.5deg; }  
+
+/* Κορυφαίοι ντετέκτιβ */
+.leaderboard {
+  margin: 24px 0;
+  padding: 16px 18px;
+}
+.leaderboard .leaderboard__title {              /* δύο κλάσεις: κερδίζει τον .paper h3 */
+  margin: 0 0 10px;
+  font: 700 13px var(--font-ui) ;                                     /* ίδιο ύφος με το .case-file__heading αλλά σκούρο */
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.leaderboard__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;                          /* δικός μας μετρητής, όπως στα .steps */
+}
+.leaderboard__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  counter-increment: rank;
+}
+.leaderboard__list li::before {
+  content: counter(rank);                                  
+  display: grid;
+  place-items: center;
+  width: 20px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--gold) ;                               /* χρυσό για την 1η θέση */
+  color: #fff;
+  font: 700 11px var(--font-ui);
+}
+/* 2η και 3η θέση: άλλο χρώμα στον κύκλο */
+.leaderboard__list li:nth-child(2)::before { background: #a9a9a9 ; }   /* ασημί */
+.leaderboard__list li:nth-child(3)::before { background: #b8733a ; }   /* χάλκινο */
+
+.leaderboard__time {
+  margin-left: auto ;                              /* σπρώχνει τον χρόνο τέρμα δεξιά */
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;           /* οι αριθμοί ίδιο πλάτος → οι χρόνοι στοιχίζονται */
+}
+.leaderboard__me {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgb(42 33 27 / .15);                     /* λεπτή αχνή γραμμή */
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Κουμπί σε όλο το πλάτος */
+.btn--block {
+  display: block;                                  /* block (για να πιάνει το πλάτος) */
+  width: 100%;
+  text-align: center;
+}
+.case-file__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center ;                               /* στο κέντρο, κάτω από το κουμπί */
+  color: var(--muted);
+}
+
+
+/* ---------- 17γ. Ο φάκελος «διπλώνει» στο κινητό ---------- */
+
+/* Υπολογιστής: τα <details> είναι πάντα ανοιχτά, οπότε το <summary> να μοιάζει με απλό τίτλο */
+.case-file__more > summary {
+  list-style: none;                               /* κρύβει το ▸ του browser*/
+  pointer-events: none;                         /* δεν πατιέται (να μην κλείνει κατά λάθος) */
+}
+.case-file__more > summary::-webkit-details-marker { display: none; }   /* το ▸ στο Safari */
+
+@media (max-width: 900px) {
+  /* Οι στήλες «εξαφανίζονται» και τα παιδιά τους γίνονται κατευθείαν κουτάκια του grid του φακέλου */
+  .case-file__col { display: contents; }              
+
+  .case-file {
+    grid-template-columns: 1fr 1fr;                  /* μικρή φωτογραφία + υπόλοιπο */
+    /* Ο «χάρτης» του φακέλου: κάθε λέξη είναι ένα κομμάτι, κάθε γραμμή μια σειρά.
+       Η φωτογραφία και ο τίτλος στην ίδια σειρά, τα υπόλοιπα πιάνουν και τις δύο στήλες */
+    grid-template-areas:
+      "head     head"
+      "photo    facts"
+      "report   report"
+      "suspects suspects"
+      "how      how"
+      "leaders  leaders"
+      "start    start";
+    gap: 16px;
+    align-items: center;                        /* ο τίτλος στη μέση, δίπλα στη φωτογραφία */
+  }
+
+  /* Ποιο κομμάτι πάει πού: grid-area με το όνομα από τον χάρτη */
+  .case-file__photo    { grid-area: photo; }
+  .case-file__head     { grid-area: head; }
+  .case-facts          { grid-area: facts; }
+  .report              { grid-area: report; }
+  .case-file__suspects { grid-area: suspects; }
+  .case-file__how      { grid-area: how; }
+  .case-file__leaders  { grid-area: leaders; }
+  .case-file__start    { grid-area: start; }
+
+  /* Μικρή, τετράγωνη polaroid (αντί για την πανοραμική 16:9 από πριν) */
+  .case-file .polaroid { padding: 6px 6px 22px; }
+  .case-file .polaroid img { aspect-ratio: 1 ; }          /* τετράγωνη */
+  .case-file .polaroid figcaption { margin-top: 4px; font-size: 11px; }
+
+  .case-file .case-file__title { font-size: 24px; }          /* μικρότερος */
+  .case-file__meta { margin-bottom: 0; }
+
+  /* Τα στοιχεία σε 3 στήλες: πιάνουν τη μισή θέση */
+  .case-facts { grid-template-columns: 1fr; margin: 0; gap: 10px;}    
+
+  /* Τα <details> πατιούνται στο κινητό, με + / − δεξιά */
+  .case-file__more > summary {
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    align-items: center;
+  }
+  .case-file__more > summary::after { 
+    content: "+"; 
+    font-size: 18px; 
+    color: var(--red);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .case-file__more[open] > summary::after { content: "−" ; }  /* όταν είναι ανοιχτό */
+  .case-file .case-file__heading,
+  .leaderboard { margin: 0; }
+
+  /* Το κουμπί κολλάει στο κάτω μέρος της οθόνης όσο φαίνεται ο φάκελος */
+  .case-file__start {
+    position: sticky ;                               
+    bottom: 0 ;                                 /* κολλάει στην κάτω άκρη */
+    z-index: 3;
+    margin: 0 -20px -32px;                      /* απλώνεται ως τις άκρες του φακέλου (όσο το padding του) */
+    padding: 12px 20px 16px;
+    background: var(--kraft);                   /* για να μη φαίνεται το κείμενο από κάτω */
+    box-shadow: 0 -6px 12px rgb(0 0 0 / .12);   /* σκιά προς τα πάνω: «επιπλέει» */
+  }
 }
