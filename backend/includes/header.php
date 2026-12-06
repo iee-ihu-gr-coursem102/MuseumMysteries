@@ -25,6 +25,7 @@ $game = [
   <script src="<?= url('frontend/js/main.js') ?>" defer></script>
 </head>
 <body>
+<?= svg_defs() ?>
 <?php if ($layout === 'game'): ?>
 <?php require APP_ROOT . '/backend/includes/game-header.php'; ?>
 <?php elseif ($layout !== 'bare'): ?>

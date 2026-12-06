@@ -33,3 +33,11 @@ if (skipRotate) {
     try { sessionStorage.setItem('rotate-dismissed', '1'); } catch (e) {}
   });
 }
+
+// Modal: κάθε κουμπί με data-open="κάποιο-id" ανοίγει το <dialog> με αυτό το id
+document.querySelectorAll('[data-open]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const dialog = document.getElementById(btn.dataset.open);   // data-open="sg-modal" → dataset.open
+    dialog?.showModal();                                          // ?. : αν δεν βρεθεί, δεν σκάει
+  });
+});
