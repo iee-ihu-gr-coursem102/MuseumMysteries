@@ -336,6 +336,15 @@
   .navbar__panel .mode-switch { margin: 0; flex-wrap: wrap; }
 }
 
+/* Πολύ στενά κινητά: η μπάρα του επισκέπτη (λογότυπο + Σύνδεση + κουμπί) δεν χωρούσε */
+@media (max-width: 480px) {
+  .navbar { flex-wrap: wrap; gap: 8px 10px; padding: 8px 10px; }  /* αν δεν χωράει, τα κουμπιά πάνε από κάτω */
+  .logo { font-size: 20px; }
+  .navbar__actions { gap: 10px; margin-left: auto; }               /* δεξιά, και στη 2η γραμμή */
+  .link-flicker { font-size: 13px; letter-spacing: .05em; }
+  .btn--candle { min-height: 40px; padding: 8px 12px; font-size: 14px; white-space: nowrap; }  /* ποτέ σε 2 γραμμές */
+}
+
 @media (prefers-reduced-motion: reduce) {
   .navbar__bar { transition: none; }
 }
