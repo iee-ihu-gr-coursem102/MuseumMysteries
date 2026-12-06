@@ -1,0 +1,20 @@
+/* base.css — Βάση: box-sizing, σώμα σελίδας (ξύλινο γραφείο), .visually-hidden. */
+
+*, *::before, *::after { box-sizing: border-box; }   /* το padding μετράει μέσα στο πλάτος */
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  color: var(--paper);                          /* ανοιχτό κείμενο πάνω στο σκούρο ξύλο */
+  background-color: var(--wood);                /* φαίνεται όσο φορτώνει η εικόνα */
+  background-image: var(--tex-wood);
+  background-size: 512px;                       /* εικόνα 1024px σε μισό μέγεθος → πιο καθαρή σε οθόνες υψηλής ανάλυσης */
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+/* Το body γίνεται στήλη, ώστε ο footer να μένει κάτω ακόμα κι όταν η σελίδα έχει λίγο περιεχόμενο */
+body { display: flex; flex-direction: column; }
+.page { flex: 1; }

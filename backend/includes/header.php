@@ -21,8 +21,8 @@ $game = [
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?> · Museum Mysteries</title>
-  <link rel="stylesheet" href="<?= url('frontend/css/main.css') ?>">
-  <script src="<?= url('frontend/js/main.js') ?>" defer></script>
+  <!-- Όλα τα αρχεία CSS, με τη σειρά τους (λίστα: CSS_FILES στο helpers.php) -->
+<?= css_links() ?>  <script src="<?= url('frontend/js/main.js') ?>" defer></script>
 </head>
 <body>
 <?= svg_defs() ?>

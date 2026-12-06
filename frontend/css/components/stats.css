@@ -1,0 +1,42 @@
+/* stats.css — Πλακίδια στατιστικών (.stats, .stat).
+   Styleguide: ενότητα 10 · Mockups 07, 18, 24, 31. */
+
+/* Ομάδα πλακιδίων: όσα χωράνε σε μία σειρά, τα υπόλοιπα από κάτω */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;                            /* χωρίς κουκκίδες */
+}
+
+/* Καρτέλα αρχειοθέτησης */
+.stat {
+  display: flex;
+  flex-direction: column;                        /* αριθμός πάνω, ετικέτα κάτω */
+  align-items: center;
+  padding: 22px 12px 14px;
+  text-align: center;
+  background-image:
+    /* Οι γραμμές έχουν «μαλακές» άκρες (μισό pixel fade): με την κλίση των καρτών,
+       οι απότομες άκρες ζωγραφίζονταν σκαλωτές και έμοιαζαν σπασμένες */
+    linear-gradient(transparent 13.5px, rgb(185 56 41 / .55) 14px, rgb(185 56 41 / .55) 15px, transparent 15.5px),   /* κόκκινη γραμμή πάνω */
+    repeating-linear-gradient(transparent 0 22.5px, rgb(47 74 122 / .14) 23px 23.6px, transparent 24px),              /* αχνές μπλε γραμμές */
+    var(--tex-paper);
+}
+
+.stat__value {
+  font: 700 30px var(--font-ui);               /* μέγεθος όπως στο mockup */
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.stat__label {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--muted);                          /* ο αχνός καφές που έχεις ήδη */
+}
+
+.stat:nth-child(even) { rotate: 1deg; }
+.stat:nth-child(odd)  { rotate: -1deg; }       /* προς την άλλη μεριά */

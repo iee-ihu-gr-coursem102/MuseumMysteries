@@ -1,0 +1,56 @@
+/* case-card.css — Κάρτα υπόθεσης (.case-card) για κατάλογο και προφίλ.
+   Styleguide: ενότητα 9 · Mockups 06, 07, 18, 22. */
+
+.case-card {
+  position: relative;
+  max-width: 300px;                              /* όπως στο mockup */
+  color: var(--ink);
+  transition: transform .2s, box-shadow .2s;
+}
+.case-card:hover {
+  transform: translateY(-4px);                  /* ανασηκώνεται λίγο, π.χ. -4px */
+  box-shadow: var(--shadow-lift);
+}
+.case-card:focus-within { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+.case-card__photo {
+  position: relative;                          /* από εδώ μετράει ο συνδετήρας */
+  width: auto;                                 /* όσο πλάτος έχει η κάρτα */
+  padding-bottom: 14px;                        /* το κάτω λευκό το γεμίζει πια ο τίτλος */
+  transform: rotate(-2deg);                    /* λίγο στραβή */
+}
+
+/* Ο τίτλος γραμμένος με στυλό στο λευκό της polaroid */
+.case-card__photo figcaption { margin-top: 12px; }
+
+/* Επικεφαλίδα μέσα σε λεζάντα polaroid: παίρνει τη χειρόγραφη γραμματοσειρά της λεζάντας.
+   Χρειάζεται «βαρύτερος» επιλογέας από τον .paper h3, που αλλιώς κερδίζει και βάζει Georgia */
+.polaroid figcaption :is(h2, h3) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.case-card__photo .case-card__title { font-size: 21px; }
+.case-card__title a { color: inherit; text-decoration: none; }
+
+/* Αόρατο link σε όλη την κάρτα (βλ. styleguide.php) */
+.case-card__cover { position: absolute; inset: 0; z-index: 3; }
+
+.case-card__meta {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.case-card__difficulty, .case-card__time { display: inline-flex; align-items: center; gap: 4px; }
+.case-card__lens--off { opacity: 0.4; }        /* αχνός φακός */
+.case-card__stamp { margin-left: auto; }        /* σπρώχνει τη σφραγίδα τέρμα δεξιά */
+
+.case-card__rating { margin: 8px 0 0; font-size: 14px; }
+.case-card__rating span:first-child { color: var(--gold); }   /* το αστέρι */
+.case-card__votes { opacity: .6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-card { transition: none; }
+  .case-card:hover { transform: none; }
+}
