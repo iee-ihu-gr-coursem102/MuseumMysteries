@@ -2042,7 +2042,7 @@ body { display: flex; flex-direction: column; }
    ========================================================= */
 
 .newspaper {
-  --newsprint: #efe8d8;                         /* χαρτί εφημερίδας: γκριζοκίτρινο, όχι λευκό */
+  --newsprint: #e8e1cf;                         /* χαρτί εφημερίδας: γκριζοκίτρινο, όχι λευκό */
   max-width: 1100px;
   padding: 28px 40px 32px;
   color: var(--ink);
@@ -2203,6 +2203,14 @@ body { display: flex; flex-direction: column; }
     column-gap: 20px;
   }
   .newspaper__actions .btn--primary { flex-basis: 100%; } 
+
+  /* Μικρότερα γράμματα για τη στενή στήλη δίπλα στη φωτογραφία */
+  .newspaper .newspaper__subhead { font-size: 17px; line-height: 1.2; }
+  .newspaper__article p { font-size: 14px; hyphens: auto; }   /* συλλαβισμός: λιγότερα κενά στη στοιχισμένη στενή στήλη */
+  .newspaper__photo figcaption { font-size: 11px; }
+  .newspaper__stamp { font-size: 11px; padding: 2px 6px; border-width: 2px; }   /* η σφραγίδα να χωράει στη μικρή φωτογραφία */
+  .newspaper__clues img { width: 44px; }
+  .newspaper__detective { font-size: 20px; }
 }
 
 /* ---------- 18β. Τυπωμένη φωτογραφία (raster) ---------- */
