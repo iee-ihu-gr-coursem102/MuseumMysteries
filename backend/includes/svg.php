@@ -28,8 +28,14 @@ function svg_defs(): string
       <stop offset=".82" stop-color="#000" stop-opacity="0"/>
       <stop offset="1" stop-color="#000" stop-opacity=".4"/>
     </linearGradient>
-    <!-- Σχήμα συνδετήρα -->
-    <path id="svg-clip-shape" d="M12 46 V14 a3 3 0 0 0 -6 0 V58 a5 5 0 0 0 10 0 V8 a7 7 0 0 0 -14 0 V60"/>
+    <!-- Συνδετήρας (τύπου Gem). Μπροστά: η καμπύλη που αγκαλιάζει την άκρη + η μεγάλη θηλιά.
+         Πίσω: η μικρή γλώσσα, που μένει πίσω από τον φάκελο -->
+    <path id="svg-clip-front" d="M5 13 a5 5 0 0 1 10 0 V63 a6 6 0 0 1 -12 0 V16"/>
+    <path id="svg-clip-back"  d="M5 13 V52 a3.5 3.5 0 0 0 7 0 V22"/>
+    <!-- Η άκρη του φακέλου είναι στο y = 11: πάνω από αυτήν ό,τι είναι «πίσω» φαίνεται, από κάτω όχι -->
+    <clipPath id="svg-clip-behind"><rect width="18" height="11"/></clipPath>
+    <clipPath id="svg-clip-paper"><rect y="11" width="18" height="59"/></clipPath>
+    <filter id="svg-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".35"/></filter>
   </defs>
 </svg>
 SVG;
@@ -62,14 +68,42 @@ function padlock(bool $open = false): string
 SVG;
 }
 
-/** Συνδετήρας για polaroid (μπαίνει μέσα στο <figure class="polaroid">). */
+/** Ένα σύρμα συνδετήρα: σκούρο περίγραμμα, ατσάλι, ζεστή αντανάκλαση από το χαρτί, γυαλάδα από πάνω αριστερά. */
+function paperclip_wire(string $ref): string
+{
+    return <<<SVG
+    <use href="#{$ref}" stroke="#2f3236" stroke-width="2.1"/>
+    <use href="#{$ref}" stroke="#8d9299" stroke-width="1.7"/>
+    <use href="#{$ref}" stroke="#d8c7a3" stroke-opacity=".55" stroke-width=".6" transform="translate(.45 .45)"/>
+    <use href="#{$ref}" stroke="#e6e9ec" stroke-width=".8" transform="translate(-.3 -.3)"/>
+    <use href="#{$ref}" stroke="#fff" stroke-width=".3" transform="translate(-.45 -.45)"/>
+SVG;
+}
+
+/**
+ * Συνδετήρας που πιάνει φάκελο + φωτογραφία.
+ * Μπαίνει ΑΜΕΣΩΣ μέσα στο <article class="case-card …"> (όχι μέσα στο <figure>),
+ * γιατί μετράει από την πάνω άκρη του φακέλου.
+ */
 function paperclip(): string
 {
-    return <<<'SVG'
-<svg class="paperclip" aria-hidden="true" width="18" height="70" viewBox="0 0 18 70">
-  <use href="#svg-clip-shape" fill="none" stroke="#5f6267" stroke-width="2.4" stroke-linecap="round"/>
-  <use href="#svg-clip-shape" fill="none" stroke="#c9ccd1" stroke-width="1.6" stroke-linecap="round"/>
-  <use href="#svg-clip-shape" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width=".5" stroke-linecap="round" transform="translate(-.4 -.3)"/>
+    $back  = paperclip_wire('svg-clip-back');
+    $front = paperclip_wire('svg-clip-front');
+    return <<<SVG
+<svg class="paperclip" aria-hidden="true" width="22" height="86" viewBox="0 0 18 70" fill="none" stroke-linecap="round">
+  <!-- Αποτύπωμα: η πίσω γλώσσα πιέζει το χαρτί από πίσω και φαίνεται σαν ανάγλυφη γραμμή -->
+  <g clip-path="url(#svg-clip-paper)" filter="url(#svg-soft)">
+    <use href="#svg-clip-back" stroke="#000" stroke-opacity=".16" stroke-width="1.1" transform="translate(.5 .6)"/>
+    <use href="#svg-clip-back" stroke="#fff" stroke-opacity=".28" stroke-width=".9" transform="translate(-.4 -.4)"/>
+  </g>
+  <!-- Η άκρη του φακέλου μέσα στην καμπύλη: σκιά εκεί που την πιέζει το σύρμα -->
+  <path d="M4 11.4 H16" stroke="#000" stroke-opacity=".3" stroke-width="1.2" filter="url(#svg-soft)"/>
+  <!-- Πίσω γλώσσα: φαίνεται μόνο πάνω από την άκρη του φακέλου -->
+  <g clip-path="url(#svg-clip-behind)">
+{$back}
+  </g>
+  <!-- Μπροστά: πάνω στο kraft και στη φωτογραφία -->
+{$front}
 </svg>
 SVG;
 }

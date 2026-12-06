@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60" height="60" viewBox="0 0 60 60">
+<!-- Ανάγλυφη επίχρυση κορνίζα για border-image (9-slice, slice 18).
+     Κάθε πλευρά: τραπέζιο (φαλτσογωνιά 45°) με το ίδιο προφίλ από έξω προς τα μέσα:
+     σκούρο χείλος, στρογγυλό κορδόνι που γυαλίζει, βαθιά αυλάκωση με χάντρες, επίπεδο, λεπτή ακμή.
+     Φως από πάνω αριστερά: η πάνω/αριστερή πλευρά πιο φωτεινές, η κάτω/δεξιά πιο σκοτεινές. -->
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2708"/><stop offset="0.07" stop-color="#b8873a"/><stop offset="0.17" stop-color="#fbe6a6"/><stop offset="0.29" stop-color="#c08d33"/><stop offset="0.4" stop-color="#6e4b12"/><stop offset="0.5" stop-color="#5a3c0d"/><stop offset="0.6" stop-color="#8a6220"/><stop offset="0.7" stop-color="#e6c06a"/><stop offset="0.8" stop-color="#c9973f"/><stop offset="0.89" stop-color="#fff0b8"/><stop offset="1" stop-color="#3a2608"/></linearGradient><linearGradient id="btm" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3b2708"/><stop offset="0.07" stop-color="#b8873a"/><stop offset="0.17" stop-color="#fbe6a6"/><stop offset="0.29" stop-color="#c08d33"/><stop offset="0.4" stop-color="#6e4b12"/><stop offset="0.5" stop-color="#5a3c0d"/><stop offset="0.6" stop-color="#8a6220"/><stop offset="0.7" stop-color="#e6c06a"/><stop offset="0.8" stop-color="#c9973f"/><stop offset="0.89" stop-color="#fff0b8"/><stop offset="1" stop-color="#3a2608"/></linearGradient><linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2708"/><stop offset="0.07" stop-color="#b8873a"/><stop offset="0.17" stop-color="#fbe6a6"/><stop offset="0.29" stop-color="#c08d33"/><stop offset="0.4" stop-color="#6e4b12"/><stop offset="0.5" stop-color="#5a3c0d"/><stop offset="0.6" stop-color="#8a6220"/><stop offset="0.7" stop-color="#e6c06a"/><stop offset="0.8" stop-color="#c9973f"/><stop offset="0.89" stop-color="#fff0b8"/><stop offset="1" stop-color="#3a2608"/></linearGradient><linearGradient id="rt" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#3b2708"/><stop offset="0.07" stop-color="#b8873a"/><stop offset="0.17" stop-color="#fbe6a6"/><stop offset="0.29" stop-color="#c08d33"/><stop offset="0.4" stop-color="#6e4b12"/><stop offset="0.5" stop-color="#5a3c0d"/><stop offset="0.6" stop-color="#8a6220"/><stop offset="0.7" stop-color="#e6c06a"/><stop offset="0.8" stop-color="#c9973f"/><stop offset="0.89" stop-color="#fff0b8"/><stop offset="1" stop-color="#3a2608"/></linearGradient>
+<radialGradient id="bg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6d0"/><stop offset=".45" stop-color="#d9a441"/><stop offset="1" stop-color="#5a3c0d"/></radialGradient>
+<g id="b"><circle r="2.1" cy=".5" fill="#2b1c06" opacity=".55"/><circle r="1.9" fill="url(#bg)"/></g>
+<g id="r"><circle r="3.4" cy=".6" fill="#2b1c06" opacity=".55"/><circle r="3.1" fill="url(#bg)"/><circle r="1.1" fill="#8a5d12"/></g>
+</defs>
+<polygon points="0,0 60,0 42,18 18,18" fill="url(#t)"/>
+<polygon points="0,60 60,60 42,42 18,42" fill="url(#btm)"/>
+<polygon points="0,0 18,18 18,42 0,60" fill="url(#l)"/>
+<polygon points="60,0 42,18 42,42 60,60" fill="url(#rt)"/>
+<polygon points="0,0 60,0 42,18 18,18" fill="#fff" opacity=".10"/>
+<polygon points="0,0 18,18 18,42 0,60" fill="#fff" opacity=".04"/>
+<polygon points="60,0 42,18 42,42 60,60" fill="#000" opacity=".14"/>
+<polygon points="0,60 60,60 42,42 18,42" fill="#000" opacity=".28"/>
+<g stroke="#3b2708" stroke-opacity=".5" stroke-width=".6"><path d="M0 0 18 18M60 0 42 18M0 60 18 42M60 60 42 42"/></g>
+<use href="#b" x="22" y="9"/><use href="#b" x="22" y="51"/><use href="#b" x="9" y="22"/><use href="#b" x="51" y="22"/><use href="#b" x="30" y="9"/><use href="#b" x="30" y="51"/><use href="#b" x="9" y="30"/><use href="#b" x="51" y="30"/><use href="#b" x="38" y="9"/><use href="#b" x="38" y="51"/><use href="#b" x="9" y="38"/><use href="#b" x="51" y="38"/><use href="#r" x="9" y="9"/><use href="#r" x="51" y="9"/><use href="#r" x="9" y="51"/><use href="#r" x="51" y="51"/>
+</svg>

@@ -273,9 +273,9 @@ require __DIR__ . '/../includes/bootstrap.php';
             ?>
             <?php foreach ($sgCases as $case): ?>
               <article class="case-card paper paper--kraft folder">
+                <?= paperclip() ?>  <!-- μέσα στο article: πιάνει φάκελο + φωτογραφία -->
                 <figure class="case-card__photo polaroid paper paper--white">
                   <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
-                  <?= paperclip() ?>
                   <figcaption>
                     <h3 class="case-card__title"><a href="#"><?= e($case['title']) ?></a></h3>
                   </figcaption>
@@ -333,10 +333,9 @@ require __DIR__ . '/../includes/bootstrap.php';
       <p>Για τον κατάλογο και τα προφίλ. Όλη η κάρτα πατιέται· το href πρέπει να είναι ίδιο στο link του τίτλου και στο .case-card__cover.</p>
 
       <article class="case-card paper paper--kraft folder">
+        <?= paperclip() ?>  <!-- μέσα στο article: πιάνει φάκελο + φωτογραφία -->
         <figure class="case-card__photo polaroid paper paper--white">
           <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
-
-          <?= paperclip() ?>
 
           <figcaption>
             <h3 class="case-card__title"><a href="#">Θάνατος στο ατελιέ</a></h3>
@@ -762,6 +761,61 @@ require __DIR__ . '/../includes/bootstrap.php';
           <span class="progress-row__note">2,1 hints</span>
         </li>
       </ol>
+    </section>
+
+
+    <!-- =========================================================
+         17. Μεγάλος φάκελος υπόθεσης (mockup 08: Εισαγωγή υπόθεσης)
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Μεγάλος φάκελος <code>.case-file .case-file__close .report .steps</code></h2>
+      <p>Ο ανοιχτός φάκελος μιας υπόθεσης: 3 στήλες σε μεγάλη οθόνη, μία στο κινητό.</p>
+
+      <!-- Ο φάκελος: kraft με αυτάκι που γράφει τον αριθμό (ήδη έτοιμα από το Μέρος 1) -->
+      <section class="case-file paper paper--kraft folder folder--labeled" aria-labelledby="sg-case-title">
+        <p class="folder__tab">Φάκελος υπόθεσης #014</p>
+
+        <!-- Κλείσιμο: πάνω δεξιά. aria-label γιατί το ✕ μόνο του δεν «διαβάζεται» -->
+        <a class="case-file__close" href="#" aria-label="Κλείσιμο φακέλου">✕</a>
+
+        <!-- Στήλη 1: εικόνα + βασικά στοιχεία (τα συμπληρώνουμε σε επόμενο βήμα) -->
+        <div class="case-file__col">
+          <figure class="polaroid paper paper--white paper--tilt-left" style="width: auto;">
+            <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland">
+            <figcaption>Παρίσι, 1889</figcaption>
+          </figure>
+        </div>
+
+        <!-- Στήλη 2: τίτλος, αναφορά αστυνομίας, πώς παίζεται -->
+        <div class="case-file__col">
+          <h2 class="case-file__title" id="sg-case-title">Θάνατος στο ατελιέ</h2>
+          <p class="case-file__meta">★ 4,6 (32 αξιολογήσεις) · 148 παιχνίδια</p>
+
+          <!-- Αναφορά: λευκό χαρτί, γραφομηχανή. Η ερώτηση στο τέλος κόκκινη, πλάγια -->
+          <article class="report paper paper--white">
+            <h3 class="report__title">Αναφορά αστυνομίας</h3>
+            <p>Παρίσι, Μάρτιος 1890. Ο έμπορος τέχνης Ζακ Μπερνάρ βρέθηκε νεκρός στο ατελιέ ενός νεαρού
+               ζωγράφου, λίγες μέρες πριν από τη Διεθνή Έκθεση. Στο δωμάτιο έμειναν ένας πίνακας, μια
+               μισοκαμένη επιστολή και ένας χάρτης της πόλης.</p>
+            <p class="report__question">Ποιος σκότωσε τον Μπερνάρ;</p>
+          </article>
+
+          <h3 class="case-file__heading">Πώς παίζεται</h3>
+          <!-- Αριθμημένα βήματα: ο αριθμός μπαίνει από το CSS (counter), σε μαύρο κύκλο -->
+          <ol class="steps">
+            <li>Εξέτασε τα 4 εκθέματα και λύσε τους γρίφους.</li>
+            <li>Κάθε σωστή απάντηση ξεκλειδώνει ένα στοιχείο.</li>
+            <li>Κατηγόρησε τον δράστη πριν τελειώσει ο χρόνος.</li>
+          </ol>
+        </div>
+
+        <!-- Στήλη 3: ύποπτοι, κορυφαίοι, κουμπί (σε επόμενο βήμα) -->
+        <div class="case-file__col">
+          <h3 class="case-file__heading">Οι ύποπτοι</h3>
+          <p class="case-file__meta">τα ονόματα αποκαλύπτονται στο παιχνίδι</p>
+          <a class="btn btn--primary" href="#">Άνοιξε την υπόθεση</a>
+        </div>
+      </section>
     </section>
 
   </main>
