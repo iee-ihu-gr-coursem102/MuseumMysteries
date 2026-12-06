@@ -2251,3 +2251,133 @@ body { display: flex; flex-direction: column; }
   font-style: italic;                               
   text-align: center;
 }
+
+
+/* =========================================================
+   19. Γρίφος και hints (mockup 09)
+   Συμπλήρωσε όπου λέει  ?
+   ========================================================= */
+
+.puzzle {
+  position: relative;                           /* για τη σφραγίδα ΛΥΘΗΚΕ */
+  padding: 18px 20px 20px;
+}
+.puzzle .puzzle__title {                        /* δύο κλάσεις: κερδίζει τον .paper h3 */
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--red);                  
+  color: var(--red);                                    
+  font: 700 18px var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.puzzle__question { margin: 0 0 14px; line-height: 1.5; }
+
+/* Φόρμα: η μπάρα της απάντησης και από κάτω το hint */
+.puzzle__form {
+  display: grid;
+  gap: 12px;
+}
+
+/* Πεδίο + «Έλεγχος» σε μία μπάρα: κολλημένα, ίδιο ύψος */
+.puzzle__answer { display: flex; }                
+.puzzle__answer .input {
+  flex: 1;                                     
+  min-width: 0;                                 
+  border-radius: 4px 0 0 4px;                   
+}
+.puzzle__answer .btn {
+  flex: none;                                   /* το κουμπί όσο χρειάζεται, όχι παραπάνω */
+  padding-inline: 16px;                         /* πιο στενό από τα άλλα κουμπιά: αφήνει χώρο να γράφεις */
+  border-radius: 0 4px 4px 0;                            /* στρογγυλές μόνο οι δεξιές */
+  box-shadow: none;                             /* «κολλάει» στο πεδίο, δεν πετάγεται από πάνω */
+}
+
+/* Hint: διακριτικό «χάπι» με διακεκομμένο περίγραμμα. Βοήθεια, όχι η κύρια ενέργεια */
+.puzzle__hint-btn {
+  justify-self: start;                          /* όσο φαρδύ χρειάζεται, όχι όλη τη γραμμή */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border: 1.5px dashed var(--muted);                 /* διακεκομμένο: dashed */
+  border-radius: 999px;                         /* τελείως στρογγυλές άκρες (χάπι) */
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+/* Hover: γεμάτο χρυσό περίγραμμα και αχνό χρυσό φόντο. :not(:disabled) = όχι όταν είναι απενεργοποιημένο */
+.puzzle__hint-btn:hover:not(:disabled) {
+  border-style: solid;
+  border-color: var(--gold) ;                             
+  background: rgb(217 164 65 / .12);
+}
+.puzzle__hint-btn:disabled { opacity: .6; cursor: not-allowed; }
+.puzzle__hint-btn .bulb--used { color: #b9b0a6; }     /* σβηστή λάμπα, πιο ανοιχτή γιατί είμαστε σε λευκό χαρτί */
+
+/* Ο αριθμός δίπλα στη λάμπα */
+.puzzle__hints-left {
+  margin-left: -4px;                            /* λίγο πιο κοντά στη λάμπα από το gap */
+  color: var(--gold);                                    /* ίδιο χρυσό με τη λάμπα */
+  font-weight: 800;
+}
+
+/* α. Λάθος: το πεδίο κουνιέται δεξιά-αριστερά μία φορά, σαν «όχι» */
+@keyframes shake {
+  0%, 100%  { translate: 0; }
+  20%, 60%  { translate: -6px; }
+  40%, 80%  { translate: 6px ; }                  
+}
+.puzzle--wrong .input { animation: shake .4s ; }  
+
+/* β. Το hint: χειρόγραφο σημείωμα σε κιτρινωπό χαρτάκι, λίγο στραβό, με ταινία πάνω */
+.hint-note {
+  position: relative;                           /* για την ταινία (::before) */
+  margin-top: 22px;
+  padding: 16px 18px 14px;
+  background: #f6e7a6;                               /* κίτρινο post-it παλιωμένο */
+  rotate: -1.5deg;                                   
+  box-shadow: var(--shadow-rest);
+  font-family: var(--font-hand);                              
+  color: var(--pen);
+  animation: note-in .35s ease-out;             /* εμφανίζεται «πέφτοντας» λίγο */
+}
+/* Η ταινία: ημιδιάφανο λευκό ορθογώνιο στο πάνω μέρος, στη μέση */
+.hint-note::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  translate: -50% 0;                            /* ακριβώς στη μέση */
+  width: 72px;
+  height: 20px;
+  background: rgb(255 255 255 / .55);
+  rotate: 3deg;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);
+}
+@keyframes note-in {
+  from { opacity: 0; translate: 0 -8px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+.hint-note__label { margin: 0 0 4px; font: 700 12px var(--font-ui); text-transform: uppercase; color: var(--muted); }
+.hint-note__text  { margin: 0; font-size: 17px; line-height: 1.4; }
+
+/* γ. Τελείωσαν τα hints: το .btn:disabled ήδη το κάνει αχνό. Εδώ μόνο λίγο μικρότερα γράμματα */
+.puzzle__hint-btn:disabled { font-size: 14px; }
+
+/* δ. Λύθηκε: πράσινο πεδίο και σφραγίδα πάνω δεξιά */
+.puzzle--solved .puzzle__title { color: var(--green); border-color: var(--green); }
+.puzzle--solved .input { border-color: var(--green); background: rgb(46 125 50 / .06); }   
+.puzzle__stamp {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  rotate: 8deg;                                   
+}
+
+/* Όποιος έχει ζητήσει «λιγότερη κίνηση» στη συσκευή του: χωρίς κούνημα και πέσιμο */
+@media (prefers-reduced-motion: reduce) {
+  .puzzle--wrong .input,
+  .hint-note { animation: none; }                 
+}
