@@ -1063,13 +1063,14 @@ body { display: flex; flex-direction: column; }
 
 .paperclip {
   position: absolute;
-  top: -30px;                                  /* η πάνω θηλιά πάνω στο kraft του φακέλου, η κάτω στη φωτογραφία: «δένει» τα δύο */
-  left: 22px;
-  z-index: 2;                                  /* πάνω από την εικόνα */
-  transform: rotate(-8deg);                    /* λίγο στραβός, όπως μπαίνει με το χέρι */
+  top: -13.5px;                                /* η άκρη του φακέλου πέφτει στο y=11 του SVG: η καμπύλη την αγκαλιάζει */
+  right: 46px;                                 /* δεξιά από το αυτάκι */
+  z-index: 2;                                  /* πάνω από τη φωτογραφία */
+  transform: rotate(2deg);                     /* σχεδόν κάθετος στην άκρη, όπως μπαίνει στην πραγματικότητα */
+  pointer-events: none;                        /* να μην «κλέβει» το κλικ της κάρτας */
   filter:
-    drop-shadow(0 1px 0 rgb(0 0 0 / .25))      /* κοντινή σκιά: ακουμπάει στο χαρτί */
-    drop-shadow(1px 3px 2px rgb(0 0 0 / .30)); /* μαλακή σκιά πιο μακριά */
+    drop-shadow(0 .5px .3px rgb(0 0 0 / .45))        /* εκεί που ακουμπάει */
+    drop-shadow(1.5px 2.5px 1.5px rgb(0 0 0 / .28)); /* το σύρμα στέκεται λίγο πάνω από το χαρτί */
 }
 
 .case-card {
@@ -1487,26 +1488,34 @@ body { display: flex; flex-direction: column; }
 
 /* =========================================================
    Κορνίζα έργου Europeana
-   Σαν έργο σε μουσείο: ξύλινη κορνίζα, κρεμ πασπαρτού, σκούρο φόντο πίσω από το έργο.
+   Σαν έργο σε μουσείο: ανάγλυφη επίχρυση κορνίζα, κρεμ πασπαρτού με λοξοτομή, τζάμι, σκούρο φόντο πίσω από το έργο.
    Η εικόνα ΔΕΝ κόβεται (contain): ένα έργο τέχνης δείχνεται ολόκληρο.
    ========================================================= */
 .object-frame {
+  position: relative;                           /* για το τζάμι (::after) */
   margin: 0;
-  padding: 14px;                                /* το πασπαρτού */
-  border: 12px solid transparent;               /* η κορνίζα: διάφανη, για να φανεί από κάτω το επίχρυσο background */
-  background:
-    linear-gradient(#efe6d4, #e6dbc5) padding-box,                                   /* πασπαρτού */
-    /* Επίχρυση μουσειακή κορνίζα: εναλλαγή φωτεινού και σκούρου χρυσού, σαν ανάγλυφο που πιάνει το φως.
-       Ξεχωρίζει από το ξύλινο γραφείο (η παλιά ξύλινη κορνίζα «χανόταν» πάνω του) */
-    linear-gradient(135deg,
-      #fbe7ad 0%, #d9a441 18%, #8a5d12 38%,
-      #e8c069 55%, #a8761f 72%, #f6dc96 88%, #7d5512 100%) border-box;
+  padding: 20px 20px 16px;                      /* το πασπαρτού */
+  /* Ανάγλυφη επίχρυση κορνίζα: χείλος, κορδόνι, αυλάκωση με χάντρες, φαλτσογωνιές.
+     Οι γωνίες μένουν ως έχουν, οι πλευρές επαναλαμβάνονται (round) → ταιριάζει σε κάθε μέγεθος */
+  border: 16px solid;
+  border-image: url(../img/frame-gilt.svg) 18 round;
+  background: radial-gradient(ellipse at 50% 35%, #f6f1e6, #e9e0cd);   /* πασπαρτού, πιο φωτεινό στη μέση */
   box-shadow:
-    inset 0 0 0 1px rgb(60 40 5 / .6),          /* σκούρα γραμμή εκεί που ακουμπάει το πασπαρτού */
-    inset 0 2px 6px rgb(0 0 0 / .2),            /* το πασπαρτού λίγο «μέσα» */
-    0 0 0 1px #4a300a,                          /* σκούρο εξωτερικό χείλος της κορνίζας */
-    0 0 0 3px rgb(217 164 65 / .55),            /* λεπτή χρυσή γραμμή γύρω γύρω */
-    var(--shadow-rest);                         /* η σκιά της πάνω στο γραφείο */
+    inset 0 0 0 1px rgb(40 25 5 / .5),          /* εσωτερικό χείλος της κορνίζας */
+    inset 0 5px 6px -3px rgb(0 0 0 / .3),       /* η κορνίζα ρίχνει σκιά πάνω στο πασπαρτού */
+    0 2px 3px rgb(0 0 0 / .35),                 /* κοντινή σκιά */
+    0 18px 26px -10px rgb(0 0 0 / .6);          /* μαλακή σκιά από κάτω: κρέμεται */
+}
+
+/* Τζάμι: πολύ αχνή διαγώνια αντανάκλαση πάνω από όλα */
+.object-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+    transparent 28%, rgb(255 255 255 / .10) 34%, transparent 42%,
+    transparent 70%, rgb(255 255 255 / .06) 74%, transparent 79%);
+  pointer-events: none;
 }
 
 .object-frame img,
@@ -1516,7 +1525,11 @@ body { display: flex; flex-direction: column; }
   aspect-ratio: 4 / 3;
   object-fit: contain;                          /* ολόκληρο το έργο, με «περιθώρια» αν χρειαστεί */
   background: #1f1b18;                          /* σκούρο, σαν βιτρίνα μουσείου */
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / .5);  /* το έργο είναι λίγο «μέσα» στο πασπαρτού */
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / .45),           /* το έργο λίγο «μέσα» */
+    0 0 0 2px #f3ecdd,                          /* λοξοτομή του πασπαρτού: λευκή «ψίχα» γύρω από το έργο… */
+    -1px -1px 0 2px #fff,                       /* …φωτεινή πάνω-αριστερά */
+    1px 1px 0 2px #c9bb9c;                      /* …σκιασμένη κάτω-δεξιά */
 }
 
 /* Όταν δεν υπάρχει (ακόμα) εικόνα */
@@ -1774,4 +1787,930 @@ body { display: flex; flex-direction: column; }
 
 @media (max-width: 768px) {
   .flash { margin: 12px 16px 0; }                /* περιθώριο στα πλάγια στο κινητό, όπως στη 404 */
+}
+
+/* ===== Κοινά στοιχεία – Μέρος 3 ===== */
+
+/* =========================================================
+   17. Μεγάλος φάκελος υπόθεσης (mockup 08)
+   ========================================================= */
+
+.case-file {
+  position: relative;                           /* από εδώ μετράει το ✕ */
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;                    /* 3 στήλες, η μεσαία λίγο φαρδύτερη */
+  gap: 40px ;                                      /* κενό ανάμεσα στις στήλες*/
+  align-items: start;                           /* κάθε στήλη όσο ψηλή χρειάζεται */
+  padding: 40px ;                                  /* μεγάλος φάκελος → πιο πολύ «αέρα» */
+}
+
+/* Κινητό/tablet: μία στήλη, η μία κάτω από την άλλη */
+@media (max-width: 900px) {
+  .case-file {
+    grid-template-columns: 1fr;
+    gap: 24px;                         
+    padding: 32px 20px;                      
+  }
+  .case-file .polaroid img {
+    aspect-ratio: 16/9 ;                 
+  }
+}
+
+.case-file__close {
+  position: absolute;
+  top: 16px ;                                      
+  right: 16px ;
+  color: var(--ink);
+  font-size: 26px;
+  line-height: 1;
+  text-decoration: none;
+}
+.case-file__close:hover { color: var(--red) ; }          
+
+.case-file .case-file__title {
+  margin: 0;
+  font: 700 34px var(--font-ui) ;                                     
+}
+
+.case-file__meta {
+  margin: 4px 0 20px;
+  color: var(--muted) ;                                    
+  font-size: 14px;
+}
+
+/* Μικροί τίτλοι μέσα στον φάκελο: «ΠΩΣ ΠΑΙΖΕΤΑΙ», «ΟΙ ΥΠΟΠΤΟΙ» */
+.case-file .case-file__heading {
+  margin: 28px 0 12px;
+  font: 700 13px var(--font-ui);
+  text-transform: uppercase ;                           /* ΚΕΦΑΛΑΙΑ */
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+
+/* Αναφορά αστυνομίας: γραμμένη στη γραφομηχανή */
+.report {
+  padding: 20px 22px;
+  font-family: var(--font-type) ;                              
+  font-size: 14px;
+  line-height: 1.8 ;                              
+}
+.report .report__title {
+  margin: 0 0 12px;
+  font: inherit;                                /* ίδια γραφομηχανή, όχι Georgia */
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.report__question {
+  margin: 28px 0 0;
+  font: italic 20px var(--font-title) ;                                     
+  color: var(--red) ;                                    
+}
+
+/* Αριθμημένα βήματα με μαύρο κύκλο */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;                             /* κρύβουμε τους αριθμούς του browser… */
+  counter-reset: step;                          /* …και μετράμε μόνοι μας */
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  counter-increment: step;                      /* +1 σε κάθε <li> */
+}
+.steps li::before {
+  content: counter(step);                                  /* ο αριθμός του μετρητή: counter(όνομα) */
+  flex: none;                                   /* να μη «ζουλιέται» ο κύκλος */
+  display: grid;
+  place-items: center;
+  width: 22px ;                                    /* π.χ. 22px */
+  aspect-ratio: 1;
+  border-radius: 100% ;                            /* κύκλος */
+  background: var(--ink);
+  color: #fff;
+  font: 700 12px var(--font-ui);
+}
+
+
+/* ---------- 17β. Στήλη 1 και 3 του μεγάλου φακέλου ---------- */
+
+/* Το ✕ πάνω από την polaroid (στο κινητό η γωνία της το σκέπαζε) */
+.case-file__close { z-index: 2 }               
+
+/* Καρτέλα στοιχείων: 2 στήλες με όρο (αχνό) και τιμή (έντονη) */
+.case-facts {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr) ;                    
+  gap: 18px 24px ;                                      
+  margin: 24px 0 0;
+  padding: 18px 20px;
+}
+.case-facts dt {
+  font-size: 13px;
+  color: var(--muted) ;                                    /* αχνό */
+}
+.case-facts dd {
+  margin: 0 ;                                   
+  font-weight: 700;
+}
+
+/* Άγνωστοι ύποπτοι: μικρές polaroid στη σειρά */
+.suspect-row {
+  display: flex;
+  gap: 14px;                                      
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;                               
+}
+.suspect-unknown {
+  flex: 1;                                      /* μοιράζονται ίσα το πλάτος */
+  max-width: 110px;
+  aspect-ratio: 4 / 5;                             /* πορτρέτο, ίδιο με τους υπόπτους */
+  display: grid;
+  place-items: end center;                      /* το «?» κάτω στη μέση, πάνω στο «σώμα» */
+  padding-bottom: 10px;
+  border: 6px solid #fff;                       /* το λευκό της polaroid */
+  /* Σιλουέτα: κεφάλι (κύκλος) + ώμοι (έλλειψη), πάνω σε σκούρο φόντο */
+  background:
+    radial-gradient(circle at 50% 38%, #1b1714 0 17%, transparent 17.5%),
+    radial-gradient(ellipse 42% 30% at 50% 100%, #1b1714 0 98%, transparent 100%),
+    #3e3631;
+  box-shadow: var(--shadow-rest);
+  color: #fff;
+  font: 700 18px var(--font-ui);
+}
+/* Λίγο στραβές, εναλλάξ: η 1η και η 3η αριστερά, η 2η δεξιά */
+.suspect-unknown:nth-child(odd)  { rotate: -2deg; }  
+.suspect-unknown:nth-child(even) { rotate: 1.5deg; }  
+
+/* Κορυφαίοι ντετέκτιβ */
+.leaderboard {
+  margin: 24px 0;
+  padding: 16px 18px;
+}
+.leaderboard .leaderboard__title {              /* δύο κλάσεις: κερδίζει τον .paper h3 */
+  margin: 0 0 10px;
+  font: 700 13px var(--font-ui) ;                                     /* ίδιο ύφος με το .case-file__heading αλλά σκούρο */
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.leaderboard__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;                          /* δικός μας μετρητής, όπως στα .steps */
+}
+.leaderboard__list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  counter-increment: rank;
+}
+.leaderboard__list li::before {
+  content: counter(rank);                                  
+  display: grid;
+  place-items: center;
+  width: 20px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--gold) ;                               /* χρυσό για την 1η θέση */
+  color: #fff;
+  font: 700 11px var(--font-ui);
+}
+/* 2η και 3η θέση: άλλο χρώμα στον κύκλο */
+.leaderboard__list li:nth-child(2)::before { background: #a9a9a9 ; }   /* ασημί */
+.leaderboard__list li:nth-child(3)::before { background: #b8733a ; }   /* χάλκινο */
+
+.leaderboard__time {
+  margin-left: auto ;                              /* σπρώχνει τον χρόνο τέρμα δεξιά */
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;           /* οι αριθμοί ίδιο πλάτος → οι χρόνοι στοιχίζονται */
+}
+.leaderboard__me {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgb(42 33 27 / .15);                     /* λεπτή αχνή γραμμή */
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Κουμπί σε όλο το πλάτος */
+.btn--block {
+  display: block;                                  /* block (για να πιάνει το πλάτος) */
+  width: 100%;
+  text-align: center;
+}
+.case-file__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  text-align: center ;                               /* στο κέντρο, κάτω από το κουμπί */
+  color: var(--muted);
+}
+
+
+/* ---------- 17γ. Ο φάκελος «διπλώνει» στο κινητό ---------- */
+
+/* Υπολογιστής: τα <details> είναι πάντα ανοιχτά, οπότε το <summary> να μοιάζει με απλό τίτλο */
+.case-file__more > summary {
+  list-style: none;                               /* κρύβει το ▸ του browser*/
+  pointer-events: none;                         /* δεν πατιέται (να μην κλείνει κατά λάθος) */
+}
+.case-file__more > summary::-webkit-details-marker { display: none; }   /* το ▸ στο Safari */
+
+@media (max-width: 900px) {
+  /* Οι στήλες «εξαφανίζονται» και τα παιδιά τους γίνονται κατευθείαν κουτάκια του grid του φακέλου */
+  .case-file__col { display: contents; }              
+
+  .case-file {
+    grid-template-columns: 1fr 1fr;                  /* μικρή φωτογραφία + υπόλοιπο */
+    /* Ο «χάρτης» του φακέλου: κάθε λέξη είναι ένα κομμάτι, κάθε γραμμή μια σειρά.
+       Η φωτογραφία και ο τίτλος στην ίδια σειρά, τα υπόλοιπα πιάνουν και τις δύο στήλες */
+    grid-template-areas:
+      "head     head"
+      "photo    facts"
+      "report   report"
+      "suspects suspects"
+      "how      how"
+      "leaders  leaders"
+      "start    start";
+    gap: 16px;
+    align-items: center;                        /* ο τίτλος στη μέση, δίπλα στη φωτογραφία */
+  }
+
+  /* Ποιο κομμάτι πάει πού: grid-area με το όνομα από τον χάρτη */
+  .case-file__photo    { grid-area: photo; }
+  .case-file__head     { grid-area: head; }
+  .case-facts          { grid-area: facts; }
+  .report              { grid-area: report; }
+  .case-file__suspects { grid-area: suspects; }
+  .case-file__how      { grid-area: how; }
+  .case-file__leaders  { grid-area: leaders; }
+  .case-file__start    { grid-area: start; }
+
+  /* Μικρή, τετράγωνη polaroid (αντί για την πανοραμική 16:9 από πριν) */
+  .case-file .polaroid { padding: 6px 6px 22px; }
+  .case-file .polaroid img { aspect-ratio: 1 ; }          /* τετράγωνη */
+  .case-file .polaroid figcaption { margin-top: 4px; font-size: 11px; }
+
+  .case-file .case-file__title { font-size: 24px; }          /* μικρότερος */
+  .case-file__meta { margin-bottom: 0; }
+
+  /* Τα στοιχεία σε 3 στήλες: πιάνουν τη μισή θέση */
+  .case-facts { grid-template-columns: 1fr; margin: 0; gap: 10px;}    
+
+  /* Τα <details> πατιούνται στο κινητό, με + / − δεξιά */
+  .case-file__more > summary {
+    pointer-events: auto;
+    cursor: pointer;
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    align-items: center;
+  }
+  .case-file__more > summary::after { 
+    content: "+"; 
+    font-size: 18px; 
+    color: var(--red);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .case-file__more[open] > summary::after { content: "−" ; }  /* όταν είναι ανοιχτό */
+  .case-file .case-file__heading,
+  .leaderboard { margin: 0; }
+
+  /* Το κουμπί κολλάει στο κάτω μέρος της οθόνης όσο φαίνεται ο φάκελος */
+  .case-file__start {
+    position: sticky ;                               
+    bottom: 0 ;                                 /* κολλάει στην κάτω άκρη */
+    z-index: 3;
+    margin: 0 -20px -32px;                      /* απλώνεται ως τις άκρες του φακέλου (όσο το padding του) */
+    padding: 12px 20px 16px;
+    background: var(--kraft);                   /* για να μη φαίνεται το κείμενο από κάτω */
+    box-shadow: 0 -6px 12px rgb(0 0 0 / .12);   /* σκιά προς τα πάνω: «επιπλέει» */
+  }
+}
+
+
+/* =========================================================
+   18. Εφημερίδα (mockups 11 και 14)
+   ========================================================= */
+
+.newspaper {
+  --newsprint: #dcd6c8;                         /* χαρτί εφημερίδας: γκρίζο, φτηνό, όχι λευκό ή κρεμ */
+  max-width: 1100px;
+  padding: 28px 40px 32px;
+  color: #2e2b28;                               /* μελάνι εφημερίδας: σκούρο γκρι, όχι μαύρο */
+  font-family: var(--font-title);
+  background:
+    linear-gradient(transparent 49.7%, rgb(0 0 0 / .07) 50%, rgb(255 255 255 / .45) 50.3%, transparent 50.8%),       /* τσάκισμα οριζόντιο */
+    linear-gradient(90deg, transparent 49.8%, rgb(0 0 0 / .05) 50%, rgb(255 255 255 / .35) 50.2%, transparent 50.6%), /* τσάκισμα κάθετο */
+    radial-gradient(ellipse at 70% 80%, rgb(150 120 60 / .10), transparent 60%),                                     /* άνισο κιτρίνισμα */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2 .3' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .25  0 0 0 0 .22  0 0 0 0 .18  0 0 0 .5 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),   /* ίνες: μακρόστενες, προς μία κατεύθυνση */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .2  0 0 0 0 .2  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E"),     /* ψιλός κόκκος */
+    var(--newsprint);
+  text-shadow: 0 0 .7px rgb(46 43 40 / .6);     /* το μελάνι «απλώνει» στο χαρτί που ρουφάει */
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 6px 10px rgb(0 0 0 / .18);   /* λεπτό χαρτί: ακουμπάει, δεν «σηκώνεται» */
+}
+/* Το χαρτί είναι λεπτό: στο σώμα του άρθρου διαφαίνονται αχνά οι στήλες κειμένου από την πίσω σελίδα */
+.newspaper__body { position: relative; isolation: isolate; }   /* το ::before με z-index -1 μένει κάτω από το κείμενο */
+.newspaper__body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-linear-gradient(transparent 0 13px, rgb(40 36 30 / .05) 13px 19px);   /* «γραμμές κειμένου» */
+  mask: repeating-linear-gradient(90deg, #000 0 180px, transparent 180px 200px);              /* σε στήλες με κενά */
+  filter: blur(1.4px);                          /* θολές, γιατί είναι από την άλλη μεριά */
+  pointer-events: none;
+}
+/* Ανεξιχνίαστη: παλιότερο, πιο κιτρινισμένο χαρτί */
+.newspaper--unsolved { --newsprint: #d3c7ab; }        /* πιο κιτρινισμένο, παλιό */
+
+/* Πάνω γραμμή: δύο κομμάτια, ένα τέρμα αριστερά κι ένα τέρμα δεξιά */
+.newspaper__top {
+  display: flex;
+  justify-content: space-between;                          /* το ένα αριστερά, το άλλο δεξιά */
+  gap: 16px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ink);
+}
+.newspaper__dateline {
+  margin: 0;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+/* Το όνομα της εφημερίδας: τεράστιο, έντονο, στο κέντρο, με διπλή γραμμή από κάτω */
+.newspaper__masthead {
+  margin: 0;
+  padding: 6px 0 4px;
+  border-bottom: 4px double var(--ink);                            /* διπλή γραμμή */
+  font-size: clamp(36px, 8vw, 72px);                                /* μεγάλο αλλά να χωράει στο κινητό  */
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
+/* Τίτλος άρθρου: δύο γραμμές, στο κέντρο */
+.newspaper .newspaper__headline {               /* δύο κλάσεις: κερδίζει τον .paper h2 αν μπει σε paper */
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ink);
+  font: 700 clamp(24px, 4.5vw, 44px)/1.15 var(--font-title);
+  text-align: center;
+  text-transform: uppercase;
+}
+.newspaper__headline-accent {
+  display: block;                                  /* σε δική του γραμμή */
+  color: var(--red) ;                                    
+  font-size: 1.25em;                            /* λίγο μεγαλύτερο από την πρώτη γραμμή */
+}
+/* Στην ανεξιχνίαστη η δεύτερη γραμμή δεν είναι κόκκινη ούτε μεγαλύτερη */
+.newspaper--unsolved .newspaper__headline-accent { color: inherit; font-size: 1em; }
+
+/* Σώμα: 3 στήλες */
+.newspaper__body {
+  display: grid;
+  grid-template-columns: 220px 1fr 240px ;                    /* φωτογραφία · άρθρο · κουτί */
+  gap: 28px;
+  padding: 20px 0;
+}
+/* Κάθετες γραμμές δεξιά κι αριστερά του άρθρου, στη μέση του κενού */
+.newspaper__article {
+  padding: 0 28px;
+  margin: 0 -14px;                              /* οι γραμμές πέφτουν στη μέση των 28px κενού */
+  border-left: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);                             /* ίδια με την αριστερή */
+}
+
+.newspaper__photo { margin: 0; }
+.newspaper__stamp {
+  position: absolute;
+  top: 24%;                                      /* πάνω στη φωτογραφία */
+  left: 10%;
+  rotate: -12deg;                                   /* στραβή, σαν να πατήθηκε βιαστικά */
+  background: rgb(255 255 255 / .55);           /* να διαβάζεται πάνω στη φωτογραφία */
+}
+
+.newspaper .newspaper__subhead { margin: 0 0 8px; font: 700 20px var(--font-title); }
+.newspaper__article p { margin: 0 0 16px; line-height: 1.55; text-align: justify; }   /* στοιχισμένο και στις δύο άκρες, σαν εφημερίδα */
+.newspaper .newspaper__clues-title { margin: 16px 0 8px; font: 700 15px var(--font-title); }
+
+/* Μικρές polaroid στοιχείων με το όνομα δίπλα */
+.newspaper__clues { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.newspaper__clues li { display: flex; align-items: center; gap: 8px; font: 14px var(--font-ui); }
+.newspaper__clues img {
+  width: 56px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--ink);                 /* τυπωμένο πλαίσιο, όχι λευκή polaroid */
+  filter: grayscale(1) contrast(1.2);           /* ασπρόμαυρο, όπως τυπώνεται */
+}
+
+/* Το κουτί του ντετέκτιβ */
+.newspaper__box {
+  align-self: start;                            /* όσο ψηλό χρειάζεται, όχι όσο η στήλη */
+  padding: 14px 18px;
+  border: 4px double var(--ink);                                   
+  text-align: center;
+}
+.newspaper__box-title { margin: 0 0 10px; font-weight: 700; text-transform: uppercase; }
+.newspaper__detective {
+  display: block;
+  font: italic 400 24px var(--font-title);      /* το όνομα πλάγιο, σαν υπογραφή */
+  text-transform: none;
+}
+.newspaper__stats { margin: 0; text-align: left; }
+.newspaper__stats div {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgb(42 33 27 / .25);
+}
+.newspaper__stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.newspaper__points { color: var(--red); }
+
+.newspaper__rate { margin: 12px 0 0; font-size: 13px; }
+.newspaper__stars { display: block; margin-top: 4px; color: var(--gold); font-size: 20px; letter-spacing: 3px; }
+.newspaper__star--off { opacity: .3 ; }          
+
+/* Κουμπιά κάτω */
+.newspaper__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink);
+}
+
+/* Κινητό: όλα το ένα κάτω από το άλλο, χωρίς κάθετες γραμμές */
+@media (max-width: 900px) {
+  .newspaper { padding: 18px 16px 22px; }
+  .newspaper__top { align-items: center; flex-direction: column ; gap: 2px; }   /* η μία γραμμή κάτω από την άλλη */
+  .newspaper__dateline { font-size: 11px; }
+  .newspaper__body {
+    grid-template-columns: 110px 1fr;                    /* στενή φωτογραφία + άρθρο */
+    grid-template-areas:
+      "photo article"
+      "box   box";
+    gap: 16px;
+  }
+  .newspaper__article { margin: 0; padding: 0; border: none ; grid-area: article;}   /* χωρίς κάθετες γραμμές */
+  .newspaper__photo { grid-area: photo ; max-width: none; margin: 0;  }
+  .newspaper__actions .btn { flex: 1; text-align: center; }  /* κουμπιά ίσα, όλο το πλάτος */
+  .newspaper__box     { grid-area: box ; }  
+  .newspaper__stats {
+    display: grid;                                  
+    grid-template-columns: 1fr 1fr;                    
+    column-gap: 20px;
+  }
+  .newspaper__actions .btn--primary { flex-basis: 100%; } 
+
+  /* Μικρότερα γράμματα για τη στενή στήλη δίπλα στη φωτογραφία */
+  .newspaper .newspaper__subhead { font-size: 17px; line-height: 1.2; }
+  .newspaper__article p { font-size: 14px; hyphens: auto; }   /* συλλαβισμός: λιγότερα κενά στη στοιχισμένη στενή στήλη */
+  .newspaper__photo figcaption { font-size: 11px; }
+  .newspaper__stamp { font-size: 11px; padding: 2px 6px; border-width: 2px; }   /* η σφραγίδα να χωράει στη μικρή φωτογραφία */
+  .newspaper__clues img { width: 44px; }
+  .newspaper__detective { font-size: 20px; }
+}
+
+/* ---------- 18β. Τυπωμένη φωτογραφία (raster) ---------- */
+
+/* Το «κουτί» της φωτογραφίας: από εδώ μετράνε οι κουκκίδες και η σφραγίδα */
+.newspaper__print {
+  position: relative;                                 
+  display: block;
+  border: 1px solid var(--ink);                 /* λεπτό τυπωμένο πλαίσιο */
+}
+.newspaper__print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.25) ;                                   /* ασπρόμαυρη και λίγο πιο «σκληρή» */
+}
+
+/* Οι κουκκίδες: ένα πλέγμα από μικρούς κύκλους πάνω από την εικόνα.
+   radial-gradient = ένας κύκλος· background-size = κάθε πόσο επαναλαμβάνεται */
+.newspaper__print::after {
+  content: "";
+  position: absolute;
+  inset: 0 ;                                    /* να καλύπτει όλη την εικόνα */
+  background:
+    radial-gradient(circle, rgb(30 28 26 / .22) 0 .55px, transparent .8px)
+    0 0 / 2.2px 2.2px;                                   
+  mix-blend-mode: multiply;                     /* οι κουκκίδες «βάφουν» την εικόνα, δεν τη σκεπάζουν */
+  pointer-events: none;
+}
+
+.newspaper__stamp { z-index: 1; }               /* η σφραγίδα πάνω από τις κουκκίδες */
+
+/* Λεζάντα κάτω από τη φωτογραφία: μικρή, πλάγια, σαν εφημερίδα */
+.newspaper__photo figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  font-style: italic;                               
+  text-align: center;
+}
+
+
+/* =========================================================
+   19. Γρίφος και hints (mockup 09)
+   Συμπλήρωσε όπου λέει  ?
+   ========================================================= */
+
+.puzzle {
+  position: relative;                           /* για τη σφραγίδα ΛΥΘΗΚΕ */
+  padding: 18px 20px 20px;
+}
+.puzzle .puzzle__title {                        /* δύο κλάσεις: κερδίζει τον .paper h3 */
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--red);                  
+  color: var(--red);                                    
+  font: 700 18px var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.puzzle__question { margin: 0 0 14px; line-height: 1.5; }
+
+/* Φόρμα: η μπάρα της απάντησης και από κάτω το hint */
+.puzzle__form {
+  display: grid;
+  gap: 12px;
+}
+
+/* Πεδίο + «Έλεγχος» σε μία μπάρα: κολλημένα, ίδιο ύψος */
+.puzzle__answer { display: flex; }                
+.puzzle__answer .input {
+  flex: 1;                                     
+  min-width: 0;                                 
+  border-radius: 4px 0 0 4px;                   
+}
+.puzzle__answer .btn {
+  flex: none;                                   /* το κουμπί όσο χρειάζεται, όχι παραπάνω */
+  padding-inline: 16px;                         /* πιο στενό από τα άλλα κουμπιά: αφήνει χώρο να γράφεις */
+  border-radius: 0 4px 4px 0;                            /* στρογγυλές μόνο οι δεξιές */
+  box-shadow: none;                             /* «κολλάει» στο πεδίο, δεν πετάγεται από πάνω */
+}
+
+/* Hint: διακριτικό «χάπι» με διακεκομμένο περίγραμμα. Βοήθεια, όχι η κύρια ενέργεια */
+.puzzle__hint-btn {
+  justify-self: start;                          /* όσο φαρδύ χρειάζεται, όχι όλη τη γραμμή */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 10px;
+  border: 1.5px dashed var(--muted);                 /* διακεκομμένο: dashed */
+  border-radius: 999px;                         /* τελείως στρογγυλές άκρες (χάπι) */
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+}
+/* Hover: γεμάτο χρυσό περίγραμμα και αχνό χρυσό φόντο. :not(:disabled) = όχι όταν είναι απενεργοποιημένο */
+.puzzle__hint-btn:hover:not(:disabled) {
+  border-style: solid;
+  border-color: var(--gold) ;                             
+  background: rgb(217 164 65 / .12);
+}
+.puzzle__hint-btn:disabled { opacity: .6; cursor: not-allowed; }
+.puzzle__hint-btn .bulb--used { color: #b9b0a6; }     /* σβηστή λάμπα, πιο ανοιχτή γιατί είμαστε σε λευκό χαρτί */
+
+/* Ο αριθμός δίπλα στη λάμπα */
+.puzzle__hints-left {
+  margin-left: -4px;                            /* λίγο πιο κοντά στη λάμπα από το gap */
+  color: var(--gold);                                    /* ίδιο χρυσό με τη λάμπα */
+  font-weight: 800;
+}
+
+/* α. Λάθος: το πεδίο κουνιέται δεξιά-αριστερά μία φορά, σαν «όχι» */
+@keyframes shake {
+  0%, 100%  { translate: 0; }
+  20%, 60%  { translate: -6px; }
+  40%, 80%  { translate: 6px ; }                  
+}
+.puzzle--wrong .input { animation: shake .4s ; }  
+
+/* β. Το hint: χειρόγραφο σημείωμα σε κιτρινωπό χαρτάκι, λίγο στραβό, με ταινία πάνω */
+.hint-note {
+  position: relative;                           /* για την ταινία (::before) */
+  margin-top: 22px;
+  padding: 16px 18px 14px;
+  background: #f6e7a6;                               /* κίτρινο post-it παλιωμένο */
+  rotate: -1.5deg;                                   
+  box-shadow: var(--shadow-rest);
+  font-family: var(--font-hand);                              
+  color: var(--pen);
+  animation: note-in .35s ease-out;             /* εμφανίζεται «πέφτοντας» λίγο */
+}
+/* Η ταινία: ημιδιάφανο λευκό ορθογώνιο στο πάνω μέρος, στη μέση */
+.hint-note::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  translate: -50% 0;                            /* ακριβώς στη μέση */
+  width: 72px;
+  height: 20px;
+  background: rgb(255 255 255 / .55);
+  rotate: 3deg;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .15);
+}
+@keyframes note-in {
+  from { opacity: 0; translate: 0 -8px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+.hint-note__label { margin: 0 0 4px; font: 700 12px var(--font-ui); text-transform: uppercase; color: var(--muted); }
+.hint-note__text  { margin: 0; font-size: 17px; line-height: 1.4; }
+
+/* Όλα τα hints που άνοιξε: το ένα κάτω από το άλλο. Τα παλιά «διπλωμένα», ανοίγουν ξανά με ένα πάτημα */
+.hints {
+  display: grid;
+  gap: 18px;                                      
+  margin-top: 22px;
+}
+.hints .hint-note { margin-top: 0; }            /* το κενό το δίνει πλέον το gap */
+
+/* Ο τίτλος «Hint 1 από 3» πατιέται: χωρίς το ▸ του browser, με δικό μας κείμενο δεξιά */
+.hint-note > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  list-style: none;
+  cursor: pointer;                                   
+}
+.hint-note > summary::-webkit-details-marker { display: none; }   /* Safari */
+.hint-note > summary::after {
+  content: "ξαναδές ▾";
+  font: 600 12px var(--font-ui);
+  text-transform: none;
+  color: var(--red);
+}
+.hint-note[open] > summary::after { content: "κλείσε ▴"; }   
+
+/* Διπλωμένο σημείωμα: πιο μικρό, γέρνει λίγο ανάποδα, χωρίς την κίνηση «πέφτω» */
+.hint-note:not([open]) {
+  padding: 8px 14px;                                  
+  rotate: 1deg;                                   
+  animation: none;
+}
+.hint-note:not([open]) .hint-note__label { margin: 0; }
+
+/* γ. Τελείωσαν τα hints: το .btn:disabled ήδη το κάνει αχνό. Εδώ μόνο λίγο μικρότερα γράμματα */
+.puzzle__hint-btn:disabled { font-size: 14px; }
+
+/* δ. Λύθηκε: πράσινο πεδίο και σφραγίδα πάνω δεξιά */
+.puzzle--solved .puzzle__title { color: var(--green); border-color: var(--green); }
+.puzzle--solved .input { border-color: var(--green); background: rgb(46 125 50 / .06); }   
+.puzzle__stamp {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  rotate: 8deg;                                   
+}
+
+/* Όποιος έχει ζητήσει «λιγότερη κίνηση» στη συσκευή του: χωρίς κούνημα και πέσιμο */
+@media (prefers-reduced-motion: reduce) {
+  .puzzle--wrong .input,
+  .hint-note { animation: none; }                 
+}
+
+
+/* =========================================================
+   20. Κατηγορία: παράταξη υπόπτων (mockup 10)
+   Συμπλήρωσε όπου λέει  ?
+   ========================================================= */
+
+/* Οι μετρήσεις της παράταξης, σε ΜΙΑ θέση. Τα σχέδια είναι 120×300 μονάδες:
+   το πάτωμα στις 285 (15 από κάτω) και 1 εκατοστό = 1,4 μονάδες.
+   Αν αλλάξει το --fig-h, όλα (γραμμές, αριθμοί, πινακίδες) μεγαλώνουν μαζί */
+.lineup {
+  --fig-h: 300px;                                     /* ύψος κάθε φιγούρας */
+  --px-cm: calc(var(--fig-h) * 1.4 / 300);            /* πόσα px είναι 1 εκατοστό */
+  --ground: calc(var(--fig-h) * 15 / 300);            /* πόσο πάνω από το κάτω μέρος είναι το πάτωμα */
+  --name-h: 44px;                                     /* ύψος της λωρίδας με τα ονόματα */
+
+  position: relative;                                 /* για την πινακίδα και τους αριθμούς */
+  margin: 0;
+  padding: 56px 56px 0;                               /* χώρος πάνω για την πινακίδα, στα πλάγια για τους αριθμούς */
+  border: 0;                                          /* το fieldset έχει από μόνο του περίγραμμα */
+    background:
+    radial-gradient(ellipse 70% 90% at 50% 35%, rgb(255 220 160 / .10), transparent 70%),   /* η λάμπα από πάνω: ζεστό φως στη μέση */
+    repeating-linear-gradient(to top,
+      transparent 0 calc(var(--px-cm) * 20 - 1px),
+      rgb(234 223 198 / .28) calc(var(--px-cm) * 20 - 1px) calc(var(--px-cm) * 20))         /* γραμμές ύψους σε κρεμ */
+      left 0 bottom calc(var(--name-h) + var(--ground)) / 100% calc(var(--fig-h) - var(--ground)) no-repeat,
+    radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%),             /* σκοτεινές γωνίες */
+    #3a2f28;                                                                                 /* σκούρος καφέ σοβάς */                                               
+}
+
+/* Η πινακίδα «ΠΑΡΑΤΑΞΗ ΥΠΟΠΤΩΝ» πάνω στη μέση */
+.lineup__plate {
+  position: absolute;
+  top: 14px;
+  left: 50%;                                           
+  translate: -50% 0;                                     
+  padding: 6px 28px;
+  background: #1a1410;
+  color: var(--red);
+  font: 800 18px var(--font-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border: 1px solid rgb(234 223 198 / .3);
+}
+
+/* Οι αριθμοί των γραμμών, αριστερά και δεξιά */
+.lineup__ruler {
+  position: absolute;
+  inset: 0 0 var(--name-h);                          /* όλο το «τοίχο» εκτός από τη λωρίδα των ονομάτων */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.lineup__ruler li {
+  position: absolute;
+  bottom: calc(var(--ground) + var(--cm) * var(--px-cm) );       
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;                     /* ένας αριστερά, ένας δεξιά */
+  color: rgb(220 225 230 / .7);
+  font: 13px var(--font-ui);
+}
+
+/* Οι ύποπτοι στη σειρά */
+.lineup__list {
+  position: relative;                                 /* πάνω από τους αριθμούς */
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgb(234 223 198 / .65);
+  font: 13px var(--font-title);
+}
+.lineup__suspect {
+  display: grid;
+  justify-items: center;
+  border-radius: 6px;
+  cursor: pointer;                                         
+}
+.lineup__figure {
+  position: relative;                                 /* για τον αριθμό και τη σφραγίδα */
+  display: block;
+  height: var(--fig-h);
+  aspect-ratio: 120 / 300;                                  
+}
+.lineup__figure img { display: block; width: 100%; height: 100%; }
+
+/* Ο αριθμός πάνω στην πινακίδα. Η πινακίδα στο σχέδιο είναι στο x 36–84 και y 94–124 από 120×300,
+   δηλαδή left 30%, πλάτος 40%, top 31,3%, ύψος 10% */
+.lineup__number {
+  position: absolute;
+  left: 30%;
+  top: 31.3%;
+  width: 40%;
+  height: 10%;
+  display: grid;
+  place-items: center;
+  color: #eadfc6;                                     /* κιμωλία */
+  font: 700 calc(var(--fig-h) * .06) var(--font-title);   /* μεγαλώνει μαζί με τη φιγούρα */
+}
+
+.lineup__name {
+  width: 100%;
+  height: var(--name-h);
+  display: grid;
+  place-items: center;
+  padding-inline: 10px;
+  background: #241c17;
+  color: #e6d9c0;
+  font: 600 16px var(--font-title);
+  white-space: nowrap;
+}
+
+/* Η σφραγίδα «ΕΝΟΧΟΣ»: κρυμμένη, φαίνεται μόνο στον επιλεγμένο */
+.lineup__stamp {
+  position: absolute;
+  top: 12%;
+  right: -30%;
+  rotate: 12deg;
+  font-size: 14px;
+  display: none; 
+  mix-blend-mode: normal;
+  opacity: 1;
+  --stamp-color: #e5533d;    
+  background: rgb(26 20 16 / .55); 
+  font-size: 18px;
+  z-index: 1;                
+}
+
+/* Επιλεγμένος ύποπτος: κόκκινο πλαίσιο, προβολέας πίσω του, σφραγίδα, λευκό όνομα.
+   :has(input:checked) = «το label που μέσα του το radio είναι τσεκαρισμένο» */
+.lineup__suspect:has(input:checked) {
+  outline: 3px solid var(--red) ;                              
+  outline-offset: -3px;
+}
+.lineup__suspect:has(input:checked) .lineup__figure {
+  background: radial-gradient(ellipse 50% 45% at 50% 45%, rgb(255 240 200 / .35), transparent 70%);   /* προβολέας */
+}
+.lineup__suspect:has(input:checked) .lineup__stamp { display: inline-block; }   
+.lineup__suspect:has(input:checked) .lineup__name  { color: #fff; }
+.lineup__suspect:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: -3px; }   /* πληκτρολόγιο */
+
+/* Όλες οι φιγούρες μαζί (styleguide): μικρότερες, για να χωράνε 10 στη σειρά. Χωρίς πινακίδα/αριθμούς ύψους */
+.lineup--all {
+  --fig-h: 200px;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%), #3a2f28;   /* ίδιος τοίχος, χωρίς γραμμές ύψους */
+}
+.lineup--all .lineup__list { flex-wrap: wrap; gap: 24px 16px; }
+.lineup--all .lineup__name { height: auto; min-height: var(--name-h); padding-block: 6px; font-size: 13px; white-space: normal; text-align: center; }
+
+/* ---------- Κάτω πάνελ: στοιχεία + κατηγορία ---------- */
+.accuse__panel {
+  display: grid;
+  grid-template-columns: 1fr 320px;                          
+  gap: 32px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 22px 28px;
+}
+
+.evidence-pick { margin: 0; padding: 0; border: 0; }
+.evidence-pick__title { padding: 0; margin-bottom: 14px; font: 700 18px var(--font-ui); }
+.evidence-pick__title span { margin-left: 12px; color: var(--muted); font-weight: 400; font-size: 15px; }
+
+.evidence-pick__list { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.evidence-pick__item { display: grid; justify-items: center; gap: 8px; cursor: pointer; }
+
+/* Κάθε στοιχείο: μικρή polaroid */
+.evidence-pick__photo {
+  position: relative;                                 /* για το ✓ */
+  display: block;
+  width: 110px;
+  padding: 6px 6px 18px;                              /* λευκό, πιο φαρδύ κάτω, σαν polaroid */
+  background: #fff;
+  box-shadow: var(--shadow-rest);
+  rotate: -1.5deg;
+}
+.evidence-pick__item:nth-child(even) .evidence-pick__photo { rotate: 1.5deg; }
+.evidence-pick__photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.evidence-pick__name { font-size: 15px; }
+
+/* Τσεκαρισμένο: κόκκινο πλαίσιο, κόκκινο όνομα και κόκκινος κύκλος με ✓ πάνω δεξιά */
+.evidence-pick__item:has(input:checked) .evidence-pick__photo { outline: 3px solid var(--red); outline-offset: 4px; }
+.evidence-pick__item:has(input:checked) .evidence-pick__name  { color: var(--red); font-weight: 700; }
+.evidence-pick__item:has(input:checked) .evidence-pick__photo::after {
+  content: "✓";                                        
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 26px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 700 14px var(--font-ui);
+}
+.evidence-pick__item:has(input:focus-visible) .evidence-pick__photo { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+/* Σύνοψη δεξιά */
+.accuse__label { margin: 0; color: var(--muted); }
+.accuse__name  { margin: 2px 0 6px; font: italic 28px var(--font-title); }
+.accuse__meta  { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Κινητό ---------- */
+@media (max-width: 900px) {
+  .lineup {
+    --fig-h: 220px;                                   /* μικρότερες φιγούρες: όλα τα υπόλοιπα ακολουθούν */
+    padding: 56px 36px 0;
+  }
+  /* Πολλοί ύποπτοι δεν χωράνε: σύρεις οριζόντια, και κάθε ύποπτος «κουμπώνει» στη θέση του */
+  .lineup__list {
+    justify-content: start;
+    overflow-x: auto;                                   
+    scroll-snap-type: x mandatory;
+  }
+  .lineup__list li { scroll-snap-align: center; }
+  .lineup__list li:first-child { margin-left: auto; }    /* auto */
+  .lineup__list li:last-child  { margin-right: auto; }
+  .lineup__name { font-size: 14px; }
+
+  .accuse__panel { grid-template-columns: 1fr ; padding: 18px; }   /* μία στήλη */
+  .evidence-pick__photo { width: 84px; }
 }

@@ -273,9 +273,9 @@ require __DIR__ . '/../includes/bootstrap.php';
             ?>
             <?php foreach ($sgCases as $case): ?>
               <article class="case-card paper paper--kraft folder">
+                <?= paperclip() ?>  <!-- μέσα στο article: πιάνει φάκελο + φωτογραφία -->
                 <figure class="case-card__photo polaroid paper paper--white">
                   <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
-                  <?= paperclip() ?>
                   <figcaption>
                     <h3 class="case-card__title"><a href="#"><?= e($case['title']) ?></a></h3>
                   </figcaption>
@@ -333,10 +333,9 @@ require __DIR__ . '/../includes/bootstrap.php';
       <p>Για τον κατάλογο και τα προφίλ. Όλη η κάρτα πατιέται· το href πρέπει να είναι ίδιο στο link του τίτλου και στο .case-card__cover.</p>
 
       <article class="case-card paper paper--kraft folder">
+        <?= paperclip() ?>  <!-- μέσα στο article: πιάνει φάκελο + φωτογραφία -->
         <figure class="case-card__photo polaroid paper paper--white">
           <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
-
-          <?= paperclip() ?>
 
           <figcaption>
             <h3 class="case-card__title"><a href="#">Θάνατος στο ατελιέ</a></h3>
@@ -762,6 +761,461 @@ require __DIR__ . '/../includes/bootstrap.php';
           <span class="progress-row__note">2,1 hints</span>
         </li>
       </ol>
+    </section>
+
+
+    <!-- =========================================================
+         17. Μεγάλος φάκελος υπόθεσης (mockup 08: Εισαγωγή υπόθεσης)
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Μεγάλος φάκελος <code>.case-file .report .steps .case-facts .suspect-row .leaderboard .btn--block</code></h2>
+      <p>Ο ανοιχτός φάκελος μιας υπόθεσης: 3 στήλες σε μεγάλη οθόνη. Στο κινητό «διπλώνει»: μικρή φωτογραφία δίπλα στον τίτλο,
+         «Πώς παίζεται» και «Κορυφαίοι» κλειστά, το κουμπί κολλημένο κάτω.</p>
+
+      <!-- Ο φάκελος: kraft με αυτάκι που γράφει τον αριθμό (ήδη έτοιμα από το Μέρος 1) -->
+      <section class="case-file paper paper--kraft folder folder--labeled" aria-labelledby="sg-case-title">
+        <p class="folder__tab">Φάκελος υπόθεσης #014</p>
+
+        <!-- Κλείσιμο: πάνω δεξιά. aria-label γιατί το ✕ μόνο του δεν «διαβάζεται» -->
+        <a class="case-file__close" href="#" aria-label="Κλείσιμο φακέλου">✕</a>
+
+        <!-- Στήλη 1: εικόνα + βασικά στοιχεία (τα συμπληρώνουμε σε επόμενο βήμα) -->
+        <div class="case-file__col">
+          <!-- Κάθε κομμάτι έχει δική του κλάση (case-file__photo, __head, …): στο κινητό τα τοποθετούμε με grid-template-areas -->
+          <figure class="case-file__photo polaroid paper paper--white paper--tilt-left" style="width: auto;">
+            <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland">
+            <figcaption>Παρίσι, 1889</figcaption>
+          </figure>
+
+          <!-- Καρτέλα στοιχείων: λίστα «όρος → τιμή» = <dl>.
+               Κάθε ζευγάρι <dt>/<dd> μέσα σε <div>, για να μπαίνει ως ένα κουτάκι στο grid (2 στήλες) -->
+          <dl class="case-facts paper paper--white">
+            <div>
+              <dt>Δυσκολία</dt>
+              <dd>
+                <!-- Ίδιοι φακοί με την κάρτα υπόθεσης (ενότητα 9): σχέδιο με currentColor, όχι emoji (που βγαίνουν χρωματιστά).
+                     Μέτρια = 2 από 3, ο 3ος αχνός (--off) -->
+                <span class="case-card__difficulty">
+                  <?php for ($i = 1; $i <= 3; $i++): ?>
+                    <svg class="case-card__lens<?= $i > 2 ? ' case-card__lens--off' : '' ?>" aria-hidden="true"
+                         width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                      <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                  <?php endfor; ?>
+                  Μέτρια
+                </span>
+              </dd>
+            </div>
+            <div><dt>Διάρκεια</dt><dd>20 λεπτά</dd></div>
+            <div><dt>Εποχή</dt><dd>1850–1900</dd></div>
+            <div><dt>Ηλικίες</dt><dd>12–15</dd></div>
+            <div><dt>Στοιχεία</dt><dd>4 εκθέματα</dd></div>
+            <div><dt>Ύποπτοι</dt><dd>3</dd></div>
+          </dl>
+        </div>
+
+        <!-- Στήλη 2: τίτλος, αναφορά αστυνομίας, πώς παίζεται -->
+        <div class="case-file__col">
+          <!-- Τίτλος + βαθμολογία μαζί, για να μπαίνουν ως ένα κομμάτι δίπλα στη φωτογραφία στο κινητό -->
+          <header class="case-file__head">
+            <h2 class="case-file__title" id="sg-case-title">Θάνατος στο ατελιέ</h2>
+            <p class="case-file__meta">★ 4,6 (32 αξιολογήσεις) · 148 παιχνίδια</p>
+          </header>
+
+          <!-- Αναφορά: λευκό χαρτί, γραφομηχανή. Η ερώτηση στο τέλος κόκκινη, πλάγια -->
+          <article class="report paper paper--white">
+            <h3 class="report__title">Αναφορά αστυνομίας</h3>
+            <p>Παρίσι, Μάρτιος 1890. Ο έμπορος τέχνης Ζακ Μπερνάρ βρέθηκε νεκρός στο ατελιέ ενός νεαρού
+               ζωγράφου, λίγες μέρες πριν από τη Διεθνή Έκθεση. Στο δωμάτιο έμειναν ένας πίνακας, μια
+               μισοκαμένη επιστολή και ένας χάρτης της πόλης.</p>
+            <p class="report__question">Ποιος σκότωσε τον Μπερνάρ;</p>
+          </article>
+
+          <!-- <details>: ανοίγει/κλείνει πατώντας το <summary>, χωρίς δική μας JS.
+               open = ανοιχτό (στον υπολογιστή). data-mobile-closed: το main.js το κλείνει στο κινητό -->
+          <details class="case-file__more case-file__how" open data-mobile-closed>
+            <summary class="case-file__heading">Πώς παίζεται</summary>
+            <!-- Αριθμημένα βήματα: ο αριθμός μπαίνει από το CSS (counter), σε μαύρο κύκλο -->
+            <ol class="steps">
+              <li>Εξέτασε τα 4 εκθέματα και λύσε τους γρίφους.</li>
+              <li>Κάθε σωστή απάντηση ξεκλειδώνει ένα στοιχείο.</li>
+              <li>Κατηγόρησε τον δράστη πριν τελειώσει ο χρόνος.</li>
+            </ol>
+          </details>
+        </div>
+
+        <!-- Στήλη 3: ύποπτοι (άγνωστοι ακόμα), κορυφαίοι ντετέκτιβ, κουμπί -->
+        <div class="case-file__col">
+          <div class="case-file__suspects">
+            <h3 class="case-file__heading">Οι ύποπτοι</h3>
+
+            <!-- Άγνωστοι ύποπτοι: μικρές polaroid με σιλουέτα και «?». Τα ονόματα δεν φαίνονται πριν το παιχνίδι -->
+            <ul class="suspect-row">
+              <li class="suspect-unknown" aria-label="Άγνωστος ύποπτος"><span aria-hidden="true">?</span></li>
+              <li class="suspect-unknown" aria-label="Άγνωστος ύποπτος"><span aria-hidden="true">?</span></li>
+              <li class="suspect-unknown" aria-label="Άγνωστος ύποπτος"><span aria-hidden="true">?</span></li>
+            </ul>
+            <p class="case-file__meta">τα ονόματα αποκαλύπτονται στο παιχνίδι</p>
+          </div>
+
+          <!-- Κορυφαίοι: αριθμημένη λίστα (<ol>). Ο αριθμός σε χρωματιστό κύκλο: χρυσό, ασημί, χάλκινο -->
+          <!-- Κι αυτό <details>: ανοιχτό στον υπολογιστή, κλειστό στο κινητό -->
+          <details class="leaderboard paper paper--white case-file__more case-file__leaders" open data-mobile-closed>
+            <summary class="leaderboard__title">Κορυφαίοι ντετέκτιβ</summary>
+            <ol class="leaderboard__list">
+              <li><span class="leaderboard__name">detective_42</span> <span class="leaderboard__time">8:12</span></li>
+              <li><span class="leaderboard__name">sherlock_g</span>   <span class="leaderboard__time">9:40</span></li>
+              <li><span class="leaderboard__name">anna_k</span>       <span class="leaderboard__time">11:05</span></li>
+            </ol>
+            <p class="leaderboard__me">Εσύ: δεν το έχεις παίξει ακόμα</p>
+          </details>
+
+          <!-- Κουμπί + σημείωση μαζί: στο κινητό μένουν κολλημένα στο κάτω μέρος της οθόνης (sticky) -->
+          <div class="case-file__start">
+            <a class="btn btn--primary btn--block" href="#">Άνοιξε την υπόθεση</a>
+            <p class="case-file__note">ο χρόνος ξεκινά μόλις πατήσεις</p>
+          </div>
+        </div>
+      </section>
+    </section>
+
+
+    <!-- =========================================================
+         18. Εφημερίδα (mockups 11: Λύθηκε, 14: Ανεξιχνίαστη)
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Εφημερίδα <code>.newspaper .newspaper--unsolved .newspaper__box</code></h2>
+      <p>Το τέλος της υπόθεσης, σαν πρωτοσέλιδο. Λύθηκε: δεύτερη γραμμή τίτλου κόκκινη. Ανεξιχνίαστη: πιο κιτρινισμένο χαρτί.</p>
+
+      <!-- <article>: αυτόνομο κομμάτι (μια «εφημερίδα»). Ο τσάκισμα στη μέση γίνεται από το CSS -->
+      <article class="newspaper" aria-labelledby="sg-news-title">
+
+        <!-- Πάνω γραμμή: πόλη/ημερομηνία αριστερά, αριθμός φύλλου δεξιά -->
+        <header class="newspaper__top">
+          <p class="newspaper__dateline">Παρίσι · Παρασκευή 14 Μαρτίου 1890</p>
+          <p class="newspaper__dateline">Αριθ. 2.847 · Τιμή 5 centimes</p>
+        </header>
+
+        <!-- Το όνομα της εφημερίδας (η «μάσκα»). Δεν είναι ο τίτλος της σελίδας → <p>, όχι <h1> -->
+        <p class="newspaper__masthead">Η Ημερησία Ανάκρισις</p>
+
+        <!-- Ο τίτλος του άρθρου: δύο γραμμές, η δεύτερη τονίζεται (κόκκινη στο «Λύθηκε») -->
+        <h2 class="newspaper__headline" id="sg-news-title">
+          Ο δολοφόνος του ατελιέ
+          <span class="newspaper__headline-accent">συνελήφθη!</span>
+        </h2>
+
+        <!-- Σώμα: 3 στήλες με κάθετες γραμμές ανάμεσα (φωτογραφία · άρθρο · ντετέκτιβ) -->
+        <div class="newspaper__body">
+
+          <!-- Φωτογραφία του δράστη ΤΥΠΩΜΕΝΗ στην εφημερίδα: ασπρόμαυρη με κουκκίδες (raster), όχι polaroid.
+               Το <span> τυλίγει μόνο την εικόνα, για να πέφτουν οι κουκκίδες (::after) πάνω της και όχι στη λεζάντα -->
+          <figure class="newspaper__photo">
+            <span class="newspaper__print">
+              <img src="<?= url('frontend/img/suspects/suspect-08.svg') ?>" alt="Ανρί Ντιμπουά">
+              <span class="stamp newspaper__stamp">Ένοχος</span>
+            </span>
+            <figcaption>Ανρί Ντιμπουά, ο δράστης</figcaption>
+          </figure>
+
+          <!-- Το άρθρο -->
+          <div class="newspaper__article">
+            <h3 class="newspaper__subhead">Ομολογία στο τμήμα της Rue de Rivoli</h3>
+            <p>Ο έμπορος τέχνης Ανρί Ντιμπουά ομολόγησε χθες βράδυ τον φόνο στο ατελιέ της οδού Μονμάρτρης.
+               Ο Ντιμπουά υποστήριζε ότι βρισκόταν στη Βιέννη, όμως η επιστολή του έφερε σφραγίδα του Παρισιού
+               της ίδιας ημέρας.</p>
+
+            <h4 class="newspaper__clues-title">Τα στοιχεία που τον πρόδωσαν:</h4>
+            <!-- Κι αυτές τυπωμένες: ασπρόμαυρες, με λεπτό μαύρο πλαίσιο -->
+            <ul class="newspaper__clues">
+              <li><img src="<?= url('frontend/img/sample.jpg') ?>" alt="">Επιστολή</li>
+              <li><img src="<?= url('frontend/img/sample.jpg') ?>" alt="">Χάρτης</li>
+            </ul>
+          </div>
+
+          <!-- Το κουτί του ντετέκτιβ: διπλό περίγραμμα, σαν πλαίσιο σε παλιά εφημερίδα -->
+          <aside class="newspaper__box">
+            <p class="newspaper__box-title">Ο ντετέκτιβ <span class="newspaper__detective">Ελένη Τ.</span></p>
+            <!-- Πάλι <dl>: όρος → τιμή, ένα ζευγάρι ανά γραμμή -->
+            <dl class="newspaper__stats">
+              <div><dt>Χρόνος</dt><dd>08:47</dd></div>
+              <div><dt>Πόντοι</dt><dd class="newspaper__points">720</dd></div>
+              <div><dt>Hints</dt><dd>1</dd></div>
+              <div><dt>Θέση</dt><dd>4η</dd></div>
+            </dl>
+            <p class="newspaper__rate">Αξιολόγησε την υπόθεση
+              <span class="newspaper__stars" aria-label="4 από 5">★★★★<span class="newspaper__star--off">★</span></span>
+            </p>
+          </aside>
+        </div>
+
+        <!-- Κουμπιά στο κάτω μέρος, με γραμμή από πάνω -->
+        <footer class="newspaper__actions">
+          <a class="btn btn--primary" href="#">Τι έμαθες →</a>
+          <a class="btn btn--secondary" href="#">Leaderboard</a>
+          <a class="btn btn--secondary" href="#">Άλλη υπόθεση</a>
+        </footer>
+      </article>
+
+      <p class="sg-label">Ανεξιχνίαστη (.newspaper--unsolved): μόνο η κορυφή</p>
+      <article class="newspaper newspaper--unsolved" aria-labelledby="sg-news-title-2">
+        <header class="newspaper__top">
+          <p class="newspaper__dateline">Παρίσι · Παρασκευή 14 Μαρτίου 1890</p>
+          <p class="newspaper__dateline">Αριθ. 2.847 · Τιμή 5 centimes</p>
+        </header>
+        <p class="newspaper__masthead">Η Ημερησία Ανάκρισις</p>
+        <h2 class="newspaper__headline" id="sg-news-title-2">
+          Η υπόθεση του ατελιέ
+          <span class="newspaper__headline-accent">παραμένει ανεξιχνίαστη</span>
+        </h2>
+      </article>
+    </section>
+
+
+    <!-- =========================================================
+         19. Γρίφος και hints (mockup 09)
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Γρίφος και hints <code>.puzzle --wrong --solved .hints .hint-note .puzzle__hint-btn</code></h2>
+      <p>Η κάρτα του γρίφου σε 4 καταστάσεις. Το hint ανοίγει σαν χειρόγραφο σημείωμα κολλημένο με ταινία.</p>
+
+      <div class="sg-grid" style="grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));">
+        <!-- α. Λάθος απάντηση: κόκκινο πεδίο + μήνυμα, και το πεδίο «κουνιέται» μία φορά (animation) -->
+        <section class="puzzle puzzle--wrong paper paper--white" aria-labelledby="sg-pz1-t">
+          <h3 class="puzzle__title" id="sg-pz1-t">Γρίφος 3</h3>
+          <p class="puzzle__question">Ο ύποπτος λέει ότι έμενε κοντά στο ατελιέ.<br>Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;</p>
+          <form class="puzzle__form">
+            <div class="field puzzle__field field--error">
+              <label class="visually-hidden" for="sg-pz1">Η απάντησή σου</label>
+              <!-- Πεδίο + «Έλεγχος» κολλημένα: μία μπάρα -->
+              <div class="puzzle__answer">
+                <input class="input" id="sg-pz1" placeholder="Η απάντησή σου…" value="Καρτιέ Λατέν" aria-describedby="sg-pz1-err" aria-invalid="true">
+                <button class="btn btn--primary">Έλεγχος</button>
+              </div>
+              <p class="field__error" id="sg-pz1-err">Όχι ακριβώς. Ξανακοίτα τον χάρτη.</p>
+            </div>
+            <!-- Hint: διακριτικό, με μία λάμπα και τον αριθμό που απομένει -->
+            <button class="puzzle__hint-btn" type="button">
+                <svg class="bulb" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+                </svg>
+                <!-- Πόσα απομένουν: ο αριθμός αλλάζει (από τη βάση/JS), η λάμπα είναι μία -->
+                <span class="puzzle__hints-left">2</span>
+                Ζήτα hint
+              </button>
+          </form>
+        </section>
+
+        <!-- β. Hint ανοιχτό: σημείωμα κάτω από τη φόρμα. aria-live: ο αναγνώστης οθόνης το διαβάζει μόλις εμφανιστεί -->
+        <section class="puzzle paper paper--white" aria-labelledby="sg-pz2-t">
+          <h3 class="puzzle__title" id="sg-pz2-t">Γρίφος 3</h3>
+          <p class="puzzle__question">Ο ύποπτος λέει ότι έμενε κοντά στο ατελιέ.<br>Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;</p>
+          <form class="puzzle__form">
+            <div class="field puzzle__field">
+              <label class="visually-hidden" for="sg-pz2">Η απάντησή σου</label>
+              <!-- Πεδίο + «Έλεγχος» κολλημένα: μία μπάρα -->
+              <div class="puzzle__answer">
+                <input class="input" id="sg-pz2" placeholder="Η απάντησή σου…">
+                <button class="btn btn--primary">Έλεγχος</button>
+              </div>
+            </div>
+            <!-- Hint: διακριτικό, με μία λάμπα και τον αριθμό που απομένει -->
+            <button class="puzzle__hint-btn" type="button">
+                <svg class="bulb" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+                </svg>
+                <!-- Πόσα απομένουν: ο αριθμός αλλάζει (από τη βάση/JS), η λάμπα είναι μία -->
+                <span class="puzzle__hints-left">1</span>
+                Ζήτα hint
+              </button>
+          </form>
+          <!-- Τα hints που έχει ήδη ανοίξει: το καθένα ένα <details>. Το τελευταίο ανοιχτό (open),
+               τα προηγούμενα «διπλωμένα»: πατάς τον τίτλο και το ξαναβλέπεις, χωρίς να χάσεις πόντους.
+               aria-live: ο αναγνώστης οθόνης διαβάζει το νέο hint μόλις προστεθεί -->
+          <div class="hints" aria-live="polite">
+            <details class="hint-note">
+              <summary class="hint-note__label">Hint 1 από 3</summary>
+              <p class="hint-note__text">Το ατελιέ είναι σε λόφο, όχι δίπλα στο ποτάμι.</p>
+            </details>
+            <details class="hint-note" open>
+              <summary class="hint-note__label">Hint 2 από 3</summary>
+              <p class="hint-note__text">Ψάξε στον λόφο με τους ανεμόμυλους, βόρεια του ποταμού.</p>
+            </details>
+          </div>
+        </section>
+
+        <!-- γ. Τελείωσαν τα hints: το κουμπί disabled (δεν πατιέται) και το λέει -->
+        <section class="puzzle paper paper--white" aria-labelledby="sg-pz3-t">
+          <h3 class="puzzle__title" id="sg-pz3-t">Γρίφος 3</h3>
+          <p class="puzzle__question">Ο ύποπτος λέει ότι έμενε κοντά στο ατελιέ.<br>Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;</p>
+          <form class="puzzle__form">
+            <div class="field puzzle__field">
+              <label class="visually-hidden" for="sg-pz3">Η απάντησή σου</label>
+              <!-- Πεδίο + «Έλεγχος» κολλημένα: μία μπάρα -->
+              <div class="puzzle__answer">
+                <input class="input" id="sg-pz3" placeholder="Η απάντησή σου…">
+                <button class="btn btn--primary">Έλεγχος</button>
+              </div>
+            </div>
+            <!-- Hint: διακριτικό, με μία λάμπα και τον αριθμό που απομένει -->
+            <button class="puzzle__hint-btn" type="button" disabled>
+                <svg class="bulb bulb--used" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+                </svg>
+                Τέλος τα hints
+              </button>
+          </form>
+        </section>
+
+        <!-- δ. Λύθηκε: πράσινο, το πεδίο κλειδωμένο με τη σωστή απάντηση, σφραγίδα ΛΥΘΗΚΕ -->
+        <section class="puzzle puzzle--solved paper paper--white" aria-labelledby="sg-pz4-t">
+          <h3 class="puzzle__title" id="sg-pz4-t">Γρίφος 3</h3>
+          <p class="puzzle__question">Ο ύποπτος λέει ότι έμενε κοντά στο ατελιέ.<br>Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;</p>
+          <form class="puzzle__form">
+            <div class="field puzzle__field">
+              <label class="visually-hidden" for="sg-pz4">Η απάντησή σου</label>
+              <div class="puzzle__answer">
+                <input class="input" id="sg-pz4" value="Μονμάρτρη" disabled>
+              </div>
+            </div>
+          </form>
+          <span class="stamp stamp--green stamp--double puzzle__stamp">Λύθηκε</span>
+        </section>
+      </div>
+    </section>
+
+
+    <!-- =========================================================
+         20. Κατηγορία: παράταξη υπόπτων (mockup 10)
+         ========================================================= -->
+    <section class="sg-section">
+      <h2>Κατηγορία <code>.lineup .lineup__suspect .evidence-pick .accuse__summary</code></h2>
+      <p>Ολόσωμοι ύποπτοι (<code>suspect-NN-full.svg</code>) μπροστά σε τοίχο με γραμμές ύψους. Ένας επιλέγεται (radio),
+         τα στοιχεία πολλά (checkbox). Το CSS «βλέπει» τι είναι τσεκαρισμένο με <code>:has(input:checked)</code>.</p>
+
+      <!-- Όλες οι 10 ολόσωμες φιγούρες, για να τις βλέπουμε μαζί (στο παιχνίδι μπαίνουν μόνο όσοι ύποπτοι έχει το σενάριο) -->
+      <p class="sg-label">Όλες οι φιγούρες (<code>suspect-01-full.svg</code> … <code>suspect-10-full.svg</code>)</p>
+      <?php
+        $sgFigures = ['Νεαρός', 'Νεαρή', 'Ηλικιωμένος', 'Ηλικιωμένη', 'Ψηλός λεπτός',
+                      'Κοντόχοντρος', 'Γυναίκα με καπέλο', 'Άντρας με μουστάκι', 'Γυναίκα με μπούκλες', 'Άντρας με γένια'];
+      ?>
+      <div class="lineup lineup--all">
+        <ul class="lineup__list">
+          <?php foreach ($sgFigures as $i => $label): $n = sprintf('%02d', $i + 1); ?>
+            <li>
+              <span class="lineup__suspect">
+                <span class="lineup__figure">
+                  <img src="<?= url("frontend/img/suspects/suspect-{$n}-full.svg") ?>" alt="">
+                  <span class="lineup__number"><?= $i + 1 ?></span>
+                </span>
+                <span class="lineup__name"><?= e($label) ?></span>
+              </span>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
+
+      <p class="sg-label">Η οθόνη κατηγορίας</p>
+      <form class="accuse">
+        <!-- <fieldset> + <legend>: ομάδα από radio με τίτλο (το «Παράταξη υπόπτων» είναι η πινακίδα πάνω) -->
+        <fieldset class="lineup">
+          <legend class="lineup__plate">Παράταξη υπόπτων</legend>
+
+          <!-- Γραμμές ύψους: οι αριθμοί. Το --cm λέει σε ποιο ύψος μπαίνει ο καθένας (calc στο CSS) -->
+          <ol class="lineup__ruler" aria-hidden="true"><li style="--cm: 200"><span>200</span><span>200</span></li><li style="--cm: 180"><span>180</span><span>180</span></li><li style="--cm: 160"><span>160</span><span>160</span></li><li style="--cm: 140"><span>140</span><span>140</span></li><li style="--cm: 120"><span>120</span><span>120</span></li><li style="--cm: 100"><span>100</span><span>100</span></li></ol>
+
+          <ul class="lineup__list">
+            <li>
+              <label class="lineup__suspect">
+                <input class="visually-hidden" type="radio" name="sg-suspect" value="1">
+                <span class="lineup__figure">
+                  <img src="<?= url('frontend/img/suspects/suspect-02-full.svg') ?>" alt="">
+                  <span class="lineup__number">1</span>       <!-- πάνω στην πινακίδα που κρατάει -->
+                  <span class="stamp lineup__stamp">Ένοχος</span>   <!-- φαίνεται μόνο στον επιλεγμένο -->
+                </span>
+                <span class="lineup__name">Μαρί Λεγκράν</span>
+              </label>
+            </li>
+            <li>
+              <label class="lineup__suspect">
+                <input class="visually-hidden" type="radio" name="sg-suspect" value="2" checked>
+                <span class="lineup__figure">
+                  <img src="<?= url('frontend/img/suspects/suspect-08-full.svg') ?>" alt="">
+                  <span class="lineup__number">2</span>       <!-- πάνω στην πινακίδα που κρατάει -->
+                  <span class="stamp lineup__stamp">Ένοχος</span>   <!-- φαίνεται μόνο στον επιλεγμένο -->
+                </span>
+                <span class="lineup__name">Ανρί Ντιμπουά</span>
+              </label>
+            </li>
+            <li>
+              <label class="lineup__suspect">
+                <input class="visually-hidden" type="radio" name="sg-suspect" value="3">
+                <span class="lineup__figure">
+                  <img src="<?= url('frontend/img/suspects/suspect-05-full.svg') ?>" alt="">
+                  <span class="lineup__number">3</span>       <!-- πάνω στην πινακίδα που κρατάει -->
+                  <span class="stamp lineup__stamp">Ένοχος</span>   <!-- φαίνεται μόνο στον επιλεγμένο -->
+                </span>
+                <span class="lineup__name">Λουί Μορό</span>
+              </label>
+            </li>
+          </ul>
+        </fieldset>
+
+        <!-- Κάτω: kraft πάνελ με τα στοιχεία και την κατηγορία -->
+        <div class="accuse__panel paper paper--kraft">
+          <fieldset class="evidence-pick">
+            <legend class="evidence-pick__title">Με ποια στοιχεία το αποδεικνύεις; <span>(διάλεξε 2)</span></legend>
+            <ul class="evidence-pick__list">
+              <li>
+                <label class="evidence-pick__item">
+                  <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Πίνακας">
+                  <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+                  <span class="evidence-pick__name">Πίνακας</span>
+                </label>
+              </li>
+              <li>
+                <label class="evidence-pick__item">
+                  <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Επιστολή" checked>
+                  <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+                  <span class="evidence-pick__name">Επιστολή</span>
+                </label>
+              </li>
+              <li>
+                <label class="evidence-pick__item">
+                  <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Χάρτης" checked>
+                  <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+                  <span class="evidence-pick__name">Χάρτης</span>
+                </label>
+              </li>
+              <li>
+                <label class="evidence-pick__item">
+                  <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Φωτογραφία">
+                  <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+                  <span class="evidence-pick__name">Φωτογραφία</span>
+                </label>
+              </li>
+              <li>
+                <label class="evidence-pick__item">
+                  <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Ημερολόγιο">
+                  <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+                  <span class="evidence-pick__name">Ημερολόγιο</span>
+                </label>
+              </li>
+            </ul>
+          </fieldset>
+
+          <!-- Σύνοψη: το όνομα θα το αλλάζει η JS όταν διαλέγεις ύποπτο -->
+          <div class="accuse__summary">
+            <p class="accuse__label">Κατηγορείς:</p>
+            <p class="accuse__name">Ανρί Ντιμπουά</p>
+            <p class="accuse__meta">Στοιχεία 2/2 · Προσπάθειες: 2</p>
+            <button class="btn btn--primary btn--block">Κατηγόρησε τον Ανρί →</button>
+          </div>
+        </div>
+      </form>
     </section>
 
   </main>
