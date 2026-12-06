@@ -62,3 +62,26 @@ function initials(string $name): string
     }
     return mb_strtoupper($letters);
 }
+
+/** Σταματά τη σελίδα με 403 αν ο χρήστης δεν έχει τον ρόλο, π.χ. require_role('creator') */
+function require_role(string $role): void
+{
+    if (!has_role($role)) {                               // ΔΕΝ έχει τον ρόλο
+        require APP_ROOT . '/backend/pages/403.php';      // δείχνει τη σελίδα 403
+        exit;                                             // και ΔΕΝ συνεχίζει στο υπόλοιπο της σελίδας
+    }
+}
+
+/** Μήνυμα για την επόμενη σελίδα. $type: 'success', 'error' ή 'info' */
+function flash(string $type, string $msg): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg];   // [] = πρόσθεσε στο τέλος της λίστας
+}
+
+/** Παίρνει τα μηνύματα και τα σβήνει, ώστε να εμφανιστούν μόνο μία φορά */
+function flash_messages(): array
+{
+    $messages = $_SESSION['flash'] ?? [];       // αν δεν υπάρχουν: άδεια λίστα
+    unset($_SESSION['flash']);                  // σβήσε τα από το session
+    return $messages;
+}
