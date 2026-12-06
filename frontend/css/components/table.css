@@ -1,0 +1,92 @@
+/* table.css — Πίνακας (.table), χρήστης σε κελί, badges ρόλων, κατάσταση.
+   Styleguide: ενότητα 12 · Mockups 15, 31–34. */
+
+/* =========================================================
+   Πίνακας (admin: χρήστες, αναφορές· στατιστικά)
+   Χαρτί με γραμμές, σαν σελίδα από βιβλίο καταγραφής.
+   ========================================================= */
+
+/* Το «κουτί» του πίνακα: στο κινητό ο πίνακας σέρνεται οριζόντια μέσα του,
+   αντί να σπρώχνει όλη τη σελίδα */
+.table-wrap {
+  overflow-x: auto;
+  padding: 0;                                   /* το padding το έχουν τα κελιά */
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;                    /* μία γραμμή ανάμεσα στις σειρές, όχι διπλή */
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* Επικεφαλίδες στηλών: μικρές, αχνές, σαν τυπωμένο έντυπο */
+.table th {
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid rgb(42 33 27 / .25);
+}
+
+.table td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgb(42 33 27 / .12);   /* γραμμές του βιβλίου */
+}
+.table tbody tr:hover { background: rgb(42 33 27 / .04); }
+.table td.table__num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Σειρά που θέλει προσοχή (π.χ. χρήστης σε αναστολή): ροζ, σαν σημαδεμένη με κόκκινο */
+.table tr.table__row--alert,
+.table tr.table__row--alert:hover { background: rgb(185 56 41 / .12); }
+
+/* Οι ενέργειες στη δεξιά στήλη */
+.table__actions { display: flex; gap: 8px; justify-content: flex-end; white-space: nowrap; }
+
+/* Χρήστης: avatar + όνομα + email */
+.user-cell { display: flex; align-items: center; gap: 12px; }
+.user-cell__avatar {
+  display: grid;
+  place-items: center;
+  flex: none;                                   /* να μη ζουλιέται όταν στενεύει η στήλη */
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #3d3833;
+  color: var(--paper);
+}
+.user-cell__name  { display: block; font-weight: 600; }
+.user-cell__email { display: block; font-size: 12px; color: var(--muted); }
+
+/* Ετικέτες ρόλων: μικρές σφραγίδες με περίγραμμα */
+.badge {
+  --badge-color: var(--ink);
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 1px 6px;
+  border: 1.5px solid var(--badge-color);
+  border-radius: 2px;
+  color: var(--badge-color);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.badge--creator { --badge-color: var(--red); }
+.badge--player  { --badge-color: var(--blue); }
+.badge--admin   { background: var(--ink); color: var(--paper); }   /* γεμάτη: ο πιο «βαρύς» ρόλος */
+
+/* Κατάσταση: τελεία + λέξη (όχι μόνο χρώμα, για όσους δεν ξεχωρίζουν χρώματα) */
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status--ok   { color: var(--green); }
+.status--warn { color: var(--red); }

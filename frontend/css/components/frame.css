@@ -1,0 +1,65 @@
+/* frame.css — Κορνίζα έργου Europeana (.object-frame).
+   Styleguide: ενότητα 14 · Mockups 12, 20. */
+
+/* =========================================================
+   Κορνίζα έργου Europeana
+   Σαν έργο σε μουσείο: ανάγλυφη επίχρυση κορνίζα, κρεμ πασπαρτού με λοξοτομή, τζάμι, σκούρο φόντο πίσω από το έργο.
+   Η εικόνα ΔΕΝ κόβεται (contain): ένα έργο τέχνης δείχνεται ολόκληρο.
+   ========================================================= */
+.object-frame {
+  position: relative;                           /* για το τζάμι (::after) */
+  margin: 0;
+  padding: 20px 20px 16px;                      /* το πασπαρτού */
+  /* Ανάγλυφη επίχρυση κορνίζα: χείλος, κορδόνι, αυλάκωση με χάντρες, φαλτσογωνιές.
+     Οι γωνίες μένουν ως έχουν, οι πλευρές επαναλαμβάνονται (round) → ταιριάζει σε κάθε μέγεθος */
+  border: 16px solid;
+  border-image: url(../../img/frame-gilt.svg) 18 round;
+  background: radial-gradient(ellipse at 50% 35%, #f6f1e6, #e9e0cd);   /* πασπαρτού, πιο φωτεινό στη μέση */
+  box-shadow:
+    inset 0 0 0 1px rgb(40 25 5 / .5),          /* εσωτερικό χείλος της κορνίζας */
+    inset 0 5px 6px -3px rgb(0 0 0 / .3),       /* η κορνίζα ρίχνει σκιά πάνω στο πασπαρτού */
+    0 2px 3px rgb(0 0 0 / .35),                 /* κοντινή σκιά */
+    0 18px 26px -10px rgb(0 0 0 / .6);          /* μαλακή σκιά από κάτω: κρέμεται */
+}
+
+/* Τζάμι: πολύ αχνή διαγώνια αντανάκλαση πάνω από όλα */
+.object-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+    transparent 28%, rgb(255 255 255 / .10) 34%, transparent 42%,
+    transparent 70%, rgb(255 255 255 / .06) 74%, transparent 79%);
+  pointer-events: none;
+}
+
+.object-frame img,
+.object-frame__placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;                          /* ολόκληρο το έργο, με «περιθώρια» αν χρειαστεί */
+  background: #1f1b18;                          /* σκούρο, σαν βιτρίνα μουσείου */
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / .45),           /* το έργο λίγο «μέσα» */
+    0 0 0 2px #f3ecdd,                          /* λοξοτομή του πασπαρτού: λευκή «ψίχα» γύρω από το έργο… */
+    -1px -1px 0 2px #fff,                       /* …φωτεινή πάνω-αριστερά */
+    1px 1px 0 2px #c9bb9c;                      /* …σκιασμένη κάτω-δεξιά */
+}
+
+/* Όταν δεν υπάρχει (ακόμα) εικόνα */
+.object-frame__placeholder {
+  display: grid;
+  place-items: center;
+  color: rgb(245 239 230 / .6);
+  font-size: 13px;
+}
+
+/* Η πηγή: απαιτείται από την Europeana (φορέας + άδεια) */
+.object-frame figcaption {
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.object-frame figcaption strong { display: block; font-size: 14px; color: var(--ink); }

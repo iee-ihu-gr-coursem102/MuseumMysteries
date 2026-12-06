@@ -1,0 +1,56 @@
+/* progress.css — Μπάρα προόδου (.progress) και γραμμές στατιστικών (.progress-row).
+   Styleguide: ενότητα 16. */
+
+/* =========================================================
+   Μπάρα προόδου
+   Σαν αυλάκι χαραγμένο στο χαρτί, που γεμίζει με μελάνι.
+   Το ποσοστό: style="--value: 40%". Χρώμα: .progress__fill--green / --amber (βασικό: κόκκινο).
+   ========================================================= */
+.progress {
+  --progress-track: rgb(42 33 27 / .14);
+  display: block;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--progress-track);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / .25);   /* «χαραγμένο»: σκιά μέσα */
+  overflow: hidden;                              /* η γέμιση μένει μέσα στις στρογγυλές άκρες */
+}
+.progress__fill {
+  display: block;
+  height: 100%;
+  width: var(--value);                           /* το ποσοστό */
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7a1a12, var(--red));   /* σαν αίμα που απλώνεται */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .25);          /* λίγη γυαλάδα πάνω: υγρό μελάνι */
+  transition: width .4s ease-out;                /* «κυλάει» όταν αλλάζει */
+}
+.progress__fill--green { background: linear-gradient(90deg, #1f5a23, var(--green)); }
+.progress__fill--amber { background: linear-gradient(90deg, #9a5512, var(--amber)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .progress__fill { transition: none; }
+}
+
+/* Λίστα με μπάρες (στατιστικά): αριθμημένη, μία σειρά ανά στοιχείο */
+.progress-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 48px;                            /* χώρος για τα «1. 2. 3.» */
+}
+.progress-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 140px) 1fr 48px auto;   /* ετικέτα | μπάρα | % | σημείωση */
+  align-items: center;
+  gap: 14px;
+}
+.progress-row__value { font-weight: 700; color: var(--green); text-align: right; font-variant-numeric: tabular-nums; }
+.progress-row__value--amber { color: var(--amber); }
+.progress-row__note { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .progress-row { grid-template-columns: 1fr 48px; }        /* ετικέτα | % πάνω, μπάρα από κάτω */
+  .progress-row .progress { grid-column: 1 / -1; order: 3; }
+  .progress-row__note { display: none; }
+}

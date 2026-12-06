@@ -1,0 +1,89 @@
+/* paper.css — Χαρτί: .paper και παραλλαγές (τόνοι, κλίση, τσάκισμα, γραμμές), kraft, φελλός.
+   Styleguide: ενότητα 1. */
+
+.paper {
+  position: relative;                           /* για να «κρεμάμε» ::before/::after πάνω του */
+  padding: 24px 28px;
+  color: var(--ink);
+  background-color: var(--paper);               /* ο τόνος του χαρτιού */
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(120 90 40 / .18) 100%), /* κιτρίνισμα στις άκρες */
+    var(--tex-paper);                           /* η ίνα του χαρτιού */
+  background-size: auto, 400px;                 /* ένα μέγεθος για κάθε στρώμα, με τη σειρά */
+  background-blend-mode: multiply;              /* η υφή «βάφεται» με το background-color */
+  border-radius: 2px;                           /* το χαρτί δεν έχει στρογγυλές γωνίες, απλώς όχι ξυράφι */
+  box-shadow: var(--shadow-rest);
+
+  /* κλίση και ανύψωση με μεταβλητές, για να συνδυάζονται χωρίς να «σβήνει» η μία την άλλη */
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--lift, 0px));
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.paper h2, .paper h3 {
+  margin-top: 0;
+  font-family: var(--font-title);
+}
+
+/* ---- Τόνοι ---- */
+.paper--aged  { background-color: #EFE2C4; }    /* παλιό έγγραφο */
+.paper--white { background-color: #FFFFFF; }    /* καινούριο / polaroid */
+
+/* ---- Κλίση ---- */
+.paper--tilt-left  { --tilt: -1.2deg; }
+.paper--tilt-right { --tilt:  1deg; }
+
+/* ---- Χαρτί που πατιέται (κάρτες, φάκελοι): σηκώνεται στο hover ---- */
+.paper--interactive { cursor: pointer; }
+.paper--interactive:hover,
+.paper--interactive:focus-visible {
+  --lift: -3px;
+  box-shadow: var(--shadow-lift);
+}
+
+/* ---- Τσακισμένη γωνία (πρώτο παράδειγμα ::after) ---- */
+.paper--folded::after {
+  content: "";                                  /* χωρίς content, το ::after δεν εμφανίζεται */
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(225deg, var(--wood) 50%,var(--fold-back, #DCCDB2) 50%); /* μισό «τρύπα» (ξύλο), μισό πίσω όψη χαρτιού */
+  box-shadow: -2px 2px 3px rgb(0 0 0 / .2);
+}
+
+/* ---- Χαρτί με γραμμές (σημειώσεις, φόρμες) ---- */
+.paper--lined {
+  line-height: 28px;                            /* ίδιο με την απόσταση των γραμμών */
+  background-position: 0 10px, 0 0;
+  background-image:
+    repeating-linear-gradient(transparent 0 27px, rgb(80 110 160 / .25) 27px 28px),
+    var(--tex-paper); 
+  background-size: auto, 400px;
+}
+
+/* ---- Σεβασμός σε όσους έχουν κλειστά τα animations ---- */
+@media (prefers-reduced-motion: reduce) {
+  .paper { transition: none; }
+}
+
+/* ---- Kraft (χαρτόνι φακέλου) ---- */
+.paper--kraft {
+  --fold-back: #B89D72;
+  background-color: var(--kraft);             /* φαίνεται μόνο όσο φορτώνει η υφή */
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    linear-gradient(rgb(255 245 225 / .30), rgb(255 245 225 / .30)),
+    var(--tex-kraft);
+  background-blend-mode: normal;              /* χωρίς multiply: η υφή φαίνεται όπως είναι */
+  background-size: auto, auto, 400px;         /* βινιέτα, πέπλο, υφή */
+}
+
+/* ----  Cork (φελός) ---- */
+.paper--cork {
+  background-color: var(--cork);
+  background-blend-mode: normal;
+  background-image:
+    radial-gradient(ellipse at center, transparent 55%, rgb(80 50 20 / .20) 100%),
+    var(--tex-cork);
+}

@@ -1,0 +1,20 @@
+/* padlock.css — Λουκέτο (SVG από το padlock() στο svg.php).
+   Styleguide: ενότητα 14. */
+
+/* =========================================================
+   Λουκέτο (SVG): ορειχάλκινο σώμα, ατσάλινος κρίκος
+   Με .padlock--open ο κρίκος σηκώνεται: ξεκλείδωσε.
+   ========================================================= */
+.padlock {
+  overflow: visible;                            /* ο ανοιχτός κρίκος βγαίνει πάνω από τα όρια του SVG: να μη κόβεται */
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / .5));
+}
+.padlock__shackle {
+  transform-origin: 42px 46px;                 /* γυρίζει γύρω από το μακρύ (δεξί) πόδι */
+  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);   /* μικρό «τίναγμα» στο άνοιγμα */
+}
+.padlock--open .padlock__shackle { transform: rotate(10deg) translateY(-12px); }   /* σηκώνεται και στρίβει */
+
+@media (prefers-reduced-motion: reduce) {
+  .padlock__shackle { transition: none; }
+}

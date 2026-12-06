@@ -1,0 +1,71 @@
+/* polaroid.css — Polaroid, συνδετήρας, άδεια και κλειδωμένη polaroid.
+   Styleguide: ενότητες 3, 9, 14. */
+
+/* =========================================================
+   Polaroid
+   ========================================================= */
+.polaroid {
+  width: 240px;
+  margin: 0;                                /* το <figure> έχει δικό του margin από τον browser */
+  padding: 12px 12px 48px;                   /* η polaroid έχει πολύ πιο φαρδύ περιθώριο ΚΑΤΩ, για τη λεζάντα */
+}
+
+.polaroid img {
+  display: block;                           /* χωρίς αυτό μένει ένα κενό από κάτω (η εικόνα θεωρείται «κείμενο») */
+  width: 100%;
+  aspect-ratio: 10/9;                        /* τετράγωνη, όπως οι πραγματικές polaroid */
+  object-fit: cover;                          /* γέμισε το κουτί χωρίς παραμόρφωση· ό,τι περισσεύει κόβεται */
+  filter: sepia(.25) contrast(1.05) saturate(.9);   /* ελαφρώς «ξεθωριασμένη» παλιά φωτογραφία */
+}
+
+.polaroid figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font-family: var(--font-hand);            /* σαν να το έγραψε κάποιος με στυλό */
+  color: var(--pen);
+  font-size: 17px;
+  line-height: 1.25;
+  rotate: -1deg;                            /* το χέρι δεν γράφει ποτέ τέλεια ίσια */
+  display: -webkit-box;
+  line-clamp: 2;              /* μέγιστο 2 γραμμές */
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.paperclip {
+  position: absolute;
+  top: -13.5px;                                /* η άκρη του φακέλου πέφτει στο y=11 του SVG: η καμπύλη την αγκαλιάζει */
+  right: 46px;                                 /* δεξιά από το αυτάκι */
+  z-index: 2;                                  /* πάνω από τη φωτογραφία */
+  transform: rotate(2deg);                     /* σχεδόν κάθετος στην άκρη, όπως μπαίνει στην πραγματικότητα */
+  pointer-events: none;                        /* να μην «κλέβει» το κλικ της κάρτας */
+  filter:
+    drop-shadow(0 .5px .3px rgb(0 0 0 / .45))        /* εκεί που ακουμπάει */
+    drop-shadow(1.5px 2.5px 1.5px rgb(0 0 0 / .28)); /* το σύρμα στέκεται λίγο πάνω από το χαρτί */
+}
+/* =========================================================
+   Polaroid: άδεια (στοιχείο που δεν βρέθηκε ακόμα) και κλειδωμένη
+   ========================================================= */
+
+/* Η περιοχή της φωτογραφίας, για να «κρεμάμε» πάνω της λουκέτο */
+.polaroid__photo { position: relative; }
+
+/* Άδεια: σκοτεινό κουτί με χειρόγραφο «;» */
+.polaroid__blank {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 10 / 9;                          /* ίδιο με το img της polaroid */
+  border: 2px dashed rgb(245 239 230 / .25);
+  background: #2a2623;
+  color: rgb(245 239 230 / .5);
+  font: 56px var(--font-hand);
+}
+.polaroid--empty { opacity: .9; }
+
+/* Κλειδωμένη: θολή, ασπρόμαυρη, σκοτεινή, με λουκέτο στο κέντρο */
+.polaroid--locked img { filter: blur(6px) grayscale(1) brightness(.55); }
+.polaroid--locked .padlock {
+  position: absolute;
+  inset: 0;
+  margin: auto;                                  /* κέντρο της φωτογραφίας */
+}

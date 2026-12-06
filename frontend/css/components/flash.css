@@ -1,0 +1,22 @@
+/* flash.css — Μηνύματα flash() κάτω από τη μπάρα.
+   backend/includes/helpers.php */
+
+/* ===== Μηνύματα flash(): λωρίδα χαρτιού κάτω από τη μπάρα, χρώμα στην άκρη ανάλογα με το είδος ===== */
+.flash {
+  max-width: 720px;
+  margin: 16px auto 0;
+  padding: 12px 16px;
+  border-left: 6px solid var(--flash-color, var(--muted));   /* η χρωματιστή άκρη */
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-rest);
+  rotate: -0.5deg;                                            /* ελάχιστα στραβό, σαν χαρτάκι */
+}
+.flash--success { --flash-color: var(--green); }    /* πράσινο */
+.flash--error   { --flash-color: var(--red); }    /* κόκκινο */
+.flash--info    { --flash-color: var(--blue); }    /* μπλε */
+
+@media (max-width: 768px) {
+  .flash { margin: 12px 16px 0; }                /* περιθώριο στα πλάγια στο κινητό, όπως στη 404 */
+}

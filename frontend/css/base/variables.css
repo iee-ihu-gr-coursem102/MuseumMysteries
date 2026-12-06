@@ -1,0 +1,35 @@
+/* variables.css — Μεταβλητές: χρώματα, υφές, σκιές, γραμματοσειρές. Αλλάζουν εδώ και ισχύουν παντού. */
+
+:root {
+  /* Χρώματα (από το Figma) */
+  --dark: #1C1917;
+  --kraft: #D6BE96;
+  --paper: #F5EFE6;
+  --red: #B93829;
+  --green: #2E7D32;
+  --ink: #2A211B;
+  --muted: #7A6A58;
+  --gold: #D9A441;
+  --wood: #4A3426;
+  --cork: #B5814B;
+  --blue: #2F4A7A;
+  --purple: #5B4A8A;
+  --amber: #C9741F;
+
+  /* Υφές */
+  --tex-wood: url("../../img/textures/wood.jpg");
+  --tex-paper: url("../../img/textures/paper.jpg");
+  --tex-kraft: url("../../img/textures/kraft.jpg");
+  --tex-cork: url("../../img/textures/cork.jpg");
+
+  /* Σκιές: μία για «ακουμπισμένο», μία για «σηκωμένο» */
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / .25), 0 3px 8px rgb(0 0 0 / .15);
+  --shadow-lift: 0 3px 5px rgb(0 0 0 / .10), 0 20px 12px rgb(0 0 0 / .20);
+
+  /* Γραμματοσειρές */
+  --font-ui: Inter, "Segoe UI", Arial, sans-serif;
+  --font-title: Georgia, "Times New Roman", serif;
+  --font-type: "Courier New", Courier, monospace;
+  --font-hand: "Playpen Sans", "Segoe Print", "Bradley Hand", cursive;   /* γραμμένο με το χέρι */
+  --pen: #23222a;                               /* μαύρο στυλό: ελάχιστα μπλε, όχι «τυπωμένο» μαύρο */
+}

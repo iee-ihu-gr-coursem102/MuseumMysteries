@@ -1,0 +1,54 @@
+/* fonts.css — Γραμματοσειρές (self-hosted): Inter, Playpen Sans, IM Fell English. */
+
+/* =========================================================
+   Γραμματοσειρές (self-hosted: ίδιες σε κάθε συσκευή)
+   ========================================================= */
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/Inter-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/Inter-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("../../fonts/Inter-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IM Fell English";
+  src: url("../../fonts/IMFellEnglish-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Χειρόγραφα (σαν στυλό): Playpen Sans. Δύο αρχεία, ελληνικά και λατινικά·
+   ο browser κατεβάζει μόνο όποιο χρειάζεται για τα γράμματα της σελίδας (unicode-range) */
+@font-face {
+  font-family: "Playpen Sans";
+  src: url("../../fonts/PlaypenSans-Greek-400.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+@font-face {
+  font-family: "Playpen Sans";
+  src: url("../../fonts/PlaypenSans-Latin-400.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

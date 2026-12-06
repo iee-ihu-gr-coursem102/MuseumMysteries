@@ -1,0 +1,42 @@
+/* modal.css — Modal (<dialog>).
+   Styleguide: ενότητα 11. */
+
+/* =========================================================
+   Modal (<dialog>)
+   ========================================================= */
+.modal {
+  position: fixed;                              /* το .paper βάζει relative· το modal θέλει fixed για να κεντραριστεί */
+  inset: 0;
+  margin: auto;                                 /* κέντρο οθόνης */
+  height: fit-content;
+  width: min(440px, calc(100% - 32px));        /* 440px, αλλά πάντα με περιθώριο στο κινητό */
+  padding: 28px 32px;
+  border: 0;                                    /* το <dialog> έχει δικό του περίγραμμα από τον browser */
+  rotate: -1deg;                                /* σημείωμα αφημένο στο γραφείο */
+  box-shadow: 0 20px 50px rgb(0 0 0 / .6);
+}
+
+/* Το «δωμάτιο» πίσω: σκοτεινό, με φως λάμπας στο κέντρο */
+.modal::backdrop {
+  background: radial-gradient(circle at 50% 45%, rgb(0 0 0 / .45), rgb(0 0 0 / .85));
+}
+
+.modal h2 { margin: 0 0 8px; }
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;                    /* κουμπιά δεξιά */
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* Εμφάνιση: πέφτει απαλά πάνω στο γραφείο */
+.modal[open] { animation: modal-drop .25s ease-out; }
+@keyframes modal-drop {
+  from { opacity: 0; transform: translateY(-12px); }    /* ξεκινάει λίγο πιο πάνω */
+  to   { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal[open] { animation: none; }
+}

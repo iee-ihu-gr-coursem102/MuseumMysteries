@@ -1,0 +1,114 @@
+/* tabs.css — Καρτέλες: φάκελος με πολλά αυτιά (.tabs, .tabs-panel), βήματα οδηγού, πλέγμα καρτών.
+   Styleguide: ενότητα 8. */
+
+/* =========================================================
+   Καρτέλες: φάκελος με πολλά αυτιά
+   Οι καρτέλες κάθονται πάνω σε ένα .tabs-panel. Η ενεργή έχει ΤΟ ΙΔΙΟ χαρτί
+   με τον φάκελο και «ενώνεται» μαζί του· οι άλλες είναι πιο σκούρες, πιο χαμηλές
+   και πίσω, σαν τα διαχωριστικά που κρύβονται το ένα πίσω από το άλλο.
+   ========================================================= */
+:root {
+  --folder-bg:                                            /* το χαρτί του φακέλου: πέπλο + υφή + χρώμα */
+    linear-gradient(rgb(255 245 225 / .30), rgb(255 245 225 / .30)),
+    var(--tex-kraft) 0 0 / 400px var(--kraft);
+  --folder-bg-back:                                       /* ίδιο, πιο σκούρο: τα αυτιά «πίσω» */
+    linear-gradient(rgb(70 40 15 / .22), rgb(70 40 15 / .22)),
+    var(--tex-kraft) 0 0 / 400px var(--kraft);
+}
+
+.tabs {
+  position: relative;
+  z-index: 2;                                             /* η ενεργή καλύπτει την πάνω άκρη του φακέλου */
+  display: flex;
+  align-items: flex-end;                                  /* όλα τα αυτιά «πατάνε» στην ίδια γραμμή */
+  margin: 0;
+  padding: 0 0 0 20px;
+  list-style: none;                                       /* για το <ol> */
+}
+
+/* Κάθε αυτί μπαίνει λίγο πίσω από το προηγούμενο, σαν διαχωριστικά */
+.tabs > * { position: relative; }
+.tabs > *:not(:first-child) { margin-left: -10px; }
+.tabs > *:has([aria-current]),
+.tabs > [aria-current] { z-index: 3; }                    /* η ενεργή μπροστά απ' όλες */
+
+.tabs__tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;                                        /* οι ανενεργές λίγο πιο χαμηλές */
+  padding: 9px 26px 8px;
+  border-radius: 10px 10px 0 0;                           /* στρογγυλεμένες μόνο οι πάνω γωνίες */
+  background: var(--folder-bg-back);
+  color: rgb(42 33 27 / .75);
+  font: 500 14px var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    -2px -1px 4px rgb(0 0 0 / .22),                       /* σκιά πάνω στο αυτί που είναι από πίσω */
+    inset 0 -8px 8px -6px rgb(0 0 0 / .25);               /* σκοτεινιάζει κάτω: «χάνεται» πίσω από τον φάκελο */
+  clip-path: inset(-8px -8px 0 -8px);                     /* καμία σκιά προς τα κάτω, πάνω στον φάκελο */
+}
+.tabs__tab:hover { color: var(--ink); }
+
+/* Η ενεργή: το ίδιο χαρτί με τον φάκελο, ψηλότερη, bold, ενωμένη μαζί του */
+.tabs__tab[aria-current] {
+  margin-top: 0;
+  padding-bottom: 12px;
+  margin-bottom: -2px;                                    /* «πατάει» πάνω στην άκρη του φακέλου, χωρίς ραφή */
+  background: var(--folder-bg);
+  color: var(--ink);
+  font-weight: 700;
+  box-shadow: -2px -2px 5px rgb(0 0 0 / .25);
+}
+
+/* Ολοκληρωμένο βήμα: πράσινο σημάδι σε κύκλο */
+.tabs__tab--done span[aria-hidden] {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3);
+}
+
+.tabs__tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Ο φάκελος κάτω από τις καρτέλες */
+.tabs-panel {
+  position: relative;
+  z-index: 1;
+  padding: 24px 28px;
+  border-radius: 0 6px 6px 6px;
+  background: var(--folder-bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-rest);
+}
+
+/* Κινητό: τα αυτιά σε μία σειρά που «σέρνεται» οριζόντια */
+@media (max-width: 768px) {
+  .tabs {
+    overflow-x: auto;
+    padding-top: 8px;                                     /* χώρος για τις σκιές πάνω */
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs__tab { padding-inline: 20px; }
+}
+
+/* Πλέγμα καρτών υπόθεσης (κατάλογος, προφίλ): όσες στήλες χωράνε, η καθεμία 240-300px */
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 300px));
+  justify-content: center;
+  gap: 40px 28px;                                         /* λίγο περισσότερο κάθετα: χώρος για τα αυτάκια των φακέλων */
+}
+.case-grid .case-card { max-width: none; }
+
+/* Φελλός μέσα σε φάκελο: λιγότερο «κενό» γύρω του */
+.tabs-panel > .corkboard { margin: 0; }
