@@ -41,3 +41,12 @@ document.querySelectorAll('[data-open]').forEach((btn) => {
     dialog?.showModal();                                          // ?. : αν δεν βρεθεί, δεν σκάει
   });
 });
+
+// Στο κινητό: τα <details data-mobile-closed> («Πώς παίζεται», «Κορυφαίοι») ξεκινούν κλειστά,
+// για να χωράει ο φάκελος στην οθόνη. Στον υπολογιστή μένουν ανοιχτά (έχουν open στο HTML).
+// matchMedia = το ίδιο media query με το CSS, αλλά από τη JS
+if (window.matchMedia('(max-width: 900px)').matches) {            // ίδιο όριο με το @media του .case-file
+  document.querySelectorAll('[data-mobile-closed]').forEach((details) => {
+    details.open = false;                                          // η ιδιότητα που αντιστοιχεί στο attribute open
+  });
+}

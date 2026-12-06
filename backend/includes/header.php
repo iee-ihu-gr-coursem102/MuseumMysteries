@@ -129,3 +129,9 @@ $game = [
 </header>
 <?php endif; ?>
 <main class="page<?= $layout === 'bare' ? ' page--bare' : '' ?>">
+<?php /* Μηνύματα flash() από την προηγούμενη σελίδα: εμφανίζονται μία φορά */ ?>
+<?php foreach (flash_messages() as $flash): ?>
+  <div class="flash flash--<?= e($flash['type']) ?>" role="status">
+    <?= e($flash['msg']) ?>
+  </div>
+<?php endforeach; ?>
