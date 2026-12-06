@@ -2381,3 +2381,225 @@ body { display: flex; flex-direction: column; }
   .puzzle--wrong .input,
   .hint-note { animation: none; }                 
 }
+
+
+/* =========================================================
+   20. Κατηγορία: παράταξη υπόπτων (mockup 10)
+   Συμπλήρωσε όπου λέει  ?
+   ========================================================= */
+
+/* Οι μετρήσεις της παράταξης, σε ΜΙΑ θέση. Τα σχέδια είναι 120×300 μονάδες:
+   το πάτωμα στις 285 (15 από κάτω) και 1 εκατοστό = 1,4 μονάδες.
+   Αν αλλάξει το --fig-h, όλα (γραμμές, αριθμοί, πινακίδες) μεγαλώνουν μαζί */
+.lineup {
+  --fig-h: 300px;                                     /* ύψος κάθε φιγούρας */
+  --px-cm: calc(var(--fig-h) * 1.4 / 300);            /* πόσα px είναι 1 εκατοστό */
+  --ground: calc(var(--fig-h) * 15 / 300);            /* πόσο πάνω από το κάτω μέρος είναι το πάτωμα */
+  --name-h: 44px;                                     /* ύψος της λωρίδας με τα ονόματα */
+
+  position: relative;                                 /* για την πινακίδα και τους αριθμούς */
+  margin: 0;
+  padding: 56px 56px 0;                               /* χώρος πάνω για την πινακίδα, στα πλάγια για τους αριθμούς */
+  border: 0;                                          /* το fieldset έχει από μόνο του περίγραμμα */
+    background:
+    radial-gradient(ellipse 70% 90% at 50% 35%, rgb(255 220 160 / .10), transparent 70%),   /* η λάμπα από πάνω: ζεστό φως στη μέση */
+    repeating-linear-gradient(to top,
+      transparent 0 calc(var(--px-cm) * 20 - 1px),
+      rgb(234 223 198 / .28) calc(var(--px-cm) * 20 - 1px) calc(var(--px-cm) * 20))         /* γραμμές ύψους σε κρεμ */
+      left 0 bottom calc(var(--name-h) + var(--ground)) / 100% calc(var(--fig-h) - var(--ground)) no-repeat,
+    radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%),             /* σκοτεινές γωνίες */
+    #3a2f28;                                                                                 /* σκούρος καφέ σοβάς */                                               
+}
+
+/* Η πινακίδα «ΠΑΡΑΤΑΞΗ ΥΠΟΠΤΩΝ» πάνω στη μέση */
+.lineup__plate {
+  position: absolute;
+  top: 14px;
+  left: 50%;                                           
+  translate: -50% 0;                                     
+  padding: 6px 28px;
+  background: #1a1410;
+  color: var(--red);
+  font: 800 18px var(--font-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  border: 1px solid rgb(234 223 198 / .3);
+}
+
+/* Οι αριθμοί των γραμμών, αριστερά και δεξιά */
+.lineup__ruler {
+  position: absolute;
+  inset: 0 0 var(--name-h);                          /* όλο το «τοίχο» εκτός από τη λωρίδα των ονομάτων */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.lineup__ruler li {
+  position: absolute;
+  bottom: calc(var(--ground) + var(--cm) * var(--px-cm) );       
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;                     /* ένας αριστερά, ένας δεξιά */
+  color: rgb(220 225 230 / .7);
+  font: 13px var(--font-ui);
+}
+
+/* Οι ύποπτοι στη σειρά */
+.lineup__list {
+  position: relative;                                 /* πάνω από τους αριθμούς */
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: rgb(234 223 198 / .65);
+  font: 13px var(--font-title);
+}
+.lineup__suspect {
+  display: grid;
+  justify-items: center;
+  border-radius: 6px;
+  cursor: pointer;                                         
+}
+.lineup__figure {
+  position: relative;                                 /* για τον αριθμό και τη σφραγίδα */
+  display: block;
+  height: var(--fig-h);
+  aspect-ratio: 120 / 300;                                  
+}
+.lineup__figure img { display: block; width: 100%; height: 100%; }
+
+/* Ο αριθμός πάνω στην πινακίδα. Η πινακίδα στο σχέδιο είναι στο x 36–84 και y 94–124 από 120×300,
+   δηλαδή left 30%, πλάτος 40%, top 31,3%, ύψος 10% */
+.lineup__number {
+  position: absolute;
+  left: 30%;
+  top: 31.3%;
+  width: 40%;
+  height: 10%;
+  display: grid;
+  place-items: center;
+  color: #eadfc6;                                     /* κιμωλία */
+  font: 700 calc(var(--fig-h) * .06) var(--font-title);   /* μεγαλώνει μαζί με τη φιγούρα */
+}
+
+.lineup__name {
+  width: 100%;
+  height: var(--name-h);
+  display: grid;
+  place-items: center;
+  padding-inline: 10px;
+  background: #241c17;
+  color: #e6d9c0;
+  font: 600 16px var(--font-title);
+  white-space: nowrap;
+}
+
+/* Η σφραγίδα «ΕΝΟΧΟΣ»: κρυμμένη, φαίνεται μόνο στον επιλεγμένο */
+.lineup__stamp {
+  position: absolute;
+  top: 12%;
+  right: -30%;
+  rotate: 12deg;
+  font-size: 14px;
+  display: none; 
+  mix-blend-mode: normal;
+  opacity: 1;
+  --stamp-color: #e5533d;    
+  background: rgb(26 20 16 / .55); 
+  font-size: 18px;
+  z-index: 1;                
+}
+
+/* Επιλεγμένος ύποπτος: κόκκινο πλαίσιο, προβολέας πίσω του, σφραγίδα, λευκό όνομα.
+   :has(input:checked) = «το label που μέσα του το radio είναι τσεκαρισμένο» */
+.lineup__suspect:has(input:checked) {
+  outline: 3px solid var(--red) ;                              
+  outline-offset: -3px;
+}
+.lineup__suspect:has(input:checked) .lineup__figure {
+  background: radial-gradient(ellipse 50% 45% at 50% 45%, rgb(255 240 200 / .35), transparent 70%);   /* προβολέας */
+}
+.lineup__suspect:has(input:checked) .lineup__stamp { display: inline-block; }   
+.lineup__suspect:has(input:checked) .lineup__name  { color: #fff; }
+.lineup__suspect:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: -3px; }   /* πληκτρολόγιο */
+
+/* ---------- Κάτω πάνελ: στοιχεία + κατηγορία ---------- */
+.accuse__panel {
+  display: grid;
+  grid-template-columns: 1fr 320px;                          
+  gap: 32px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 22px 28px;
+}
+
+.evidence-pick { margin: 0; padding: 0; border: 0; }
+.evidence-pick__title { padding: 0; margin-bottom: 14px; font: 700 18px var(--font-ui); }
+.evidence-pick__title span { margin-left: 12px; color: var(--muted); font-weight: 400; font-size: 15px; }
+
+.evidence-pick__list { display: flex; flex-wrap: wrap; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.evidence-pick__item { display: grid; justify-items: center; gap: 8px; cursor: pointer; }
+
+/* Κάθε στοιχείο: μικρή polaroid */
+.evidence-pick__photo {
+  position: relative;                                 /* για το ✓ */
+  display: block;
+  width: 110px;
+  padding: 6px 6px 18px;                              /* λευκό, πιο φαρδύ κάτω, σαν polaroid */
+  background: #fff;
+  box-shadow: var(--shadow-rest);
+  rotate: -1.5deg;
+}
+.evidence-pick__item:nth-child(even) .evidence-pick__photo { rotate: 1.5deg; }
+.evidence-pick__photo img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.evidence-pick__name { font-size: 15px; }
+
+/* Τσεκαρισμένο: κόκκινο πλαίσιο, κόκκινο όνομα και κόκκινος κύκλος με ✓ πάνω δεξιά */
+.evidence-pick__item:has(input:checked) .evidence-pick__photo { outline: 3px solid var(--red); outline-offset: 4px; }
+.evidence-pick__item:has(input:checked) .evidence-pick__name  { color: var(--red); font-weight: 700; }
+.evidence-pick__item:has(input:checked) .evidence-pick__photo::after {
+  content: "✓";                                        
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 26px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 700 14px var(--font-ui);
+}
+.evidence-pick__item:has(input:focus-visible) .evidence-pick__photo { outline: 3px solid var(--gold); outline-offset: 4px; }
+
+/* Σύνοψη δεξιά */
+.accuse__label { margin: 0; color: var(--muted); }
+.accuse__name  { margin: 2px 0 6px; font: italic 28px var(--font-title); }
+.accuse__meta  { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+
+/* ---------- Κινητό ---------- */
+@media (max-width: 900px) {
+  .lineup {
+    --fig-h: 220px;                                   /* μικρότερες φιγούρες: όλα τα υπόλοιπα ακολουθούν */
+    padding: 56px 36px 0;
+  }
+  /* Πολλοί ύποπτοι δεν χωράνε: σύρεις οριζόντια, και κάθε ύποπτος «κουμπώνει» στη θέση του */
+  .lineup__list {
+    justify-content: start;
+    overflow-x: auto;                                   
+    scroll-snap-type: x mandatory;
+  }
+  .lineup__list li { scroll-snap-align: center; }
+  .lineup__list li:first-child { margin-left: auto; }    /* auto */
+  .lineup__list li:last-child  { margin-right: auto; }
+  .lineup__name { font-size: 14px; }
+
+  .accuse__panel { grid-template-columns: 1fr ; padding: 18px; }   /* μία στήλη */
+  .evidence-pick__photo { width: 84px; }
+}
