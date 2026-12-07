@@ -21,14 +21,25 @@
 .catalog-form .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
 }
 
-.catalog-form .input,
-.catalog-form .input--select {
-  width: auto;
-  min-width: 150px;
-  max-width: 220px;
+.catalog-form .field label {
+  position: static;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.catalog-form .field .input {
+  width: 180px;
+  min-width: 0;
+}
+
+.catalog-form .field .input--select {
+  width: 155px;
+  min-width: 0;
 }
 
 .catalog-header {
