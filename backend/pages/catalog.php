@@ -6,7 +6,7 @@
  */
 
 // Φορτώνει το βασικό περιβάλλον της εφαρμογής (ρυθμίσεις, βάση δεδομένων, helpers, session/auth).
-require __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 // Ανάκτηση κατάστασης χρήστη και ρόλων μέσω των επίσημων helpers (όχι απευθείας $_SESSION).
 $currentUser = current_user();
@@ -109,7 +109,7 @@ $activeNav = 'catalog';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<main class="container" style="padding-top: 28px; padding-bottom: 40px;">
+<main>
   <section class="paper paper--aged" style="padding: 24px; margin-bottom: 24px;">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px;">
       <div>
