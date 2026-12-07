@@ -15,7 +15,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px;
+  gap: 14px;
 }
 
 .catalog-form .field {
@@ -27,19 +27,20 @@
 }
 
 .catalog-form .field label {
-  position: static;
-  margin: 0;
-  line-height: 1.2;
+  display: block;
+  margin-bottom: 2px;
+  line-height: 1.25;
+  color: var(--paper);
 }
 
 .catalog-form .field .input {
-  width: 180px;
-  min-width: 0;
+  width: 210px;
+  min-width: 170px;
 }
 
 .catalog-form .field .input--select {
-  width: 155px;
-  min-width: 0;
+  width: 190px;
+  min-width: 165px;
 }
 
 .catalog-header {
@@ -79,4 +80,17 @@
 .catalog-muted {
   margin: 0;
   color: var(--muted);
+}
+
+.catalog-subtitle {
+  margin: 0;
+  color: var(--paper);
+}
+
+.catalog-form .field label {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  line-height: 1.2;
+  color: var(--paper);
 }
