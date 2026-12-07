@@ -4,11 +4,13 @@
  *   $pageTitle  – τίτλος της σελίδας
  *   $activeNav  – κλειδί του ενεργού στοιχείου μενού
  *   $layout     – 'bare' για σελίδες χωρίς μπάρα (σύνδεση, εγγραφή, είσοδος επισκέπτη), 'game' για τα παιχνίδια
- */
+ *   $game       - μόνο για $layout = 'game': τα στοιχεία της μπάρας του παιχνιδιού
+ *                 (title, found, total, hints_left, hints_max, seconds· δες το game-header.php)
+**/
 $pageTitle = $pageTitle ?? 'Museum Mysteries';
 $activeNav = $activeNav ?? '';
 $layout = $layout ?? 'default';
-$game = [
+$game = $game ?? [ // ψεύτικα, για το styleguide και το layout-test
   'title'       => 'Θάνατος στο ατελιέ',
   'found'       => 2,   'total'      => 5,     // στοιχεία
   'hints_left'  => 2,   'hints_max'  => 3,     // βοήθειες
