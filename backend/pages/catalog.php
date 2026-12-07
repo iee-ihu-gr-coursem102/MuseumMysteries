@@ -8,11 +8,6 @@
 // Φορτώνει το βασικό περιβάλλον της εφαρμογής (ρυθμίσεις, βάση δεδομένων, helpers, session/auth).
 require_once __DIR__ . '/../includes/bootstrap.php';
 
-// Ανάκτηση κατάστασης χρήστη και ρόλων μέσω των επίσημων helpers (όχι απευθείας $_SESSION).
-$currentUser = current_user();
-$currentMode = current_mode();
-$isAdmin     = has_role('admin');
-
 // Διαβάζουμε και καθαρίζουμε τις παραμέτρους από το URL ($_GET).
 // 1. Αναζήτηση με λέξη από τον τίτλο (?q=λέξη)
 $q = trim((string) ($_GET['q'] ?? ''));
@@ -103,170 +98,175 @@ $difficultyLabels = [
     'hard'   => 'Δύσκολη',
 ];
 
+$difficultyLevels = [
+    'easy'   => 1,
+    'medium' => 2,
+    'hard'   => 3,
+];
+
+$sortLabels = [
+    'newest'         => 'Νεότερα',
+    'rating_desc'    => 'Βαθμολογία',
+    'title_asc'      => 'Τίτλος (Α–Ω)',
+    'title_desc'     => 'Τίτλος (Ω–Α)',
+    'difficulty_asc' => 'Δυσκολία',
+];
+
 // Μεταβλητές που περιμένουν τα κοινά header.php και footer.php.
 $pageTitle = 'Κατάλογος υποθέσεων';
 $activeNav = 'catalog';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<main>
-  <section class="paper paper--aged" style="padding: 24px; margin-bottom: 24px;">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px;">
-      <div>
-        <h1 style="margin: 0 0 6px;"><?= e($pageTitle) ?></h1>
-        <p style="margin: 0; color: var(--muted);">
-          Δημόσια και δημοσιευμένα σενάρια μυστηρίου και escape room.
-        </p>
-      </div>
-
-      <?php if ($currentUser !== null): ?>
-        <div style="font-size: 14px; color: var(--muted);">
-          Λειτουργία: <strong><?= e($currentMode) ?></strong><?= $isAdmin ? ' · Διαχειριστής' : '' ?>
-        </div>
-      <?php endif; ?>
+<section class="catalog-screen">
+  <header class="catalog-header">
+    <div>
+      <h1 class="catalog-title"><?= e($pageTitle) ?></h1>
+      <p class="catalog-subtitle">Δημόσια και δημοσιευμένα σενάρια μυστηρίου και escape room.</p>
     </div>
+  </header>
 
-    <!-- Καρτέλες φίλτρου τύπου: Όλες / Φόνος / Escape room -->
-    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
-      <a class="btn btn--sm <?= $type === 'all' ? 'btn--primary' : 'btn--secondary' ?>"
-         href="<?= e($buildCatalogUrl(['type' => 'all'])) ?>">
-        Όλες
-      </a>
-      <a class="btn btn--sm <?= $type === 'mystery' ? 'btn--primary' : 'btn--secondary' ?>"
-         href="<?= e($buildCatalogUrl(['type' => 'mystery'])) ?>">
-        Φόνος
-      </a>
-      <a class="btn btn--sm <?= $type === 'escape_room' ? 'btn--primary' : 'btn--secondary' ?>"
-         href="<?= e($buildCatalogUrl(['type' => 'escape_room'])) ?>">
-        Escape room
-      </a>
-    </div>
-
-    <!-- Φόρμα αναζήτησης με λέξη από τον τίτλο (?q=λέξη), φίλτρο εποχής και ταξινόμηση -->
-    <form method="get"
-          action="<?= e(url('backend/pages/catalog.php')) ?>"
-          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end;">
-      <!-- Κρατάμε την τρέχουσα καρτέλα τύπου όταν υποβάλλεται η φόρμα -->
-      <input type="hidden" name="type" value="<?= e($type) ?>">
-
-      <div class="field">
-        <label for="catalog-q">Αναζήτηση στον τίτλο</label>
-        <input type="search"
-               id="catalog-q"
-               name="q"
-               class="input"
-               placeholder="Π.χ. ατελιέ, σφραγίδα..."
-               value="<?= e($q) ?>">
-      </div>
-
-      <div class="field">
-        <label for="catalog-era">Εποχή</label>
-        <select id="catalog-era" name="era" class="input input--select">
-          <option value="">Όλες οι εποχές</option>
-          <?php foreach ($eras as $eraOption): ?>
-            <option value="<?= e($eraOption) ?>" <?= $era === $eraOption ? 'selected' : '' ?>>
-              <?= e($eraOption) ?>
-            </option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="catalog-sort">Ταξινόμηση</label>
-        <select id="catalog-sort" name="sort" class="input input--select">
-          <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Νεότερα</option>
-          <option value="rating_desc" <?= $sort === 'rating_desc' ? 'selected' : '' ?>>Βαθμολογία</option>
-          <option value="title_asc" <?= $sort === 'title_asc' ? 'selected' : '' ?>>Τίτλος (Α–Ω)</option>
-          <option value="title_desc" <?= $sort === 'title_desc' ? 'selected' : '' ?>>Τίτλος (Ω–Α)</option>
-          <option value="difficulty_asc" <?= $sort === 'difficulty_asc' ? 'selected' : '' ?>>Δυσκολία</option>
-        </select>
-      </div>
-
-      <div style="display: flex; gap: 8px; align-items: center;">
-        <button type="submit" class="btn btn--primary">Εφαρμογή</button>
-        <?php if ($q !== '' || $type !== 'all' || $era !== '' || $sort !== 'newest'): ?>
-          <a href="<?= e(url('backend/pages/catalog.php')) ?>"
-             class="btn btn--secondary"
-             title="Καθαρισμός φίλτρων">
-            Καθαρισμός
-          </a>
-        <?php endif; ?>
-      </div>
-    </form>
-  </section>
-
-  <?php if ($dbError !== null): ?>
-    <!-- Μήνυμα σφάλματος βάσης -->
-    <div class="paper paper--white" style="padding: 18px; border-left: 4px solid var(--red);">
-      <strong>Σφάλμα:</strong> <?= e($dbError) ?>
-    </div>
-  <?php elseif (empty($scenarios)): ?>
-    <!-- Άδεια κατάσταση (όταν δεν υπάρχουν σενάρια ή δεν ταιριάζουν τα φίλτρα) -->
-    <div class="paper paper--white" style="padding: 20px;">
-      <p style="margin: 0; color: var(--muted);">
-        Δεν βρέθηκαν δημόσια σενάρια που να ταιριάζουν με τα επιλεγμένα κριτήρια.
-      </p>
-    </div>
-  <?php else: ?>
-    <p style="margin: 0 0 14px; color: var(--paper); font-size: 14px;">
-      Εμφανίζονται <strong><?= e((string) count($scenarios)) ?></strong> υποθέσεις.
-    </p>
-
-    <!-- Λίστα καρτών σεναρίων -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
-      <?php foreach ($scenarios as $scenario): ?>
-        <?php
-          $rowType       = (string) $scenario['type'];
-          $rowDifficulty = (string) $scenario['difficulty'];
-          $typeLabel     = $typeLabels[$rowType] ?? $rowType;
-          $diffLabel     = $difficultyLabels[$rowDifficulty] ?? $rowDifficulty;
-        ?>
-        <article class="paper paper--white" style="padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
-          <div>
-            <?php if (!empty($scenario['cover_image'])): ?>
-              <img src="<?= e($scenario['cover_image']) ?>"
-                   alt="<?= e($scenario['title']) ?>"
-                   style="width: 100%; height: 160px; object-fit: cover; border-radius: 4px; margin-bottom: 12px;">
-            <?php endif; ?>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px;">
-              <span class="stamp stamp--blue"><?= e($typeLabel) ?></span>
-              <span style="font-size: 13px; color: var(--muted);">
-                <?php if ($scenario['rating'] !== null): ?>
-                  ★ <?= e(number_format((float) $scenario['rating'], 1)) ?>
-                  (<?= e((string) $scenario['ratings_count']) ?>)
-                <?php else: ?>
-                  Χωρίς βαθμολογία
-                <?php endif; ?>
-              </span>
-            </div>
-
-            <h2 style="margin: 0 0 6px; font-size: 19px;"><?= e($scenario['title']) ?></h2>
-
-            <p style="margin: 0 0 10px; font-size: 13px; color: var(--muted);">
-              <?= e($scenario['era'] ?? 'Άγνωστη εποχή') ?>
-              · Δυσκολία: <strong><?= e($diffLabel) ?></strong>
-              <?php if ($scenario['duration'] !== null): ?>
-                · <?= e((string) $scenario['duration']) ?>'
-              <?php endif; ?>
-            </p>
-
-            <?php if (!empty($scenario['short_description'])): ?>
-              <p style="margin: 0; font-size: 14px;"><?= e($scenario['short_description']) ?></p>
-            <?php endif; ?>
-          </div>
-
-          <div style="padding-top: 10px; border-top: 1px solid rgb(0 0 0 / .12); display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-            <span style="font-size: 13px; color: var(--muted);"><?= e($scenario['place'] ?? '') ?></span>
-            <a href="<?= e(url('backend/pages/scenario.php?id=' . (int) $scenario['id'])) ?>"
-               class="btn btn--sm btn--primary">
-              Προβολή
-            </a>
-          </div>
-        </article>
+  <div class="catalog-toolbar"> 
+    <!-- Καρτέλες φίλτρου τύπου: Όλες οι υποθέσεις / Φόνος / Escape room -->
+    <nav class="tabs catalog-tabs" aria-label="Φίλτρο τύπου υπόθεσης">
+      <?php $tabItems = ['all' => 'Όλες οι υποθέσεις'] + $typeLabels; ?>
+      <?php foreach ($tabItems as $tabKey => $tabLabel): ?>
+        <?php $isActiveTab = ($type === $tabKey); ?>
+        <a class="tabs__tab<?= $isActiveTab ? ' is-active' : '' ?>"
+          href="<?= e($buildCatalogUrl(['type' => $tabKey])) ?>"
+          <?= $isActiveTab ? 'aria-current="page"' : '' ?>>
+          <?= e($tabLabel) ?>
+        </a>
       <?php endforeach; ?>
-    </div>
-  <?php endif; ?>
-</main>
+    </nav>
+    <form method="get"
+            action="<?= e(url('backend/pages/catalog.php')) ?>"
+            class="catalog-form">
+        <input type="hidden" name="type" value="<?= e($type) ?>">
+
+        <div class="field">
+          <label for="catalog-q">Αναζήτηση στον τίτλο</label>
+          <input type="search"
+                 id="catalog-q"
+                 name="q"
+                 class="input"
+                 placeholder="Π.χ. ατελιέ, σφραγίδα..."
+                 value="<?= e($q) ?>">
+        </div>
+
+        <div class="field">
+          <label for="catalog-era">Εποχή</label>
+          <select id="catalog-era" name="era" class="input input--select">
+            <option value="">Όλες οι εποχές</option>
+            <?php foreach ($eras as $eraOption): ?>
+              <option value="<?= e($eraOption) ?>" <?= $era === $eraOption ? 'selected' : '' ?>>
+                <?= e($eraOption) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="catalog-sort">Ταξινόμηση</label>
+          <select id="catalog-sort" name="sort" class="input input--select">
+            <?php foreach ($sortLabels as $sortKey => $sortLabel): ?>
+              <option value="<?= e($sortKey) ?>" <?= $sort === $sortKey ? 'selected' : '' ?>>
+                <?= e($sortLabel) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+
+        <div class="catalog-actions">
+          <button type="submit" class="btn btn--primary">Εφαρμογή</button>
+          <?php if ($q !== '' || $type !== 'all' || $era !== '' || $sort !== 'newest'): ?>
+            <a href="<?= e(url('backend/pages/catalog.php')) ?>"
+               class="btn btn--secondary"
+               title="Καθαρισμός φίλτρων">
+              Καθαρισμός
+            </a>
+          <?php endif; ?>
+        </div>
+      </form>
+  </div>
+  <div class="tabs-panel">
+    
+    <?php if ($dbError !== null): ?>
+      <p class="flash flash--error"><?= e($dbError) ?></p>
+    <?php elseif (empty($scenarios)): ?>
+      <p class="flash flash--info">Δεν βρέθηκαν δημόσια σενάρια που να ταιριάζουν με τα επιλεγμένα κριτήρια.</p>
+    <?php else: ?>
+      <div class="corkboard">
+        <div class="case-grid">
+          <?php foreach ($scenarios as $scenario): ?>
+            <?php
+              $rowType       = (string) ($scenario['type'] ?? '');
+              $rowDifficulty = (string) ($scenario['difficulty'] ?? 'easy');
+              $typeLabel     = $typeLabels[$rowType] ?? $rowType;
+              $diffLabel     = $difficultyLabels[$rowDifficulty] ?? $rowDifficulty;
+              $levelCount    = $difficultyLevels[$rowDifficulty] ?? 1;
+              $scenarioUrl   = url('backend/pages/scenario.php?id=' . (int) $scenario['id']);
+              $hasRating     = isset($scenario['rating']) && $scenario['rating'] !== null;
+              $ratingsCount  = (int) ($scenario['ratings_count'] ?? 0);
+              $coverSrc      = !empty($scenario['cover_image'])
+                  ? (string) $scenario['cover_image']
+                  : url('frontend/img/sample.jpg');
+            ?>
+            <article class="case-card paper paper--kraft folder">
+              <?= paperclip() ?>
+
+              <figure class="case-card__photo polaroid paper paper--white">
+                <img src="<?= e($coverSrc) ?>" alt="<?= e($scenario['title']) ?>">
+                <figcaption>
+                  <h3 class="case-card__title">
+                    <a href="<?= e($scenarioUrl) ?>"><?= e($scenario['title']) ?></a>
+                  </h3>
+                </figcaption>
+              </figure>
+
+              <div class="case-card__meta">
+                <span class="case-card__difficulty"
+                      aria-label="Δυσκολία: <?= e((string) $levelCount) ?> από 3"
+                      title="Δυσκολία: <?= e($diffLabel) ?>">
+                  <?php for ($i = 1; $i <= 3; $i++): ?>
+                    <svg class="case-card__lens<?= $i > $levelCount ? ' case-card__lens--off' : '' ?>"
+                         aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                      <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                  <?php endfor; ?>
+                </span>
+
+                <?php if (isset($scenario['duration']) && $scenario['duration'] !== null): ?>
+                  <span class="case-card__time">
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <?= e((string) $scenario['duration']) ?>'
+                  </span>
+                <?php endif; ?>
+
+                <span class="stamp case-card__stamp"><?= e($typeLabel) ?></span>
+              </div>
+
+              <p class="case-card__rating">
+                <?php if ($hasRating): ?>
+                  <span aria-hidden="true">★</span>
+                  <?= e(number_format((float) $scenario['rating'], 1)) ?>
+                  <span class="case-card__votes">(<?= e((string) $ratingsCount) ?>)</span>
+                <?php else: ?>
+                  <span class="case-card__votes">Χωρίς βαθμολογία</span>
+                <?php endif; ?>
+              </p>
+
+              <a class="case-card__cover" href="<?= e($scenarioUrl) ?>" tabindex="-1" aria-hidden="true"></a>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+  </div>
+</section>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
