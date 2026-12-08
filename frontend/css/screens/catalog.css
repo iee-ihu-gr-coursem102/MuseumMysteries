@@ -7,12 +7,6 @@
   padding: 24px;
 }
 
-@media (max-width: 768px) {
-  .catalog-screen { padding: 16px 12px; }
-  .catalog-form .field .input,
-  .catalog-form .field .input--select { width: 100%; min-width: 0; }
-}
-
 /* Οριζόντια μπάρα με καρτέλες στα αριστερά και φόρμα φίλτρων στα δεξιά */
 .catalog-toolbar {
   display: flex;
