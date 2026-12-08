@@ -95,7 +95,7 @@ function initials(string $name): string
     return mb_strtoupper($letters);
 }
 
- /**
+/**
  * Φέρνει από τη βάση μόνο τα δημόσια και δημοσιευμένα σενάρια,
  * μαζί με τη μέση βαθμολογία τους (από τον πίνακα ratings).
  *
@@ -104,7 +104,7 @@ function initials(string $name): string
  * - 'type' : 'all', 'mystery' ή 'escape_room'
  * - 'era'  : εποχή (π.χ. 'Αρχαιότητα')
  * - 'sort' : 'newest', 'rating_desc', 'title_asc', 'title_desc', 'difficulty_asc'
- */
+*/
 function fetch_public_scenarios(array $filters = []): array
 {
     // Βασικοί όροι WHERE: μόνο δημοσιευμένα ('published') και δημόσια ('public') σενάρια.
