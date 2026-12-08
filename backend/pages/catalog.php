@@ -145,19 +145,19 @@ require APP_ROOT . '/backend/includes/header.php';
         <input type="hidden" name="type" value="<?= e($type) ?>">
 
         <div class="field">
-          <label for="catalog-q">Αναζήτηση στον τίτλο</label>
+          <label class="visually-hidden" for="catalog-q">Αναζήτηση στον τίτλο</label>
           <input type="search"
-                 id="catalog-q"
-                 name="q"
-                 class="input"
-                 placeholder="Π.χ. ατελιέ, σφραγίδα..."
-                 value="<?= e($q) ?>">
+                id="catalog-q"
+                name="q"
+                class="input"
+                placeholder="Π.χ. ατελιέ, σφραγίδα..."
+                value="<?= e($q) ?>">
         </div>
 
         <div class="field">
-          <label for="catalog-era">Εποχή</label>
+          <label class="visually-hidden" for="catalog-era">Εποχή</label>
           <select id="catalog-era" name="era" class="input input--select">
-            <option value="">Όλες οι εποχές</option>
+            <option value="">Εποχή: όλες</option>
             <?php foreach ($eras as $eraOption): ?>
               <option value="<?= e($eraOption) ?>" <?= $era === $eraOption ? 'selected' : '' ?>>
                 <?= e($eraOption) ?>
@@ -167,7 +167,7 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
 
         <div class="field">
-          <label for="catalog-sort">Ταξινόμηση</label>
+          <label class="visually-hidden" for="catalog-sort">Ταξινόμηση</label>
           <select id="catalog-sort" name="sort" class="input input--select">
             <?php foreach ($sortLabels as $sortKey => $sortLabel): ?>
               <option value="<?= e($sortKey) ?>" <?= $sort === $sortKey ? 'selected' : '' ?>>
@@ -178,7 +178,7 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
 
         <div class="catalog-actions">
-          <button type="submit" class="btn btn--primary">Εφαρμογή</button>
+          <button type="submit" class="btn btn--primary btn--sm">Εφαρμογή</button>
           <?php if ($q !== '' || $type !== 'all' || $era !== '' || $sort !== 'newest'): ?>
             <a href="<?= e(url('backend/pages/catalog.php')) ?>"
                class="btn btn--secondary"
