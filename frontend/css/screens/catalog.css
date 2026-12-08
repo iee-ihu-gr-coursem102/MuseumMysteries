@@ -2,6 +2,15 @@
 .catalog-screen {
   display: grid;
   gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+@media (max-width: 768px) {
+  .catalog-screen { padding: 16px 12px; }
+  .catalog-form .field .input,
+  .catalog-form .field .input--select { width: 100%; min-width: 0; }
 }
 
 /* Οριζόντια μπάρα με καρτέλες στα αριστερά και φόρμα φίλτρων στα δεξιά */
@@ -32,8 +41,10 @@
 
 /* Ανοιχτό χρώμα (var(--paper)) και z-index για καθαρή ανάγνωση πάνω από το ξύλο */
 .catalog-form .field label {
+  position: relative;
+  z-index: 2;
   display: block;
-  margin-bottom: 2px;
+  margin: 0 0 2px;
   line-height: 1.25;
   color: var(--paper);
 }
@@ -64,7 +75,7 @@
 /* Ανοιχτός υπότιτλος για αναγνωσιμότητα πάνω στο σκούρο φόντο ξύλου */
 .catalog-subtitle {
   margin: 0;
-  color: var(--muted);
+  color: var(--paper);
 }
 
 .catalog-tabs {
@@ -78,28 +89,6 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-}
-
-.catalog-alert--error {
-  border-left: 4px solid var(--red);
-}
-
-.catalog-muted {
-  margin: 0;
-  color: var(--muted);
-}
-
-.catalog-subtitle {
-  margin: 0;
-  color: var(--paper);
-}
-
-.catalog-form .field label {
-  position: relative;
-  z-index: 2;
-  margin: 0;
-  line-height: 1.2;
-  color: var(--paper);
 }
 
 /* Πιο σκούρο χρώμα για να διαβάζεται καθαρά το «Χωρίς βαθμολογία» πάνω στην κάρτα */

@@ -132,7 +132,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <?php $tabItems = ['all' => 'Όλες οι υποθέσεις'] + $typeLabels; ?>
       <?php foreach ($tabItems as $tabKey => $tabLabel): ?>
         <?php $isActiveTab = ($type === $tabKey); ?>
-        <a class="tabs__tab<?= $isActiveTab ? ' is-active' : '' ?>"
+        <a class="tabs__tab"
           href="<?= e($buildCatalogUrl(['type' => $tabKey])) ?>"
           <?= $isActiveTab ? 'aria-current="page"' : '' ?>>
           <?= e($tabLabel) ?>
@@ -205,7 +205,7 @@ require APP_ROOT . '/backend/includes/header.php';
               $typeLabel     = $typeLabels[$rowType] ?? $rowType;
               $diffLabel     = $difficultyLabels[$rowDifficulty] ?? $rowDifficulty;
               $levelCount    = $difficultyLevels[$rowDifficulty] ?? 1;
-              $scenarioUrl   = url('backend/pages/scenario.php?id=' . (int) $scenario['id']);
+              $scenarioUrl   = url('backend/pages/game/intro.php?id=' . (int) $scenario['id']);
               $hasRating     = isset($scenario['rating']) && $scenario['rating'] !== null;
               $ratingsCount  = (int) ($scenario['ratings_count'] ?? 0);
               $coverSrc      = !empty($scenario['cover_image'])
@@ -216,9 +216,9 @@ require APP_ROOT . '/backend/includes/header.php';
               <?= paperclip() ?>
 
               <figure class="case-card__photo polaroid paper paper--white">
-                <img src="<?= e($coverSrc) ?>" alt="<?= e($scenario['title']) ?>">
+                <img src="<?= e($coverSrc) ?>" alt="">
                 <figcaption>
-                  <h3 class="case-card__title">
+                  <h2 class="case-card__title">
                     <a href="<?= e($scenarioUrl) ?>"><?= e($scenario['title']) ?></a>
                   </h3>
                 </figcaption>

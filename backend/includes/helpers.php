@@ -34,7 +34,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup','screens/catalog',
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog',
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
@@ -196,7 +196,7 @@ function fetch_public_scenarios(array $filters = []): array
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
 
-    // Μετατρέπουμε κάθε γραμμή σε καθαρό πίνακα με σωστούς τύπους (int, float, strequireing ή null).
+    // Μετατρέπουμε κάθε γραμμή σε καθαρό πίνακα με σωστούς τύπους (int, float, string ή null).
     return array_map(static function (array $row): array {
         return [
             'id'                => (int) $row['id'],
