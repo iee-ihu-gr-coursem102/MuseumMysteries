@@ -95,7 +95,6 @@ function initials(string $name): string
     return mb_strtoupper($letters);
 }
 
-
  /**
  * Φέρνει από τη βάση μόνο τα δημόσια και δημοσιευμένα σενάρια,
  * μαζί με τη μέση βαθμολογία τους (από τον πίνακα ratings).
@@ -197,8 +196,7 @@ function fetch_public_scenarios(array $filters = []): array
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
 
-    // Μετατρέπουμε κάθε γραμμή σε καθαρό πίνακα με σωστούς τύπους (int, float, string ή null).
-// Μετατρέπουμε κάθε γραμμή σε καθαρό πίνακα με σωστούς τύπους (int, float, string ή null).
+    // Μετατρέπουμε κάθε γραμμή σε καθαρό πίνακα με σωστούς τύπους (int, float, strequireing ή null).
     return array_map(static function (array $row): array {
         return [
             'id'                => (int) $row['id'],

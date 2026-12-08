@@ -253,7 +253,7 @@ require APP_ROOT . '/backend/includes/header.php';
               <p class="case-card__rating">
                 <?php if ($hasRating): ?>
                   <span aria-hidden="true">★</span>
-                  <?= e(number_format((float) $scenario['rating'], 1)) ?>
+                 <?= e(number_format((float) $scenario['rating'], 1, ',', '.')) ?>
                   <span class="case-card__votes">(<?= e((string) $ratingsCount) ?>)</span>
                 <?php else: ?>
                   <span class="case-card__votes">Χωρίς βαθμολογία</span>
