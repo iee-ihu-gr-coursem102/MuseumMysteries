@@ -189,81 +189,90 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
       </form>
   </div>
+  <!-- Περιοχή περιεχομένου καρτελών (χωρίς φόντο φελλού ή χαρτιού από πίσω) -->
   <div class="tabs-panel">
-    
+
+    <!-- 1. Αν υπάρχει σφάλμα βάσης δεδομένων, δείχνει μήνυμα σφάλματος -->
     <?php if ($dbError !== null): ?>
       <p class="flash flash--error"><?= e($dbError) ?></p>
+
+    <!-- 2. Αν δεν υπάρχουν αποτελέσματα για τα φίλτρα, δείχνει ενημερωτικό μήνυμα -->
     <?php elseif (empty($scenarios)): ?>
       <p class="flash flash--info">Δεν βρέθηκαν δημόσια σενάρια που να ταιριάζουν με τα επιλεγμένα κριτήρια.</p>
+
+    <!-- 3. Αλλιώς εμφανίζει απευθείας το πλέγμα των καρτών (χωρίς wrapper .corkboard) -->
     <?php else: ?>
-      <div class="corkboard">
-        <div class="case-grid">
-          <?php foreach ($scenarios as $scenario): ?>
-            <?php
-              $rowType       = (string) ($scenario['type'] ?? '');
-              $rowDifficulty = (string) ($scenario['difficulty'] ?? 'easy');
-              $typeLabel     = $typeLabels[$rowType] ?? $rowType;
-              $diffLabel     = $difficultyLabels[$rowDifficulty] ?? $rowDifficulty;
-              $levelCount    = $difficultyLevels[$rowDifficulty] ?? 1;
-              $scenarioUrl   = url('backend/pages/game/intro.php?id=' . (int) $scenario['id']);
-              $hasRating     = isset($scenario['rating']) && $scenario['rating'] !== null;
-              $ratingsCount  = (int) ($scenario['ratings_count'] ?? 0);
-              $coverSrc      = !empty($scenario['cover_image'])
-                  ? (string) $scenario['cover_image']
-                  : url('frontend/img/sample.jpg');
-            ?>
-            <article class="case-card paper paper--kraft folder">
-              <?= paperclip() ?>
+      <div class="case-grid">
+        <?php foreach ($scenarios as $scenario): ?>
+          <?php
+            // Προετοιμασία στοιχείων και ετικετών της κάθε υπόθεσης
+            $rowType       = (string) ($scenario['type'] ?? '');
+            $rowDifficulty = (string) ($scenario['difficulty'] ?? 'easy');
+            $typeLabel     = $typeLabels[$rowType] ?? $rowType;
+            $diffLabel     = $difficultyLabels[$rowDifficulty] ?? $rowDifficulty;
+            $levelCount    = $difficultyLevels[$rowDifficulty] ?? 1;
+            $scenarioUrl   = url('backend/pages/game/intro.php?id=' . (int) $scenario['id']);
+            $hasRating     = isset($scenario['rating']) && $scenario['rating'] !== null;
+            $ratingsCount  = (int) ($scenario['ratings_count'] ?? 0);
+            $coverSrc      = !empty($scenario['cover_image'])
+                ? (string) $scenario['cover_image']
+                : url('frontend/img/sample.jpg');
+          ?>
+          <article class="case-card paper paper--kraft folder">
+            <?= paperclip() ?>
 
-              <figure class="case-card__photo polaroid paper paper--white">
-                <img src="<?= e($coverSrc) ?>" alt="">
-                <figcaption>
-                  <h2 class="case-card__title">
-                    <a href="<?= e($scenarioUrl) ?>"><?= e($scenario['title']) ?></a>
-                  </h2>
-                </figcaption>
-              </figure>
+            <!-- Φωτογραφία εξωφύλλου και τίτλος υπόθεσης -->
+            <figure class="case-card__photo polaroid paper paper--white">
+              <img src="<?= e($coverSrc) ?>" alt="">
+              <figcaption>
+                <h2 class="case-card__title">
+                  <a href="<?= e($scenarioUrl) ?>"><?= e($scenario['title']) ?></a>
+                </h2>
+              </figcaption>
+            </figure>
 
-              <div class="case-card__meta">
-                <span class="case-card__difficulty"
-                      aria-label="Δυσκολία: <?= e((string) $levelCount) ?> από 3"
-                      title="Δυσκολία: <?= e($diffLabel) ?>">
-                  <?php for ($i = 1; $i <= 3; $i++): ?>
-                    <svg class="case-card__lens<?= $i > $levelCount ? ' case-card__lens--off' : '' ?>"
-                         aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                      <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
-                    </svg>
-                  <?php endfor; ?>
+            <!-- Δυσκολία (μεγεθυντικοί φακοί), διάρκεια και σφραγίδα τύπου -->
+            <div class="case-card__meta">
+              <span class="case-card__difficulty"
+                    aria-label="Δυσκολία: <?= e((string) $levelCount) ?> από 3"
+                    title="Δυσκολία: <?= e($diffLabel) ?>">
+                <?php for ($i = 1; $i <= 3; $i++): ?>
+                  <svg class="case-card__lens<?= $i > $levelCount ? ' case-card__lens--off' : '' ?>"
+                      aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                  </svg>
+                <?php endfor; ?>
+              </span>
+
+              <?php if (isset($scenario['duration']) && $scenario['duration'] !== null): ?>
+                <span class="case-card__time">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <?= e((string) $scenario['duration']) ?>'
                 </span>
+              <?php endif; ?>
 
-                <?php if (isset($scenario['duration']) && $scenario['duration'] !== null): ?>
-                  <span class="case-card__time">
-                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                    </svg>
-                    <?= e((string) $scenario['duration']) ?>'
-                  </span>
-                <?php endif; ?>
+              <span class="stamp case-card__stamp"><?= e($typeLabel) ?></span>
+            </div>
 
-                <span class="stamp case-card__stamp"><?= e($typeLabel) ?></span>
-              </div>
+            <!-- Μέση βαθμολογία ή ένδειξη ότι δεν έχει βαθμολογία ακόμη -->
+            <p class="case-card__rating">
+              <?php if ($hasRating): ?>
+                <span aria-hidden="true">★</span>
+                <?= e(number_format((float) $scenario['rating'], 1, ',', '.')) ?>
+                <span class="case-card__votes">(<?= e((string) $ratingsCount) ?>)</span>
+              <?php else: ?>
+                <span class="case-card__votes">Χωρίς βαθμολογία</span>
+              <?php endif; ?>
+            </p>
 
-              <p class="case-card__rating">
-                <?php if ($hasRating): ?>
-                  <span aria-hidden="true">★</span>
-                 <?= e(number_format((float) $scenario['rating'], 1, ',', '.')) ?>
-                  <span class="case-card__votes">(<?= e((string) $ratingsCount) ?>)</span>
-                <?php else: ?>
-                  <span class="case-card__votes">Χωρίς βαθμολογία</span>
-                <?php endif; ?>
-              </p>
-
-              <a class="case-card__cover" href="<?= e($scenarioUrl) ?>" tabindex="-1" aria-hidden="true"></a>
-            </article>
-          <?php endforeach; ?>
-        </div>
+            <!-- Σύνδεσμος που καλύπτει όλη την κάρτα για άνοιγμα της υπόθεσης -->
+            <a class="case-card__cover" href="<?= e($scenarioUrl) ?>" tabindex="-1" aria-hidden="true"></a>
+          </article>
+        <?php endforeach; ?>
       </div>
     <?php endif; ?>
   </div>

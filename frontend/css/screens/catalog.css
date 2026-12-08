@@ -5,6 +5,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 24px;
+  background: transparent;
 }
 
 /* Οριζόντια μπάρα με καρτέλες στα αριστερά και φόρμα φίλτρων στα δεξιά */
@@ -13,7 +14,10 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 12px;
+  gap: 12px 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
 }
 
 /* Οριζόντια στοίχιση φίλτρων και κουμπιών */
@@ -61,10 +65,15 @@
   color: var(--paper);
 }
 
+/* «Αυτάκια» καρτελών στη γραμμή χωρίς επιπλέον φόντο χαρτιού */
 .catalog-tabs {
+  display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: 8px;
   padding-left: 0;
+  margin: 0;
+  background: transparent;
 }
 
 .catalog-actions {
@@ -72,6 +81,10 @@
   flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+}
+
+.tabs-panel {
+  background: transparent;
 }
 
 /* Πιο σκούρο χρώμα για να διαβάζεται καθαρά το «Χωρίς βαθμολογία» πάνω στην κάρτα */
@@ -82,11 +95,31 @@
 
 /* Προσαρμογές για κινητά (≤ 768px): μικρότερο padding, 1 στήλη grid, πλήρες πλάτος φόρμας και οριζόντια κύλιση στις καρτέλες */
 @media (max-width: 768px) {
-  .catalog-screen { padding: 16px 12px; grid-template-columns: minmax(0, 1fr); }
-  .catalog-title { font-size: 28px; }
+  .catalog-screen {
+    padding: 16px 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-title {
+    font-size: 28px;
+  }
+
+  .catalog-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .catalog-form,
   .catalog-form .field,
   .catalog-form .field .input,
-  .catalog-form .field .input--select { width: 100%; min-width: 0; }
-  .catalog-tabs { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+  .catalog-form .field .input--select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .catalog-tabs {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
 }
