@@ -213,6 +213,7 @@ function fetch_public_scenarios(array $filters = []): array
         ];
     }, $rows);
 }
+
 /** Σταματά τη σελίδα με 403 αν ο χρήστης δεν έχει τον ρόλο, π.χ. require_role('creator') */
 function require_role(string $role): void
 {
