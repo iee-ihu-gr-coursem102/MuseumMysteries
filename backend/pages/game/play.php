@@ -30,6 +30,18 @@ $layout = 'game';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 <div class="play">
+      <!-- Κινητό οριζόντια: μία ενότητα κάθε φορά, αντί για κύλιση.
+       Τα radio (κρυφά) κρατούν ποια είναι ανοιχτή, χωρίς JavaScript. Το πρώτο επιλεγμένο (checked) -->
+  <input class="play__tab-input visually-hidden" type="radio" name="play-tab" id="tab-puzzle" checked>
+  <input class="play__tab-input visually-hidden" type="radio" name="play-tab" id="tab-evidence">
+  <input class="play__tab-input visually-hidden" type="radio" name="play-tab" id="tab-suspects">
+
+  <!-- Τα chips: κάθε <label for="…"> επιλέγει το radio με αυτό το id -->
+  <nav class="play__tabs" aria-label="Ενότητες παιχνιδιού">
+    <label class="chip" for="tab-puzzle">Γρίφος <?= $play['current'] + 1 ?></label>
+    <label class="chip" for="tab-evidence">Στοιχεία <span><?= $game['found'] ?>/<?= $game['total'] ?></span></label>
+    <label class="chip" for="tab-suspects">Ύποπτοι <span><?= count($case['suspects']) ?></span></label>
+  </nav>
   <!-- Ο πίνακας ερευνών: φελλός σε ξύλινη κορνίζα (styleguide 3). aria-label: όνομα για τους αναγνώστες οθόνης, αφού δεν έχει δικό του τίτλο -->
   <section class="play__board corkboard" aria-label="Η υπόθεση">
 
@@ -72,6 +84,32 @@ require APP_ROOT . '/backend/includes/header.php';
           </li>
         <?php endforeach; ?>
       </ul>
+      
+      <!-- Ύποπτοι: κάτω από τα στοιχεία, στην ίδια στήλη -->
+      <section class="play__suspects" aria-labelledby="suspects-title">
+        <h2 class="play__heading" id="suspects-title">Ύποπτοι</h2>
+        <ul class="suspect-cards">
+          <?php foreach ($case['suspects'] as $suspect): ?>
+            <li class="suspect-card paper paper--kraft">
+              <!-- Το πορτρέτο: frontend/img/suspects/ + το όνομα του αρχείου ('portrait') + .svg
+                   alt="" γιατί το όνομα γράφεται ακριβώς δίπλα -->
+              <img class="suspect-card__photo" src="<?= url('frontend/img/suspects/' . $suspect['portrait'] . '.svg') ?>" alt="">
+              <div>
+                <p class="suspect-card__name"><?= e($suspect['name']) ?></p>
+                <p class="suspect-card__role"><?= e($suspect['role']) ?></p>
+                <!-- Η κατάθεση κρυμμένη, ανοίγει με ένα πάτημα (όπως τα hints) -->
+                <details class="suspect-card__statement">
+                  <summary>κατάθεση</summary>
+                  <p><?= e($suspect['statement']) ?></p>
+                </details>
+              </div>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+
+        <!-- Στην οθόνη κατηγορίας, με το id της υπόθεσης (όπως το κουμπί της intro.php) -->
+        <a class="btn btn--primary play__accuse" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
+      </section>
     </div>
 
     <!-- Δεξιά στήλη: το ενεργό στοιχείο και ο γρίφος του -->

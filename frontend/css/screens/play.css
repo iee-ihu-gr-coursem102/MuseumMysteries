@@ -115,6 +115,51 @@
 }
 .play__zoom:hover { background: rgb(42 33 27 / .85); }
 
+/* ---------- Ύποπτοι ---------- */
+.play__suspects { margin-top: 26px; }       /* απόσταση από τα στοιχεία */
+
+.suspect-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);                 
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Κάθε κάρτα: πορτρέτο αριστερά, κείμενα δεξιά */
+.suspect-card {
+  display: flex;                            /* σε σειρά, δίπλα-δίπλα */
+  align-items: flex-start;                  /* στοίχιση από πάνω, όχι στο κέντρο */
+  gap: 14px;
+  padding: 10px;
+}
+.suspect-card__photo {
+  flex: none;                               /* να μη «ζουλιέται» όταν το κείμενο είναι μεγάλο */
+  width: 48px;
+  aspect-ratio: 4 / 5;                      /* ίδια αναλογία με τα πορτρέτα (120×150) */
+  object-fit: cover;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .35);   /* σαν φωτογραφία κολλημένη πάνω στο χαρτί */
+}
+.suspect-card p { margin: 0; }
+.suspect-card__name { font: 700 15px var(--font-ui); }
+.suspect-card__role { color: var(--muted); font-size: 13px; }       
+
+/* «▸ κατάθεση»: κόκκινο σαν σύνδεσμος. Όταν ανοίγει, η κατάθεση πλάγια σαν παράθεμα */
+.suspect-card__statement { margin-top: 6px; font-size: 14px; }
+.suspect-card__statement summary {
+  color: var(--red);
+  cursor: pointer;                                
+}
+.suspect-card__statement p { margin-top: 4px; font-style: italic; }
+
+/* Το κουμπί σε όλο το πλάτος της στήλης, με το κείμενο στο κέντρο */
+.play__accuse {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
 /* Tablet και κινητό: μία στήλη, και ΠΡΩΤΑ ο γρίφος (είναι αυτό που παίζεις τώρα) */
 @media (max-width: 900px) {
   .play { padding: 16px 12px; }
@@ -128,4 +173,155 @@
   .evidence-grid .polaroid { padding: 5px 5px 26px; }
   .evidence-grid .polaroid figcaption { font-size: 12px; }
   .evidence__stamp { font-size: 9px; padding: 2px 6px; }     
+  .suspect-cards { grid-template-columns: 1fr; }        /* στο κινητό ο ένας κάτω από τον άλλο */
+  .play__accuse { position: sticky; bottom: 12px; }     /* το κουμπί «κολλάει» κάτω, όπως στην intro */
+}
+
+/* Λάπτοπ με χαμηλή οθόνη: ο πίνακας πιο «σφιχτός», να χωράει χωρίς κύλιση (όπως στην intro).
+   max-height: ενεργό μόνο όταν το παράθυρο είναι χαμηλό */
+@media (min-width: 901px) and (max-height: 900px) {
+  .play { padding: 12px 24px; }
+  .play__board { gap: 32px; padding: 16px 24px; }
+  .play .play__heading { margin-bottom: 12px; padding-bottom: 6px; font-size: 14px; }
+  .evidence-grid .polaroid { padding: 6px 6px 26px; }
+  .evidence-grid .polaroid figcaption { margin-top: 4px; font-size: 13px; }
+  .play__suspects { margin-top: 18px; }
+  .suspect-card__statement { margin-top: 2px; }
+  .play__accuse { margin-top: 12px; }
+  .play__active { gap: 12px; }
+  .play__photo { width: min(100%, 300px); padding: 8px 8px 30px; }
+  .play__photo img { aspect-ratio: 16 / 9; }
+  .play__photo figcaption { margin-top: 4px; font-size: 17px; }
+  .puzzle { padding: 14px 18px 16px; }
+  .puzzle__question { margin-bottom: 10px; font-size: 15px; line-height: 1.45; }
+  .hint-note { margin-top: 14px; padding: 12px 16px 10px; }
+}
+
+/* Πολύ χαμηλή οθόνη (π.χ. 1366×768 με τις μπάρες του browser): ακόμα μικρότερη φωτογραφία */
+@media (min-width: 901px) and (max-height: 700px) {
+  .play__photo { width: min(100%, 240px); }
+  .play__photo figcaption { font-size: 15px; }
+  .puzzle .puzzle__title { margin-bottom: 8px; }
+  .hint-note { margin-top: 10px; }
+}
+
+/* ---------- Κινητό οριζόντια: chips αντί για κύλιση ---------- */
+.play__tabs { display: none; }               /* στον υπολογιστή δεν φαίνονται */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Όλη η σελίδα: ακριβώς όσο ύψος μένει κάτω από τη μπάρα (48px) */
+  .play {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: calc(100dvh - 48px);             /* dvh = το ύψος που φαίνεται πραγματικά στο κινητό */
+    padding: 6px 12px 8px;
+  }
+
+  /* Τα chips σε σειρά. Το ανοιχτό κόκκινο, όπως το πατημένο chip (chips.css) */
+  .play__tabs { display: flex; gap: 8px; }
+  .play__tabs .chip { min-height: 32px; padding: 4px 14px; }
+  .play__tabs span { opacity: .7; font-weight: 400; }   /* ο αριθμός πιο αχνός από τη λέξη */
+
+  /* «Όταν το .play ΕΧΕΙ μέσα του το #tab-puzzle επιλεγμένο, βάψε το label του» */
+  .play:has(#tab-puzzle:checked)   label[for="tab-puzzle"],
+  .play:has(#tab-evidence:checked) label[for="tab-evidence"],
+  .play:has(#tab-suspects:checked) label[for="tab-suspects"] {
+    color: #fff;
+    background: var(--red);
+    border-color: transparent;
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / .25);   /* πατημένο: η σκιά μέσα */
+  }
+  /* Με το πληκτρολόγιο (Tab, βελάκια): χρυσό περίγραμμα, όπως στα άλλα chips */
+  .play:has(.play__tab-input:focus-visible) .play__tabs { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Ο φελλός γεμίζει το υπόλοιπο ύψος. Αν κάτι δεν χωράει (π.χ. 3 hints), κυλάει μόνο ΜΕΣΑ του */
+  .play__board.corkboard {
+    flex: 1;                                  /* πάρε όλο τον χώρο που περισσεύει */
+    min-height: 0;                            /* χωρίς αυτό, το flex δεν τον αφήνει να μικρύνει */
+    overflow: auto;                              
+    grid-template-columns: 1fr;
+    gap: 0;                                   /* μία ενότητα τη φορά: κανένα κενό */
+    border-width: 5px;
+    padding: 8px 14px;
+  }
+
+  /* Όλες κρυφές… */
+  .play__active,
+  .play__evidence > .play__heading,
+  .evidence-grid,
+  .play__suspects { display: none; }
+
+  /* …και φαίνεται μόνο αυτή που ταιριάζει με το επιλεγμένο radio */
+  .play:has(#tab-puzzle:checked)   .play__active   { display: grid; }
+  .play:has(#tab-evidence:checked) .evidence-grid  { display: grid; }
+  .play:has(#tab-suspects:checked) .play__suspects { display: grid; }
+
+  /* Γρίφος: η φωτογραφία αριστερά (200px), ο γρίφος δεξιά (ό,τι μένει) */
+  .play__active {
+    order: 0;                                 /* ακυρώνει το -1 του κινητού: εδώ είναι μόνο του */
+    grid-template-columns: 200px 1fr;
+    align-items: start;
+    gap: 16px;
+  }
+  .play__photo { width: 100%; padding: 6px 6px 24px; }
+  .play__photo figcaption { font-size: 13px; }
+  .play__zoom { top: 10px; right: 10px; font-size: 11px; }
+  .puzzle { padding: 10px 14px 12px; }
+  .puzzle .puzzle__title { margin-bottom: 6px; }
+  .puzzle__question { margin-bottom: 8px; font-size: 14px; line-height: 1.4; }
+  .hint-note { margin-top: 10px; padding: 8px 14px 6px; }
+  .hint-note__text { font-size: 15px; }
+  /* Το «Ζήτα hint» ΔΙΠΛΑ στην απάντηση, όχι από κάτω: κερδίζουμε μία γραμμή */
+  .puzzle__form { grid-template-columns: 1fr auto; align-items: center; }
+
+  /* Στοιχεία: όλα σε μία σειρά */
+  .evidence-grid { grid-template-columns: repeat(4, 1fr); gap: 14px; padding-top: 6px; }
+
+  /* Ύποπτοι: τρεις στη σειρά, χωρίς τον τίτλο (τον λέει ήδη το chip), το κουμπί από κάτω */
+  .play__suspects { margin: 0; }
+  .play__suspects .play__heading { display: none; }
+  .suspect-cards { grid-template-columns: repeat(3, 1fr); }
+  .play__accuse { position: static; }        /* εδώ δεν χρειάζεται να «κολλάει» */
+}
+
+/* Πολύ χαμηλή οθόνη (κινητό οριζόντια με τις μπάρες του Safari ανοιχτές):
+   μικρή φωτογραφία χωρίς λεζάντα, και τα hints ΔΙΠΛΑ στον γρίφο αντί από κάτω */
+@media (orientation: landscape) and (max-height: 340px) {
+  .play__board.corkboard { padding: 6px 12px; }
+
+  /* Η φωτογραφία: μικρό τετράγωνο. Η λεζάντα και ο συνδετήρας κρύβονται (δεν χωράνε) */
+  .play__active { grid-template-columns: 110px 1fr; gap: 12px; }
+  .play__photo { padding: 4px; rotate: -1deg; }
+  .play__photo figcaption,
+  .play__photo .paperclip { display: none; }
+  .play__photo img { aspect-ratio: 1; }                 /* τετράγωνη */
+  .play__zoom {                                         /* κάτω, στο κέντρο της φωτογραφίας */
+    top: auto;
+    bottom: 8px;
+    right: 50%;
+    translate: 50% 0;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  /* Ο γρίφος σε δύο στήλες: αριστερά τίτλος, ερώτηση, απάντηση· δεξιά τα hints.
+     grid-template-areas: «ζωγραφίζουμε» με ονόματα ποιο κομμάτι πάει πού */
+  .puzzle {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    grid-template-areas:
+      "title    hints"
+      "question hints"
+      "form     form";
+    align-content: start;
+    column-gap: 16px;
+    padding: 8px 12px 10px;
+  }
+  .puzzle .puzzle__title { grid-area: title; margin-bottom: 4px; padding-bottom: 4px; font-size: 15px; }
+  .puzzle__question { grid-area: question; font-size: 13px; line-height: 1.35; margin-bottom: 6px; }
+  .puzzle__form { grid-area: form; }
+  .hints { grid-area: hints; align-self: start; }
+  .hint-note { margin-top: 4px; }
+  .hint-note__text { font-size: 14px; }
 }
