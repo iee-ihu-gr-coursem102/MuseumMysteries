@@ -61,8 +61,8 @@ require APP_ROOT . '/backend/includes/header.php';
             <?php else: ?>
               <!-- Κλειδωμένο: το alt και η λεζάντα ΔΕΝ λένε τι είναι, αλλιώς προδίδουμε το στοιχείο -->
               <figure class="paper paper--white polaroid polaroid--locked">
-                <div class="polaroid__photo">
-                  <span class="pin pin--grey"></span> 
+                <span class="pin pin--grey"></span>
+                <div class="polaroid__photo"> 
                   <img src="<?= url($evidence['image']) ?>" alt="Κλειδωμένο στοιχείο">
                   <?= padlock() ?>
                 </div>
@@ -76,7 +76,57 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Δεξιά στήλη: το ενεργό στοιχείο και ο γρίφος του -->
     <div class="play__active">
-      <p>(βήμα 4: φωτογραφία και γρίφος)</p>
+            <!-- Το ενεργό στοιχείο σε μεγάλη φωτογραφία, πιασμένη με συνδετήρα -->
+      <figure class="paper paper--white polaroid play__photo">
+        <?= paperclip() ?>
+        <img src="<?= url($current['image']) ?>" alt="<?= e($current['object']) ?>">
+        <a class="play__zoom" href="<?= e($current['europeana']) ?>" target="_blank" rel="noopener">μεγέθυνση ↗</a>
+        <figcaption><?= e($current['object']) ?></figcaption>
+      </figure>
+
+      <!-- Ο γρίφος (styleguide 19). method="post": η απάντηση στέλνεται στη σελίδα -->
+      <section class="puzzle paper paper--white" aria-labelledby="puzzle-title">
+        <!-- Ο αριθμός του γρίφου: οι θέσεις ξεκινούν από 0, οι άνθρωποι μετράνε από 1 -->
+        <h2 class="puzzle__title" id="puzzle-title">Γρίφος <?= $play['current'] + 1 ?></h2>
+        <p class="puzzle__question"><?= e($current['puzzle']) ?></p>
+
+        <form class="puzzle__form" method="post">
+          <div class="field puzzle__field">
+            <label class="visually-hidden" for="answer">Η απάντησή σου</label>
+            <div class="puzzle__answer">
+              <!-- autocomplete="off": να μη θυμάται ο browser παλιές απαντήσεις -->
+              <input class="input" id="answer" name="answer" placeholder="Η απάντησή σου…" autocomplete="off">
+              <button class="btn btn--primary">Έλεγχος</button>
+            </div>
+          </div>
+
+          <?php if ($game['hints_left']): ?>
+            <!-- Υπάρχουν ακόμα hints: λάμπα + πόσα μένουν -->
+            <button class="puzzle__hint-btn" type="submit" name="hint" value="1">
+              <svg class="bulb" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
+              </svg>
+              <span class="puzzle__hints-left"><?= $game['hints_left'] ?></span>
+              Ζήτα hint
+            </button>
+          <?php else: ?>
+            <button class="puzzle__hint-btn" type="button" disabled>Τέλος τα hints</button>
+          <?php endif; ?>
+        </form>
+
+        <?php if ($hintsOpen): ?>
+          <!-- Τα hints που έχουν ανοίξει: όλα διπλωμένα, εκτός από το τελευταίο (open) -->
+          <div class="hints" aria-live="polite">
+            <?php for ($h = 0; $h < $hintsOpen; $h++): ?>
+              <details class="hint-note" <?= $h === $hintsOpen - 1 ? 'open' : '' ?>>
+                <summary class="hint-note__label">Hint <?= $h + 1 ?> από <?= $hintsMax ?></summary>
+                <p class="hint-note__text"><?= e($current['hints'][$h]) ?></p>
+              </details>
+            <?php endfor; ?>
+          </div>
+        <?php endif; ?>
+      </section>
     </div>
   </section>
 </div>

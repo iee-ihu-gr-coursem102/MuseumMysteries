@@ -80,6 +80,41 @@
 .pin--grey { --pin-color: #8a8580; }
 .evidence-grid .pin { z-index: 2; }
 
+/* ---------- Ενεργό στοιχείο ---------- */
+.play__active {
+  display: grid;                               
+  gap: 16px;
+  align-content: start;                     /* να μην τεντώνονται για να γεμίσουν το ύψος */
+}
+
+.play__photo {
+  position: relative;                              /* για να κρεμαστεί πάνω της η «μεγέθυνση» */
+  justify-self: center;                     /* στο κέντρο της στήλης */
+  width: min(100%, 360px);                  /* έως 360px, αλλά ποτέ πλατύτερη από τη στήλη */
+  padding: 10px 10px 40px;
+  rotate: .8deg;
+}
+.play__photo img { aspect-ratio: 16 / 10; } /* πιο «πλατιά» από τις μικρές, για να μη γίνεται πολύ ψηλή */
+.play__photo .paperclip { right: auto; left: 22%; }   /* ο συνδετήρας αριστερά, όχι πάνω στη «μεγέθυνση» */
+.play__photo figcaption {
+  margin-top: 8px;
+  font: italic 20px var(--font-title);
+}
+
+/* «μεγέθυνση ↗»: μικρή ετικέτα πάνω δεξιά στη φωτογραφία */
+.play__zoom {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgb(42 33 27 / .6);           /* ημιδιάφανο σκούρο: διαβάζεται πάνω σε κάθε φωτογραφία */
+  color: var(--paper);
+  font: 13px var(--font-ui);
+  text-decoration: none;
+}
+.play__zoom:hover { background: rgb(42 33 27 / .85); }
+
 /* Tablet και κινητό: μία στήλη, και ΠΡΩΤΑ ο γρίφος (είναι αυτό που παίζεις τώρα) */
 @media (max-width: 900px) {
   .play { padding: 16px 12px; }
