@@ -101,3 +101,10 @@
   line-height: 1.2;
   color: var(--paper);
 }
+
+/* Πιο σκούρο χρώμα για να διαβάζεται καθαρά το «Χωρίς βαθμολογία» πάνω στην κάρτα */
+.catalog-screen .case-card__rating .case-card__votes {
+  color: var(--ink);
+  opacity: 0.85;
+}
+
