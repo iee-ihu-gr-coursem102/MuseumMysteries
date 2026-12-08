@@ -220,7 +220,7 @@ require APP_ROOT . '/backend/includes/header.php';
                 <figcaption>
                   <h2 class="case-card__title">
                     <a href="<?= e($scenarioUrl) ?>"><?= e($scenario['title']) ?></a>
-                  </h3>
+                  </h2>
                 </figcaption>
               </figure>
 

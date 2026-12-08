@@ -49,17 +49,6 @@
   color: var(--paper);
 }
 
-/* Περιορισμός πλάτους πεδίων αναζήτησης και επιλογής μέσα στη φόρμα */
-.catalog-form .field .input {
-  width: 210px;
-  min-width: 170px;
-}
-
-.catalog-form .field .input--select {
-  width: 190px;
-  min-width: 165px;
-}
-
 .catalog-header {
   display: flex;
   flex-wrap: wrap;
@@ -97,3 +86,13 @@
   opacity: 0.85;
 }
 
+/* Προσαρμογές για κινητά (≤ 768px): μικρότερο padding, 1 στήλη grid, πλήρες πλάτος φόρμας και οριζόντια κύλιση στις καρτέλες */
+@media (max-width: 768px) {
+  .catalog-screen { padding: 16px 12px; grid-template-columns: minmax(0, 1fr); }
+  .catalog-title { font-size: 28px; }
+  .catalog-form,
+  .catalog-form .field,
+  .catalog-form .field .input,
+  .catalog-form .field .input--select { width: 100%; min-width: 0; }
+  .catalog-tabs { max-width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+}
