@@ -1,0 +1,96 @@
+/* play.css — Οθόνη παιχνιδιού (mockup 09): στοιχεία, ενεργός γρίφος, ύποπτοι.
+   backend/pages/game/play.php · Styleguide: ενότητες 3 (polaroid), 14 (κλειδωμένη), 19 (γρίφος). */
+
+/* Όλη η σελίδα: στο κέντρο, με μέγιστο πλάτος */
+.play {
+  max-width: 1360px;
+  margin: 0 auto;                      
+  padding: 20px 24px;
+}
+
+/* Ο πίνακας: δύο ίσες στήλες */
+.play__board {
+  display: grid;
+  grid-template-columns: 1fr 1fr;                 
+  gap: 40px;
+  padding: 24px 32px;
+}
+
+/* Ο φελλός του styleguide, με πιο λεπτή κορνίζα (18px → 10px) */
+.play__board.corkboard {
+  border-width: 10px;
+  min-height: 0;                            /* το .corkboard έχει min-height 300px: εδώ δεν το χρειαζόμαστε */
+}
+
+/* Τίτλοι ενοτήτων: κεφαλαία, με γραμμή από κάτω (όπως στο mockup).
+   Δύο κλάσεις, για να κερδίσουν τον κανόνα .paper h2 του paper.css */
+.play .play__heading {
+  margin: 0 0 18px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgb(42 33 27 / .55);
+  font: 800 16px var(--font-ui);
+  text-transform: uppercase;     
+  letter-spacing: .06em;
+}
+
+/* ---------- Στοιχεία ---------- */
+.evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);                 
+  gap: 18px 14px;                           
+  margin: 0;
+  padding: 0;
+  list-style: none;                            
+}
+
+/* Οι polaroid εδώ είναι μικρότερες από τις κανονικές (240px): γεμίζουν τη στήλη τους */
+.evidence-grid .polaroid {
+  width: 100%;
+  padding: 8px 8px 36px;
+}
+.evidence-grid .polaroid figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+/* Λίγο στραβές, σαν να τις πέταξε κάποιος στο τραπέζι: οι μονές αριστερά, οι ζυγές δεξιά */
+.evidence-grid li:nth-child(odd) .polaroid  { rotate: -1.5deg; }
+.evidence-grid li:nth-child(even) .polaroid { rotate: 1deg; }
+
+/* Λυμένο: η σφραγίδα πάνω αριστερά στη φωτογραφία, λοξή */
+.evidence__stamp {
+  position: absolute;                              
+  top: 12%;
+  left: 6%;
+  rotate: -14deg;
+  font-size: 13px;
+}
+
+/* Ενεργό: κόκκινο περίγραμμα ΜΕΣΑ στην polaroid (outline-offset αρνητικό), κόκκινη λεζάντα */
+.evidence--active {
+  outline: 3px solid var(--red);
+  outline-offset: -3px;
+}
+.evidence--active figcaption { color: var(--red); }
+
+/* Κλειδωμένο: γκρι λεζάντα, και το λουκέτο μικραίνει μαζί με τη φωτογραφία */
+.evidence-grid .polaroid--locked figcaption { color: var(--muted); }
+.evidence-grid .padlock { width: 38%; height: auto; }
+
+.pin--grey { --pin-color: #8a8580; }
+.evidence-grid .pin { z-index: 2; }
+
+/* Tablet και κινητό: μία στήλη, και ΠΡΩΤΑ ο γρίφος (είναι αυτό που παίζεις τώρα) */
+@media (max-width: 900px) {
+  .play { padding: 16px 12px; }
+  .play__board {
+    grid-template-columns: 1fr;               
+    gap: 28px;
+    padding: 20px 16px;
+  }
+  .play__active { order: -1; }  
+  .evidence-grid { gap: 10px; }
+  .evidence-grid .polaroid { padding: 5px 5px 26px; }
+  .evidence-grid .polaroid figcaption { font-size: 12px; }
+  .evidence__stamp { font-size: 9px; padding: 2px 6px; }     
+}
