@@ -25,7 +25,8 @@
       rgb(234 223 198 / .28) calc(var(--px-cm) * 20 - 1px) calc(var(--px-cm) * 20))         /* γραμμές ύψους σε κρεμ */
       left 0 bottom calc(var(--name-h) + var(--ground)) / 100% calc(var(--fig-h) - var(--ground)) no-repeat,
     radial-gradient(ellipse at center, transparent 45%, rgb(0 0 0 / .55) 100%),             /* σκοτεινές γωνίες */
-    #3a2f28;                                                                                 /* σκούρος καφέ σοβάς */                                               
+    #3a2f28;                                          /* σκούρος καφέ σοβάς */
+  min-width: 0;                                       /* το fieldset αλλιώς δεν στενεύει πιο πολύ από τις φιγούρες */
 }
 
 /* Η πινακίδα «ΠΑΡΑΤΑΞΗ ΥΠΟΠΤΩΝ» πάνω στη μέση */

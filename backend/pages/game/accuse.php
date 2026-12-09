@@ -38,7 +38,14 @@ require APP_ROOT . '/backend/includes/header.php';
 <!-- Μία φόρμα για όλα: ποιον κατηγορείς (radio) και με ποια στοιχεία (checkbox).
      method="post": στέλνεται στην ίδια σελίδα. Τον έλεγχο θα τον κάνει το #67 -->
 <form class="accuse" method="post" data-max-evidence="<?= $proofCount ?>">
-    <!-- <fieldset> + <legend>: μια ομάδα από radio με τίτλο. Ο τίτλος είναι η μαύρη πινακίδα «Παράταξη υπόπτων» -->
+  <!-- Κινητό οριζόντια: δύο «καρτέλες», μία ενότητα τη φορά (accuse.css). Ο server αγνοεί το accuse-tab -->
+  <input class="accuse__tab-input visually-hidden" type="radio" name="accuse-tab" id="tab-lineup" checked>
+  <input class="accuse__tab-input visually-hidden" type="radio" name="accuse-tab" id="tab-pick">
+  <nav class="accuse__tabs" aria-label="Βήματα κατηγορίας">
+    <label class="chip" for="tab-lineup">① Ύποπτος</label>
+    <label class="chip" for="tab-pick">② Στοιχεία</label>
+  </nav>
+  <!-- #region --><!-- <fieldset> + <legend>: μια ομάδα από radio με τίτλο. Ο τίτλος είναι η μαύρη πινακίδα «Παράταξη υπόπτων» -->
   <fieldset class="lineup">
     <legend class="lineup__plate">Παράταξη υπόπτων</legend>
 
@@ -98,6 +105,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </div>
 </form>
+
 <!-- Λάθος ύποπτος (mockup 13). <dialog>: ο browser το ανοίγει από πάνω, σκουραίνει το φόντο, κλείνει με Escape -->
 <dialog class="modal paper paper--kraft wrong" id="wrong-suspect" aria-labelledby="wrong-title">
   <figure class="polaroid wrong__photo">
@@ -131,5 +139,5 @@ require APP_ROOT . '/backend/includes/header.php';
   </form>
 </dialog>
 <!-- Η JS μόνο αυτής της σελίδας. defer: τρέχει αφού φορτώσει όλο το HTML -->
-<script src="<?= url('frontend/js/accuse.js') ?>" defer></script>
+<script src="<?= url('frontend/js/accuse.js?v=' . filemtime(APP_ROOT . '/frontend/js/accuse.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
