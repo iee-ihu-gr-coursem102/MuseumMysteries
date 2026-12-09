@@ -217,3 +217,35 @@
 @media (orientation: landscape) and (max-height: 340px) {
   .lineup__ruler { display: none; }
 }
+
+/* =========================================================
+   «Λάθος ύποπτος» στο κινητό οριζόντια: όλα δίπλα στη φωτογραφία, για να χωράει στο χαμηλό ύψος
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wrong {
+    width: min(760px, calc(100% - 24px));
+    max-height: calc(100dvh - 16px);
+    overflow: auto;                                   /* αν κάτι δεν χωράει, κυλάει μέσα στο χαρτί */
+    padding: 18px 26px 16px;
+    grid-template-columns: 130px auto 1fr;
+    grid-template-areas:
+      "photo  title    title"
+      "photo  alibi    alibi"
+      "photo  text     text"
+      "points attempts actions";
+    column-gap: 22px;
+    row-gap: 6px;
+    outline-offset: -8px;
+  }
+  .wrong__photo { width: 124px; padding: 6px 6px 26px; align-self: start; }
+  .wrong__photo figcaption { margin-top: 6px; font-size: 13px; }
+  .wrong__stamp { font-size: 15px; padding: 2px 8px; }
+  .wrong .wrong__title { margin: 0; font-size: 26px; }
+  .wrong__alibi { padding: 8px 14px; font-size: 15px; border-radius: 14px; }
+  .wrong__alibi::before { display: none; }          /* η μυτούλα δεν χρειάζεται: το συννεφάκι είναι ακριβώς δίπλα */
+  .wrong__text { margin: 0; font-size: 14px; }
+  .wrong__points { padding: 2px 8px; white-space: nowrap; font-size: 14px; }
+  .wrong__points strong { font-size: 20px; margin-right: 4px; }
+  .wrong__attempts { font-size: 14px; }
+  .wrong .modal__actions { margin: 0; justify-content: flex-end; }
+}
