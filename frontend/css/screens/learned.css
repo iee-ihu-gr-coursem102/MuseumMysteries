@@ -1,0 +1,150 @@
+/* learned.css — «Τι έμαθες»: τα πραγματικά εκθέματα της υπόθεσης.
+   backend/pages/game/learned.php · mockup 12 */
+
+.learned {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 26px 32px 24px;
+}
+
+/* ---- Κεφαλίδα ---- */
+.learned__head { text-align: center; }
+.learned .learned__title { margin: 0; font: 700 30px/1.2 var(--font-title); }
+.learned__lead { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+
+/* Η λύση: διπλωμένο χαρτάκι, ανοίγει με ένα πάτημα */
+.learned__solution {
+  max-width: 760px;
+  margin: 14px auto 0;
+  text-align: left;
+  border: 1px dashed rgb(42 33 27 / .35);
+  border-radius: 4px;
+  background: rgb(255 255 255 / .35);
+}
+.learned__solution summary {
+  padding: 8px 14px;
+  cursor: pointer;
+  font: 700 14px var(--font-ui);
+  color: var(--red);
+  text-align: center;
+}
+.learned__solution p { margin: 0; padding: 0 18px 14px; line-height: 1.5; font-family: var(--font-title); }
+
+/* ---- Τα εκθέματα: δύο ανά σειρά (κορνίζα + κάρτα) ---- */
+.learned__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px 32px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.learned__item {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.learned__frame { padding: 10px 10px 8px; border-width: 12px; }
+.learned__frame figcaption { margin-top: 6px; font-size: 11px; }
+
+/* Η κάρτα του εκθέματος: λευκό χαρτί με σκιά */
+.learned__card {
+  padding: 14px 16px 12px;
+  background: #fbf8f1;
+  box-shadow: var(--shadow-rest);
+  border-radius: 3px;
+}
+.learned .learned__name { margin: 0 0 4px; font: 700 20px var(--font-title); }
+.learned__object { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.learned__meaning {
+  margin: 0 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(42 33 27 / .15);
+  color: var(--red);
+  font: italic 15px/1.45 var(--font-title);
+}
+.learned__meaning span { font-weight: 700; }
+.learned__links {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 14px;
+}
+.learned__links a { color: var(--blue); }
+.learned__save {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+}
+.learned__save:disabled { cursor: not-allowed; opacity: .6; }
+
+/* ---- Κάτω: «Ήξερες ότι;» αριστερά, κουμπιά δεξιά ---- */
+.learned__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+}
+.learned__fact { flex: 1; max-width: 640px; margin: 0; }
+.learned__actions { display: flex; gap: 12px; }
+
+/* =========================================================
+   Animation: οι κορνίζες «κρεμιούνται» μία μία
+   ========================================================= */
+.learned__item { animation: hang-in .5s ease-out both; }
+.learned__item:nth-child(2) { animation-delay: .12s; }
+.learned__item:nth-child(3) { animation-delay: .24s; }
+.learned__item:nth-child(4) { animation-delay: .36s; }
+.learned__fact { animation-delay: .6s; }
+
+@keyframes hang-in {
+  from { opacity: 0; transform: translateY(-18px) rotate(-1.5deg); }
+  70%  { transform: translateY(3px) rotate(.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learned__item, .learned__fact { animation: none; }
+}
+
+/* =========================================================
+   Λάπτοπ με μικρό ύψος: πιο σφιχτά
+   ========================================================= */
+@media (min-width: 901px) and (max-height: 920px) {
+  .learned { margin: 12px auto; padding: 18px 28px 18px; }
+  .learned .learned__title { font-size: 26px; }
+  .learned__list { gap: 18px 28px; margin-top: 16px; }
+  .learned__item { grid-template-columns: 170px 1fr; }
+  .learned .learned__name { font-size: 18px; }
+  .learned__meaning { font-size: 14px; }
+  .learned__foot { margin-top: 18px; }
+}
+
+/* =========================================================
+   Κινητό: ένα έκθεμα ανά σειρά, μικρή κορνίζα αριστερά
+   ========================================================= */
+@media (max-width: 900px) {
+  .learned { margin: 8px auto; padding: 16px 14px; }
+  .learned .learned__title { font-size: 21px; }
+  .learned__lead { font-size: 13px; }
+  .learned__list { grid-template-columns: 1fr; gap: 16px; }
+  .learned__item { grid-template-columns: 110px 1fr; gap: 12px; }
+  .learned__frame { padding: 6px; border-width: 9px; }
+  .learned__frame figcaption { display: none; }
+  .learned__card { padding: 10px 12px; }
+  .learned .learned__name { font-size: 16px; }
+  .learned__object { font-size: 12px; margin-bottom: 6px; }
+  .learned__meaning { font-size: 13px; padding-top: 6px; margin-bottom: 6px; }
+  .learned__links { flex-wrap: wrap; font-size: 12px; }
+  .learned__foot { flex-direction: column; align-items: stretch; }
+  .learned__actions .btn { flex: 1; text-align: center; }
+}
+
+/* Κινητό οριζόντια: δύο ανά σειρά ξανά (χωράνε στο πλάτος) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .learned__list { grid-template-columns: 1fr 1fr; }
+  .learned__foot { flex-direction: row; align-items: center; }
+}

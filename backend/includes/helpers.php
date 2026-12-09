@@ -34,7 +34,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog',
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned',
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
@@ -42,7 +42,9 @@ function css_links(): string
 {
     $html = '';
     foreach (CSS_FILES as $file) {
-        $html .= '  <link rel="stylesheet" href="' . e(url("frontend/css/{$file}.css")) . "\">\n";
+        // ?v= η ώρα της τελευταίας αλλαγής του αρχείου: όταν αλλάζει το CSS, ο browser το ξανακατεβάζει
+        $version = filemtime(APP_ROOT . "/frontend/css/{$file}.css");
+        $html .= '  <link rel="stylesheet" href="' . e(url("frontend/css/{$file}.css?v=" . $version)) . "\">\n";
     }
     return $html;
 }

@@ -4,11 +4,13 @@
  *   $pageTitle  – τίτλος της σελίδας
  *   $activeNav  – κλειδί του ενεργού στοιχείου μενού
  *   $layout     – 'bare' για σελίδες χωρίς μπάρα (σύνδεση, εγγραφή, είσοδος επισκέπτη), 'game' για τα παιχνίδια
- */
+ *   $game       - μόνο για $layout = 'game': τα στοιχεία της μπάρας του παιχνιδιού
+ *                 (title, found, total, hints_left, hints_max, seconds· δες το game-header.php)
+**/
 $pageTitle = $pageTitle ?? 'Museum Mysteries';
 $activeNav = $activeNav ?? '';
 $layout = $layout ?? 'default';
-$game = [
+$game = $game ?? [ // ψεύτικα, για το styleguide και το layout-test
   'title'       => 'Θάνατος στο ατελιέ',
   'found'       => 2,   'total'      => 5,     // στοιχεία
   'hints_left'  => 2,   'hints_max'  => 3,     // βοήθειες
@@ -22,7 +24,7 @@ $game = [
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?> · Museum Mysteries</title>
   <!-- Όλα τα αρχεία CSS, με τη σειρά τους (λίστα: CSS_FILES στο helpers.php) -->
-<?= css_links() ?>  <script src="<?= url('frontend/js/main.js') ?>" defer></script>
+<?= css_links() ?>  <script src="<?= url('frontend/js/main.js?v=' . filemtime(APP_ROOT . '/frontend/js/main.js')) ?>" defer></script>
 </head>
 <body>
 <?= svg_defs() ?>

@@ -294,3 +294,40 @@
     box-shadow: 0 -6px 12px rgb(0 0 0 / .12);   /* σκιά προς τα πάνω: «επιπλέει» */
   }
 }
+
+/* Λάπτοπ με χαμηλή οθόνη: ο φάκελος πιο «σφιχτός», να χωράει χωρίς κύλιση */
+@media (min-width: 901px) and (max-height: 860px) {
+  .case-file { padding: 22px 32px; gap: 32px; }
+  .case-file.folder--labeled { margin-top: 32px; }
+  .case-file .case-file__title { font-size: 28px; }
+  .case-file__photo img { max-height: 180px; object-fit: cover; }
+  .case-facts { margin-top: 16px; gap: 10px 20px; padding: 14px 18px; }
+  .report { padding: 16px 20px; font-size: 13px; line-height: 1.6; }
+  .report p { margin: 0 0 8px; }
+  .report__question { margin-top: 14px; font-size: 18px; }
+  .case-file .case-file__heading { margin: 16px 0 10px; }
+  .case-file__meta { margin-bottom: 10px; }
+  .steps li { margin-bottom: 6px; }
+}
+
+/* =========================================================
+   Animation: ο φάκελος γλιστράει πάνω στο γραφείο, η φωτογραφία πέφτει στη θέση της,
+   η αναφορά και τα στοιχεία εμφανίζονται, και τελευταία η κόκκινη ερώτηση.
+   Μόνο translate/scale/opacity (όχι transform): το .paper χρησιμοποιεί ήδη transform για την κλίση του.
+   Με «backwards»: πριν ξεκινήσει μένει κρυμμένο· μετά επιστρέφει στη δική του θέση.
+   ========================================================= */
+.case-file          { animation: file-slide .6s ease-out backwards; }
+.case-file__photo   { animation: file-drop .45s .45s ease-out backwards; }
+.report             { animation: file-rise .4s .6s ease-out backwards; }
+.case-facts,
+.case-file__more    { animation: file-rise .4s .8s ease-out backwards; }
+.report__question   { animation: file-pop .45s 1.2s ease-out backwards; }
+
+@keyframes file-slide { from { opacity: 0; translate: 0 50px; scale: .96; } }
+@keyframes file-drop  { from { opacity: 0; translate: -30px -40px; scale: 1.2; } }
+@keyframes file-rise  { from { opacity: 0; translate: 0 14px; } }
+@keyframes file-pop   { from { opacity: 0; scale: .6; } 70% { scale: 1.06; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .case-file, .case-file__photo, .report, .case-facts, .case-file__more, .report__question { animation: none; }
+}

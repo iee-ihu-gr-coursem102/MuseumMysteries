@@ -1,0 +1,288 @@
+/* accuse.css — Οθόνη κατηγορίας: ό,τι αφορά μόνο αυτή τη σελίδα.
+   (Η παράταξη και η επιλογή στοιχείων είναι στο lineup.css.)
+   backend/pages/game/accuse.php · mockup 13 */
+
+/* =========================================================
+   Λάθος ύποπτος (<dialog class="modal wrong">)
+   ========================================================= */
+.wrong {
+  width: min(820px, calc(100% - 32px));            /* πιο φαρδύ από το απλό modal (440px) */
+  padding: 36px 44px 32px;
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  grid-template-areas:
+    "photo    alibi"
+    "title    title"
+    "text     text"
+    "points   attempts"
+    "actions  actions";
+  column-gap: 40px;
+  align-items: center;
+  /* «κορνίζα»: λεπτή σκούρα γραμμή μέσα στο χαρτί, σαν πλαίσιο φακέλου */
+  outline: 2px solid rgb(42 33 27 / .35);
+  outline-offset: -12px;
+}
+/* Ο <dialog> κρύβεται με display:none όταν είναι κλειστός. Το grid μόνο όταν είναι ανοιχτός */
+.wrong:not([open]) { display: none; }
+
+/* ---- Η φωτογραφία: λευκή polaroid, στραβή ---- */
+.wrong__photo {
+  grid-area: photo;
+  width: 200px;
+  padding: 10px 10px 40px;
+  background: #fffdf8;
+  box-shadow: var(--shadow-lift);
+  rotate: -5deg;
+}
+.wrong__stamp {                                    /* η σφραγίδα «πάνω» στη φωτογραφία */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: -12deg;
+  font-size: 24px;
+  background: rgb(255 253 248 / .6);
+}
+
+/* ---- Το άλλοθι: «συννεφάκι» με μυτούλα προς τη φωτογραφία ---- */
+.wrong__alibi {
+  grid-area: alibi;
+  position: relative;
+  margin: 0;
+  padding: 20px 26px;
+  background: #fbf7ee;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  font: italic 20px/1.45 var(--font-title);
+}
+.wrong__alibi::before {                            /* η μυτούλα: ένα τετράγωνο γυρισμένο 45° */
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 40%;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  border-left: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  rotate: 45deg;
+}
+
+/* Ο συνήγορος: η μικρή φωτογραφία του στοιχείου αριστερά, τα λόγια του δεξιά */
+.wrong__alibi--lawyer { display: flex; gap: 14px; align-items: center; }
+.wrong__alibi--lawyer p { margin: 0; }
+.wrong__alibi--lawyer strong { font-style: normal; font-family: var(--font-ui); font-size: .8em; text-transform: uppercase; letter-spacing: .05em; }
+.wrong__evidence {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 4px solid #fffdf8;                     /* μικρή πολαρόιντ */
+  box-shadow: 0 2px 4px rgb(0 0 0 / .3);
+  rotate: -4deg;
+}
+
+/* ---- Κείμενα ---- */
+.wrong .wrong__title {                           /* .wrong μπροστά: για να «νικήσει» το .modal h2 */
+  grid-area: title;
+  margin: 30px 0 4px;
+  color: var(--red);
+  font-size: 42px;
+}
+.wrong__text { grid-area: text; margin: 0 0 22px; }
+
+/* ---- Πόντοι: κουτάκι με κόκκινο περίγραμμα ---- */
+.wrong__points {
+  grid-area: points;
+  justify-self: start;
+  margin: 0;
+  padding: 6px 18px;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  background: #fffaf2;
+  color: var(--red);
+}
+.wrong__points strong { font-size: 32px; margin-right: 6px; }
+
+/* ---- Προσπάθειες: κουκκίδες, όσες χάθηκαν με ✕ ---- */
+.wrong__attempts {
+  grid-area: attempts;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.wrong__dot {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.wrong__dot--used {
+  border-color: var(--red);
+  background: var(--red);
+}
+.wrong__dot--used::after { content: "✕"; color: #fff; font-size: 12px; font-weight: 700; }
+
+.wrong .modal__actions { grid-area: actions; }
+
+/* =========================================================
+   Animation: το χαρτί «πέφτει» στο γραφείο και μετά, ένα ένα,
+   η φωτογραφία, το άλλοθι, η σφραγίδα και το ✕
+   ========================================================= */
+.wrong[open]                    { animation: wrong-drop .5s cubic-bezier(.2, .9, .3, 1.15); }
+.wrong[open]::backdrop          { animation: fade-in .4s ease-out; }
+.wrong[open] .wrong__photo      { animation: slide-in .45s .15s ease-out backwards; }
+.wrong[open] .wrong__alibi      { animation: pop-in .35s .35s ease-out backwards; }
+.wrong[open] .wrong__stamp      { animation: stamp-in .3s .7s ease-in backwards; }
+.wrong[open] .wrong__dot--used  { animation: pop-in .3s .95s ease-out backwards; }
+
+@keyframes wrong-drop {
+  from { opacity: 0; transform: translateY(-60px) rotate(-6deg) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in   { from { opacity: 0; } }
+@keyframes slide-in  { from { opacity: 0; transform: translateX(-40px) rotate(-10deg); } }
+@keyframes pop-in    { from { opacity: 0; transform: scale(.6); } }
+@keyframes stamp-in  { from { opacity: 0; transform: scale(2.2); } }     /* «χτυπάει» από ψηλά */
+
+@media (prefers-reduced-motion: reduce) {
+  .wrong[open], .wrong[open]::backdrop, .wrong[open] * { animation: none; }
+}
+
+/* =========================================================
+   Κινητό: όλα σε μία στήλη
+   ========================================================= */
+@media (max-width: 640px) {
+  .wrong {
+    padding: 28px 22px 24px;
+    grid-template-columns: 1fr;
+    grid-template-areas: "photo" "alibi" "title" "text" "points" "attempts" "actions";
+    row-gap: 12px;
+  }
+  .wrong__photo { width: 150px; justify-self: center; }
+  .wrong__alibi { font-size: 16px; margin-top: 8px; }
+  .wrong__alibi::before { left: 50%; top: -11px; rotate: 135deg; }
+  .wrong .wrong__title { margin-top: 8px; font-size: 30px; }
+  .wrong__text  { margin: 0; }
+}
+
+/* =========================================================
+   Λάπτοπ με μικρό ύψος
+   ========================================================= */
+.accuse__tabs { display: none; }                    /* τα chips υπάρχουν μόνο στο κινητό οριζόντια */
+
+@media (min-width: 901px) and (max-height: 760px) {
+  .lineup { --fig-h: 270px; padding-top: 50px; }        /* μικρότερες φιγούρες: γραμμές, αριθμοί, πινακίδες ακολουθούν */
+  .accuse__panel { margin-top: 12px; padding: 14px 28px; }
+  .evidence-pick__title { margin-bottom: 10px; }
+  .evidence-pick__photo { width: 92px; }
+  .accuse__name { font-size: 24px; }
+  .accuse__meta { margin-bottom: 10px; }
+}
+
+/* =========================================================
+   Κινητό οριζόντια: chips «① Ύποπτος / ② Στοιχεία»
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Όλη η φόρμα: ακριβώς όσο ύψος μένει κάτω από τη μπάρα */
+  .accuse {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: calc(100dvh - 48px);
+    padding: 6px 12px 8px;
+  }
+
+  .accuse__tabs { display: flex; gap: 8px; }
+  .accuse__tabs .chip { min-height: 32px; padding: 4px 14px; }
+
+  /* Το επιλεγμένο chip κόκκινο, όπως στο play */
+  .accuse:has(#tab-lineup:checked) label[for="tab-lineup"],
+  .accuse:has(#tab-pick:checked)   label[for="tab-pick"] {
+    color: #fff;
+    background: var(--red);
+    border-color: transparent;
+    box-shadow: inset 0 2px 4px rgb(0 0 0 / .25);
+  }
+  .accuse:has(.accuse__tab-input:focus-visible) .accuse__tabs { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+  /* Και οι δύο κρυφές, γεμίζουν το ύψος που μένει… */
+  .lineup, .accuse__panel { display: none; flex: 1; min-height: 0; margin: 0; }
+  /* …και φαίνεται μόνο αυτή του επιλεγμένου chip */
+  .accuse:has(#tab-lineup:checked) .lineup        { display: block; }
+  .accuse:has(#tab-pick:checked)   .accuse__panel { display: grid; }
+
+  .lineup { --fig-h: clamp(100px, calc(100dvh - 170px), 180px); --name-h: 34px; padding: 38px 36px 0; }
+  .lineup__name { font-size: 14px; }
+  .lineup__plate { top: 8px; font-size: 14px; padding: 4px 18px; }
+
+  /* Στοιχεία αριστερά σε μία σειρά, σύνοψη δεξιά */
+  .accuse__panel { grid-template-columns: 1fr 230px; gap: 18px; padding: 12px 18px; overflow: auto; }
+  .evidence-pick__list { flex-wrap: nowrap; gap: 12px; }
+  .evidence-pick__photo { width: 84px; }
+  .evidence-pick__name { font-size: 13px; text-align: center; }
+  .accuse__name { font-size: 22px; }
+}
+
+/* Πολύ χαμηλή οθόνη (π.χ. Safari με τις μπάρες του): οι αριθμοί ύψους δεν χωράνε, μένουν μόνο οι γραμμές */
+@media (orientation: landscape) and (max-height: 340px) {
+  .lineup__ruler { display: none; }
+}
+
+/* =========================================================
+   «Λάθος ύποπτος» στο κινητό οριζόντια: όλα δίπλα στη φωτογραφία, για να χωράει στο χαμηλό ύψος
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wrong {
+    width: min(760px, calc(100% - 24px));
+    max-height: calc(100dvh - 16px);
+    overflow: auto;                                   /* αν κάτι δεν χωράει, κυλάει μέσα στο χαρτί */
+    padding: 18px 26px 16px;
+    grid-template-columns: 130px auto 1fr;
+    grid-template-areas:
+      "photo  title    title"
+      "photo  alibi    alibi"
+      "photo  text     text"
+      "points attempts actions";
+    column-gap: 22px;
+    row-gap: 6px;
+    outline-offset: -8px;
+  }
+  .wrong__photo { width: 124px; padding: 6px 6px 26px; align-self: start; }
+  .wrong__photo figcaption { margin-top: 6px; font-size: 13px; }
+  .wrong__stamp { font-size: 15px; padding: 2px 8px; }
+  .wrong .wrong__title { margin: 0; font-size: 26px; }
+  .wrong__alibi { padding: 8px 14px; font-size: 15px; border-radius: 14px; }
+  .wrong__alibi::before { display: none; }          /* η μυτούλα δεν χρειάζεται: το συννεφάκι είναι ακριβώς δίπλα */
+  .wrong__evidence { width: 40px; border-width: 3px; }
+  .wrong__text { margin: 0; font-size: 14px; }
+  .wrong__points { padding: 2px 8px; white-space: nowrap; font-size: 14px; }
+  .wrong__points strong { font-size: 20px; margin-right: 4px; }
+  .wrong__attempts { font-size: 14px; }
+  .wrong .modal__actions { margin: 0; justify-content: flex-end; }
+}
+
+/* =========================================================
+   Animation της παράταξης: ανάβουν τα φώτα, οι ύποπτοι μπαίνουν στη σειρά ένας ένας,
+   και η σφραγίδα «Ένοχος» χτυπάει κάθε φορά που διαλέγεις κάποιον
+   ========================================================= */
+.lineup                         { animation: line-lights .8s ease-out backwards; }
+.lineup__list li                { animation: line-step .45s .3s ease-out backwards; }
+.lineup__list li:nth-child(2)   { animation-delay: .45s; }
+.lineup__list li:nth-child(3)   { animation-delay: .6s; }
+.lineup__list li:nth-child(4)   { animation-delay: .75s; }
+.lineup__list li:nth-child(5)   { animation-delay: .9s; }
+.accuse__panel                  { animation: line-step .45s .9s ease-out backwards; }
+/* Η σφραγίδα είναι display:none ως τη στιγμή που διαλέγεις: όταν εμφανίζεται, το animation παίζει από την αρχή */
+.lineup__suspect:has(input:checked) .lineup__stamp { animation: line-stamp .3s ease-in; }
+
+@keyframes line-lights { from { filter: brightness(.25); } }
+@keyframes line-step   { from { opacity: 0; translate: 0 22px; } }
+@keyframes line-stamp  { from { opacity: 0; scale: 2.4; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lineup, .lineup__list li, .accuse__panel, .lineup__suspect .lineup__stamp { animation: none; }
+}
