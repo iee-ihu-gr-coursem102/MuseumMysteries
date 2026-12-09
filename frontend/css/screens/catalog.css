@@ -1,0 +1,153 @@
+/* Διάταξη οθόνης καταλόγου και απόσταση ανάμεσα στα βασικά τμήματα */
+.catalog-screen {
+  display: grid;
+  gap: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  background: transparent;
+}
+
+/* Μία γραμμή: καρτέλες ("αυτάκια") αριστερά και φίλτρα δεξιά, με γραμμή από κάτω */
+.catalog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px 20px;
+  border-bottom: 4px solid #e9dcc0;
+  background: transparent;
+}
+
+/* Καρτέλες σε μία γραμμή χωρίς σπάσιμο σε δεύτερη σειρά */
+.catalog-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding-left: 0;
+  margin: 0;
+  background: transparent;
+}
+
+/* Φίλτρα στην ίδια γραμμή, ελαφρώς πάνω από την κάτω γραμμή */
+.catalog-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  margin: 0;
+}
+
+.catalog-form .field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+
+.catalog-form .field label {
+  position: relative;
+  z-index: 2;
+  display: block;
+  margin: 0 0 2px;
+  line-height: 1.25;
+  color: var(--paper);
+}
+
+.catalog-form .field .input {
+  width: 220px;
+  min-height: 40px;
+  padding-block: 8px;
+}
+
+.catalog-form .field .input--select {
+  width: 170px;
+}
+
+.catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.catalog-title {
+  margin: 0 0 6px;
+}
+
+/* Ανοιχτός υπότιτλος για αναγνωσιμότητα πάνω στο σκούρο φόντο ξύλου */
+.catalog-subtitle {
+  margin: 0;
+  color: var(--paper);
+}
+
+.catalog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tabs-panel {
+  background: transparent;
+}
+
+/* Πιο σκούρο χρώμα για να διαβάζεται καθαρά το «Χωρίς βαθμολογία» πάνω στην κάρτα */
+.catalog-screen .case-card__rating .case-card__votes {
+  color: var(--ink);
+  opacity: 0.85;
+}
+
+/* Στο κινητό: φίλτρα πάνω, καρτέλες ακριβώς πάνω από τις κάρτες */
+@media (max-width: 768px) {
+  .catalog-screen {
+    padding: 16px 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog-title {
+    font-size: 28px;
+  }
+
+  .catalog-toolbar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  /* Τα φίλτρα σε 2 στήλες: αναζήτηση και κουμπί σε όλο το πλάτος, εποχή και ταξινόμηση δίπλα-δίπλα */
+  .catalog-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-bottom: 0;
+  }
+
+  .catalog-form .field:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .catalog-form .field .input,
+  .catalog-form .field .input--select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .catalog-actions {
+    grid-column: 1 / -1;
+  }
+
+  .catalog-actions .btn {
+    flex: 1;
+  }
+
+  .catalog-tabs {
+    max-width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+}
