@@ -270,6 +270,19 @@
   color: #eadfc6;                               /* κιμωλία */
   font: 700 22px var(--font-title);
 }
+
+/* Ανεξιχνίαστη: στη θέση της φωτογραφίας, σκοτεινό κουτί με ερωτηματικό (ο δράστης δεν βρέθηκε) */
+.newspaper__unknown {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;                          /* ίδιο με τη φωτογραφία */
+  background: #1c1917;
+  color: rgb(234 223 198 / .35);
+  font: 700 96px var(--font-title);
+}
+/* Η σφραγίδα «Ανεξιχνίαστη» πάνω στο σκοτεινό κουτί: ανοιχτό χαρτί από πίσω για να διαβάζεται, και κάτω από το «?» */
+.newspaper__print:has(.newspaper__unknown) .newspaper__stamp { top: 64%; background: #e8dcc0; mix-blend-mode: normal; }   /* normal: το multiply της σφραγίδας τη «σβήνει» στο σκούρο */
+
 @media (max-width: 900px) { .newspaper__number { font-size: 14px; } }   /* μικρή φωτογραφία στο κινητό */
 
 /* =========================================================
@@ -288,6 +301,7 @@
   .newspaper__detective { font-size: 21px; }
   .rating { margin-top: 6px; }
   .newspaper__actions { padding-top: 14px; }
+  .newspaper__unknown { aspect-ratio: 20 / 21; }
 }
 
 /* =========================================================
