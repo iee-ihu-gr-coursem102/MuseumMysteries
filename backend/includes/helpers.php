@@ -34,7 +34,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/play', 'screens/accuse', 'screens/learned'
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned',
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
@@ -95,6 +95,125 @@ function initials(string $name): string
         $letters .= mb_substr($word, 0, 1);   // mb_: τα ελληνικά γράμματα πιάνουν 2 bytes
     }
     return mb_strtoupper($letters);
+}
+
+/**
+ * Φέρνει από τη βάση μόνο τα δημόσια και δημοσιευμένα σενάρια,
+ * μαζί με τη μέση βαθμολογία τους (από τον πίνακα ratings).
+ *
+ * Υποστηρίζει προαιρετικά φίλτρα στον πίνακα $filters:
+ * - 'q'    : λέξη αναζήτησης στον τίτλο
+ * - 'type' : 'all', 'mystery' ή 'escape_room'
+ * - 'era'  : εποχή (π.χ. 'Αρχαιότητα')
+ * - 'sort' : 'newest', 'rating_desc', 'title_asc', 'title_desc', 'difficulty_asc'
+*/
+function fetch_public_scenarios(array $filters = []): array
+{
+    // Βασικοί όροι WHERE: μόνο δημοσιευμένα ('published') και δημόσια ('public') σενάρια.
+    $where  = [
+        's.publication_status = :publication_status',
+        's.visibility = :visibility',
+    ];
+    $params = [
+        ':publication_status' => 'published',
+        ':visibility'         => 'public',
+    ];
+
+    // Αναζήτηση με λέξη στον τίτλο (?q=λέξη). Χρησιμοποιούμε :q ως παράμετρο (όχι απευθείας στο SQL).
+    $q = trim((string) ($filters['q'] ?? ''));
+    if ($q !== '') {
+        $where[]      = 's.title LIKE :q';
+        $params[':q'] = '%' . $q . '%';
+    }
+
+    // Φίλτρο τύπου σεναρίου (μόνο έγκυρες τιμές από το enum του schema).
+    $type = (string) ($filters['type'] ?? 'all');
+    if (in_array($type, ['mystery', 'escape_room'], true)) {
+        $where[]         = 's.type = :type';
+        $params[':type'] = $type;
+    }
+
+    // Φίλτρο εποχής (era).
+    $era = trim((string) ($filters['era'] ?? ''));
+    if ($era !== '') {
+        $where[]        = 's.era = :era';
+        $params[':era'] = $era;
+    }
+
+    // Επιτρεπόμενες επιλογές ταξινόμησης (whitelist), ώστε να μη μπαίνει ελεύθερο κείμενο στο ORDER BY.
+    $sort = (string) ($filters['sort'] ?? 'newest');
+    switch ($sort) {
+        case 'title_asc':
+            $orderBy = 's.title ASC, s.id DESC';
+            break;
+        case 'title_desc':
+            $orderBy = 's.title DESC, s.id DESC';
+            break;
+        case 'rating_desc':
+            $orderBy = 'rating DESC, ratings_count DESC, s.id DESC';
+            break;
+        case 'difficulty_asc':
+            $orderBy = "FIELD(s.difficulty, 'easy', 'medium', 'hard'), s.title ASC";
+            break;
+        case 'newest':
+        default:
+            $orderBy = 's.created_at DESC, s.id DESC';
+            break;
+    }
+
+    // LEFT JOIN στο ratings ώστε να κρατάμε και σενάρια που δεν έχουν πάρει ακόμη βαθμολογία.
+    $sql = '
+        SELECT
+            s.id,
+            s.title,
+            s.type,
+            s.era,
+            s.difficulty,
+            s.duration,
+            s.place,
+            s.short_description,
+            s.cover_image,
+            s.created_at,
+            ROUND(AVG(r.rating), 2) AS rating,
+            COUNT(r.id) AS ratings_count
+        FROM scenarios AS s
+        LEFT JOIN ratings AS r
+            ON r.scenario_id = s.id
+        WHERE ' . implode(' AND ', $where) . '
+        GROUP BY
+            s.id,
+            s.title,
+            s.type,
+            s.era,
+            s.difficulty,
+            s.duration,
+            s.place,
+            s.short_description,
+            s.cover_image,
+            s.created_at
+        ORDER BY ' . $orderBy;
+
+    // Εκτέλεση με prepared statement σύμφωνα με τους κανόνες του backend.
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll();
+
+    // Μετατρέπουμε κάθε γραμμή σε καθαρό πίνακα με σωστούς τύπους (int, float, string ή null).
+    return array_map(static function (array $row): array {
+        return [
+            'id'                => (int) $row['id'],
+            'title'             => (string) $row['title'],
+            'type'              => (string) $row['type'],
+            'era'               => $row['era'] !== null ? (string) $row['era'] : null,
+            'difficulty'        => (string) $row['difficulty'],
+            'rating'            => $row['rating'] !== null ? (float) $row['rating'] : null,
+            'ratings_count'     => (int) $row['ratings_count'],
+            'duration'          => $row['duration'] !== null ? (int) $row['duration'] : null,
+            'place'             => $row['place'] !== null ? (string) $row['place'] : null,
+            'short_description' => $row['short_description'] !== null ? (string) $row['short_description'] : null,
+            'cover_image'       => $row['cover_image'] !== null ? (string) $row['cover_image'] : null,
+        ];
+    }, $rows);
 }
 
 /** Σταματά τη σελίδα με 403 αν ο χρήστης δεν έχει τον ρόλο, π.χ. require_role('creator') */
