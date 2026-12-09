@@ -1,0 +1,156 @@
+/* accuse.css — Οθόνη κατηγορίας: ό,τι αφορά μόνο αυτή τη σελίδα.
+   (Η παράταξη και η επιλογή στοιχείων είναι στο lineup.css.)
+   backend/pages/game/accuse.php · mockup 13 */
+
+/* =========================================================
+   Λάθος ύποπτος (<dialog class="modal wrong">)
+   ========================================================= */
+.wrong {
+  width: min(820px, calc(100% - 32px));            /* πιο φαρδύ από το απλό modal (440px) */
+  padding: 36px 44px 32px;
+  display: grid;
+  grid-template-columns: 210px 1fr;
+  grid-template-areas:
+    "photo    alibi"
+    "title    title"
+    "text     text"
+    "points   attempts"
+    "actions  actions";
+  column-gap: 40px;
+  align-items: center;
+  /* «κορνίζα»: λεπτή σκούρα γραμμή μέσα στο χαρτί, σαν πλαίσιο φακέλου */
+  outline: 2px solid rgb(42 33 27 / .35);
+  outline-offset: -12px;
+}
+/* Ο <dialog> κρύβεται με display:none όταν είναι κλειστός. Το grid μόνο όταν είναι ανοιχτός */
+.wrong:not([open]) { display: none; }
+
+/* ---- Η φωτογραφία: λευκή polaroid, στραβή ---- */
+.wrong__photo {
+  grid-area: photo;
+  width: 200px;
+  padding: 10px 10px 40px;
+  background: #fffdf8;
+  box-shadow: var(--shadow-lift);
+  rotate: -5deg;
+}
+.wrong__stamp {                                    /* η σφραγίδα «πάνω» στη φωτογραφία */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  rotate: -12deg;
+  font-size: 24px;
+  background: rgb(255 253 248 / .6);
+}
+
+/* ---- Το άλλοθι: «συννεφάκι» με μυτούλα προς τη φωτογραφία ---- */
+.wrong__alibi {
+  grid-area: alibi;
+  position: relative;
+  margin: 0;
+  padding: 20px 26px;
+  background: #fbf7ee;
+  border: 2px solid var(--ink);
+  border-radius: 22px;
+  font: italic 20px/1.45 var(--font-title);
+}
+.wrong__alibi::before {                            /* η μυτούλα: ένα τετράγωνο γυρισμένο 45° */
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: 40%;
+  width: 18px;
+  height: 18px;
+  background: inherit;
+  border-left: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  rotate: 45deg;
+}
+
+/* ---- Κείμενα ---- */
+.wrong .wrong__title {                           /* .wrong μπροστά: για να «νικήσει» το .modal h2 */
+  grid-area: title;
+  margin: 30px 0 4px;
+  color: var(--red);
+  font-size: 42px;
+}
+.wrong__text { grid-area: text; margin: 0 0 22px; }
+
+/* ---- Πόντοι: κουτάκι με κόκκινο περίγραμμα ---- */
+.wrong__points {
+  grid-area: points;
+  justify-self: start;
+  margin: 0;
+  padding: 6px 18px;
+  border: 2px solid var(--red);
+  border-radius: 4px;
+  background: #fffaf2;
+  color: var(--red);
+}
+.wrong__points strong { font-size: 32px; margin-right: 6px; }
+
+/* ---- Προσπάθειες: κουκκίδες, όσες χάθηκαν με ✕ ---- */
+.wrong__attempts {
+  grid-area: attempts;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.wrong__dot {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.wrong__dot--used {
+  border-color: var(--red);
+  background: var(--red);
+}
+.wrong__dot--used::after { content: "✕"; color: #fff; font-size: 12px; font-weight: 700; }
+
+.wrong .modal__actions { grid-area: actions; }
+
+/* =========================================================
+   Animation: το χαρτί «πέφτει» στο γραφείο και μετά, ένα ένα,
+   η φωτογραφία, το άλλοθι, η σφραγίδα και το ✕
+   ========================================================= */
+.wrong[open]                    { animation: wrong-drop .5s cubic-bezier(.2, .9, .3, 1.15); }
+.wrong[open]::backdrop          { animation: fade-in .4s ease-out; }
+.wrong[open] .wrong__photo      { animation: slide-in .45s .15s ease-out backwards; }
+.wrong[open] .wrong__alibi      { animation: pop-in .35s .35s ease-out backwards; }
+.wrong[open] .wrong__stamp      { animation: stamp-in .3s .7s ease-in backwards; }
+.wrong[open] .wrong__dot--used  { animation: pop-in .3s .95s ease-out backwards; }
+
+@keyframes wrong-drop {
+  from { opacity: 0; transform: translateY(-60px) rotate(-6deg) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in   { from { opacity: 0; } }
+@keyframes slide-in  { from { opacity: 0; transform: translateX(-40px) rotate(-10deg); } }
+@keyframes pop-in    { from { opacity: 0; transform: scale(.6); } }
+@keyframes stamp-in  { from { opacity: 0; transform: scale(2.2); } }     /* «χτυπάει» από ψηλά */
+
+@media (prefers-reduced-motion: reduce) {
+  .wrong[open], .wrong[open]::backdrop, .wrong[open] * { animation: none; }
+}
+
+/* =========================================================
+   Κινητό: όλα σε μία στήλη
+   ========================================================= */
+@media (max-width: 640px) {
+  .wrong {
+    padding: 28px 22px 24px;
+    grid-template-columns: 1fr;
+    grid-template-areas: "photo" "alibi" "title" "text" "points" "attempts" "actions";
+    row-gap: 12px;
+  }
+  .wrong__photo { width: 150px; justify-self: center; }
+  .wrong__alibi { font-size: 16px; margin-top: 8px; }
+  .wrong__alibi::before { left: 50%; top: -11px; rotate: 135deg; }
+  .wrong .wrong__title { margin-top: 8px; font-size: 30px; }
+  .wrong__text  { margin: 0; }
+}

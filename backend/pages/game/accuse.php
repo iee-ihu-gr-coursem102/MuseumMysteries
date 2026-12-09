@@ -27,6 +27,12 @@ $game = [
 
 $pageTitle = 'Κατηγορία · ' . $case['title'];      // «Κατηγορία · Θάνατος στο ατελιέ»
 $layout    = 'game';
+
+// Λάθος ύποπτος (mockup 13): ποιον κατηγόρησε και πόσες προσπάθειες έχει ήδη χάσει
+$wrong        = $case['wrong'];
+$wrongSuspect = $case['suspects'][$wrong['suspect']]; 
+$attemptsUsed = $case['attempts'] - $wrong['attempts_left'];      
+
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 <!-- Μία φόρμα για όλα: ποιον κατηγορείς (radio) και με ποια στοιχεία (checkbox).
@@ -92,6 +98,38 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </div>
 </form>
+<!-- Λάθος ύποπτος (mockup 13). <dialog>: ο browser το ανοίγει από πάνω, σκουραίνει το φόντο, κλείνει με Escape -->
+<dialog class="modal paper paper--kraft wrong" id="wrong-suspect" aria-labelledby="wrong-title">
+  <figure class="polaroid wrong__photo">
+    <div class="polaroid__photo">
+      <img src="<?= url('frontend/img/suspects/' . $wrongSuspect['portrait'] . '.svg') ?>" alt="">
+      <span class="stamp stamp--green wrong__stamp">Άλλοθι</span>
+    </div>
+    <figcaption><?= e($wrongSuspect['name']) ?></figcaption>
+  </figure>
+
+  <!-- Το άλλοθι, σε «συννεφάκι» δίπλα στη φωτογραφία -->
+  <blockquote class="wrong__alibi"><?= e($wrongSuspect['alibi']) ?></blockquote>
+
+  <h2 class="wrong__title" id="wrong-title">Λάθος ύποπτος!</h2>
+  <p class="wrong__text"><?= e($wrongSuspect['name']) ?> έχει άλλοθι. Ξανακοίτα τα στοιχεία: κάτι δεν ταιριάζει.</p>
+
+  <p class="wrong__points"><strong>−<?= $wrong['points_lost'] ?></strong> πόντοι</p>
+
+  <!-- Μία κουκκίδα για κάθε προσπάθεια: όσες χάθηκαν παίρνουν το ✕ -->
+  <p class="wrong__attempts">
+    Προσπάθειες:
+    <?php for ($a = 0; $a < $case['attempts']; $a++): ?>
+      <span class="wrong__dot<?= $a < $attemptsUsed ? ' wrong__dot--used' : '' ?>" aria-hidden="true"></span>
+    <?php endfor; ?>
+    <strong>Απομένει <?= $wrong['attempts_left'] ?></strong>
+  </p>
+
+  <!-- method="dialog": το κουμπί κλείνει το παράθυρο χωρίς JS -->
+  <form method="dialog" class="modal__actions">
+    <button class="btn btn--primary" autofocus>← Ξανά στα στοιχεία</button>
+  </form>
+</dialog>
 <!-- Η JS μόνο αυτής της σελίδας. defer: τρέχει αφού φορτώσει όλο το HTML -->
 <script src="<?= url('frontend/js/accuse.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

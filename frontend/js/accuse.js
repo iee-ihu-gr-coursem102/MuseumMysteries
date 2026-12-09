@@ -6,7 +6,8 @@ const form = document.querySelector('.accuse');                 // η φόρμα
 if (form) {                                               // μόνο αν υπάρχει στη σελίδα
   const nameEl  = form.querySelector('.accuse__name');    // «Διάλεξε ύποπτο» → όνομα
   const countEl = form.querySelector('.accuse__count');                // το 0 στο «Στοιχεία 0/2»
-   const maxEvidence = Number(form.dataset.maxEvidence);
+  const maxEvidence = Number(form.dataset.maxEvidence);
+  const submitBtn = form.querySelector('button[type="submit"]');   // το «Κατηγόρησε»
 
   function updateSummary() {
     // Ο επιλεγμένος ύποπτος: το radio με name="suspect" που είναι :checked (ή null αν κανένας)
@@ -26,8 +27,19 @@ if (form) {                                               // μόνο αν υπ�
     form.querySelectorAll('input[name="evidence[]"]').forEach(function (box) {
       box.disabled = !box.checked && picked >= maxEvidence;
     });
+
+    // Το «Κατηγόρησε» ανοίγει μόνο όταν υπάρχει ύποπτος ΚΑΙ έχουν διαλεχτεί όσα στοιχεία χρειάζονται
+    submitBtn.disabled =  !suspect || picked < maxEvidence;
   }
 
   // Ένας «ακροατής» για όλη τη φόρμα: το change φτάνει εδώ από οποιοδήποτε radio ή checkbox μέσα της
   form.addEventListener('change', updateSummary);
+
+  // ΠΡΟΣΩΡΙΝΟ μέχρι τη μηχανή (#67): το «Κατηγόρησε» ανοίγει το «Λάθος ύποπτος» αντί να στείλει τη φόρμα
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();                          // μην στείλεις τη φόρμα στον server
+    document.getElementById('wrong-suspect').showModal();        // το id του <dialog>
+  });
+
+  updateSummary();
 }
