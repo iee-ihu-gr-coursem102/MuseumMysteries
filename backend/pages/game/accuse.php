@@ -34,16 +34,23 @@ $wrongSuspect = $case['suspects'][$wrong['suspect']];
 $attemptsUsed = $case['attempts'] - $wrong['attempts_left'];      
 
 // Πατήθηκε το «Κατηγόρησε»; (η φόρμα έρχεται με POST στην ίδια σελίδα)
-// Προσωρινό μέχρι τη μηχανή (#67): εδώ ελέγχουμε μόνο ΠΟΙΟΝ κατηγόρησε
-$showWrong = false;
+// Προσωρινό μέχρι τη μηχανή (#67): σωστή κατηγορία = σωστός ύποπτος ΚΑΙ ακριβώς τα σωστά στοιχεία
+$showWrong   = false;
+$wrongReason = 'suspect';                     // 'suspect': λάθος ύποπτος · 'evidence': τα στοιχεία δεν αρκούν
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $index = (int) ($_POST['suspect'] ?? -1);                   // η θέση του υπόπτου (το value του radio)
+    $index  = (int) ($_POST['suspect'] ?? -1);                      // η θέση του υπόπτου
+    $picked = array_map('intval', $_POST['evidence'] ?? []);              // οι θέσεις των στοιχείων που τσέκαρε
+    $proof  = $case['proof'];                                          // οι θέσεις των σωστών στοιχείων
+    sort($picked);                                                 // ίδια σειρά, για να συγκρίνονται
+    sort($proof);
 
-    if (isset($case['suspects'][$index])) {               // υπάρχει τέτοιος ύποπτος;
-        if ($case['suspects'][$index]['guilty']) {
-            redirect('backend/pages/game/solved.php?id=' . $case['id']);   // σωστός → «Λύθηκε»
+    if (isset($case['suspects'][$index])) {
+        $accused = $case['suspects'][$index];
+        if ($accused['guilty'] && $picked === $proof) {
+            redirect('backend/pages/game/solved.php?id=' . $case['id']);   // σωστά και τα δύο → «Λύθηκε»
         }
-        $wrongSuspect = $case['suspects'][$index];              // λάθος → το παράθυρο δείχνει ΑΥΤΟΝ
+        $wrongSuspect = $accused;
+        $wrongReason  = $accused['guilty'] ? 'evidence' : 'suspect';      // σωστός ύποπτος αλλά λάθος στοιχεία;
         $showWrong    = true;
     }
 }
@@ -126,16 +133,22 @@ require APP_ROOT . '/backend/includes/header.php';
   <figure class="polaroid wrong__photo">
     <div class="polaroid__photo">
       <img src="<?= url('frontend/img/suspects/' . $wrongSuspect['portrait'] . '.svg') ?>" alt="">
-      <span class="stamp stamp--green wrong__stamp">Άλλοθι</span>
+      <span class="stamp <?= $wrongReason === 'suspect' ? 'stamp--green' : 'stamp--grey' ?> wrong__stamp"><?= $wrongReason === 'suspect' ? 'Άλλοθι' : 'Χωρίς αποδείξεις' ?></span>
     </div>
     <figcaption><?= e($wrongSuspect['name']) ?></figcaption>
   </figure>
 
-  <!-- Το άλλοθι, σε «συννεφάκι» δίπλα στη φωτογραφία -->
-  <blockquote class="wrong__alibi"><?= e($wrongSuspect['alibi']) ?></blockquote>
+  <!-- Το άλλοθι σε «συννεφάκι». Αν ο ύποπτος ήταν σωστός αλλά τα στοιχεία λάθος, δεν έχει άλλοθι (null):
+       τότε μια φράση του, χωρίς να μαρτυράμε ότι είναι ο ένοχος (θα ήταν spoiler) -->
+  <blockquote class="wrong__alibi"><?= $wrongReason === 'suspect' ? e($wrongSuspect['alibi']) : '«Δεν έχετε καμία απόδειξη εναντίον μου!»' ?></blockquote>
 
-  <h2 class="wrong__title" id="wrong-title">Λάθος ύποπτος!</h2>
-  <p class="wrong__text"><?= e($wrongSuspect['name']) ?> έχει άλλοθι. Ξανακοίτα τα στοιχεία: κάτι δεν ταιριάζει.</p>
+  <?php if ($wrongReason === 'suspect'): ?>
+    <h2 class="wrong__title" id="wrong-title">Λάθος ύποπτος!</h2>
+    <p class="wrong__text"><?= e($wrongSuspect['name']) ?> έχει άλλοθι. Ξανακοίτα τα στοιχεία: κάτι δεν ταιριάζει.</p>
+  <?php else: ?>
+    <h2 class="wrong__title" id="wrong-title">Η κατηγορία δεν στέκει!</h2>
+    <p class="wrong__text"><?= e($wrongSuspect['name']) ?> αρνείται τα πάντα, και τα στοιχεία που διάλεξες δεν αρκούν για καταδίκη. Ξανασκέψου τι αποδεικνύει το καθένα.</p>
+  <?php endif; ?>
 
   <p class="wrong__points"><strong>−<?= $wrong['points_lost'] ?></strong> πόντοι</p>
 
