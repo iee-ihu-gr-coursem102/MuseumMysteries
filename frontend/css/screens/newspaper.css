@@ -278,7 +278,7 @@
 @media (min-width: 901px) and (max-height: 920px) {
   .newspaper { margin: 12px auto; padding: 16px 36px 18px; }
   .newspaper__masthead { font-size: 52px; padding: 2px 0; }
-  .newspaper__headline { padding: 8px 0; font-size: 32px; }
+  .newspaper .newspaper__headline { padding: 8px 0; font-size: 32px; }
   .newspaper__body { grid-template-columns: 190px 1fr 230px; padding: 14px 0; }
   .newspaper__print img { aspect-ratio: 20 / 21; }    /* σχεδόν τετράγωνη: από το κεφάλι ως κάτω από την πινακίδα */
   .newspaper__number { top: 74.5%; height: 23.8%; }  /* φαίνεται ύψος 1,05 × πλάτος → 0,7825/1,05 και 0,25/1,05 */
@@ -288,4 +288,65 @@
   .newspaper__detective { font-size: 21px; }
   .rating { margin-top: 6px; }
   .newspaper__actions { padding-top: 14px; }
+}
+
+/* =========================================================
+   Κινητό κάθετα: πιο «πυκνή» εφημερίδα, λιγότερη κύλιση
+   ========================================================= */
+@media (max-width: 600px) {
+  .newspaper { margin: 8px auto; padding: 14px 14px 16px; }
+  .newspaper__masthead { font-size: 26px; white-space: nowrap; padding: 4px 0 2px; }   /* σε μία γραμμή */
+  .newspaper .newspaper__headline { padding: 8px 0; font-size: 20px; }
+  .newspaper__headline-accent { font-size: 1.3em; }
+  .newspaper__body { grid-template-columns: 104px 1fr; gap: 12px; padding: 12px 0; }
+  .newspaper .newspaper__subhead { font-size: 15px; margin-bottom: 4px; }
+  .newspaper__article p { font-size: 13px; line-height: 1.4; margin-bottom: 8px; }
+  .newspaper .newspaper__clues-title { margin: 6px 0 6px; font-size: 13px; }
+  .newspaper__clues { gap: 6px 12px; }
+  .newspaper__clues li { font-size: 12px; gap: 6px; }
+  .newspaper__clues img { width: 34px; }
+  .newspaper__box { padding: 8px 12px; }
+  .newspaper__box-title { margin-bottom: 4px; font-size: 13px; }
+  .newspaper__detective { font-size: 18px; }
+  .newspaper__stats div { padding: 4px 0; font-size: 14px; }
+  .rating { margin-top: 4px; }
+  .rating__stars label { font-size: 22px; }
+  .newspaper__actions { gap: 8px; padding-top: 12px; }
+  .newspaper__actions .btn { min-height: 40px; padding: 8px 10px; font-size: 14px; }
+}
+
+/* =========================================================
+   Κινητό οριζόντια: τρεις στήλες όπως στο λάπτοπ, όλα μικρότερα
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 500px) {
+  .newspaper { margin: 6px auto; padding: 10px 22px 12px; }
+  .newspaper__top { flex-direction: row; justify-content: space-between; padding-bottom: 2px; }
+  .newspaper__dateline { font-size: 10px; }
+  .newspaper__masthead { font-size: 28px; white-space: nowrap; padding: 0; }
+  .newspaper .newspaper__headline { padding: 4px 0; font-size: 18px; }
+  .newspaper__headline-accent { display: inline; font-size: 1.15em; }    /* ο τίτλος σε μία γραμμή */
+  .newspaper__body {
+    grid-template-columns: 110px 1fr 200px;
+    grid-template-areas: "photo article box";
+    gap: 16px;
+    padding: 8px 0;
+  }
+  .newspaper__article { margin: 0; padding: 0 16px; border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+  .newspaper .newspaper__subhead { font-size: 14px; margin-bottom: 2px; }
+  .newspaper__article p { font-size: 12px; line-height: 1.35; margin-bottom: 4px; }
+  .newspaper .newspaper__clues-title { margin: 4px 0; font-size: 12px; }
+  .newspaper__clues { gap: 4px 10px; }
+  .newspaper__clues li { font-size: 11px; gap: 4px; }
+  .newspaper__clues img { width: 28px; }
+  .newspaper__box { padding: 6px 10px; }
+  .newspaper__box-title { margin-bottom: 2px; font-size: 11px; }
+  .newspaper__detective { font-size: 15px; }
+  .newspaper__stats { display: block; }
+  .newspaper__stats div { padding: 2px 0; font-size: 12px; }
+  .rating { margin-top: 2px; }
+  .newspaper__rate { font-size: 11px; }
+  .rating__stars label { font-size: 18px; }
+  .newspaper__actions { flex-wrap: nowrap; gap: 8px; padding-top: 8px; }
+  .newspaper__actions .btn,
+  .newspaper__actions .btn--primary { flex: 1; flex-basis: auto; min-height: 34px; padding: 6px 10px; font-size: 13px; }
 }
