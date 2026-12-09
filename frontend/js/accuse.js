@@ -46,11 +46,9 @@ if (form) {                                               // μόνο αν υπ�
     }
   });
 
-  // ΠΡΟΣΩΡΙΝΟ μέχρι τη μηχανή (#67): το «Κατηγόρησε» ανοίγει το «Λάθος ύποπτος» αντί να στείλει τη φόρμα
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();                          // μην στείλεις τη φόρμα στον server
-    document.getElementById('wrong-suspect').showModal();        // το id του <dialog>
-  });
+  
+  // Αν η PHP βρήκε λάθος κατηγορία, το παράθυρο έχει data-open-on-load: άνοιξέ το μόλις φορτώσει η σελίδα
+  document.querySelector('dialog[data-open-on-load]')?.showModal();
 
   updateSummary();
 

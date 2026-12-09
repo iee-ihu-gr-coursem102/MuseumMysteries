@@ -33,6 +33,21 @@ $wrong        = $case['wrong'];
 $wrongSuspect = $case['suspects'][$wrong['suspect']]; 
 $attemptsUsed = $case['attempts'] - $wrong['attempts_left'];      
 
+// Πατήθηκε το «Κατηγόρησε»; (η φόρμα έρχεται με POST στην ίδια σελίδα)
+// Προσωρινό μέχρι τη μηχανή (#67): εδώ ελέγχουμε μόνο ΠΟΙΟΝ κατηγόρησε
+$showWrong = false;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $index = (int) ($_POST['suspect'] ?? -1);                   // η θέση του υπόπτου (το value του radio)
+
+    if (isset($case['suspects'][$index])) {               // υπάρχει τέτοιος ύποπτος;
+        if ($case['suspects'][$index]['guilty']) {
+            redirect('backend/pages/game/solved.php?id=' . $case['id']);   // σωστός → «Λύθηκε»
+        }
+        $wrongSuspect = $case['suspects'][$index];              // λάθος → το παράθυρο δείχνει ΑΥΤΟΝ
+        $showWrong    = true;
+    }
+}
+
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 <!-- Μία φόρμα για όλα: ποιον κατηγορείς (radio) και με ποια στοιχεία (checkbox).
@@ -107,7 +122,7 @@ require APP_ROOT . '/backend/includes/header.php';
 </form>
 
 <!-- Λάθος ύποπτος (mockup 13). <dialog>: ο browser το ανοίγει από πάνω, σκουραίνει το φόντο, κλείνει με Escape -->
-<dialog class="modal paper paper--kraft wrong" id="wrong-suspect" aria-labelledby="wrong-title">
+<dialog class="modal paper paper--kraft wrong" id="wrong-suspect" aria-labelledby="wrong-title" <?= $showWrong ? ' data-open-on-load' : '' ?>>
   <figure class="polaroid wrong__photo">
     <div class="polaroid__photo">
       <img src="<?= url('frontend/img/suspects/' . $wrongSuspect['portrait'] . '.svg') ?>" alt="">
