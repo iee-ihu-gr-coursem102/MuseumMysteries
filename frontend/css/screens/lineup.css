@@ -230,3 +230,10 @@
   .accuse__panel { grid-template-columns: 1fr ; padding: 18px; }   /* μία στήλη */
   .evidence-pick__photo { width: 84px; }
 }
+
+/* Όταν έχει διαλέξει όσα στοιχεία επιτρέπονται, τα υπόλοιπα «σβήνουν» και δεν πατιούνται (accuse.js) */
+.evidence-pick__item:has(input:disabled) {
+  opacity: .45;
+  filter: grayscale(.6);
+  cursor: not-allowed;                                
+}

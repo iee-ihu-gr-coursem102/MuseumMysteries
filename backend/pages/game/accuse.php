@@ -1,6 +1,10 @@
 <?php
 /**
- * ? (τι οθόνη είναι, mockup 10 και 13, issue #68, ΠΑ-02, ΠΑ-11, ΠΑ-14, styleguide ενότητα 20)
+ * Κατηγορία (mockups 10 και 13): η παράταξη των υπόπτων, η επιλογή των στοιχείων που αποδεικνύουν
+ * την ενοχή, η σύνοψη με το κουμπί και το παράθυρο «Λάθος ύποπτος».
+ * Issue #68 · ΠΑ-02, ΠΑ-11, ΠΑ-14 · styleguide ενότητα 20
+ *
+ * Μόνο εμφάνιση: τον έλεγχο της κατηγορίας και το αποτέλεσμα τα κάνει η μηχανή του παιχνιδιού (#67).
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
@@ -27,7 +31,7 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 <!-- Μία φόρμα για όλα: ποιον κατηγορείς (radio) και με ποια στοιχεία (checkbox).
      method="post": στέλνεται στην ίδια σελίδα. Τον έλεγχο θα τον κάνει το #67 -->
-<form class="accuse" method="post">
+<form class="accuse" method="post" data-max-evidence="<?= $proofCount ?>">
     <!-- <fieldset> + <legend>: μια ομάδα από radio με τίτλο. Ο τίτλος είναι η μαύρη πινακίδα «Παράταξη υπόπτων» -->
   <fieldset class="lineup">
     <legend class="lineup__plate">Παράταξη υπόπτων</legend>
@@ -88,4 +92,6 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </div>
 </form>
+<!-- Η JS μόνο αυτής της σελίδας. defer: τρέχει αφού φορτώσει όλο το HTML -->
+<script src="<?= url('frontend/js/accuse.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

@@ -1,0 +1,33 @@
+/* accuse.js — Οθόνη κατηγορίας: η σύνοψη αλλάζει μόλις διαλέγεις ύποπτο ή στοιχεία.
+   backend/pages/game/accuse.php */
+
+const form = document.querySelector('.accuse');                 // η φόρμα της κατηγορίας (η κλάση της)
+
+if (form) {                                               // μόνο αν υπάρχει στη σελίδα
+  const nameEl  = form.querySelector('.accuse__name');    // «Διάλεξε ύποπτο» → όνομα
+  const countEl = form.querySelector('.accuse__count');                // το 0 στο «Στοιχεία 0/2»
+   const maxEvidence = Number(form.dataset.maxEvidence);
+
+  function updateSummary() {
+    // Ο επιλεγμένος ύποπτος: το radio με name="suspect" που είναι :checked (ή null αν κανένας)
+    const suspect = form.querySelector('input[name="suspect"]:checked');
+
+    if (suspect) {
+      // Από το radio ανεβαίνουμε στη «φιγούρα» του (closest) και κατεβαίνουμε στο όνομα
+      const name = suspect.closest('.lineup__suspect').querySelector('.lineup__name').textContent;
+      nameEl.textContent = name;
+    }
+
+    // Πόσα στοιχεία είναι τσεκαρισμένα
+    const picked = form.querySelectorAll('input[name="evidence[]"]:checked').length;
+    countEl.textContent = picked;
+
+    // Αν έφτασε το όριο, κλείδωσε όσα ΔΕΝ είναι τσεκαρισμένα. Αλλιώς ξεκλείδωσέ τα όλα
+    form.querySelectorAll('input[name="evidence[]"]').forEach(function (box) {
+      box.disabled = !box.checked && picked >= maxEvidence;
+    });
+  }
+
+  // Ένας «ακροατής» για όλη τη φόρμα: το change φτάνει εδώ από οποιοδήποτε radio ή checkbox μέσα της
+  form.addEventListener('change', updateSummary);
+}
