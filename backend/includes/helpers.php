@@ -34,7 +34,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/play', 'screens/accuse'
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/play', 'screens/accuse', 'screens/learned'
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */

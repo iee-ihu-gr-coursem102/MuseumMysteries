@@ -81,7 +81,7 @@ require APP_ROOT . '/backend/includes/header.php';
   </div>
 
   <footer class="newspaper__actions">
-    <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Δες τη λύση →</a>
+    <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id'] . '#solution') ?>">Δες τη λύση →</a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
   </footer>
