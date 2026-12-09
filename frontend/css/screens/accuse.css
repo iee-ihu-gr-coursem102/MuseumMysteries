@@ -68,6 +68,20 @@
   rotate: 45deg;
 }
 
+/* Ο συνήγορος: η μικρή φωτογραφία του στοιχείου αριστερά, τα λόγια του δεξιά */
+.wrong__alibi--lawyer { display: flex; gap: 14px; align-items: center; }
+.wrong__alibi--lawyer p { margin: 0; }
+.wrong__alibi--lawyer strong { font-style: normal; font-family: var(--font-ui); font-size: .8em; text-transform: uppercase; letter-spacing: .05em; }
+.wrong__evidence {
+  flex: none;
+  width: 64px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 4px solid #fffdf8;                     /* μικρή πολαρόιντ */
+  box-shadow: 0 2px 4px rgb(0 0 0 / .3);
+  rotate: -4deg;
+}
+
 /* ---- Κείμενα ---- */
 .wrong .wrong__title {                           /* .wrong μπροστά: για να «νικήσει» το .modal h2 */
   grid-area: title;
@@ -243,6 +257,7 @@
   .wrong .wrong__title { margin: 0; font-size: 26px; }
   .wrong__alibi { padding: 8px 14px; font-size: 15px; border-radius: 14px; }
   .wrong__alibi::before { display: none; }          /* η μυτούλα δεν χρειάζεται: το συννεφάκι είναι ακριβώς δίπλα */
+  .wrong__evidence { width: 40px; border-width: 3px; }
   .wrong__text { margin: 0; font-size: 14px; }
   .wrong__points { padding: 2px 8px; white-space: nowrap; font-size: 14px; }
   .wrong__points strong { font-size: 20px; margin-right: 4px; }
