@@ -14,7 +14,3 @@
   transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);   /* μικρό «τίναγμα» στο άνοιγμα */
 }
 .padlock--open .padlock__shackle { transform: rotate(10deg) translateY(-12px); }   /* σηκώνεται και στρίβει */
-
-@media (prefers-reduced-motion: reduce) {
-  .padlock__shackle { transition: none; }
-}

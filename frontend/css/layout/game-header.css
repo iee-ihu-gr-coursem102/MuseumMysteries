@@ -88,11 +88,6 @@
   .game__time { font-size: 18px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .progress__fill { transition: none; }
-  .game__time--low { animation: none; }
-}
-
 /* ---------- Κινητό οριζόντια: λεπτή μπάρα, να μείνει χώρος για το παιχνίδι ---------- */
 @media (orientation: landscape) and (max-height: 500px) {
   .navbar--game {

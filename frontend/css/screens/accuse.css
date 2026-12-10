@@ -148,10 +148,6 @@
 @keyframes pop-in    { from { opacity: 0; transform: scale(.6); } }
 @keyframes stamp-in  { from { opacity: 0; transform: scale(2.2); } }     /* «χτυπάει» από ψηλά */
 
-@media (prefers-reduced-motion: reduce) {
-  .wrong[open], .wrong[open]::backdrop, .wrong[open] * { animation: none; }
-}
-
 /* =========================================================
    Κινητό: όλα σε μία στήλη
    ========================================================= */
@@ -282,7 +278,3 @@
 @keyframes line-lights { from { filter: brightness(.25); } }
 @keyframes line-step   { from { opacity: 0; translate: 0 22px; } }
 @keyframes line-stamp  { from { opacity: 0; scale: 2.4; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .lineup, .lineup__list li, .accuse__panel, .lineup__suspect .lineup__stamp { animation: none; }
-}

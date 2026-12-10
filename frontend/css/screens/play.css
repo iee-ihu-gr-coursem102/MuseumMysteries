@@ -348,7 +348,3 @@
 @keyframes pin-hit   { from { opacity: 0; scale: 2; } }
 @keyframes pin-stamp { from { opacity: 0; scale: 2.4; } }
 @keyframes pin-rise  { from { opacity: 0; translate: 0 16px; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .evidence-grid li, .evidence-grid .pin, .evidence__stamp, .play__active, .suspect-cards li { animation: none; }
-}

@@ -383,7 +383,3 @@
 @keyframes news-pop   { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
 @keyframes news-stamp { from { opacity: 0; transform: scale(2.5); } }   /* «χτυπάει» από ψηλά */
 @keyframes news-rise  { from { opacity: 0; transform: translateY(16px); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .newspaper, .newspaper *, .rating__stars label { animation: none !important; }
-}
