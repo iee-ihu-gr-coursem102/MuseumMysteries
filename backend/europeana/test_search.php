@@ -15,7 +15,7 @@ if (trim($apiKey) === '') {
 $url = 'https://api.europeana.eu/record/v2/search.json';
 
 // 4. Παράμετροι αναζήτησης
-$query = trim($_GET['q'] ?? 'painting');
+$query = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : 'painting';
 
 if ($query === '') {
     exit('Σφάλμα: Η λέξη αναζήτησης είναι κενή.');
