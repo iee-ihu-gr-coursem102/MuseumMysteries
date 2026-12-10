@@ -119,7 +119,7 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="catalog-screen">
-  <header class="catalog-header">
+  <header class="catalog-header motion-rise">
     <div>
       <h1 class="catalog-title"><?= e($pageTitle) ?></h1>
       <p class="catalog-subtitle">Δημόσια και δημοσιευμένα σενάρια μυστηρίου και escape room.</p>
@@ -202,7 +202,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- 3. Αλλιώς εμφανίζει απευθείας το πλέγμα των καρτών (χωρίς wrapper .corkboard) -->
     <?php else: ?>
-      <div class="case-grid">
+      <div class="case-grid motion-stagger">
         <?php foreach ($scenarios as $scenario): ?>
           <?php
             // Προετοιμασία στοιχείων και ετικετών της κάθε υπόθεσης
