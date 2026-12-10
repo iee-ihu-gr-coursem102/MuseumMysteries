@@ -1,20 +1,30 @@
-
 <?php
 
 // 1. Φόρτωση των ρυθμίσεων
 $config = require __DIR__ . '/../config.php';
 
 // 2. Ανάγνωση του API key
-$apiKey = $config['europeana_key'];
+$apiKey = $config['europeana_key'] ?? '';
+
+if (trim($apiKey) === '') {
+    exit('Σφάλμα: Δεν έχει οριστεί Europeana API key.');
+}
 
 
 // 3. Διεύθυνση του Search API
 $url = 'https://api.europeana.eu/record/v2/search.json';
 
 // 4. Παράμετροι αναζήτησης
+$query = trim($_GET['q'] ?? 'painting');
+
+if ($query === '') {
+    exit('Σφάλμα: Η λέξη αναζήτησης είναι κενή.');
+}
+
 $params = [
-    'query' => 'painting',
+    'query' => $query,
     'rows' => 5,
+    'media' => 'true',
 ];
 
 // 5. Δημιουργία του HTTP αιτήματος

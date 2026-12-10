@@ -1,4 +1,3 @@
-
 <?php
 
 // 1. Φόρτωση ρυθμίσεων
@@ -11,7 +10,12 @@ if (empty($apiKey)) {
 }
 
 // 2. Europeana ID του αντικειμένου
-$recordId = '/2059516/data_foodanddrink_O1254480';
+$recordId = $_GET['id'] ?? '';
+
+if (!is_string($recordId) ||
+    !preg_match('~^/[0-9]+/[a-zA-Z0-9_.-]+$~D', $recordId)) {
+    exit('Σφάλμα: Μη έγκυρο Europeana ID.');
+}
 
 // 3. Διεύθυνση του Record API
 $url = 'https://api.europeana.eu/record/v2'
@@ -70,48 +74,59 @@ $aggregation = $object['aggregations'][0] ?? [];
 
 // Βοηθητική συνάρτηση εξαγωγής μεταδεδομένων
 // ανεξάρτητα από το γλωσσικό κλειδί
-function getMetadataValue($field) {
-    if (is_string($field) && trim($field) !== '') {
-        return $field;
+function getMetadataValue($field, array $object = [])
+{
+    if (is_string($field)) {
+        $field = ['def' => [$field]];
     }
 
-    if (!is_array($field)) {
+    if (!is_array($field) || $field === []) {
         return '-';
     }
 
-    // Προτεραιότητα στην προεπιλεγμένη τιμή
-    // και στη συνέχεια στα ελληνικά και αγγλικά
-    foreach (['def', 'el', 'en'] as $lang) {
-        if (!empty($field[$lang][0])) {
-            return $field[$lang][0];
-        }
+    $values = [];
+
+    foreach (['el', 'en', 'def'] as $lang) {
+        $values = array_merge($values, $field[$lang] ?? []);
     }
 
-    // Αναζήτηση στις υπόλοιπες γλώσσες
-    foreach ($field as $values) {
-        if (is_array($values) && !empty($values[0])) {
-            return $values[0];
+    foreach ($field as $list) {
+        $values = array_merge($values, (array) $list);
+    }
+
+    foreach ($values as $value) {
+        if (!is_string($value) || trim($value) === '') {
+            continue;
         }
 
-        if (is_string($values) && trim($values) !== '') {
-            return $values;
+        if (!str_starts_with($value, 'http') &&
+            !str_starts_with($value, '#')) {
+            return $value;
+        }
+
+        foreach (['agents', 'concepts', 'places', 'timespans'] as $kind) {
+            foreach ($object[$kind] ?? [] as $entity) {
+                if (($entity['about'] ?? '') === $value) {
+                    return getMetadataValue($entity['prefLabel'] ?? []);
+                }
+            }
         }
     }
 
     return '-';
 }
-
 // Βασικά μεταδεδομένα
-$title = getMetadataValue($proxy['dcTitle'] ?? []);
-$creator = getMetadataValue($proxy['dcCreator'] ?? []);
-$date = getMetadataValue($proxy['dcDate'] ?? []);
-$description = getMetadataValue($proxy['dcDescription'] ?? []);
-$place = getMetadataValue($proxy['dctermsSpatial'] ?? []);
-$type = getMetadataValue($proxy['dcType'] ?? []);
+$title = getMetadataValue($proxy['dcTitle'] ?? [], $object);
+$creator = getMetadataValue($proxy['dcCreator'] ?? [], $object);
+$date = getMetadataValue($proxy['dcDate'] ?? $proxy['dctermsCreated'] ?? [], $object);
+$description = getMetadataValue($proxy['dcDescription'] ?? [], $object);
+$place = getMetadataValue($proxy['dctermsSpatial'] ?? [], $object);
+$type = getMetadataValue($proxy['dcType'] ?? [], $object);
 
 // Εικόνα, πηγή και δικαιώματα
 $imageUrl = $aggregation['edmIsShownBy']
     ?? $aggregation['edmObject'] ?? '-';
+$thumbnailUrl = $object['europeanaAggregation']['edmPreview'] ?? '-';
 
 $sourceUrl = $aggregation['edmIsShownAt'] ?? '-';
 $rights = $aggregation['edmRights']['def'][0] ?? '-';
@@ -136,6 +151,7 @@ echo "Περιγραφή: " . $description . "\n";
 echo "Τόπος: " . $place . "\n";
 echo "Τύπος αντικειμένου: " . $type . "\n";
 echo "Εικόνα: " . $imageUrl . "\n";
+echo "Μικρογραφία: " . $thumbnailUrl . "\n";
 echo "Πηγή: " . $sourceUrl . "\n";
 echo "Δικαιώματα: " . $rights . "\n";
 echo "IIIF Manifest: " . $iiifUrl . "\n";
