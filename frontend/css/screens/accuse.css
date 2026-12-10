@@ -133,20 +133,17 @@
    η φωτογραφία, το άλλοθι, η σφραγίδα και το ✕
    ========================================================= */
 .wrong[open]                    { animation: wrong-drop .5s cubic-bezier(.2, .9, .3, 1.15); }
-.wrong[open]::backdrop          { animation: fade-in .4s ease-out; }
+.wrong[open]::backdrop          { animation: motion-fade .4s ease-out; }
 .wrong[open] .wrong__photo      { animation: slide-in .45s .15s ease-out backwards; }
-.wrong[open] .wrong__alibi      { animation: pop-in .35s .35s ease-out backwards; }
-.wrong[open] .wrong__stamp      { animation: stamp-in .3s .7s ease-in backwards; }
-.wrong[open] .wrong__dot--used  { animation: pop-in .3s .95s ease-out backwards; }
+.wrong[open] .wrong__alibi      { animation: motion-pop .35s .35s ease-out backwards; }
+.wrong[open] .wrong__stamp      { animation: motion-stamp .3s .7s ease-in backwards; }
+.wrong[open] .wrong__dot--used  { animation: motion-pop .3s .95s ease-out backwards; }
 
 @keyframes wrong-drop {
   from { opacity: 0; transform: translateY(-60px) rotate(-6deg) scale(.92); }
   to   { opacity: 1; transform: none; }
 }
-@keyframes fade-in   { from { opacity: 0; } }
 @keyframes slide-in  { from { opacity: 0; transform: translateX(-40px) rotate(-10deg); } }
-@keyframes pop-in    { from { opacity: 0; transform: scale(.6); } }
-@keyframes stamp-in  { from { opacity: 0; transform: scale(2.2); } }     /* «χτυπάει» από ψηλά */
 
 /* =========================================================
    Κινητό: όλα σε μία στήλη
@@ -266,15 +263,13 @@
    και η σφραγίδα «Ένοχος» χτυπάει κάθε φορά που διαλέγεις κάποιον
    ========================================================= */
 .lineup                         { animation: line-lights .8s ease-out backwards; }
-.lineup__list li                { animation: line-step .45s .3s ease-out backwards; }
+.lineup__list li                { animation: motion-rise .45s .3s ease-out backwards; }
 .lineup__list li:nth-child(2)   { animation-delay: .45s; }
 .lineup__list li:nth-child(3)   { animation-delay: .6s; }
 .lineup__list li:nth-child(4)   { animation-delay: .75s; }
 .lineup__list li:nth-child(5)   { animation-delay: .9s; }
-.accuse__panel                  { animation: line-step .45s .9s ease-out backwards; }
+.accuse__panel                  { animation: motion-rise .45s .9s ease-out backwards; }
 /* Η σφραγίδα είναι display:none ως τη στιγμή που διαλέγεις: όταν εμφανίζεται, το animation παίζει από την αρχή */
-.lineup__suspect:has(input:checked) .lineup__stamp { animation: line-stamp .3s ease-in; }
+.lineup__suspect:has(input:checked) .lineup__stamp { animation: motion-stamp .3s ease-in; }
 
 @keyframes line-lights { from { filter: brightness(.25); } }
-@keyframes line-step   { from { opacity: 0; translate: 0 22px; } }
-@keyframes line-stamp  { from { opacity: 0; scale: 2.4; } }
