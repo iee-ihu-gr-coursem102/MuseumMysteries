@@ -29,8 +29,10 @@
   color: #fff;
   background: var(--red);                             /* κόκκινο */
   border-color: transparent;
-  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25)             /* πατημένο: η σκιά πάει μέσα */
-}   
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25);            /* πατημένο: η σκιά πάει μέσα */
+  animation: motion-pop var(--motion-fast) var(--ease-back);   /* τη στιγμή που πατιέται: μικρό «pop» (χωρίς backwards: φαινόταν ήδη) */
+}
+
 /* =========================================================
    Παραλλαγές chips και πεδίων για σκούρο / kraft φόντο
    Το πατημένο chip μένει κόκκινο παντού (ο κανόνας [aria-pressed="true"] ισχύει και εδώ).
