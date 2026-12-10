@@ -22,7 +22,7 @@
           <th scope="col"><span class="visually-hidden">Ενέργειες</span></th>
         </tr>
       </thead>
-      <tbody>
+      <tbody class="motion-stagger">
         <tr>
           <td>
             <div class="user-cell">

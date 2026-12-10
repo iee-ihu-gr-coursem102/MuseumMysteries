@@ -156,8 +156,3 @@
   rotate: 8deg;                                   
 }
 
-/* Όποιος έχει ζητήσει «λιγότερη κίνηση» στη συσκευή του: χωρίς κούνημα και πέσιμο */
-@media (prefers-reduced-motion: reduce) {
-  .puzzle--wrong .input,
-  .hint-note { animation: none; }                 
-}

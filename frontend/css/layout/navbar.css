@@ -137,10 +137,6 @@
   to   { box-shadow: 0 0 18px rgb(185 56 41 / .70); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btn--candle, .link-flicker:hover { animation: none; }
-}
-
 .mode-switch {
   display: flex;
   gap: 6px;
@@ -343,8 +339,4 @@
   .navbar__actions { gap: 10px; margin-left: auto; }               /* δεξιά, και στη 2η γραμμή */
   .link-flicker { font-size: 13px; letter-spacing: .05em; }
   .btn--candle { min-height: 40px; padding: 8px 12px; font-size: 14px; white-space: nowrap; }  /* ποτέ σε 2 γραμμές */
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .navbar__bar { transition: none; }
 }

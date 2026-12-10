@@ -106,9 +106,6 @@
   from { opacity: 0; transform: translateY(-18px) rotate(-1.5deg); }
   70%  { transform: translateY(3px) rotate(.4deg); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .learned__item, .learned__fact { animation: none; }
-}
 
 /* =========================================================
    Λάπτοπ με μικρό ύψος: πιο σφιχτά

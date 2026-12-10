@@ -370,20 +370,13 @@
    και μετά, ένα ένα: ο τίτλος, η σφραγίδα «Ένοχος», το κουτί και τα αστέρια
    ========================================================= */
 .newspaper                           { animation: news-spin 1s cubic-bezier(.2, .7, .3, 1) both; }
-.newspaper__headline-accent          { display: inline-block; animation: news-pop .4s 1s ease-out both; }
-.newspaper__photo .newspaper__stamp  { animation: news-stamp .3s 2.5s ease-in both; }
-.newspaper__box                      { animation: news-rise .5s 1.6s ease-out both; }
-.rating__stars label                 { animation: news-pop .3s calc(2s + var(--i, 0) * .08s) ease-out both; }
+.newspaper__headline-accent          { display: inline-block; animation: motion-pop .4s 1s ease-out both; }
+.newspaper__photo .newspaper__stamp  { animation: motion-stamp .3s 2.5s ease-in both; }
+.newspaper__box                      { animation: motion-rise .5s 1.6s ease-out both; }
+.rating__stars label                 { animation: motion-pop .3s calc(2s + var(--i, 0) * .08s) ease-out both; }
 
 @keyframes news-spin {
   from { opacity: 0; transform: scale(.05) rotate(360deg); }     /* μικρή, δύο στροφές */
   60%  { opacity: 1; }
   to   { transform: none; }
-}
-@keyframes news-pop   { from { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.08); } }
-@keyframes news-stamp { from { opacity: 0; transform: scale(2.5); } }   /* «χτυπάει» από ψηλά */
-@keyframes news-rise  { from { opacity: 0; transform: translateY(16px); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .newspaper, .newspaper *, .rating__stars label { animation: none !important; }
 }

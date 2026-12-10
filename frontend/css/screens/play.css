@@ -338,17 +338,11 @@
 .evidence-grid li:nth-child(5) { animation-delay: .48s; }
 .evidence-grid li:nth-child(6) { animation-delay: .6s; }
 .evidence-grid .pin            { animation: pin-hit .25s .3s ease-in backwards; }
-.evidence__stamp               { animation: pin-stamp .3s .8s ease-in backwards; }
-.play__active                  { animation: pin-rise .5s .5s ease-out backwards; }
-.suspect-cards li              { animation: pin-rise .4s .9s ease-out backwards; }
+.evidence__stamp               { animation: motion-stamp .3s .8s ease-in backwards; }
+.play__active                  { animation: motion-rise .5s .5s ease-out backwards; }
+.suspect-cards li              { animation: motion-rise .4s .9s ease-out backwards; }
 .suspect-cards li:nth-child(2) { animation-delay: 1s; }
 .suspect-cards li:nth-child(3) { animation-delay: 1.1s; }
 
 @keyframes pin-card  { from { opacity: 0; translate: 0 -26px; scale: 1.06; } }
 @keyframes pin-hit   { from { opacity: 0; scale: 2; } }
-@keyframes pin-stamp { from { opacity: 0; scale: 2.4; } }
-@keyframes pin-rise  { from { opacity: 0; translate: 0 16px; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .evidence-grid li, .evidence-grid .pin, .evidence__stamp, .play__active, .suspect-cards li { animation: none; }
-}
