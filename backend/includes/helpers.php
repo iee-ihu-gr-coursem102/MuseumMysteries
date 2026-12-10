@@ -22,7 +22,7 @@ function url(string $path = ''): string
  */
 const CSS_FILES = [
     // Βάση
-    'base/fonts', 'base/variables', 'base/base',
+    'base/fonts', 'base/variables', 'base/base', 'base/motion',
     // Υλικά: χαρτί, φελλός
     'materials/paper', 'materials/board',
     // Κοινά στοιχεία

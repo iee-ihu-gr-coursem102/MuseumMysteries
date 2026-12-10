@@ -30,3 +30,20 @@
 .sg-toc a { color: var(--paper); text-decoration-color: rgb(245 239 230 / .35); }
 .sg-toc a:hover { color: var(--gold); }
 .sg-section { scroll-margin-top: 16px; }   /* το link δεν «κολλάει» τον τίτλο στην άκρη */
+
+/* Ενότητα 21: Κίνηση */
+.sg-motion { margin-top: 16px; }                       
+.sg-motion__row, .sg-motion__list {
+  display: flex;                                       
+  flex-wrap: wrap;                                     
+  gap: 16px;
+  margin: 0; padding: 0; list-style: none;            
+}
+.sg-motion__box {
+  display: grid; place-items: center;                    
+  gap: 6px;
+  min-width: 150px; min-height: 90px;
+  margin: 0; padding: 14px; text-align: center;
+}
+.sg-motion__box figcaption { font-size: 12px; color: var(--muted); }      
+.sg-motion__list .sg-motion__box { min-width: 70px; min-height: 60px; font: 700 22px var(--font-title); }
