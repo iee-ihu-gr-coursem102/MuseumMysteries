@@ -1,6 +1,5 @@
 <?php
 
-<?php
 require_once __DIR__ . '/../includes/bootstrap.php';
 $layout = 'bare';            // σελίδα χωρίς μπάρα (mockup 04)
 $pageTitle = 'Σύνδεση';
@@ -32,8 +31,17 @@ $stmt->execute([$email]);
 $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password_hash'])) {
+            {
+            // Έλεγχος κατάστασης λογαριασμού
 
-            // Έλεγχος και αποκωδικοποίηση ρόλων
+            if ($user['status'] !== 'active') {
+               $error = 'Ο λογαριασμός σου είναι ανενεργός ή έχει τεθεί σε αναστολή.';
+            } else {
+
+            // Εδώ συνεχίζει η υπάρχουσα διαδικασία σύνδεσης
+
+            }
+                        // Έλεγχος και αποκωδικοποίηση ρόλων
             $roles = explode(',',$user['roles']??'');
 
             if ($user['status'] !== 'active') {
