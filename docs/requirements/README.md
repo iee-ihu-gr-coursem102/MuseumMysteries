@@ -15,6 +15,7 @@
 | 5. Κοινότητα & API | `5-koinotita-api.md` | ΚΟ |
 | 6. UX & εμφάνιση | `6-ux-emfanisi.md` | ΕΜ |
 | 7. Υπολογισμός πόντων | `7-pontoi.md` | — |
+| 8. Πεδία σεναρίου (οθόνη · editor · βάση) | `8-pedia-senariou.md` | — |
 | Βάση δεδομένων | `database-requirements.md` | ΒΔ |
 
 ## Πρότυπο (αντιγράψτε το στο αρχείο σας)
