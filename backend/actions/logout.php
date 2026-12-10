@@ -1,21 +1,24 @@
 <?php
 
-$config = require __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
-require_once __DIR__ . '/../includes/auth.php';
-
-// Έλεγχος ότι υπάρχει συνδεδεμένος χρήστης
-if (current_user() !== null) {
-
-    // Καθαρισμός στοιχείων χρήστη και λειτουργίας
-    unset($_SESSION['user']);
-    unset($_SESSION['mode']);
-
-    // Αναγέννηση session ID
-    session_regenerate_id(true);
+// Αποσύνδεση μόνο με POST
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect('index.php');
 }
 
+// Καθαρισμός στοιχείων χρήστη και λειτουργίας
+unset($_SESSION['user']);
+unset($_SESSION['mode']);
+
+// Αναγέννηση session ID
+session_regenerate_id(true);
+
+// Μήνυμα επιτυχούς αποσύνδεσης
+flash('success', 'Αποσυνδέθηκες.');
+
 // Επιστροφή στη σελίδα σύνδεσης
-header('Location: ' . $config['base_url'] . '/backend/pages/login.php');
+redirect('backend/pages/login.php');
+
 exit;
 
