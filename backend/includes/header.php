@@ -23,6 +23,9 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($pageTitle) ?> · Museum Mysteries</title>
+  <link rel="icon" href="<?= url('frontend/img/logo/favicon.ico') ?>" sizes="32x32">
+  <link rel="icon" href="<?= url('frontend/img/logo/favicon.svg') ?>" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="<?= url('frontend/img/logo/apple-touch-icon.png') ?>">
   <!-- Όλα τα αρχεία CSS, με τη σειρά τους (λίστα: CSS_FILES στο helpers.php) -->
 <?= css_links() ?>  <script src="<?= url('frontend/js/main.js?v=' . filemtime(APP_ROOT . '/frontend/js/main.js')) ?>" defer></script>
 </head>
