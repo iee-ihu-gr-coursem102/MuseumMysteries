@@ -1,3 +1,5 @@
+<p align="center"><img src="frontend/img/logo/logo.svg" alt="Museum Mysteries" width="600"></p>
+
 # Museum Mysteries
 
 Εκπαιδευτικό παιχνίδι μυστηρίου πάνω σε πραγματικά εκθέματα της [Europeana](https://www.europeana.eu).
