@@ -3,7 +3,7 @@
  * Μπάρα μέσα στο παιχνίδι (mockup Navbar/Game).
  * Τη φορτώνει το header.php όταν η σελίδα έχει $layout = 'game'.
  * Η σελίδα δίνει τον πίνακα $game:
- *   title, found, total, hints_left, hints_max, seconds, points, practice
+ *   title, found, total, hints_left, hints_max, seconds, points, practice, limit
  */
 
 /** @var array{title: string, found: int, total: int, hints_left: int, hints_max: int, seconds: int, points: int, practice: bool} $game */
@@ -64,14 +64,14 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
     <?php endif; ?>
   </div>
 
-  <!-- Χρόνος (θα τον μετράει αργότερα η JS της μηχανής του παιχνιδιού) -->
+  <!-- Χρόνος -->
   <div class="game__time">
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"/>
       <polyline points="12 6 12 12 16 14"/>
     </svg>
-    <time id="game-timer"><?= $time ?></time>
+    <time id="game-timer" data-seconds="<?= $game['seconds'] ?>" data-limit="<?= $game['limit'] ?>"><?= $time ?></time>
   </div>
 
   <!-- Η Παύση θα ανοίγει modal (Συνέχεια / Έξοδος): το συνδέει η μηχανή του παιχνιδιού -->

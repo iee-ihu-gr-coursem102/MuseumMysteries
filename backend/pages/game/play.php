@@ -21,6 +21,13 @@ if ($attemptId === null) {
 // Η κατάσταση από τη βάση (αντί για το demo)
 $case['play'] = load_play($case, (int) $attemptId);
 
+// Τελείωσε ο χρόνος (ΠΑ-03) → η υπόθεση μένει ανεξιχνίαστη
+if ($case['play']['seconds'] >= $case['play']['limit']) {
+    fail_attempt((int) $attemptId, $case['play']['limit']);
+    unset($_SESSION['attempts'][$case['id']]);          // η προσπάθεια έκλεισε
+    redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
+}
+
 // Λύθηκαν όλοι οι γρίφοι → ώρα για κατηγορία
 if ($case['play']['current'] === null) {
     redirect('backend/pages/game/accuse.php?id=' . $case['id']);
@@ -74,6 +81,7 @@ $game = [
     'seconds'    => $play['seconds'],
     'points'     => $play['points'],
     'practice'   => $play['practice'],
+    'limit'      => $play['limit'],
 ];
 
 $pageTitle = $case['title'];

@@ -363,6 +363,7 @@ CREATE TABLE `game_attempts` (
   `participant_id` INT UNSIGNED NULL,
   `user_id` INT UNSIGNED NULL,
   `started_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `resumed_at` DATETIME NULL,
   `ended_at` DATETIME NULL,
   `status` ENUM('in_progress','completed','abandoned','failed') NOT NULL DEFAULT 'in_progress',
   `score` INT NOT NULL DEFAULT 0,

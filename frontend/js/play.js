@@ -83,3 +83,29 @@ document.addEventListener('submit', async (event) => {
     solved[solved.length - 1]?.classList.add('evidence--just-solved');   // η σφραγίδα μόνο στο νέο
   }
 });
+
+/**
+ * Χρονόμετρο (ΠΑ-03): μετράει ανά δευτερόλεπτο από το data-seconds του ρολογιού.
+ * Τελευταίο λεπτό: κόκκινο και αναβοσβήνει (.game__time--low). Στο όριο: ξαναφορτώνει,
+ * και το play.php κλείνει την προσπάθεια και πάει στο «Ανεξιχνίαστη».
+ * Η αλήθεια είναι πάντα ο χρόνος της βάσης: το ρολόι απλώς τον δείχνει ανάμεσα στα αιτήματα.
+ */
+const timer = document.getElementById('game-timer');
+if (timer) {
+  const limit   = Number(timer.dataset.limit);
+  const started = Date.now() - Number(timer.dataset.seconds) * 1000;   // «πότε θα είχε ξεκινήσει»
+
+  const tick = () => {
+    const seconds = Math.floor((Date.now() - started) / 1000);
+    const shown   = Math.min(seconds, limit);
+    timer.textContent = `${String(Math.floor(shown / 60)).padStart(2, '0')}:${String(shown % 60).padStart(2, '0')}`;
+    timer.closest('.game__time').classList.toggle('game__time--low', limit - seconds <= 60);
+    
+    if (seconds >= limit) {
+      clearInterval(interval);
+      location.reload();                                // το play.php θα κάνει redirect στο unsolved
+    }
+  };
+  const interval = setInterval(tick, 1000);
+  tick();
+}

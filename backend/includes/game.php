@@ -158,7 +158,7 @@ function require_case(): array
  */
 function start_attempt(int $scenarioId, int $userId): int
 {
-    $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, user_id) VALUES (?, ?)');
+    $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, user_id, resumed_at) VALUES (?, ?, NOW())');
     $stmt->execute([$scenarioId, $userId]);
 
     return (int) db()->lastInsertId();          // το id της γραμμής που μόλις μπήκε
@@ -226,15 +226,12 @@ function load_play(array $case, int $attemptId): array
         $hintsOpen = (int) $stmt->fetchColumn();
     }
 
-    // Χρόνος από την έναρξη, σε δευτερόλεπτα (τον υπολογίζει η MySQL)
-    $stmt = db()->prepare('SELECT TIMESTAMPDIFF(SECOND, started_at, NOW()) FROM game_attempts WHERE id = ?');
-    $stmt->execute([$attemptId]);
-
     return [
         'solved'     => $solved,
         'current'    => $current,
         'hints_open' => $hintsOpen,                                
-        'seconds'    => (int) $stmt->fetchColumn(),
+        'seconds'    => attempt_seconds($attemptId),
+        'limit'      => $case['duration'] * 60,          // λεπτά → δευτερόλεπτα
         'points'     => current_points($case, $solved, $attemptId),
         'practice'   => (int) (current_user()['id'] ?? 0) === $case['creator_id'],   // ΚΟ-05: ο δημιουργός παίζει χωρίς πόντους
     ];
@@ -310,4 +307,26 @@ function current_points(array $case, array $solved, int $attemptId): int
     // Κατά τη διάρκεια μπορεί να είναι αρνητικό (π.χ. hint πριν από τον πρώτο γρίφο).
     // Το «όχι κάτω από 0» ισχύει μόνο για το τελικό σκορ (#67, 7-pontoi.md)
     return $points;
+}
+
+/** Δευτερόλεπτα παιχνιδιού: ό,τι μαζεύτηκε + το τρέχον κομμάτι (αν δεν είναι σε παύση) */
+function attempt_seconds(int $attemptId): int
+{
+    $stmt = db()->prepare(
+        'SELECT elapsed_seconds + COALESCE(TIMESTAMPDIFF(SECOND, resumed_at, NOW()), 0)
+           FROM game_attempts WHERE id = ?'
+    );
+    $stmt->execute([$attemptId]);
+    return (int) $stmt->fetchColumn();
+}
+
+/** Τέλος χρόνου: η προσπάθεια λήγει ως «Ανεξιχνίαστη», με 0 πόντους (7-pontoi.md) */
+function fail_attempt(int $attemptId, int $seconds): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET status = 'failed', ended_at = NOW(), elapsed_seconds = ?, resumed_at = NULL, score = 0
+          WHERE id = ? AND status = 'in_progress'"
+    );
+    $stmt->execute([$seconds, $attemptId]);
 }
