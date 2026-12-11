@@ -36,6 +36,7 @@ function load_case(int $id): ?array
         'attempts'     => (int) ($s['max_accusations'] ?? 3),
         'cover'        => $s['cover_image'] ?: 'frontend/img/sample.jpg',
         'author'       => $s['author'],
+        'creator_id'   => (int) $s['creator_id'],      // ΚΟ-05: ο δημιουργός παίζει χωρίς πόντους/κατάταξη
         'question'     => $s['question'] ?? null,     // η στήλη έρχεται με το #118
         'summary'      => $s['short_description'],
         'story'        => preg_split('/\R\s*\R/u', trim($s['story'])),   // μία παράγραφος ανά κενή γραμμή
@@ -145,4 +146,109 @@ function require_case(): array
         exit;
     }
     return $case;
+}
+
+/**
+ * Νέα προσπάθεια για την υπόθεση. Επιστρέφει το id της.
+ * (started_at, status = 'in_progress' και τα μηδενικά μπαίνουν από τα DEFAULT του πίνακα)
+ */
+function start_attempt(int $scenarioId, int $userId): int
+{
+    $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, user_id) VALUES (?, ?)');
+    $stmt->execute([$scenarioId, $userId]);
+
+    return (int) db()->lastInsertId();          // το id της γραμμής που μόλις μπήκε
+}
+
+/**
+ * Απάντηση σε «καθαρή» μορφή: μικρά, χωρίς τόνους, ένα κενό ανάμεσα στις λέξεις.
+ * « Ποτήρι  ΑΨΕΝΤΙΟΥ » → «ποτηρι αψεντιου»
+ */
+function normalize_answer(string $text): string
+{
+    $text = mb_strtolower(trim($text), 'UTF-8');           // κενά στις άκρες έξω, μετά μικρά
+
+    $text = strtr($text, [
+        'ά' => 'α', 'έ' => 'ε', 'ή' => 'η', 'ί' => 'ι', 'ϊ' => 'ι', 'ΐ' => 'ι',
+        'ό' => 'ο', 'ύ' => 'υ', 'ϋ' => 'υ', 'ΰ' => 'υ', 'ώ' => 'ω',
+        'ς' => 'σ',                                     // τελικό σίγμα = σίγμα
+    ]);
+
+    return preg_replace('/\s+/u', ' ', $text);          // πολλά κενά → ένα
+}
+
+/** Είναι σωστή η απάντηση για αυτό το στοιχείο; (κύρια απάντηση ή κάποια παραλλαγή) */
+function check_answer(array $evidence, string $given): bool
+{
+    $accepted = array_merge([$evidence['answer']], $evidence['variants']);   // κύρια + παραλλαγές
+
+    foreach ($accepted as $answer) {
+        if (normalize_answer($answer) === normalize_answer($given)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * Η κατάσταση μιας προσπάθειας, στη μορφή του $case['play'] του demo.
+ * Ενεργός γρίφος = ο πρώτος (με τη σειρά των στοιχείων) που δεν έχει λυθεί· null αν λύθηκαν όλοι.
+ */
+function load_play(array $case, int $attemptId): array
+{
+    $stmt = db()->prepare('SELECT puzzle_id FROM puzzle_progress WHERE attempt_id = ? AND status = ?');
+    $stmt->execute([$attemptId, 'solved']);
+    $solvedPuzzles = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+
+    $solved  = [];       // θέσεις των λυμένων στοιχείων, π.χ. [0, 1]
+    $current = null;     // θέση του ενεργού γρίφου
+    foreach ($case['evidence'] as $i => $ev) {
+        if (in_array($ev['puzzle_id'], $solvedPuzzles, true)) {
+            $solved[] = $i;
+        } elseif ($current === null) {
+            $current = $i;                                // ο πρώτος άλυτος
+        }
+    }
+
+    // Χρόνος από την έναρξη, σε δευτερόλεπτα (τον υπολογίζει η MySQL)
+    $stmt = db()->prepare('SELECT TIMESTAMPDIFF(SECOND, started_at, NOW()) FROM game_attempts WHERE id = ?');
+    $stmt->execute([$attemptId]);
+
+    return [
+        'solved'     => $solved,
+        'current'    => $current,
+        'hints_open' => 0,                                // #66
+        'seconds'    => (int) $stmt->fetchColumn(),
+        'points'     => 0,                                // #66
+    ];
+}
+
+/**
+ * Ελέγχει και καταγράφει μια απάντηση. Αν είναι σωστή: ο γρίφος λύθηκε, το στοιχείο ξεκλειδώνει.
+ * Επιστρέφει αν ήταν σωστή.
+ */
+function save_answer(int $attemptId, array $evidence, string $given): bool
+{
+    $ok = check_answer($evidence, $given);
+
+    // Κάθε απάντηση (σωστή ή λάθος) με την ώρα της: έτσι μετράμε και τον χρόνο ανά στοιχείο
+    $stmt = db()->prepare(
+        'INSERT INTO player_answers (attempt_id, puzzle_id, answer_value, is_correct) VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([$attemptId, $evidence['puzzle_id'], $given, (int) $ok]);
+
+    if ($ok) {
+        // Αν υπάρχει ήδη γραμμή για τον γρίφο, την ενημερώνει αντί να βγάλει σφάλμα
+        $stmt = db()->prepare(
+            'INSERT INTO puzzle_progress (attempt_id, puzzle_id, status, solved_at) VALUES (?, ?, ?, NOW())
+             ON DUPLICATE KEY UPDATE status = VALUES(status), solved_at = VALUES(solved_at)'
+        );
+        $stmt->execute([$attemptId, $evidence['puzzle_id'], 'solved']);
+
+        // IGNORE: αν έχει ήδη ξεκλειδώσει, δεν κάνει τίποτα
+        $stmt = db()->prepare('INSERT IGNORE INTO unlocked_evidence (attempt_id, evidence_id) VALUES (?, ?)');
+        $stmt->execute([$attemptId, $evidence['id']]);
+    }
+
+    return $ok;
 }

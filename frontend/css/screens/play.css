@@ -346,3 +346,11 @@
 
 @keyframes pin-card  { from { opacity: 0; translate: 0 -26px; scale: 1.06; } }
 @keyframes pin-hit   { from { opacity: 0; scale: 2; } }
+
+/* Μετά από σωστή απάντηση (play.js): ο πίνακας αλλάζει χωρίς να ξαναπαίξουν όλα τα animation εισόδου */
+.play--refresh .evidence-grid li,
+.play--refresh .evidence-grid .pin,
+.play--refresh .evidence__stamp,
+.play--refresh .suspect-cards li { animation: none; }
+.play--refresh .play__active { animation-delay: 0s; }                    /* ο νέος γρίφος ανεβαίνει αμέσως */
+.play--refresh .evidence--just-solved .evidence__stamp { animation: motion-stamp .3s ease-in backwards; }   /* μόνο το νέο ΛΥΘΗΚΕ */

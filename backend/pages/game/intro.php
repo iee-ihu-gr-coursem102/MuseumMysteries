@@ -112,7 +112,10 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <div class="case-file__start">
       <!-- στην οθόνη παιχνιδιού, με το id της υπόθεσης στο URL -->
-      <a class="btn btn--primary btn--block" href="<?= url('backend/pages/game/play.php?id=' . $case['id']) ?>">Άνοιξε την υπόθεση</a>
+      <form method="post" action="<?= url('backend/actions/game-start.php') ?>">
+        <input type="hidden" name="id" value="<?= (int) $case['id'] ?>">
+        <button class="btn btn--primary btn--block" type="submit">Άνοιξε την υπόθεση</button>
+      </form>
       <p class="case-file__note">ο χρόνος ξεκινά μόλις πατήσεις</p>
     </div>
   </div>

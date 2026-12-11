@@ -12,6 +12,42 @@ require_once APP_ROOT . '/backend/includes/game.php';
 // Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
 // μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
 $case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
+// Χωρίς ενεργή προσπάθεια (π.χ. άνοιξε το play.php κατευθείαν) → πίσω στον φάκελο
+$attemptId = $_SESSION['attempts'][$case['id']] ?? null;
+if ($attemptId === null) {
+    redirect('backend/pages/game/intro.php?id=' . $case['id']);
+}
+
+// Η κατάσταση από τη βάση (αντί για το demo)
+$case['play'] = load_play($case, (int) $attemptId);
+
+// Λύθηκαν όλοι οι γρίφοι → ώρα για κατηγορία
+if ($case['play']['current'] === null) {
+    redirect('backend/pages/game/accuse.php?id=' . $case['id']);
+}
+
+// Ο παίκτης έστειλε απάντηση (όχι το κουμπί hint, που είναι στην ίδια φόρμα)
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !isset($_POST['hint'])) {
+    $given = trim((string) ($_POST['answer'] ?? ''));
+
+    if ($given === '') {
+        $ok      = false;
+        $message = 'Γράψε πρώτα μια απάντηση.';
+    } else {
+        $ok      = save_answer((int) $attemptId, $case['evidence'][$case['play']['current']], $given);
+        $message = $ok ? 'ΛΥΘΗΚΕ! Το στοιχείο μπήκε στον φάκελο.' : 'Λάθος απάντηση. Δοκίμασε ξανά ή ζήτα ένα hint.';
+    }
+
+    // Από το play.js (fetch): μόνο JSON, η σελίδα δεν ξαναφορτώνει
+    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+        json_response(['ok' => $ok, 'message' => $message]);
+    }
+
+    // Χωρίς JavaScript: όπως πριν, μήνυμα και POST → redirect → GET
+    flash($ok ? 'success' : 'error', $message);
+    redirect('backend/pages/game/play.php?id=' . $case['id']);
+}
+
 $play = $case['play'];
 
 $current = $case['evidence'][$play['current']];
@@ -154,6 +190,8 @@ require APP_ROOT . '/backend/includes/header.php';
             <button class="puzzle__hint-btn" type="button" disabled>Τέλος τα hints</button>
           <?php endif; ?>
         </form>
+        <!-- Το μήνυμα του ελέγχου (το γράφει το play.js). aria-live: το διαβάζουν και οι αναγνώστες οθόνης -->
+        <p class="puzzle__feedback" aria-live="polite"></p>
 
         <?php if ($hintsOpen): ?>
           <!-- Τα hints που έχουν ανοίξει: όλα διπλωμένα, εκτός από το τελευταίο (open) -->
@@ -170,4 +208,5 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </section>
 </div>
+<script src="<?= url('frontend/js/play.js?v=' . filemtime(APP_ROOT . '/frontend/js/play.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
