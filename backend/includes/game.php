@@ -264,6 +264,11 @@ function save_answer(int $attemptId, array $evidence, string $given): bool
         $stmt->execute([$attemptId, $evidence['id']]);
     }
 
+    if (!$ok) {
+        $stmt = db()->prepare('UPDATE game_attempts SET mistake_count = mistake_count + 1 WHERE id = ?');
+        $stmt->execute([$attemptId]);
+    }
+
     return $ok;
 }
 
@@ -304,8 +309,13 @@ function current_points(array $case, array $solved, int $attemptId): int
     $stmt->execute([$attemptId]);
     $points -= 10 * (int) $stmt->fetchColumn();
 
+    // − 100 για κάθε λάθος κατηγορία
+    $stmt = db()->prepare('SELECT COUNT(*) FROM accusations WHERE attempt_id = ? AND is_correct = 0');
+    $stmt->execute([$attemptId]);
+    $points -= 100 * (int) $stmt->fetchColumn();
+
     // Κατά τη διάρκεια μπορεί να είναι αρνητικό (π.χ. hint πριν από τον πρώτο γρίφο).
-    // Το «όχι κάτω από 0» ισχύει μόνο για το τελικό σκορ (#67, 7-pontoi.md)
+
     return $points;
 }
 
@@ -440,4 +450,44 @@ function enter_game(array &$case): int
     }
 
     return $attemptId;
+}
+
+/** Πόσες κατηγορίες έχει κάνει ο παίκτης σε αυτή την προσπάθεια */
+function accusations_used(int $attemptId): int
+{
+    $stmt = db()->prepare('SELECT COUNT(*) FROM accusations WHERE attempt_id = ?');
+    $stmt->execute([$attemptId]);
+    return (int) $stmt->fetchColumn();
+}
+
+/**
+ * Καταγράφει μια κατηγορία και επιστρέφει αν ήταν σωστή.
+ * Σωστή = σωστός ύποπτος ΚΑΙ ακριβώς τα στοιχεία-απόδειξη (7-pontoi.md).
+ * $suspectIndex: θέση στο $case['suspects'] · $picked: θέσεις στο $case['evidence']
+ */
+function save_accusation(int $attemptId, array $case, int $suspectIndex, array $picked): bool
+{
+    $suspect = $case['suspects'][$suspectIndex];
+    $proof   = $case['proof'];
+    sort($picked);                                       // ίδια σειρά, για να συγκρίνονται
+    sort($proof);
+    $ok = $suspect['guilty'] && $picked === $proof;
+
+    // Η κατηγορία (ύποπτος με το id του στη βάση, όχι τη θέση του)
+    $stmt = db()->prepare('INSERT INTO accusations (attempt_id, suspect_id, is_correct) VALUES (?, ?, ?)');
+    $stmt->execute([$attemptId, $suspect['id'], (int) $ok]);
+    $accusationId = (int) db()->lastInsertId();
+
+    // Τα στοιχεία που διάλεξε (κι αυτά με το id τους)
+    $stmt = db()->prepare('INSERT INTO accusation_evidence (accusation_id, evidence_id) VALUES (?, ?)');
+    foreach ($picked as $j) {
+        $stmt->execute([$accusationId, $case['evidence'][$j]['id']]);
+    }
+
+    // Λάθος κατηγορία = ένα λάθος (game_attempts.mistake_count, 7-pontoi.md)
+    if (!$ok) {
+        $stmt = db()->prepare('UPDATE game_attempts SET mistake_count = mistake_count + 1 WHERE id = ?');
+        $stmt->execute([$attemptId]);
+    }
+    return $ok;
 }

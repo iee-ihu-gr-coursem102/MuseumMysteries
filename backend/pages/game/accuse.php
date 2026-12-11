@@ -4,12 +4,12 @@
  * την ενοχή, η σύνοψη με το κουμπί και το παράθυρο «Λάθος ύποπτος».
  * Issue #68 · ΠΑ-02, ΠΑ-11, ΠΑ-14 · styleguide ενότητα 20
  *
- * Μόνο εμφάνιση: τον έλεγχο της κατηγορίας και το αποτέλεσμα τα κάνει η μηχανή του παιχνιδιού (#67).
+ * Ο έλεγχος και η καταγραφή της κατηγορίας: game.php (save_accusation, #67).
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/game.php';
-// Το 'wrong' έρχεται ακόμα από το demo, μέχρι το βήμα 2 του #67
-$case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
+$case = require_case();
+
 // Προσπάθεια, παύση/συνέχεια, κατάσταση, τέλος χρόνου: κοινά με το play.php (game.php)
 $attemptId = enter_game($case);
 $play      = $case['play'];
@@ -23,47 +23,66 @@ $game = game_bar($case);
 $pageTitle = 'Κατηγορία · ' . $case['title'];      // «Κατηγορία · Θάνατος στο ατελιέ»
 $layout    = 'game';
 
-// Λάθος ύποπτος (mockup 13): ποιον κατηγόρησε και πόσες προσπάθειες έχει ήδη χάσει
-$wrong        = $case['wrong'];
-$wrongSuspect = $case['suspects'][$wrong['suspect']]; 
-$attemptsUsed = $case['attempts'] - $wrong['attempts_left'];      
-
-// Πατήθηκε το «Κατηγόρησε»; (η φόρμα έρχεται με POST στην ίδια σελίδα)
-// Προσωρινό μέχρι τη μηχανή (#67): σωστή κατηγορία = σωστός ύποπτος ΚΑΙ ακριβώς τα σωστά στοιχεία
-$showWrong   = false;
-$wrongReason = 'suspect';
-$rebutted    = null;                          // το στοιχείο που «γκρεμίζει» ο συνήγορος (μόνο για 'evidence')                     // 'suspect': λάθος ύποπτος · 'evidence': τα στοιχεία δεν αρκούν
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $index  = (int) ($_POST['suspect'] ?? -1);                      // η θέση του υπόπτου
-    $picked = array_map('intval', $_POST['evidence'] ?? []);              // οι θέσεις των στοιχείων που τσέκαρε
-    $proof  = $case['proof'];                                          // οι θέσεις των σωστών στοιχείων
-    sort($picked);                                                 // ίδια σειρά, για να συγκρίνονται
-    sort($proof);
+// Πατήθηκε το «Κατηγόρησε»: η φόρμα έρχεται με POST στην ίδια σελίδα
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['suspect'])) {
+    $index  = (int) $_POST['suspect'];                                  // η θέση του υπόπτου
+    $picked = array_map('intval', $_POST['evidence'] ?? []);            // οι θέσεις των στοιχείων
 
     if (isset($case['suspects'][$index])) {
-        $accused = $case['suspects'][$index];
-        if ($accused['guilty'] && $picked === $proof) {
-            redirect('backend/pages/game/solved.php?id=' . $case['id']);   // σωστά και τα δύο → «Λύθηκε»
+        if (save_accusation($attemptId, $case, $index, $picked)) {
+            // Σωστή: το τελικό σκορ και το κλείσιμο της προσπάθειας έρχονται στο βήμα 3
+            redirect('backend/pages/game/solved.php?id=' . $case['id']);
         }
-        $wrongSuspect = $accused;
-        $wrongReason  = $accused['guilty'] ? 'evidence' : 'suspect';      // σωστός ύποπτος αλλά λάθος στοιχεία;
+
+        // Τελείωσαν οι προσπάθειες → η υπόθεση μένει ανεξιχνίαστη (ΠΑ-17)
+        $used = accusations_used($attemptId);
+        if ($used >= $case['attempts']) {
+            fail_attempt($attemptId, attempt_seconds($attemptId));
+            unset($_SESSION['attempts'][$case['id']]);
+            redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
+        }
+
+        // Λάθος: σωστός ύποπτος αλλά λάθος στοιχεία, ή λάθος ύποπτος;
+        $reason = $case['suspects'][$index]['guilty'] ? 'evidence' : 'suspect';
 
         // Λάθος στοιχεία: ο συνήγορος «γκρεμίζει» ΕΝΑ από αυτά (το πρώτο λάθος που διάλεξε).
         // Μόνο ένα: αν τα δείχναμε όλα, ο παίκτης θα έβρισκε τα σωστά με αποκλεισμό
+        $rebutted = null;
         foreach ($picked as $j) {
-            if (!in_array($j, $proof, true) && isset($case['evidence'][$j]['rebuttal'])) {
-                $rebutted = $case['evidence'][$j];
+            if (!in_array($j, $case['proof'], true) && !empty($case['evidence'][$j]['rebuttal'])) {
+                $rebutted = $j;
                 break;
             }
         }
-        $showWrong    = true;
+
+        // Για το παράθυρο «Λάθος ύποπτος» μετά το redirect (με F5 δεν ξαναστέλνεται η κατηγορία)
+        $_SESSION['wrong'][$case['id']] = [
+            'suspect'       => $index,
+            'reason'        => $reason,
+            'rebutted'      => $rebutted,
+            'points_lost'   => 100,
+            'attempts_left' => $case['attempts'] - $used,
+        ];
     }
+    redirect('backend/pages/game/accuse.php?id=' . $case['id']);
 }
+
+// Λάθος κατηγορία μόλις τώρα; Τα στοιχεία της, μία φορά (μετά σβήνονται, όπως τα flash)
+$wrong = $_SESSION['wrong'][$case['id']] ?? null;
+unset($_SESSION['wrong'][$case['id']]);
+
+$showWrong    = $wrong !== null;
+$wrong      ??= ['suspect' => 0, 'reason' => 'suspect', 'rebutted' => null, 'points_lost' => 100,
+                 'attempts_left' => $case['attempts'] - accusations_used($attemptId)];
+$wrongSuspect = $case['suspects'][$wrong['suspect']];
+$wrongReason  = $wrong['reason'];
+$rebutted     = $wrong['rebutted'] !== null ? $case['evidence'][$wrong['rebutted']] : null;
+$attemptsUsed = $case['attempts'] - $wrong['attempts_left'];
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 <!-- Μία φόρμα για όλα: ποιον κατηγορείς (radio) και με ποια στοιχεία (checkbox).
-     method="post": στέλνεται στην ίδια σελίδα. Τον έλεγχο θα τον κάνει το #67 -->
+     method="post": στέλνεται στην ίδια σελίδα (έλεγχος πιο πάνω, #67) -->
 <form class="accuse" method="post" data-max-evidence="<?= $proofCount ?>">
   <!-- Κινητό οριζόντια: δύο «καρτέλες», μία ενότητα τη φορά (accuse.css). Ο server αγνοεί το accuse-tab -->
   <input class="accuse__tab-input visually-hidden" type="radio" name="accuse-tab" id="tab-lineup" checked>
