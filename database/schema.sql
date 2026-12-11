@@ -113,7 +113,9 @@ CREATE TABLE `scenarios` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `creator_id` INT UNSIGNED NOT NULL,
   `title` VARCHAR(255) NOT NULL,
+  `language` VARCHAR(10) NOT NULL DEFAULT 'el',
   `story` TEXT NOT NULL,
+  `question` VARCHAR(255) NULL,
   `type` ENUM('mystery','escape_room') NOT NULL,
   `difficulty` ENUM('easy','medium','hard') NOT NULL,
   `duration` INT UNSIGNED NULL,
@@ -182,8 +184,9 @@ CREATE TABLE `suspects` (
   `statement` TEXT NULL,
   `alibi` TEXT NULL,
   `is_culprit` BOOLEAN NOT NULL DEFAULT FALSE,
-  `occupation` VARCHAR(255) NULL,
+   `occupation` VARCHAR(255) NULL,
   `image_ref` TEXT NULL,
+  `height_cm` SMALLINT UNSIGNED NULL,
   PRIMARY KEY (id),
   FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -221,7 +224,9 @@ CREATE TABLE `scenario_artifacts` (
 CREATE TABLE `evidence` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `scenario_id` INT UNSIGNED NOT NULL,
+   -- Τίτλος του στοιχείου που εμφανίζεται κάτω από την Polaroid.
   `description` TEXT NOT NULL,
+  `rebuttal` TEXT NULL,
   `artifact_id` INT UNSIGNED NOT NULL,
   `position` INT UNSIGNED NOT NULL,
   PRIMARY KEY (id),
@@ -232,6 +237,9 @@ CREATE TABLE `evidence` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Στοιχεία υπόπτων
+-- Συνδέει τον δράστη με τα στοιχεία που αποδεικνύουν την ενοχή του (ΕΔ-07).
+-- Η εφαρμογή πρέπει να ελέγχει ότι ο ύποπτος είναι ο δράστης
+-- και ότι τα στοιχεία ανήκουν στο ίδιο σενάριο.
 CREATE TABLE `suspect_evidence` (
   `suspect_id` INT UNSIGNED NOT NULL,
   `evidence_id` INT UNSIGNED NOT NULL,
@@ -253,7 +261,12 @@ CREATE TABLE `puzzle_unlocks` (
 CREATE TABLE `locks` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `scenario_id` INT UNSIGNED NOT NULL,
+  -- Μέσω puzzle_unlocks και evidence.artifact_id
+  -- εντοπίζονται τα εκθέματα που συνδέονται με τον γρίφο του λουκέτου.
+  -- Για το πεδίο «Κρύβεται στο», η εφαρμογή πρέπει
+  -- να εξασφαλίζει τον προσδιορισμό του κατάλληλου εκθέματος.
   `puzzle_id` INT UNSIGNED NULL,
+  `clue` VARCHAR(255) NULL,
   `correct_code` VARCHAR(100) NOT NULL,
   PRIMARY KEY (id),
   FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,
