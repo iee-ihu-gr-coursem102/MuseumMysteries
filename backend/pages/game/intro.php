@@ -2,8 +2,6 @@
 /**
  * Εισαγωγή υπόθεσης (mockup 08): ο μεγάλος φάκελος πριν ξεκινήσει το παιχνίδι.
  * Issue #68 · ΠΑ-06 · styleguide ενότητα 17
- *
- * Τα δεδομένα έρχονται από το demo-case.php. Αργότερα (#65) από τη βάση, με το ?id= της υπόθεσης.
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/game.php';
