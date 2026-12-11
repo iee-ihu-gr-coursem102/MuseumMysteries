@@ -184,7 +184,7 @@ CREATE TABLE `suspects` (
   `statement` TEXT NULL,
   `alibi` TEXT NULL,
   `is_culprit` BOOLEAN NOT NULL DEFAULT FALSE,
-   `occupation` VARCHAR(255) NULL,
+  `occupation` VARCHAR(255) NULL,
   `image_ref` TEXT NULL,
   `height_cm` SMALLINT UNSIGNED NULL,
   PRIMARY KEY (id),
@@ -224,7 +224,7 @@ CREATE TABLE `scenario_artifacts` (
 CREATE TABLE `evidence` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `scenario_id` INT UNSIGNED NOT NULL,
-   -- Τίτλος του στοιχείου που εμφανίζεται κάτω από την Polaroid.
+  -- Τίτλος του στοιχείου που εμφανίζεται κάτω από την Polaroid.
   `description` TEXT NOT NULL,
   `rebuttal` TEXT NULL,
   `artifact_id` INT UNSIGNED NOT NULL,
