@@ -71,7 +71,7 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
       <circle cx="12" cy="12" r="10"/>
       <polyline points="12 6 12 12 16 14"/>
     </svg>
-    <time id="game-timer" data-seconds="<?= $game['seconds'] ?>" data-limit="<?= $game['limit'] ?>"><?= $time ?></time>
+    <time id="game-timer" data-seconds="<?= $game['seconds'] ?>" data-limit="<?= $game['limit'] ?>" data-exit="<?= url('backend/pages/catalog.php') ?>"><?= $time ?></time>
   </div>
 
   <!-- Η Παύση θα ανοίγει modal (Συνέχεια / Έξοδος): το συνδέει η μηχανή του παιχνιδιού -->

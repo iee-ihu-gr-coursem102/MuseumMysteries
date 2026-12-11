@@ -330,3 +330,38 @@ function fail_attempt(int $attemptId, int $seconds): void
     );
     $stmt->execute([$seconds, $attemptId]);
 }
+
+/** Παύση: ό,τι παίχτηκε στο τρέχον κομμάτι μπαίνει στο elapsed_seconds και ο χρόνος σταματά */
+function pause_attempt(int $attemptId): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET elapsed_seconds = elapsed_seconds + TIMESTAMPDIFF(SECOND, resumed_at, NOW()),
+                resumed_at = NULL
+          WHERE id = ? AND resumed_at IS NOT NULL AND status = 'in_progress'"
+    );
+    $stmt->execute([$attemptId]);
+}
+
+/** Συνέχεια: νέο κομμάτι παιχνιδιού από τώρα (μόνο αν ήταν σε παύση) */
+function resume_attempt(int $attemptId): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts SET resumed_at = NOW()
+          WHERE id = ? AND resumed_at IS NULL AND status = 'in_progress'"
+    );
+    $stmt->execute([$attemptId]);
+}
+
+/** Η ανοιχτή (in_progress) προσπάθεια του χρήστη για την υπόθεση, ή null (ΠΑ-05) */
+function find_open_attempt(int $scenarioId, int $userId): ?int
+{
+    $stmt = db()->prepare(
+        "SELECT id FROM game_attempts
+          WHERE scenario_id = ? AND user_id = ? AND status = 'in_progress'
+          ORDER BY id DESC LIMIT 1"
+    );
+    $stmt->execute([$scenarioId, $userId]);
+    $id = $stmt->fetchColumn();
+    return $id === false ? null : (int) $id;
+}

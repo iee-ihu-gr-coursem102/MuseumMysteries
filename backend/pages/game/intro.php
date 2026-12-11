@@ -7,6 +7,9 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 $case = require_case();
 
+// Υπάρχει ανοιχτή προσπάθεια; Τότε το κουμπί γράφει «Συνέχισε» (ΠΑ-05)
+$openAttempt = current_user() ? find_open_attempt($case['id'], (int) current_user()['id']) : null;
+
 // Δυσκολία: από αριθμό (1–3) σε λέξη
 $difficultyLabels = [1 => 'Εύκολη', 2 => 'Μέτρια', 3 => 'Δύσκολη'];
 
@@ -112,9 +115,9 @@ require APP_ROOT . '/backend/includes/header.php';
       <!-- στην οθόνη παιχνιδιού, με το id της υπόθεσης στο URL -->
       <form method="post" action="<?= url('backend/actions/game-start.php') ?>">
         <input type="hidden" name="id" value="<?= (int) $case['id'] ?>">
-        <button class="btn btn--primary btn--block" type="submit">Άνοιξε την υπόθεση</button>
+        <button class="btn btn--primary btn--block" type="submit"><?= $openAttempt ? 'Συνέχισε την υπόθεση' : 'Άνοιξε την υπόθεση' ?></button>
       </form>
-      <p class="case-file__note">ο χρόνος ξεκινά μόλις πατήσεις</p>
+      <p class="case-file__note"><?= $openAttempt ? 'ο χρόνος συνεχίζει από εκεί που έμεινε' : 'ο χρόνος ξεκινά μόλις πατήσεις' ?></p>
     </div>
   </div>
 </section>

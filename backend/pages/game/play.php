@@ -12,10 +12,33 @@ require_once APP_ROOT . '/backend/includes/game.php';
 // Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
 // μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
 $case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
+
+// Από το session, αλλιώς από τη βάση (ΠΑ-05: γύρισε άλλη μέρα, με νέο session)
+$attemptId = $_SESSION['attempts'][$case['id']]
+    ?? (current_user() ? find_open_attempt($case['id'], (int) current_user()['id']) : null);
+
 // Χωρίς ενεργή προσπάθεια (π.χ. άνοιξε το play.php κατευθείαν) → πίσω στον φάκελο
-$attemptId = $_SESSION['attempts'][$case['id']] ?? null;
+if ($attemptId !== null) {
+    $_SESSION['attempts'][$case['id']] = $attemptId;
+}
+
 if ($attemptId === null) {
     redirect('backend/pages/game/intro.php?id=' . $case['id']);
+}
+
+// Παύση / Συνέχεια από το κουμπί ❚❚ (play.js), ή παύση όταν ο παίκτης φεύγει από τη σελίδα
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (isset($_POST['pause']) || isset($_POST['resume']))) {
+    isset($_POST['pause']) ? pause_attempt((int) $attemptId) : resume_attempt((int) $attemptId);
+
+    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+        json_response(['seconds' => attempt_seconds((int) $attemptId)]);
+    }
+    redirect('backend/pages/catalog.php');
+}
+
+// Ο παίκτης είναι στη σελίδα: ο χρόνος τρέχει (αν ήταν σε παύση, συνεχίζει από εκεί)
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    resume_attempt((int) $attemptId);
 }
 
 // Η κατάσταση από τη βάση (αντί για το demo)
@@ -229,5 +252,14 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </section>
 </div>
+<!-- Παύση (ΠΑ-05): ο χρόνος σταματά. Έξοδος → κατάλογος· η υπόθεση συνεχίζεται από εκεί που έμεινε -->
+<dialog class="modal paper paper--aged" id="pause-modal" aria-labelledby="pause-title">
+  <h2 id="pause-title">Παύση</h2>
+  <p>Ο χρόνος σταμάτησε. Η υπόθεση σε περιμένει: μπορείς να συνεχίσεις τώρα ή αργότερα από τον κατάλογο.</p>
+  <form method="dialog" class="modal__actions">
+    <button class="btn btn--secondary" value="exit">Έξοδος</button>
+    <button class="btn btn--primary" value="continue" autofocus>Συνέχεια</button>
+  </form>
+</dialog>
 <script src="<?= url('frontend/js/play.js?v=' . filemtime(APP_ROOT . '/frontend/js/play.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

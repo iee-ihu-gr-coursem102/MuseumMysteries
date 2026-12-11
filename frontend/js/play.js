@@ -85,27 +85,64 @@ document.addEventListener('submit', async (event) => {
 });
 
 /**
- * Χρονόμετρο (ΠΑ-03): μετράει ανά δευτερόλεπτο από το data-seconds του ρολογιού.
- * Τελευταίο λεπτό: κόκκινο και αναβοσβήνει (.game__time--low). Στο όριο: ξαναφορτώνει,
- * και το play.php κλείνει την προσπάθεια και πάει στο «Ανεξιχνίαστη».
- * Η αλήθεια είναι πάντα ο χρόνος της βάσης: το ρολόι απλώς τον δείχνει ανάμεσα στα αιτήματα.
+ * Χρονόμετρο (ΠΑ-03): μετράει από τα δευτερόλεπτα της βάσης. Τελευταίο λεπτό: κόκκινο.
+ * Στο όριο ξαναφορτώνει και το play.php κλείνει την προσπάθεια («Ανεξιχνίαστη»).
  */
 const timer = document.getElementById('game-timer');
-if (timer) {
+let interval = null;
+
+function startTimer(seconds) {
   const limit   = Number(timer.dataset.limit);
-  const started = Date.now() - Number(timer.dataset.seconds) * 1000;   // «πότε θα είχε ξεκινήσει»
+  const started = Date.now() - seconds * 1000;          // «πότε θα είχε ξεκινήσει»
 
   const tick = () => {
-    const seconds = Math.floor((Date.now() - started) / 1000);
-    const shown   = Math.min(seconds, limit);
+    const now   = Math.floor((Date.now() - started) / 1000);
+    const shown = Math.min(now, limit);
     timer.textContent = `${String(Math.floor(shown / 60)).padStart(2, '0')}:${String(shown % 60).padStart(2, '0')}`;
-    timer.closest('.game__time').classList.toggle('game__time--low', limit - seconds <= 60);
-    
-    if (seconds >= limit) {
+    timer.closest('.game__time').classList.toggle('game__time--low', limit - now <= 60);
+    if (now >= limit) {
       clearInterval(interval);
-      location.reload();                                // το play.php θα κάνει redirect στο unsolved
+      location.reload();
     }
   };
-  const interval = setInterval(tick, 1000);
+  clearInterval(interval);
+  interval = setInterval(tick, 1000);
   tick();
+}
+
+/** Στέλνει παύση ή συνέχεια στο play.php· επιστρέφει τα δευτερόλεπτα της βάσης */
+async function sendTime(action) {
+  const body = new FormData();
+  body.append(action, '1');                             // pause=1 ή resume=1
+  const response = await fetch(location.href, { method: 'POST', body, headers: { 'X-Requested-With': 'fetch' } });
+  return (await response.json()).seconds;
+}
+
+if (timer) {
+  startTimer(Number(timer.dataset.seconds));
+
+  // ❚❚ Παύση: σταματά ο χρόνος (στη βάση και στο ρολόι) και ανοίγει το modal
+  const modal = document.getElementById('pause-modal');
+  document.querySelector('.game__pause')?.addEventListener('click', async () => {
+    clearInterval(interval);
+    await sendTime('pause');
+    modal.showModal();
+  });
+
+  // Κλείσιμο του modal: «Έξοδος» → κατάλογος· «Συνέχεια» ή Escape → ο χρόνος ξαναρχίζει
+  modal?.addEventListener('close', async () => {
+    if (modal.returnValue === 'exit') {
+      location.href = timer.dataset.exit;
+      return;
+    }
+    startTimer(await sendTime('resume'));
+  });
+
+  // Φεύγει από τη σελίδα (κλείνει την καρτέλα, πάει αλλού, F5): παύση.
+  // sendBeacon: ο browser το στέλνει ακόμα κι αν η σελίδα κλείνει
+  window.addEventListener('pagehide', () => {
+    const body = new FormData();
+    body.append('pause', '1');
+    navigator.sendBeacon(location.href, body);
+  });
 }
