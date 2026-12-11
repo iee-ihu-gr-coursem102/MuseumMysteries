@@ -55,7 +55,7 @@ function load_case(int $id): ?array
     $stmt = db()->prepare(
         'SELECT e.id, e.description, e.position,
                 a.title AS object, a.image_url, a.source_url, a.europeana_id,
-                sa.in_mystery, p.id AS puzzle_id, p.prompt
+                sa.in_mystery, p.id AS puzzle_id, p.prompt, p.points
            FROM evidence e
            JOIN artifacts a           ON a.id = e.artifact_id
            JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
@@ -69,13 +69,14 @@ function load_case(int $id): ?array
 
     // Δύο έτοιμα ερωτήματα, που τρέχουν μία φορά για κάθε γρίφο
     $answers = db()->prepare('SELECT answer_value FROM puzzle_answers WHERE puzzle_id = ? ORDER BY is_primary DESC, id');
-    $hints   = db()->prepare('SELECT hint_text FROM hints WHERE puzzle_id = ? ORDER BY position');
+    $hints   = db()->prepare('SELECT id, hint_text, point_cost FROM hints WHERE puzzle_id = ? ORDER BY position');
 
     $case['evidence'] = [];
     foreach ($rows as $r) {
         $answers->execute([$r['puzzle_id']]);
         $list = $answers->fetchAll(PDO::FETCH_COLUMN);    // [σωστή, παραλλαγή, παραλλαγή…]
         $hints->execute([$r['puzzle_id']]);
+        $hintRows = $hints->fetchAll(); 
 
         $case['evidence'][] = [
             'id'        => (int) $r['id'],               // χρειάζεται για τα «απόδειξη» (βήμα 3)
@@ -87,7 +88,10 @@ function load_case(int $id): ?array
             'puzzle'    => $r['prompt'],                    // η ερώτηση του γρίφου
             'answer'    => $list[0] ?? '',               // η πρώτη είναι η σωστή (is_primary DESC)
             'variants'  => array_slice($list, 1),      // όλες εκτός από την πρώτη
-            'hints'     => $hints->fetchAll(PDO::FETCH_COLUMN),
+            'hints'      => array_column($hintRows, 'hint_text'),                         // τα κείμενα, όπως πριν
+            'hint_ids'   => array_map('intval', array_column($hintRows, 'id')),     // για το used_hints
+            'hint_costs' => array_map('intval', array_column($hintRows, 'point_cost')),    // 20, 30, 50
+            'points'     => (int) $r['points'],                                        // πόντοι γρίφου (+100)
             'meaning'   => $r['in_mystery'],                    // «Στο μυστήριο»
             'rebuttal'  => $r['rebuttal'] ?? null,       // στήλη του #127
         ];
@@ -210,6 +214,18 @@ function load_play(array $case, int $attemptId): array
         }
     }
 
+    // Πόσα hints του ενεργού γρίφου έχουν ανοίξει (τα used_hints είναι ανά hint, γι' αυτό το JOIN)
+    $hintsOpen = 0;
+    if ($current !== null) {
+        $stmt = db()->prepare(
+            'SELECT COUNT(*) FROM used_hints uh
+            JOIN hints h ON h.id = uh.hint_id
+            WHERE uh.attempt_id = ? AND h.puzzle_id = ?'
+        );
+        $stmt->execute([$attemptId, $case['evidence'][$current]['puzzle_id']]);
+        $hintsOpen = (int) $stmt->fetchColumn();
+    }
+
     // Χρόνος από την έναρξη, σε δευτερόλεπτα (τον υπολογίζει η MySQL)
     $stmt = db()->prepare('SELECT TIMESTAMPDIFF(SECOND, started_at, NOW()) FROM game_attempts WHERE id = ?');
     $stmt->execute([$attemptId]);
@@ -217,7 +233,7 @@ function load_play(array $case, int $attemptId): array
     return [
         'solved'     => $solved,
         'current'    => $current,
-        'hints_open' => 0,                                // #66
+        'hints_open' => $hintsOpen,                                
         'seconds'    => (int) $stmt->fetchColumn(),
         'points'     => 0,                                // #66
     ];
@@ -251,4 +267,19 @@ function save_answer(int $attemptId, array $evidence, string $given): bool
     }
 
     return $ok;
+}
+
+/**
+ * Ανοίγει το επόμενο hint του ενεργού γρίφου και το καταγράφει με το κόστος του.
+ * $hintsOpen: πόσα έχουν ήδη ανοίξει (άρα το επόμενο είναι στη θέση $hintsOpen)
+ */
+function use_hint(int $attemptId, array $evidence, int $hintsOpen): void
+{
+    if ($hintsOpen >= count($evidence['hints'])) {
+        return;                                          // δεν έμειναν άλλα
+    }
+
+    // IGNORE: αν πατηθεί δύο φορές γρήγορα, δεν χρεώνει το ίδιο hint δεύτερη φορά
+    $stmt = db()->prepare('INSERT IGNORE INTO used_hints (attempt_id, hint_id, points_charged) VALUES (?, ?, ?)');
+    $stmt->execute([$attemptId, $evidence['hint_ids'][$hintsOpen], $evidence['hint_costs'][$hintsOpen]]);
 }

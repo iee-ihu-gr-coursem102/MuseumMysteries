@@ -26,6 +26,16 @@ if ($case['play']['current'] === null) {
     redirect('backend/pages/game/accuse.php?id=' . $case['id']);
 }
 
+// Ο παίκτης ζήτησε hint
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['hint'])) {
+    use_hint((int) $attemptId, $case['evidence'][$case['play']['current']], $case['play']['hints_open']);
+
+    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+        json_response(['ok' => true]);                   // το play.js θα ανανεώσει τον πίνακα
+    }
+    redirect('backend/pages/game/play.php?id=' . $case['id']);
+}
+
 // Ο παίκτης έστειλε απάντηση (όχι το κουμπί hint, που είναι στην ίδια φόρμα)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !isset($_POST['hint'])) {
     $given = trim((string) ($_POST['answer'] ?? ''));

@@ -1,11 +1,38 @@
 /**
- * Οθόνη παιχνιδιού: έλεγχος απάντησης χωρίς να ξαναφορτώνει η σελίδα (#65).
+ * Οθόνη παιχνιδιού: έλεγχος απάντησης και hints χωρίς να ξαναφορτώνει η σελίδα (#65, #66).
  * Χωρίς JavaScript η φόρμα δουλεύει κανονικά (POST → redirect).
  */
+
+/** Ζητά ξανά τη σελίδα και αλλάζει μόνο τον πίνακα και την πρόοδο. false αν έγινε redirect (λύθηκαν όλα) */
+async function refreshBoard() {
+  const page = await fetch(location.href);
+  if (!page.url.includes('play.php')) {
+    location.href = page.url;
+    return false;
+  }
+  const html = new DOMParser().parseFromString(await page.text(), 'text/html');
+  for (const selector of ['.play', '.game__progress', '.game__hints']) {
+    document.querySelector(selector).replaceWith(html.querySelector(selector));
+  }
+  document.querySelector('.play').classList.add('play--refresh');
+  return true;
+}
+
 document.addEventListener('submit', async (event) => {
   const form = event.target.closest('.puzzle__form');
-  if (!form || event.submitter?.name === 'hint') return;   // το κουμπί hint μένει όπως είναι (#66)
-  event.preventDefault();                                  // σταμάτα την κανονική αποστολή
+  if (!form) return;
+  event.preventDefault();
+
+  // «Ζήτα hint»: στέλνουμε τη φόρμα μαζί με το κουμπί (name="hint") και ανανεώνουμε
+  if (event.submitter?.name === 'hint') {
+    await fetch(location.href, {
+      method: 'POST',
+      body: new FormData(form, event.submitter),               // μαζί με το κουμπί που πατήθηκε
+      headers: { 'X-Requested-With': 'fetch' },
+    });
+    await refreshBoard();
+    return;
+  }
 
   const puzzle   = form.closest('.puzzle');
   const feedback = puzzle.querySelector('.puzzle__feedback');
@@ -38,23 +65,8 @@ document.addEventListener('submit', async (event) => {
 
   await new Promise((resolve) => setTimeout(resolve, 1200));   // να προλάβει να φανεί η σφραγίδα
 
-  // Νέα κατάσταση: ζητάμε ξανά τη σελίδα στο παρασκήνιο
-  const page = await fetch(location.href);
-  if (!page.url.includes('play.php')) {                 // λύθηκαν όλα → το play.php έκανε redirect στην κατηγορία
-    location.href = page.url;
-    return;
+  if (await refreshBoard()) {
+    const solved = document.querySelectorAll('.evidence--solved');
+    solved[solved.length - 1]?.classList.add('evidence--just-solved');   // η σφραγίδα μόνο στο νέο
   }
-
-  // ... και αλλάζουμε μόνο τον πίνακα και την πρόοδο στη μπάρα (όχι το χρονόμετρο)
-  const html = new DOMParser().parseFromString(await page.text(), 'text/html');
-  for (const selector of ['.play', '.game__progress', '.game__hints']) {
-    document.querySelector(selector).replaceWith(html.querySelector(selector));
-  }
-
-  // Χωρίς αυτό ξαναπαίζουν όλα τα animation εισόδου (καρφώματα, ύποπτοι) και μοιάζει με ανανέωση.
-  // Η σφραγίδα «ΛΥΘΗΚΕ» πέφτει μόνο στο στοιχείο που μόλις λύθηκε (το τελευταίο λυμένο)
-  const board  = document.querySelector('.play');
-  const solved = board.querySelectorAll('.evidence--solved');
-  board.classList.add('play--refresh');
-  solved[solved.length - 1]?.classList.add('evidence--just-solved');
 });
