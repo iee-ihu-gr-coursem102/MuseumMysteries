@@ -235,7 +235,8 @@ function load_play(array $case, int $attemptId): array
         'current'    => $current,
         'hints_open' => $hintsOpen,                                
         'seconds'    => (int) $stmt->fetchColumn(),
-        'points'     => 0,                                // #66
+        'points'     => current_points($case, $solved, $attemptId),
+        'practice'   => (int) (current_user()['id'] ?? 0) === $case['creator_id'],   // ΚΟ-05: ο δημιουργός παίζει χωρίς πόντους
     ];
 }
 
@@ -282,4 +283,31 @@ function use_hint(int $attemptId, array $evidence, int $hintsOpen): void
     // IGNORE: αν πατηθεί δύο φορές γρήγορα, δεν χρεώνει το ίδιο hint δεύτερη φορά
     $stmt = db()->prepare('INSERT IGNORE INTO used_hints (attempt_id, hint_id, points_charged) VALUES (?, ?, ?)');
     $stmt->execute([$attemptId, $evidence['hint_ids'][$hintsOpen], $evidence['hint_costs'][$hintsOpen]]);
+}
+
+/**
+ * Πόντοι της προσπάθειας μέχρι στιγμής: γρίφοι − hints − λάθος απαντήσεις (7-pontoi.md). Μπορεί να είναι < 0.
+ * Μπόνους χρόνου, κατηγορία και δυσκολία μπαίνουν στο τέλος (#67).
+ */
+function current_points(array $case, array $solved, int $attemptId): int
+{
+    // + οι πόντοι κάθε λυμένου γρίφου (puzzles.points, συνήθως 100)
+    $points = 0;
+    foreach ($solved as $i) {
+        $points += $case['evidence'][$i]['points'];
+    }
+
+    // − ό,τι χρεώθηκε για hints (20 / 30 / 50)
+    $stmt = db()->prepare('SELECT COALESCE(SUM(points_charged), 0) FROM used_hints WHERE attempt_id = ?');
+    $stmt->execute([$attemptId]);
+    $points -= (int) $stmt->fetchColumn();
+
+    // − 10 για κάθε λάθος απάντηση
+    $stmt = db()->prepare('SELECT COUNT(*) FROM player_answers WHERE attempt_id = ? AND is_correct = 0');
+    $stmt->execute([$attemptId]);
+    $points -= 10 * (int) $stmt->fetchColumn();
+
+    // Κατά τη διάρκεια μπορεί να είναι αρνητικό (π.χ. hint πριν από τον πρώτο γρίφο).
+    // Το «όχι κάτω από 0» ισχύει μόνο για το τελικό σκορ (#67, 7-pontoi.md)
+    return $points;
 }

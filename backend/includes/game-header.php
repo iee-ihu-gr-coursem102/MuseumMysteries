@@ -3,10 +3,10 @@
  * Μπάρα μέσα στο παιχνίδι (mockup Navbar/Game).
  * Τη φορτώνει το header.php όταν η σελίδα έχει $layout = 'game'.
  * Η σελίδα δίνει τον πίνακα $game:
- *   title, found, total, hints_left, hints_max, seconds
+ *   title, found, total, hints_left, hints_max, seconds, points, practice
  */
 
-/** @var array{title: string, found: int, total: int, hints_left: int, hints_max: int, seconds: int} $game */
+/** @var array{title: string, found: int, total: int, hints_left: int, hints_max: int, seconds: int, points: int, practice: bool} $game */
 
 // Πρόοδος: πόσα στοιχεία βρέθηκαν, σε ποσοστό για τη μπάρα (προσοχή στο total = 0)
 $found   = $game['found'];
@@ -51,6 +51,17 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
       </svg>
     <?php endfor; ?>
     <span class="game__hints-label" aria-hidden="true">βοήθειες</span>
+  </div>
+
+  <!-- Πόντοι μέχρι στιγμής (ο δημιουργός βλέπει «Δοκιμή»: ΚΟ-05) -->
+  <div class="game__points" data-points="<?= $game['points'] ?>">
+    <?php if ($game['practice']): ?>
+      <span class="game__practice">Δοκιμή</span>
+    <?php else: ?>
+      <span aria-hidden="true">★</span>
+      <span class="game__points-value"><?= $game['points'] < 0 ? '−' . abs($game['points']) : $game['points'] ?></span>   <!-- «−20» με κανονικό σύμβολο πλην -->
+      <span class="visually-hidden">πόντοι</span>
+    <?php endif; ?>
   </div>
 
   <!-- Χρόνος (θα τον μετράει αργότερα η JS της μηχανής του παιχνιδιού) -->

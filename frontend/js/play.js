@@ -3,18 +3,30 @@
  * Χωρίς JavaScript η φόρμα δουλεύει κανονικά (POST → redirect).
  */
 
-/** Ζητά ξανά τη σελίδα και αλλάζει μόνο τον πίνακα και την πρόοδο. false αν έγινε redirect (λύθηκαν όλα) */
-async function refreshBoard() {
+/**
+ * Ζητά ξανά τη σελίδα και αλλάζει μόνο τα κομμάτια που δίνουμε (προεπιλογή: πίνακας, πρόοδος, βοήθειες, πόντοι).
+ * false αν έγινε redirect (λύθηκαν όλα)
+ */
+async function refreshBoard(selectors = ['.play', '.game__progress', '.game__hints', '.game__points']) {
   const page = await fetch(location.href);
   if (!page.url.includes('play.php')) {
     location.href = page.url;
     return false;
   }
   const html = new DOMParser().parseFromString(await page.text(), 'text/html');
-  for (const selector of ['.play', '.game__progress', '.game__hints']) {
+  const before = Number(document.querySelector('.game__points').dataset.points);
+  for (const selector of selectors) {
     document.querySelector(selector).replaceWith(html.querySelector(selector));
   }
-  document.querySelector('.play').classList.add('play--refresh');
+  const box  = document.querySelector('.game__points');
+  const diff = Number(box.dataset.points) - before;
+  if (diff !== 0 && !box.querySelector('.game__practice')) {
+    box.insertAdjacentHTML('beforeend',
+      `<span class="game__points-change ${diff > 0 ? 'is-up' : 'is-down'}" aria-hidden="true">${diff > 0 ? '+' : '−'}${Math.abs(diff)}</span>`);
+  }
+  if (selectors.includes('.play')) {
+    document.querySelector('.play').classList.add('play--refresh');
+  }
   return true;
 }
 
@@ -55,6 +67,7 @@ document.addEventListener('submit', async (event) => {
     void puzzle.offsetWidth;
     puzzle.classList.add('puzzle--wrong');
     input.select();                                     // έτοιμο για νέα προσπάθεια
+    await refreshBoard(['.game__points']);              // μόνο οι πόντοι: −10
     return;
   }
 

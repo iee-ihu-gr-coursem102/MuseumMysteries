@@ -64,6 +64,7 @@ $current = $case['evidence'][$play['current']];
 $hintsMax = count($current['hints']);
 $hintsOpen = $play['hints_open'];
 
+$nextHintCost = $current['hint_costs'][$hintsOpen] ?? 0;   // πόσο κοστίζει το επόμενο hint
 $game = [
     'title'      => $case['title'],
     'found'      => count($play['solved']),   // πόσα στοιχεία λύθηκαν
@@ -71,6 +72,8 @@ $game = [
     'hints_left' => $hintsMax - $hintsOpen,   // πόσα hints μένουν
     'hints_max'  => $hintsMax,
     'seconds'    => $play['seconds'],
+    'points'     => $play['points'],
+    'practice'   => $play['practice'],
 ];
 
 $pageTitle = $case['title'];
@@ -194,7 +197,7 @@ require APP_ROOT . '/backend/includes/header.php';
                 <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
               </svg>
               <span class="puzzle__hints-left"><?= $game['hints_left'] ?></span>
-              Ζήτα hint
+              Ζήτα hint <?php if (!$play['practice']): ?><span class="puzzle__hint-cost">· −<?= $nextHintCost ?></span><?php endif; ?>
             </button>
           <?php else: ?>
             <button class="puzzle__hint-btn" type="button" disabled>Τέλος τα hints</button>
