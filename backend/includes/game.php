@@ -365,3 +365,79 @@ function find_open_attempt(int $scenarioId, int $userId): ?int
     $id = $stmt->fetchColumn();
     return $id === false ? null : (int) $id;
 }
+
+/** Τα στοιχεία της μπάρας του παιχνιδιού (game-header.php), από την κατάσταση της προσπάθειας */
+function game_bar(array $case): array
+{
+    $play     = $case['play'];
+    // Τα hints είναι του ενεργού γρίφου· αν λύθηκαν όλοι (π.χ. στην κατηγορία), δεν υπάρχουν
+    $current  = $play['current'] !== null ? $case['evidence'][$play['current']] : null;
+    $hintsMax = $current ? count($current['hints']) : 0;
+
+    return [
+        'title'      => $case['title'],
+        'found'      => count($play['solved']),
+        'total'      => count($case['evidence']),
+        'hints_left' => $hintsMax - $play['hints_open'],
+        'hints_max'  => $hintsMax,
+        'seconds'    => $play['seconds'],
+        'limit'      => $play['limit'],
+        'points'     => $play['points'],
+        'practice'   => $play['practice'],
+        'page'       => $_SESSION['game_page'] ?? '',     // ο κωδικός αυτού του ανοίγματος σελίδας (game-timer.js)
+    ];
+}
+
+/**
+ * Κοινή αρχή για τις οθόνες του παιχνιδιού (play, accuse): βρίσκει την προσπάθεια, χειρίζεται
+ * παύση/συνέχεια, φορτώνει την κατάσταση στο $case['play'] και κλείνει την προσπάθεια αν τελείωσε ο χρόνος.
+ * &$case: η συνάρτηση αλλάζει τον πίνακα της σελίδας (βάζει το 'play'). Επιστρέφει το id της προσπάθειας.
+ */
+function enter_game(array &$case): int
+{
+    // Από το session, αλλιώς από τη βάση (ΠΑ-05: γύρισε άλλη μέρα, με νέο session)
+    $attemptId = $_SESSION['attempts'][$case['id']]
+        ?? (current_user() ? find_open_attempt($case['id'], (int) current_user()['id']) : null);
+
+    // Χωρίς ανοιχτή προσπάθεια (π.χ. άνοιξε τη σελίδα κατευθείαν) → πίσω στον φάκελο
+    if ($attemptId === null) {
+        redirect('backend/pages/game/intro.php?id=' . $case['id']);
+    }
+    $attemptId = (int) $attemptId;
+    $_SESSION['attempts'][$case['id']] = $attemptId;
+
+    // Παύση / Συνέχεια από το κουμπί ❚❚ (game-timer.js), ή παύση όταν ο παίκτης φεύγει από τη σελίδα.
+    // Το 'page' λέει από ποιο άνοιγμα σελίδας ήρθε. Όταν πάει από το play στην κατηγορία (ή F5), η «παύση»
+    // της παλιάς σελίδας μπορεί να φτάσει ΜΕΤΑ το άνοιγμα της νέας· τότε την αγνοούμε, αλλιώς ο χρόνος
+    // θα σταματούσε ενώ ο παίκτης παίζει
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (isset($_POST['pause']) || isset($_POST['resume']))) {
+        $samePage = ($_POST['page'] ?? '') === ($_SESSION['game_page'] ?? null);
+        if ($samePage) {
+            isset($_POST['pause']) ? pause_attempt($attemptId) : resume_attempt($attemptId);
+        }
+
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+            json_response(['seconds' => attempt_seconds($attemptId)]);
+        }
+        redirect('backend/pages/catalog.php');
+    }
+
+    // Ο παίκτης είναι στη σελίδα: ο χρόνος τρέχει (αν ήταν σε παύση, συνεχίζει από εκεί)
+    // Κάθε άνοιγμα σελίδας παίρνει δικό του κωδικό (βλ. παραπάνω)
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+        resume_attempt($attemptId);
+        $_SESSION['game_page'] = bin2hex(random_bytes(8));
+    }
+
+    // Η κατάσταση από τη βάση
+    $case['play'] = load_play($case, $attemptId);
+
+    // Τελείωσε ο χρόνος (ΠΑ-03) → η υπόθεση μένει ανεξιχνίαστη
+    if ($case['play']['seconds'] >= $case['play']['limit']) {
+        fail_attempt($attemptId, $case['play']['limit']);
+        unset($_SESSION['attempts'][$case['id']]);          // η προσπάθεια έκλεισε
+        redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
+    }
+
+    return $attemptId;
+}

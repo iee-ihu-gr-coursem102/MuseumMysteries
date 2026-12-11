@@ -8,24 +8,17 @@
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/game.php';
-// Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
-// μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
+// Το 'wrong' έρχεται ακόμα από το demo, μέχρι το βήμα 2 του #67
 $case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
-$play = $case['play'];
+// Προσπάθεια, παύση/συνέχεια, κατάσταση, τέλος χρόνου: κοινά με το play.php (game.php)
+$attemptId = enter_game($case);
+$play      = $case['play'];
 
 // Πόσα στοιχεία πρέπει να διαλέξει: όσα είναι στη λίστα 'proof' του σεναρίου (αυτά που αποδεικνύουν την ενοχή)
 $proofCount = count($case['proof']);
-$current = $case['evidence'][$play['current']];
 
 // Η μπάρα: ίδια με την play.php, ο χρόνος συνεχίζει
-$game = [
-    'title'      => $case['title'],
-    'found'      => count($play['solved']),   // πόσα στοιχεία λύθηκαν
-    'total'      => count($case['evidence']),   // πόσα στοιχεία έχει η υπόθεση
-    'hints_left' => count($current['hints']) - $play['hints_open'],   // πόσα hints μένουν
-    'hints_max'  => count($current['hints']),
-    'seconds'    => $play['seconds'],
-];
+$game = game_bar($case);
 
 $pageTitle = 'Κατηγορία · ' . $case['title'];      // «Κατηγορία · Θάνατος στο ατελιέ»
 $layout    = 'game';
