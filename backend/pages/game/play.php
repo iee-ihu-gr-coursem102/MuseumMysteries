@@ -8,8 +8,10 @@
  * απάντησης και τα hints τα κάνει η μηχανή του παιχνιδιού (#65, #66).
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
-
-$case = require APP_ROOT .'/backend/includes/demo-case.php';
+require_once APP_ROOT . '/backend/includes/game.php';
+// Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
+// μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
+$case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
 $play = $case['play'];
 
 $current = $case['evidence'][$play['current']];

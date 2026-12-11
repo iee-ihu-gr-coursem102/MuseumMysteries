@@ -6,8 +6,8 @@
  * Τα δεδομένα έρχονται από το demo-case.php. Αργότερα (#65) από τη βάση, με το ?id= της υπόθεσης.
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
-
-$case = require APP_ROOT . '/backend/includes/demo-case.php';
+require_once APP_ROOT . '/backend/includes/game.php';
+$case = require_case();
 
 // Δυσκολία: από αριθμό (1–3) σε λέξη
 $difficultyLabels = [1 => 'Εύκολη', 2 => 'Μέτρια', 3 => 'Δύσκολη'];

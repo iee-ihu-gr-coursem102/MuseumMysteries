@@ -7,8 +7,10 @@
  * Μόνο εμφάνιση: τον έλεγχο της κατηγορίας και το αποτέλεσμα τα κάνει η μηχανή του παιχνιδιού (#67).
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
-
-$case = require APP_ROOT . '/backend/includes/demo-case.php';
+require_once APP_ROOT . '/backend/includes/game.php';
+// Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
+// μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
+$case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
 $play = $case['play'];
 
 // Πόσα στοιχεία πρέπει να διαλέξει: όσα είναι στη λίστα 'proof' του σεναρίου (αυτά που αποδεικνύουν την ενοχή)
