@@ -30,7 +30,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['suspect'])) {
 
     if (isset($case['suspects'][$index])) {
         if (save_accusation($attemptId, $case, $index, $picked)) {
-            // Σωστή: το τελικό σκορ και το κλείσιμο της προσπάθειας έρχονται στο βήμα 3
+            // Σωστή: η προσπάθεια κλείνει με το τελικό σκορ (ο δημιουργός του σεναρίου: 0, ΚΟ-05)
+            $seconds = attempt_seconds($attemptId);
+            $score   = $case['play']['practice'] ? 0 : final_score($case, $seconds);
+            finish_attempt($attemptId, $score, $seconds);
+
+            unset($_SESSION['attempts'][$case['id']]);                 // δεν είναι πια ανοιχτή
+            $_SESSION['last_attempt'][$case['id']] = $attemptId;       // για την οθόνη «Λύθηκε» (βήμα 4)
             redirect('backend/pages/game/solved.php?id=' . $case['id']);
         }
 
@@ -39,6 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['suspect'])) {
         if ($used >= $case['attempts']) {
             fail_attempt($attemptId, attempt_seconds($attemptId));
             unset($_SESSION['attempts'][$case['id']]);
+            $_SESSION['last_attempt'][$case['id']] = $attemptId;   // για την οθόνη «Ανεξιχνίαστη»
             redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
         }
 

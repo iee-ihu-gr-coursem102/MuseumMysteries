@@ -446,6 +446,7 @@ function enter_game(array &$case): int
     if ($case['play']['seconds'] >= $case['play']['limit']) {
         fail_attempt($attemptId, $case['play']['limit']);
         unset($_SESSION['attempts'][$case['id']]);          // η προσπάθεια έκλεισε
+        $_SESSION['last_attempt'][$case['id']] = $attemptId;   // για την οθόνη «Ανεξιχνίαστη»
         redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
     }
 
@@ -490,4 +491,37 @@ function save_accusation(int $attemptId, array $case, int $suspectIndex, array $
         $stmt->execute([$attemptId]);
     }
     return $ok;
+}
+
+/**
+ * Τελικό σκορ μιας σωστής κατηγορίας (7-pontoi.md).
+ * $case['play']['points']: οι πόντοι της μπάρας (γρίφοι − hints − λάθη − λάθος κατηγορίες).
+ */
+function final_score(array $case, int $seconds): int
+{
+    $points  = $case['play']['points'];
+    $points += 50 * count($case['proof']);                                   // κάθε σωστό στοιχείο απόδειξης
+    $points += 400;                                                          // σωστή κατηγορία
+
+    // Μπόνους χρόνου: έως 300, όσο πιο γρήγορα τόσο περισσότερο· ποτέ αρνητικό
+    $limit   = $case['duration'] * 60;
+    $points += max(0, (int) round(300 * (1 - $seconds / $limit)));
+
+    // Δυσκολία: εύκολη ×1 · μέτρια ×1,2 · δύσκολη ×1,5 (το $case['difficulty'] είναι 1, 2 ή 3)
+    $multiplier = [1 => 1.0, 2 => 1.2, 3 => 1.5][$case['difficulty']] ?? 1.0;
+
+    // Στη δεκάδα (1.006,8 → 1010) και όχι κάτω από 0
+    $total = (int) round($points * $multiplier / 10) * 10;
+    return max(0, $total);
+}
+
+/** Η υπόθεση λύθηκε: η προσπάθεια κλείνει με το σκορ και τον χρόνο της */
+function finish_attempt(int $attemptId, int $score, int $seconds): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET status = 'completed', ended_at = NOW(), elapsed_seconds = ?, resumed_at = NULL, score = ?
+          WHERE id = ? AND status = 'in_progress'"
+    );
+    $stmt->execute([$seconds, $score, $attemptId]);
 }
