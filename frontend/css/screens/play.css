@@ -377,3 +377,8 @@
   rotate: -1deg;
 }
 .play__done p { margin: 0; line-height: 1.5; }
+
+/* «Ξαναδιάβασε την ιστορία» στο πλαίσιο «Βρήκες όλα τα στοιχεία» */
+.play__story { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--muted); }
+.play__story summary { cursor: pointer; font-weight: 600; color: var(--red); }
+.play__story p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
