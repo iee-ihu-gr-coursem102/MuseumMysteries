@@ -149,6 +149,9 @@ require APP_ROOT . '/backend/includes/header.php';
               <span class="evidence-pick__photo"><img src="<?= url($evidence['image']) ?>" alt=""></span>
               <span class="evidence-pick__name"><?= e($evidence['title']) ?></span>
             </label>
+            <!-- Τι βρήκε σε αυτό το στοιχείο (γρίφος + απάντηση): ανοίγει το #evidence-info-N (main.js, data-open).
+                 Έξω από το <label>, αλλιώς το πάτημα θα τσέκαρε και το στοιχείο -->
+            <button class="evidence-pick__info" type="button" data-open="evidence-info-<?= $j ?>">τι βρήκες</button>
           </li>
         <?php endforeach; ?>
       </ul>
@@ -164,6 +167,25 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </div>
 </form>
+
+<!-- «Τι βρήκες»: ένα παράθυρο για κάθε στοιχείο, με όσα ανακάλυψε ο παίκτης στο παιχνίδι.
+     Έξω από τη φόρμα της κατηγορίας (μια φόρμα δεν μπαίνει μέσα σε άλλη).
+     Μόνο ο γρίφος και η απάντηση: το «Στο μυστήριο» λέει ποιο είναι απόδειξη, άρα φαίνεται μετά (learned.php) -->
+<?php foreach ($case['evidence'] as $j => $evidence): ?>
+  <dialog class="modal paper paper--white evidence-info" id="evidence-info-<?= $j ?>" aria-labelledby="evidence-info-title-<?= $j ?>">
+    <figure class="polaroid evidence-info__photo">
+      <img src="<?= url($evidence['image']) ?>" alt="<?= e($evidence['object']) ?>">
+      <figcaption><?= e($evidence['object']) ?></figcaption>
+    </figure>
+    <h2 id="evidence-info-title-<?= $j ?>">Στοιχείο <?= $j + 1 ?>: <?= e($evidence['title']) ?></h2>
+    <p class="evidence-info__question"><?= e($evidence['puzzle']) ?></p>
+    <p class="evidence-info__answer"><strong>Βρήκες:</strong> <?= e($evidence['answer']) ?></p>
+    <p class="evidence-info__link"><a href="<?= e($evidence['europeana']) ?>" target="_blank" rel="noopener">Δες το στο Europeana ↗</a></p>
+    <form method="dialog" class="modal__actions">
+      <button class="btn btn--primary" autofocus>Κλείσιμο</button>
+    </form>
+  </dialog>
+<?php endforeach; ?>
 
 <!-- Λάθος ύποπτος (mockup 13). <dialog>: ο browser το ανοίγει από πάνω, σκουραίνει το φόντο, κλείνει με Escape -->
 <dialog class="modal paper paper--kraft wrong" id="wrong-suspect" aria-labelledby="wrong-title" <?= $showWrong ? ' data-open-on-load' : '' ?>>
