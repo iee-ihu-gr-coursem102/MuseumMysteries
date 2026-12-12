@@ -60,6 +60,10 @@ document.addEventListener('submit', async (event) => {
 
   feedback.textContent = result.message;
 
+  // Escape room: τα κελιά αδειάζουν και ο κέρσορας γυρνά στο πρώτο
+  form.querySelectorAll('.code-cell').forEach((c) => { c.value = ''; });
+  form.querySelector('.code-cell')?.focus();
+
   if (!result.ok) {
     // Λάθος: το πεδίο κουνιέται. remove → offsetWidth → add: ξεκινά το animation από την αρχή,
     // αλλιώς θα έπαιζε μόνο την πρώτη φορά
@@ -81,5 +85,58 @@ document.addEventListener('submit', async (event) => {
   if (await refreshBoard()) {
     const solved = document.querySelectorAll('.evidence--solved');
     solved[solved.length - 1]?.classList.add('evidence--just-solved');   // η σφραγίδα μόνο στο νέο
+  }
+});
+
+/* Escape room: κελί προς κελί. Γράφεις → πάει στο επόμενο · Backspace σε άδειο → πίσω ·
+   επικόλληση → μοιράζεται στα κελιά · γέμισαν όλα → έλεγχος αμέσως.
+   Ακροατές στο document, γιατί ο πίνακας αλλάζει μετά από κάθε λουκέτο */
+function syncCode(cell) {
+  const form  = cell.closest('form');
+  const cells = [...form.querySelectorAll('.code-cell')];
+  const code  = cells.map((c) => c.value).join('');
+  form.querySelector('#answer').value = code;
+  if (code.length === cells.length) form.requestSubmit();       // γέμισαν όλα → έλεγχος
+}
+
+document.addEventListener('input', (event) => {
+  const cell = event.target.closest('.code-cell');
+  if (!cell) return;
+  cell.value = cell.value.slice(-1).toUpperCase();
+  if (cell.value) cell.nextElementSibling?.focus();
+  syncCode(cell);
+});
+
+document.addEventListener('keydown', (event) => {
+  const cell = event.target.closest('.code-cell');
+  if (cell && event.key === 'Backspace' && !cell.value) cell.previousElementSibling?.focus();
+});
+
+document.addEventListener('paste', (event) => {
+  const cell = event.target.closest('.code-cell');
+  if (!cell) return;
+  event.preventDefault();
+  const chars = [...event.clipboardData.getData('text').trim().toUpperCase()];
+  let c = cell;
+  for (const ch of chars) { if (!c) break; c.value = ch; c = c.nextElementSibling; }
+  (c ?? cell).focus();
+  syncCode(cell);
+});
+/* Escape room: το πληκτρολόγιο γράφει στο επόμενο άδειο κελί · ⌫ σβήνει το τελευταίο · C τα αδειάζει */
+document.addEventListener('click', (event) => {
+  const key = event.target.closest('.escape-numpad__key');
+  if (!key) return;
+  const cells = [...key.closest('form').querySelectorAll('.code-cell')];
+  if (key.dataset.digit !== undefined) {
+    const empty = cells.find((c) => !c.value);
+    if (!empty) return;
+    empty.value = key.dataset.digit;
+    empty.dispatchEvent(new Event('input', { bubbles: true }));   // → επόμενο κελί / έλεγχος (πιο πάνω)
+  } else if (key.dataset.action === 'back') {
+    const filled = cells.filter((c) => c.value).pop();
+    if (filled) { filled.value = ''; filled.focus(); }
+  } else if (key.dataset.action === 'clear') {
+    cells.forEach((c) => { c.value = ''; });
+    cells[0]?.focus();
   }
 });

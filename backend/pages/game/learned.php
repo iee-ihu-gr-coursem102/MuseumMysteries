@@ -9,17 +9,19 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 $case = require_case();
 
+$escape = $case['escape'];   // escape room: ίδια σελίδα, άλλο σκηνικό (σκοτεινό ξύλο, ορείχαλκος)
+
 $pageTitle = 'Τι έμαθες · ' . $case['title'];
 require APP_ROOT . '/backend/includes/header.php';
 ?>
-<section class="learned paper paper--aged">
+<section class="learned <?= $escape ? 'learned--escape' : 'paper paper--aged' ?>">
   <header class="learned__head">
-    <h1 class="learned__title">Η ιστορία ήταν φανταστική. Τα αντικείμενα είναι αληθινά.</h1>
+    <h1 class="learned__title"><?= $escape ? 'Το δωμάτιο ήταν φανταστικό. Ό,τι κρυβόταν πίσω από τα λουκέτα είναι αληθινό.' : 'Η ιστορία ήταν φανταστική. Τα αντικείμενα είναι αληθινά.' ?></h1>
     <p class="learned__lead">Αυτά τα <?= count($case['evidence']) ?> εκθέματα βρίσκονται σε ευρωπαϊκά μουσεία και αρχεία, μέσω Europeana.</p>
 
     <!-- Η λύση: κλειστή (spoiler). Η unsolved.php στέλνει εδώ με #solution και ο browser την ανοίγει μόνος του -->
     <details class="learned__solution" id="solution">
-      <summary>Η λύση της υπόθεσης</summary>
+      <summary><?= $escape ? 'Οι κωδικοί των λουκέτων' : 'Η λύση της υπόθεσης' ?></summary>
       <p><?= e($case['solution']) ?></p>
     </details>
   </header>
@@ -29,13 +31,13 @@ require APP_ROOT . '/backend/includes/header.php';
       <li class="learned__item">
         <figure class="object-frame learned__frame">
           <img src="<?= url($evidence['image']) ?>" alt="<?= e($evidence['object']) ?>">
-          <figcaption>Στοιχείο <?= $i + 1 ?> · Πηγή: Europeana</figcaption>
+          <figcaption><?= $escape ? 'Έκθεμα' : 'Στοιχείο' ?> <?= $i + 1 ?> · Πηγή: Europeana</figcaption>
         </figure>
 
         <article class="learned__card">
           <h2 class="learned__name"><?= e($evidence['title']) ?></h2>
           <p class="learned__object"><?= e($evidence['object']) ?></p>
-          <p class="learned__meaning"><span>Στο μυστήριο:</span> <?= e($evidence['meaning']) ?></p>
+          <p class="learned__meaning"><span><?= $escape ? 'Στο δωμάτιο:' : 'Στο μυστήριο:' ?></span> <?= e($evidence['meaning']) ?></p>
           <p class="learned__links">
             <a href="<?= e($evidence['europeana']) ?>" target="_blank" rel="noopener">Δες το στο Europeana ↗</a>
             <!-- Η «Συλλογή μου» έρχεται με δικό της issue -->
@@ -53,7 +55,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </aside>
     <nav class="learned__actions" aria-label="Μετά την υπόθεση">
       <a class="btn btn--secondary" href="#">Leaderboard</a>
-      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>"><?= $escape ? 'Άλλο δωμάτιο' : 'Άλλη υπόθεση' ?></a>
     </nav>
   </footer>
 </section>

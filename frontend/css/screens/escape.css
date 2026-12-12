@@ -1,0 +1,1055 @@
+/* escape.css — Escape Room (mockup 16) & Οθόνη Απόδρασης (mockup 17)
+   Ατμοσφαιρική αίθουσα μουσείου/αρχείου με σκούρους τοίχους, ξύλινη επένδυση,
+   ορειχάλκινα κάδρα, μεταλλικά λουκέτα και ζεστό φωτισμό. */
+
+/* =========================================================
+   1. ΚΟΙΝΟ ΠΕΡΙΒΑΛΛΟΝ ΔΩΜΑΤΙΟΥ (Τοίχος & Ξύλινο Δάπεδο)
+   ========================================================= */
+.escape-room,
+.escaped-room {
+  --wall-top: #381e24;
+  --wall-bottom: #261217;
+  --wood-dark: #3b2416;
+  --wood-mid: #533522;
+  --wood-light: #6b462e;
+  --brass: #c59b3c;
+  --brass-dark: #7c5c19;
+  --panel-bg: rgb(24 16 14 / .88);
+
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 56px);
+  color: var(--paper);
+  overflow-x: hidden;
+}
+
+/* Τοίχος με βινιέτα & διακριτική υφή ταπετσαρίας */
+.escape-room__wall,
+.escaped-room__wall {
+  position: relative;
+  flex: 1 0 auto;
+  display: grid;
+  align-items: center;
+  padding: 24px clamp(16px, 3vw, 44px) 28px;
+  background:
+    radial-gradient(circle at 38% 35%, rgb(255 224 178 / .09), transparent 52%),
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / .015) 0 2px,
+      transparent 2px 28px
+    ),
+    linear-gradient(180deg, var(--wall-top) 0%, var(--wall-bottom) 100%);
+  border-bottom: 10px solid #2b180e;
+  box-shadow: inset 0 -18px 34px rgb(0 0 0 / .45);
+}
+
+/* Ξύλινο δάπεδο / πάγκος κάτω μέρους */
+.escape-room__floor,
+.escaped-room__floor {
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / .16) 0 1px,
+      transparent 1px 110px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / .02) 0 2px,
+      rgb(0 0 0 / .06) 2px 6px
+    ),
+    linear-gradient(180deg, #4b2f1d 0%, #634029 48%, #472c1b 100%);
+  box-shadow: inset 0 12px 24px rgb(0 0 0 / .45);
+}
+
+/* =========================================================
+   2. PLAY.PHP — ESCAPE ROOM (Mockup 16)
+   ========================================================= */
+.escape-room__wall {
+  grid-template-columns: minmax(0, 1.45fr) auto minmax(260px, 310px);
+  gap: clamp(20px, 3vw, 44px);
+}
+
+/* --- Αριστερά: Ρολόι, Γρίφος & Κάδρα --- */
+.escape-room__gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Ρολόι τοίχου */
+.escape-clock {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  padding: 6px;
+  background: linear-gradient(145deg, #d8b86a, #8a6922);
+  box-shadow:
+    0 10px 22px rgb(0 0 0 / .5),
+    inset 0 2px 3px rgb(255 255 255 / .4);
+}
+.escape-clock__face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--paper) 62%, #dfd3be 100%);
+  box-shadow: inset 0 3px 8px rgb(42 33 27 / .35);
+  background-image:
+    repeating-conic-gradient(from -3deg, var(--ink) 0 2deg, transparent 2deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, #000 100%);
+}
+.escape-clock__face::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--paper) 55%, #e4d8c3 100%);
+}
+.escape-clock__hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 2px;
+}
+.escape-clock__hand--hour {
+  width: 3px;
+  height: 22px;
+  margin-left: -1.5px;
+  background: var(--ink);
+  rotate: 0deg;
+}
+.escape-clock__hand--minute {
+  width: 2px;
+  height: 28px;
+  margin-left: -1px;
+  background: var(--red);
+  rotate: 36deg;
+}
+.escape-clock__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Κουμπί / Κάρτα Γρίφου ("Κλικ για γρίφο") */
+.escape-clue-pill {
+  width: min(100%, 540px);
+  text-align: center;
+}
+.escape-clue-pill summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgb(22 14 12 / .85);
+  border: 1px solid rgb(246 239 226 / .2);
+  color: var(--paper);
+  font: 600 13px var(--font-ui);
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgb(0 0 0 / .4);
+  transition: transform .15s ease, border-color .15s ease;
+  list-style: none;
+}
+.escape-clue-pill summary::-webkit-details-marker { display: none; }
+.escape-clue-pill summary:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.escape-clue-pill__body {
+  margin-top: 10px;
+  padding: 12px 18px;
+  text-align: left;
+  color: var(--ink);
+  border-left: 4px solid var(--gold);
+  box-shadow: 0 10px 26px rgb(0 0 0 / .45);
+}
+.escape-clue-pill__question {
+  margin: 0;
+  font: 600 15px/1.45 var(--font-ui);
+}
+.escape-clue-pill__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--red);
+}
+
+/* Κάδρα Εκθεμάτων */
+.escape-frames {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.escape-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.escape-frame__outer {
+  width: 100%;
+  margin: 0;
+  padding: 9px;
+  background: linear-gradient(145deg, #c9a145 0%, #8b681f 50%, #b58d34 100%);
+  border-radius: 3px;
+  box-shadow:
+    0 14px 28px rgb(0 0 0 / .55),
+    inset 0 1px 1px rgb(255 255 255 / .45),
+    inset 0 -2px 4px rgb(0 0 0 / .45);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.escape-frame--active .escape-frame__outer {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 16px 32px rgb(0 0 0 / .65);
+  transform: translateY(-3px);
+}
+.escape-frame__mat {
+  position: relative;
+  aspect-ratio: 4 / 4.4;
+  overflow: hidden;
+  background: #23251d;
+  border: 2px solid #493612;
+  box-shadow: inset 0 4px 12px rgb(0 0 0 / .65);
+}
+.escape-frame__mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.escape-frame--locked .escape-frame__mat img {
+  filter: blur(8px) brightness(.55) saturate(.6);
+  transform: scale(1.08);
+}
+.escape-frame__lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / .7));
+}
+.escape-frame__lock-overlay svg {
+  width: 40px;
+  height: 40px;
+}
+.escape-frame__credit {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px 5px;
+  background: linear-gradient(transparent, rgb(0 0 0 / .8));
+  color: rgb(246 239 226 / .82);
+  font: 11px var(--font-ui);
+  text-align: center;
+  text-decoration: none;
+}
+.escape-frame__credit:hover { color: var(--gold); }
+
+.escape-frame__stamp {
+  position: absolute;
+  top: 12px;
+  left: 10px;
+  rotate: -8deg;
+  font-size: 12px;
+  z-index: 2;
+}
+
+/* Μουσειακή ταμπέλα κάτω από κάθε κάδρο */
+.escape-frame__plaque {
+  display: inline-block;
+  max-width: 100%;
+  padding: 5px 14px;
+  background: linear-gradient(180deg, var(--paper) 0%, #e4d6be 100%);
+  color: var(--ink);
+  border: 1px solid #b89f72;
+  border-radius: 2px;
+  font: 700 12.5px var(--font-ui);
+  text-align: center;
+  box-shadow: 0 4px 10px rgb(0 0 0 / .45);
+  white-space: normal;                             /* ολόκληρο το όνομα, σε δύο γραμμές αν χρειαστεί */
+}
+.escape-frame--active .escape-frame__plaque {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgb(212 166 74 / .35), 0 4px 10px rgb(0 0 0 / .45);
+}
+
+/* --- Κέντρο-Δεξιά: Ξύλινη Πόρτα Αρχείου --- */
+.escape-door-zone {
+  display: flex;
+  justify-content: center;
+  align-self: stretch;
+}
+.escape-door {
+  position: relative;
+  width: clamp(220px, 19vw, 275px);
+  min-height: 390px;
+  padding: 16px 16px 0;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .08) 0 2px, transparent 2px 18px),
+    linear-gradient(180deg, #5c3a24 0%, #462b19 100%);
+  border: 10px solid #351f11;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+  box-shadow:
+    -10px 12px 30px rgb(0 0 0 / .55),
+    inset 0 2px 6px rgb(255 255 255 / .12);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.escape-door__panel {
+  position: relative;
+  background: linear-gradient(180deg, #4b2e1b 0%, #3d2414 100%);
+  border: 3px solid #2e1a0e;
+  box-shadow:
+    inset 0 3px 8px rgb(0 0 0 / .55),
+    0 1px 0 rgb(255 255 255 / .1);
+}
+.escape-door__panel--top {
+  display: grid;
+  place-items: center;
+  padding: 26px 12px;
+}
+.escape-door__sign {
+  padding: 6px 16px;
+  color: var(--gold);
+  font: 800 22px var(--font-ui);
+  letter-spacing: .14em;
+  text-shadow: 0 2px 4px rgb(0 0 0 / .75);
+  border: 1px solid rgb(212 166 74 / .35);
+  background: rgb(25 14 8 / .45);
+}
+.escape-door__panel--bottom {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 20px 10px;
+}
+.escape-door__knob {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3d584, #8c6518);
+  box-shadow: 0 3px 6px rgb(0 0 0 / .65);
+}
+
+/* Λουκέτα πάνω στην πόρτα */
+.escape-door__locks {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.door-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform .25s ease;
+}
+.door-lock--active {
+  transform: scale(1.08);
+  filter: drop-shadow(0 0 8px rgb(212 166 74 / .5));
+}
+.door-lock__shackle {
+  width: 20px;
+  height: 15px;
+  border: 4px solid #b9bec4;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  margin-bottom: -2px;
+  transition: transform .35s ease;
+}
+.door-lock--open .door-lock__shackle {
+  transform: translateY(-6px) rotate(-14deg);
+  transform-origin: left bottom;
+}
+.door-lock__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 36px;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #ecc058, #b58422);
+  box-shadow:
+    0 5px 10px rgb(0 0 0 / .55),
+    inset 0 1px 1px rgb(255 255 255 / .5);
+}
+.door-lock--open .door-lock__body {
+  background: linear-gradient(145deg, #5aa469, var(--green));
+}
+.door-lock__keyhole {
+  width: 5px;
+  height: 9px;
+  border-radius: 3px;
+  background: #2b1d08;
+}
+.door-lock__num {
+  margin-top: 2px;
+  font: 800 10px var(--font-ui);
+  color: #2b1d08;
+}
+.door-lock--open .door-lock__num { color: var(--paper); }
+
+/* --- Δεξιά: Πάνελ Λουκέτου & Πληκτρολόγιο --- */
+.escape-keypad {
+  padding: 18px;
+  background: var(--panel-bg);
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+  box-shadow:
+    0 18px 36px rgb(0 0 0 / .6),
+    inset 0 1px 0 rgb(255 255 255 / .12);
+}
+.escape-keypad__title {
+  margin: 0 0 12px;
+  font: 700 16px var(--font-ui);
+  color: var(--paper);
+}
+
+/* Οθόνη 4 ψηφίων */
+.escape-keypad__display {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.escape-slot {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 800 18px var(--font-ui);
+  box-shadow: inset 0 2px 5px rgb(42 33 27 / .3);
+}
+.escape-slot.is-filled {
+  outline: 2px solid var(--gold);
+}
+
+.escape-keypad__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.escape-keypad__input {
+  width: 100%;
+  background: rgb(246 239 226 / .12);
+  border: 1px solid rgb(246 239 226 / .28);
+  color: var(--paper);
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+.escape-keypad__input::placeholder {
+  color: rgb(246 239 226 / .5);
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+/* Αριθμητικά πλήκτρα */
+.escape-numpad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.escape-numpad__key {
+  height: 36px;
+  border: 1px solid rgb(255 255 255 / .12);
+  border-radius: 4px;
+  background: linear-gradient(180deg, #4f4643 0%, #37302e 100%);
+  color: var(--paper);
+  font: 700 14px var(--font-ui);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgb(0 0 0 / .4);
+  transition: background .12s ease, transform .08s ease;
+}
+.escape-numpad__key:hover { background: #5e534f; }
+.escape-numpad__key:active { transform: translateY(1px); }
+.escape-numpad__key--fn {
+  background: #2b2422;
+  color: var(--gold);
+}
+
+.escape-keypad__submit {
+  width: 100%;
+  justify-content: center;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+}
+.escape-keypad__tools {
+  margin-top: 2px;
+}
+.escape-keypad__feedback {
+  margin: 8px 0 0;
+  min-height: 1.2em;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+/* --- Κάτω Πάγκος: Βιτρίνα & Σημειωματάριο --- */
+.escape-room__floor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(260px, 340px);
+  align-items: start;
+  gap: 28px;
+  padding: 20px clamp(16px, 3vw, 44px) 26px;
+}
+
+.escape-vitrine {
+  padding: 14px 18px 18px;
+  background: rgb(25 14 8 / .34);
+  border: 1.5px solid rgb(246 239 226 / .32);
+  border-radius: 4px;
+  box-shadow: inset 0 4px 16px rgb(0 0 0 / .35);
+}
+.escape-vitrine__title {
+  margin: 0 0 12px;
+  font: 600 14px var(--font-ui);
+  color: var(--paper);
+}
+.escape-vitrine__slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 14px;
+}
+.escape-vitrine__slot {
+  position: relative;
+  min-height: 124px;
+  padding: 8px;
+  border: 1px dashed rgb(246 239 226 / .38);
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / .16);
+}
+.escape-vitrine__num {
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  font: 700 12px var(--font-ui);
+  color: rgb(246 239 226 / .7);
+}
+.escape-vitrine__card {
+  width: 96px;
+  padding: 5px 5px 18px;
+  margin: 0;
+  rotate: -2deg;
+}
+.escape-vitrine__slot:nth-child(even) .escape-vitrine__card { rotate: 2deg; }
+.escape-vitrine__card img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.escape-vitrine__placeholder {
+  font: italic 12px var(--font-ui);
+  color: rgb(246 239 226 / .55);
+}
+
+/* Κουμπιά εργαλείων & Σημειωματάριο */
+.escape-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 16px;
+  background: var(--panel-bg);
+  color: var(--paper);
+  border: 1.5px solid var(--gold);
+  border-radius: 6px;
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+  list-style: none;
+  box-shadow: 0 8px 18px rgb(0 0 0 / .4);
+  transition: background .15s ease, transform .12s ease;
+}
+.escape-tool-btn::-webkit-details-marker { display: none; }
+.escape-tool-btn:hover:not(:disabled) {
+  background: rgb(42 28 24 / .95);
+  transform: translateY(-1px);
+}
+.escape-tool-btn:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.escape-notebook__page {
+  margin-top: 10px;
+  padding: 12px 14px;
+  color: var(--ink);
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / .45);
+}
+.escape-notebook__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+  opacity: .75;
+}
+.escape-notebook__story {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgb(42 33 27 / .35);
+  font-size: 13px;
+}
+.escape-notebook__story summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--red);
+}
+
+/* =========================================================
+   3. ESCAPED.PHP — ΑΠΕΔΡΑΣΕΣ! (Mockup 17)
+   ========================================================= */
+.escaped-room__wall {
+  grid-template-columns: minmax(250px, 320px) minmax(240px, 360px) minmax(250px, 320px);
+  justify-content: space-between;
+  gap: clamp(18px, 3vw, 40px);
+  padding-bottom: 0;
+}
+
+.escaped-card {
+  padding: 24px 22px;
+  margin-bottom: 24px;
+  background: var(--panel-bg);
+  border: 1.5px solid var(--gold);
+  border-radius: 8px;
+  box-shadow:
+    0 20px 44px rgb(0 0 0 / .62),
+    inset 0 1px 0 rgb(255 255 255 / .12);
+}
+
+.escaped-card__headline {
+  margin: 0 0 20px;
+  font: 900 clamp(24px, 2.4vw, 31px) var(--font-ui);
+  letter-spacing: .04em;
+  color: var(--gold);
+  text-shadow: 0 2px 10px rgb(212 166 74 / .28);
+}
+
+.escaped-stat { margin-bottom: 18px; }
+.escaped-stat__label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: rgb(246 239 226 / .72);
+}
+.escaped-stat__value {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+.escaped-stat__value strong {
+  font: 800 32px/1 var(--font-ui);
+  color: var(--paper);
+}
+.escaped-stat__value--points strong {
+  color: var(--red);
+}
+.escaped-stat__sub {
+  font-size: 13px;
+  color: rgb(246 239 226 / .75);
+}
+
+.escaped-card__rank {
+  margin: 18px 0 20px;
+  font: 700 15px var(--font-ui);
+  color: var(--paper);
+}
+.escaped-card__cta {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+}
+
+/* --- Κέντρο: Ανοιχτή Πόρτα & Θησαυρός --- */
+.escaped-portal {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  min-height: 390px;
+}
+.escaped-portal__light {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 300px);
+  padding: 26px 22px 0;
+  background:
+    radial-gradient(circle at 50% 35%, #fffdf7 0%, #f5e5bd 58%, #dfbe79 100%);
+  border-top: 8px solid #d7b265;
+  border-inline: 8px solid #d7b265;
+  box-shadow:
+    0 0 60px rgb(255 232 168 / .35),
+    inset 0 8px 24px rgb(140 100 30 / .22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.escaped-treasure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.escaped-treasure__label {
+  padding: 5px 14px;
+  margin-bottom: 12px;
+  border-radius: 3px;
+  background: #231812;
+  color: var(--gold);
+  font: 700 12px var(--font-ui);
+  box-shadow: 0 4px 10px rgb(0 0 0 / .25);
+}
+.escaped-treasure__frame {
+  width: 78%;
+  margin: 0;
+  padding: 8px;
+  background: linear-gradient(145deg, #c9a145, #87631b);
+  box-shadow: 0 12px 24px rgb(42 33 27 / .35);
+}
+.escaped-treasure__mat {
+  position: relative;
+  aspect-ratio: 4 / 4.2;
+  background: #26221c;
+  overflow: hidden;
+}
+.escaped-treasure__mat img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.escaped-treasure__credit {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 4px 6px;
+  background: rgb(0 0 0 / .72);
+  color: var(--paper);
+  font-size: 10px;
+  text-align: center;
+  text-decoration: none;
+}
+.escaped-treasure__pedestal {
+  width: 56%;
+  height: 84px;
+  margin-top: 10px;
+  background: linear-gradient(180deg, #ede5d8 0%, #cfc3b0 100%);
+  border-top: 6px solid #fffaf2;
+  box-shadow: 0 -2px 10px rgb(0 0 0 / .12);
+}
+
+/* Ανοιχτό φύλλο πόρτας στο πλάι */
+.escaped-portal__leaf {
+  position: absolute;
+  top: 6px;
+  bottom: -14px;
+  left: calc(50% + min(150px, 50%));
+  width: 84px;
+  padding: 14px 10px;
+  background: linear-gradient(90deg, #4b2e1b 0%, #684229 100%);
+  border: 4px solid #331d10;
+  transform: skewY(11deg);
+  transform-origin: left top;
+  box-shadow: 12px 14px 26px rgb(0 0 0 / .55);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.escaped-portal__leaf-panel {
+  flex: 1;
+  border: 2px solid #361f11;
+  background: rgb(0 0 0 / .16);
+}
+
+/* --- Δεξιά: Leaderboard & Αστέρια --- */
+.escaped-board__title {
+  margin: 0 0 14px;
+  font: 700 18px var(--font-ui);
+  color: var(--paper);
+}
+.escaped-leaderboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.escaped-leaderboard__row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / .04);
+  font-size: 13.5px;
+  color: rgb(246 239 226 / .85);
+}
+.escaped-leaderboard__row.is-user {
+  background: var(--red);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(163 42 41 / .45);
+}
+.escaped-leaderboard__pos {
+  opacity: .75;
+  font-weight: 700;
+}
+.escaped-leaderboard__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.escaped-rating__label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: rgb(246 239 226 / .75);
+}
+.escaped-stars {
+  display: flex;
+  gap: 6px;
+}
+.escaped-star {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: rgb(246 239 226 / .25);
+  cursor: pointer;
+  transition: transform .12s ease, color .12s ease;
+}
+.escaped-star:hover,
+.escaped-star.is-active {
+  color: var(--gold);
+  transform: scale(1.1);
+}
+
+/* --- Δάπεδο Απόδρασης: Δέσμη φωτός & Ξεκλείδωτα λουκέτα --- */
+.escaped-room__floor {
+  min-height: 150px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.escaped-light-beam {
+  position: relative;
+  width: min(92vw, 620px);
+  height: 100%;
+  min-height: 150px;
+  background: linear-gradient(180deg, rgb(245 225 175 / .52) 0%, rgb(186 156 104 / .25) 100%);
+  clip-path: polygon(26% 0%, 74% 0%, 100% 100%, 0% 100%);
+}
+
+/* Πεσμένα ανοιχτά λουκέτα */
+.dropped-lock {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / .45));
+}
+.dropped-lock--1 { top: 26%; left: 32%; rotate: -18deg; }
+.dropped-lock--2 { top: 56%; left: 48%; rotate: 6deg; }
+.dropped-lock--3 { top: 34%; right: 28%; rotate: 28deg; }
+
+.dropped-lock__shackle {
+  width: 18px;
+  height: 14px;
+  border: 3.5px solid #cfd4da;
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  margin-bottom: -2px;
+  transform: translateY(-5px) rotate(-18deg);
+  transform-origin: left bottom;
+}
+.dropped-lock__body {
+  position: relative;
+  width: 28px;
+  height: 30px;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #ecc058, #b58422);
+}
+.dropped-lock__body::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 2px;
+  background: #2b1d08;
+}
+
+/* =========================================================
+   4. RESPONSIVE (Tablet & Mobile)
+   ========================================================= */
+@media (max-width: 1024px) {
+  .escape-room__wall {
+    grid-template-columns: 1fr;
+  }
+  .escape-door-zone { display: none; }
+  .escape-room__floor {
+    grid-template-columns: 1fr;
+  }
+  .escaped-room__wall {
+    grid-template-columns: 1fr;
+    padding-bottom: 24px;
+  }
+  .escaped-portal { min-height: 320px; order: -1; }
+  .escaped-portal__leaf { display: none; }
+}
+
+.code-cells { display: flex; gap: 8px; }
+.code-cell {
+  width: 44px; height: 52px; text-align: center;
+  font: 700 24px var(--font-ui); text-transform: uppercase;
+  border: 2px solid var(--ink); border-radius: 4px; background: #fff;
+}
+.code-cell:focus { outline: 3px solid var(--gold); outline-offset: 1px; }
+.code-cells__note { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+
+/* Κελιά κωδικού στο κέντρο, με τη σημείωση από κάτω */
+.escape-keypad__input-row { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.escape-keypad .code-cells { justify-content: center; }
+.escape-keypad .code-cells__note { margin: 0; text-align: center; }
+
+/* Hints και σημειώσεις μέσα στο πάνελ (στη θέση του παλιού «Σημειωματάριο & Hints») */
+.escape-keypad__hints { margin-top: 14px; }
+.escape-keypad__story { margin-top: 12px; color: var(--paper); }
+.escape-keypad__story summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+.escape-keypad__story p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; }
+
+/* =========================================================
+   Κινητό και στενές οθόνες
+   ========================================================= */
+
+/* Στενή οθόνη (tablet, κινητό κάθετα): μία στήλη με σειρά γρίφος → κωδικός → εκθέματα.
+   display: contents «ξεδιπλώνει» τη στήλη του τοίχου, ώστε το πληκτρολόγιο να μπει ανάμεσα */
+@media (max-width: 1024px) {
+  .escape-room__wall { gap: 16px; padding: 14px 12px 18px; align-items: start; }
+  .escape-room__gallery { display: contents; }
+  .escape-clock { display: none; }
+  .escape-clue-pill { order: 1; }
+  .escape-keypad { order: 2; justify-self: center; width: 100%; max-width: 440px; padding: 14px; }
+  .escape-frames {                                   /* τα εκθέματα σε μία λωρίδα που κυλάει οριζόντια */
+    order: 3;
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+  }
+  .escape-frame { flex: 0 0 150px; scroll-snap-align: start; }
+  .escape-numpad__key { height: 44px; }              /* αρκετά μεγάλα για δάχτυλο */
+}
+
+@media (max-width: 540px) {
+  .escape-keypad .code-cell { width: 40px; height: 46px; font-size: 20px; }
+  .escape-frame { flex-basis: 128px; }
+}
+
+/* Κινητό οριζόντια (το παιχνίδι ζητά οριζόντια θέση): δύο στήλες, γρίφος και εκθέματα αριστερά,
+   πληκτρολόγιο δεξιά, πιο «πυκνό» για να χωρά στο χαμηλό ύψος */
+@media (orientation: landscape) and (max-height: 500px) {
+  .escape-room__wall {
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
+    gap: 12px;
+    padding: 10px;
+  }
+  .escape-room__gallery { display: block; }
+  .escape-clue-pill { margin-bottom: 10px; }
+  .escape-keypad { grid-column: 2; grid-row: 1 / span 3; max-width: none; padding: 10px 12px; }
+  .escape-keypad__title { margin-bottom: 6px; font-size: 15px; }
+  .escape-keypad .code-cell { width: 36px; height: 40px; font-size: 18px; }
+  .escape-keypad .code-cells__note { font-size: 11px; }
+  .escape-numpad { gap: 6px; }
+  .escape-numpad__key { height: 32px; font-size: 15px; }
+  .escape-frame { flex-basis: 120px; }
+  .escape-clue-pill__sub svg { width: 28px; height: 28px; }   /* μικρότερο λουκέτο δίπλα στην οδηγία */
+}
+
+/* =========================================================
+   «Έμεινες κλειδωμένος» (escaped.php μέσω unsolved.php): το ίδιο σκηνικό, χωρίς φως
+   ========================================================= */
+.escaped-room--locked .escaped-card__headline { color: var(--red); }
+.escaped-room--locked .escaped-portal { position: relative; }
+.escaped-room--locked .escaped-portal__light { filter: grayscale(.85) brightness(.35); }   /* ο θησαυρός μόλις διακρίνεται */
+.escaped-portal__closed {                         /* το κλειστό φύλλο: σανίδες, σκοτάδι, μεγάλο λουκέτο */
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .28) 0 2px, transparent 2px 56px),
+    linear-gradient(180deg, rgb(58 34 18 / .82), rgb(30 17 9 / .9));
+  border: 6px solid #231309;
+  box-shadow: inset 0 0 60px rgb(0 0 0 / .7);
+  z-index: 5;                                      /* πάνω από το φως και τον θησαυρό */
+}
+.escaped-portal__padlock svg {
+  width: 96px;
+  height: 96px;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / .8));
+  animation: lock-shake .6s .4s ease-in-out 2;    /* «τραβάς» το λουκέτο, δεν ανοίγει */
+}
+@keyframes lock-shake {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -8deg; }
+  75% { rotate: 8deg; }
+}
+.escaped-room--locked .escaped-card__cta + .escaped-card__cta { margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .escaped-portal__padlock svg { animation: none; }
+}
+
+/* Κορυφαίοι δραπέτες (στο «Απέδρασες!») */
+.escaped-leaders { list-style: none; counter-reset: lead; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .5rem; }
+.escaped-leaders li {
+  counter-increment: lead; display: flex; align-items: center; gap: .75rem;
+  padding: .55rem .75rem; border-radius: 8px; background: rgb(255 255 255 / .05); border: 1px solid rgb(233 196 106 / .25);
+}
+.escaped-leaders li::before {
+  content: counter(lead); display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+  background: #e9c46a; color: #231309; font-weight: 700;
+}
+.escaped-leaders li:nth-child(2)::before { background: #c9ccd1; }
+.escaped-leaders li:nth-child(3)::before { background: #c08a55; }
+.escaped-leaders__name { flex: 1; font-weight: 600; color: #f3e6cc; }
+.escaped-leaders__score { color: #d9c7a6; font-variant-numeric: tabular-nums; }
+.escaped-card__cta--ghost { background: transparent; color: #e9c46a; border: 1px solid #e9c46a; box-shadow: none; }
