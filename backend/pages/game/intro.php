@@ -63,7 +63,15 @@ require APP_ROOT . '/backend/includes/header.php';
     <header class="case-file__head">
       <h1 class="case-file__title" id="case-title"><?= e($case['title']) ?></h1>
       <!-- 4.6 → «4,6» (number_format με κόμμα, όπως στον κατάλογο) -->
-      <p class="case-file__meta">★ <?= number_format($case['rating'], 1, ',', '.') ?> (<?= (int) $case['ratings'] ?> αξιολογήσεις) · <?= (int) $case['plays'] ?> παιχνίδια</p>
+      <!-- Χωρίς αξιολογήσεις ακόμα (rating = null μέχρι το #89): «Χωρίς βαθμολογία», όπως στον κατάλογο -->
+      <p class="case-file__meta">
+        <?php if ($case['rating'] !== null): ?>
+          ★ <?= number_format((float) $case['rating'], 1, ',', '.') ?> (<?= (int) $case['ratings'] ?> αξιολογήσεις) ·
+        <?php else: ?>
+          Χωρίς βαθμολογία ·
+        <?php endif; ?>
+        <?= (int) $case['plays'] ?> παιχνίδια
+      </p>
     </header>
 
     <article class="report paper paper--white">
