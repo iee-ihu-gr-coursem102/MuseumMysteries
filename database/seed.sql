@@ -301,6 +301,9 @@ VALUES
     (@puzzle3_id, '21.00', 0),
     (@puzzle3_id, '9 μμ', 0),
     (@puzzle3_id, '9 μ.μ.', 0),
+    (@puzzle3_id, '9', 0),
+    (@puzzle3_id, '09:00', 0),
+    (@puzzle3_id, 'εννιά', 0),
 
     -- Γρίφος 4
     (@puzzle4_id, 'Μονμάρτρη', 1),

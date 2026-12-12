@@ -14,6 +14,12 @@ $case = require_case();
 $attemptId = enter_game($case);
 $play      = $case['play'];
 
+// Η κατηγορία ανοίγει μόνο όταν λυθούν όλοι οι γρίφοι (αλλιώς πίσω στο παιχνίδι)
+if ($play['current'] !== null) {
+    flash('info', 'Λύσε πρώτα όλους τους γρίφους, για να έχεις όλα τα στοιχεία.');
+    redirect('backend/pages/game/play.php?id=' . $case['id']);
+}
+
 // Πόσα στοιχεία πρέπει να διαλέξει: όσα είναι στη λίστα 'proof' του σεναρίου (αυτά που αποδεικνύουν την ενοχή)
 $proofCount = count($case['proof']);
 

@@ -354,3 +354,9 @@
 .play--refresh .suspect-cards li { animation: none; }
 .play--refresh .play__active { animation-delay: 0s; }                    /* ο νέος γρίφος ανεβαίνει αμέσως */
 .play--refresh .evidence--just-solved .evidence__stamp { animation: motion-stamp .3s ease-in backwards; }   /* μόνο το νέο ΛΥΘΗΚΕ */
+
+/* Κλειδωμένη κατάθεση και ανενεργό «Κατηγόρησε» (πριν λυθούν όλοι οι γρίφοι) */
+.suspect-card__locked { margin-top: 6px; font-size: 13px; color: var(--muted); }
+.play__accuse:disabled { opacity: .55; cursor: not-allowed; }
+.play__accuse-note { margin: 6px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.play__done p { margin: 0 0 16px; line-height: 1.5; }

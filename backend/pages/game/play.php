@@ -15,9 +15,12 @@ $case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
 // Προσπάθεια, παύση/συνέχεια, κατάσταση, τέλος χρόνου: κοινά με την κατηγορία (game.php)
 $attemptId = enter_game($case);
 
-// Λύθηκαν όλοι οι γρίφοι → ώρα για κατηγορία (μόνο εδώ, όχι στην κατηγορία)
-if ($case['play']['current'] === null) {
-    redirect('backend/pages/game/accuse.php?id=' . $case['id']);
+// Λύθηκαν όλοι οι γρίφοι: η σελίδα μένει εδώ, ανοίγουν οι καταθέσεις και το «Κατηγόρησε»
+$allSolved = $case['play']['current'] === null;
+
+// Χωρίς ενεργό γρίφο δεν υπάρχει hint ή απάντηση να σταλεί (π.χ. μια παλιά καρτέλα)
+if ($allSolved && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    redirect('backend/pages/game/play.php?id=' . $case['id']);
 }
 
 // Ο παίκτης ζήτησε hint
@@ -54,10 +57,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !isset($_POST['hint'])) {
 
 $play = $case['play'];
 
-$current = $case['evidence'][$play['current']];
-$hintsMax = count($current['hints']);
-$hintsOpen = $play['hints_open'];
-
+$current      = $allSolved ? null : $case['evidence'][$play['current']];
+$hintsMax     = $current ? count($current['hints']) : 0;
+$hintsOpen    = $play['hints_open'];
 $nextHintCost = $current['hint_costs'][$hintsOpen] ?? 0;   // πόσο κοστίζει το επόμενο hint
 $game = game_bar($case);                                   // η μπάρα (game.php)
 
@@ -74,7 +76,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <!-- Τα chips: κάθε <label for="…"> επιλέγει το radio με αυτό το id -->
   <nav class="play__tabs" aria-label="Ενότητες παιχνιδιού">
-    <label class="chip" for="tab-puzzle">Γρίφος <?= $play['current'] + 1 ?></label>
+    <label class="chip" for="tab-puzzle"><?= $allSolved ? 'Τέλος' : 'Γρίφος ' . ($play['current'] + 1) ?></label>
     <label class="chip" for="tab-evidence">Στοιχεία <span><?= $game['found'] ?>/<?= $game['total'] ?></span></label>
     <label class="chip" for="tab-suspects">Ύποπτοι <span><?= count($case['suspects']) ?></span></label>
   </nav>
@@ -133,24 +135,37 @@ require APP_ROOT . '/backend/includes/header.php';
               <div>
                 <p class="suspect-card__name"><?= e($suspect['name']) ?></p>
                 <p class="suspect-card__role"><?= e($suspect['role']) ?></p>
-                <!-- Η κατάθεση κρυμμένη, ανοίγει με ένα πάτημα (όπως τα hints) -->
-                <details class="suspect-card__statement">
-                  <summary>κατάθεση</summary>
-                  <p><?= e($suspect['statement']) ?></p>
-                </details>
+                <?php if ($allSolved): ?>
+                  <!-- Όλοι οι γρίφοι λύθηκαν: η κατάθεση ανοίγει με ένα πάτημα (όπως τα hints).
+                       Τα άλλοθι ΔΕΝ φαίνονται εδώ: άλλοθι έχουν όλοι εκτός από τον δράστη (spoiler).
+                       Φαίνονται μόνο μετά από λάθος κατηγορία (accuse.php, ΠΑ-14) -->
+                  <details class="suspect-card__statement">
+                    <summary>κατάθεση</summary>
+                    <p><?= e($suspect['statement']) ?></p>
+                  </details>
+                <?php else: ?>
+                  <p class="suspect-card__locked">🔒 κατάθεση μετά τους γρίφους</p>
+                <?php endif; ?>
               </div>
             </li>
           <?php endforeach; ?>
         </ul>
 
-        <!-- Στην οθόνη κατηγορίας, με το id της υπόθεσης (όπως το κουμπί της intro.php) -->
-        <a class="btn btn--primary play__accuse" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
+        <!-- Η κατηγορία ανοίγει μόνο όταν λυθούν όλοι οι γρίφοι (και το accuse.php το ελέγχει) -->
+        <?php if ($allSolved): ?>
+          <a class="btn btn--primary play__accuse" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
+        <?php else: ?>
+          <!-- Ανενεργό: <button disabled> και όχι <a>, γιατί ένας σύνδεσμος δεν «απενεργοποιείται» -->
+          <button class="btn btn--primary play__accuse" type="button" disabled>Κατηγόρησε ύποπτο →</button>
+          <p class="play__accuse-note">Λύσε πρώτα όλους τους γρίφους.</p>
+        <?php endif; ?>
       </section>
     </div>
 
     <!-- Δεξιά στήλη: το ενεργό στοιχείο και ο γρίφος του -->
     <div class="play__active">
-            <!-- Το ενεργό στοιχείο σε μεγάλη φωτογραφία, πιασμένη με συνδετήρα -->
+      <?php if (!$allSolved): ?>
+      <!-- Το ενεργό στοιχείο σε μεγάλη φωτογραφία, πιασμένη με συνδετήρα -->
       <figure class="paper paper--white polaroid play__photo">
         <?= paperclip() ?>
         <img src="<?= url($current['image']) ?>" alt="<?= e($current['object']) ?>">
@@ -203,6 +218,16 @@ require APP_ROOT . '/backend/includes/header.php';
           </div>
         <?php endif; ?>
       </section>
+
+      <?php else: ?>
+        <!-- Όλοι οι γρίφοι λύθηκαν (το play.js το φέρνει χωρίς ανανέωση μετά τον τελευταίο) -->
+        <section class="puzzle puzzle--solved paper paper--white play__done" aria-labelledby="done-title">
+          <h2 class="puzzle__title" id="done-title">Βρήκες όλα τα στοιχεία!</h2>
+          <p>Διάβασε τις καταθέσεις των υπόπτων και σύγκρινέ τες με όσα αποκάλυψαν τα στοιχεία. Όταν είσαι σίγουρος, κατηγόρησε τον δράστη.</p>
+          <a class="btn btn--primary btn--block" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
+          <span class="stamp stamp--green stamp--double puzzle__stamp">Λύθηκε</span>
+        </section>
+      <?php endif; ?>
     </div>
   </section>
 </div>
