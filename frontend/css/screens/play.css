@@ -357,6 +357,23 @@
 
 /* Κλειδωμένη κατάθεση και ανενεργό «Κατηγόρησε» (πριν λυθούν όλοι οι γρίφοι) */
 .suspect-card__locked { margin-top: 6px; font-size: 13px; color: var(--muted); }
-.play__accuse:disabled { opacity: .55; cursor: not-allowed; }
-.play__accuse-note { margin: 6px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+/* Το ανενεργό κουμπί: γκρίζο-καφέ, όχι διάφανο, γιατί πάνω στον φελλό η διαφάνεια το «εξαφάνιζε» */
+.play__accuse:disabled {
+  opacity: 1;
+  background: #6f655d;
+  color: #efe7dc;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+/* Η εξήγηση σε χαρτάκι, για να διαβάζεται πάνω στον φελλό */
+.play__accuse-note {
+  display: table;                                  /* όσο φαρδύ όσο το κείμενο, στοιχισμένο με το κουμπί */
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: var(--shadow-rest);
+  rotate: -1deg;
+}
 .play__done p { margin: 0; line-height: 1.5; }

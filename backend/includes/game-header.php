@@ -39,8 +39,9 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
     </div>
   </div>
 
-  <!-- Βοήθειες: αναμμένα λαμπάκια = όσες έμειναν -->
-  <div class="game__hints" role="img" aria-label="Βοήθειες: <?= $hintsLeft ?> από <?= $hintsMax ?>">
+  <!-- Βοήθειες: αναμμένα λαμπάκια = όσες έμειναν. Χωρίς ενεργό γρίφο (π.χ. στην κατηγορία) κρύβεται,
+       αλλά μένει στη σελίδα (hidden), γιατί το play.js αλλάζει το .game__hints μετά από κάθε γρίφο -->
+  <div class="game__hints" role="img" aria-label="Βοήθειες: <?= $hintsLeft ?> από <?= $hintsMax ?>"<?= $hintsMax > 0 ? '' : ' hidden' ?>>
     <?php for ($i = 1; $i <= $hintsMax; $i++): ?>
       <svg class="bulb<?= $i > $hintsLeft ? ' bulb--used' : '' ?>" aria-hidden="true"
            width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
