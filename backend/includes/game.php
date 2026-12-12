@@ -42,6 +42,7 @@ function load_case(int $id): ?array
         'story'        => preg_split('/\R\s*\R/u', trim($s['story'])),   // μία παράγραφος ανά κενή γραμμή
         'solution'     => $s['solution'],
         'did_you_know' => $s['did_you_know'],
+        'escape'     => $s['type'] === 'escape_room',
 
         // Μέχρι να γίνουν τα #89 (βαθμολογίες) και #88 (κατάταξη)
         'rating'       => null,
@@ -55,12 +56,13 @@ function load_case(int $id): ?array
     $stmt = db()->prepare(
         'SELECT e.id, e.description, e.position,
                 a.title AS object, a.image_url, a.source_url, a.europeana_id,
-                sa.in_mystery, p.id AS puzzle_id, p.prompt, p.points
+                sa.in_mystery, p.id AS puzzle_id, p.prompt, p.points, l.clue
            FROM evidence e
            JOIN artifacts a           ON a.id = e.artifact_id
            JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
            JOIN puzzle_unlocks pu     ON pu.evidence_id = e.id
            JOIN puzzles p             ON p.id = pu.puzzle_id
+           LEFT JOIN locks l          ON l.puzzle_id = p.id
           WHERE e.scenario_id = ?
           ORDER BY e.position'
     );
@@ -94,6 +96,7 @@ function load_case(int $id): ?array
             'points'     => (int) $r['points'],                                        // πόντοι γρίφου (+100)
             'meaning'   => $r['in_mystery'],                    // «Στο μυστήριο»
             'rebuttal'  => $r['rebuttal'] ?? null,       // στήλη του #127
+            'clue'      => $r['clue'],                    // escape room: τι πρέπει να βρει ο παίκτης
         ];
     }
 
@@ -307,7 +310,7 @@ function current_points(array $case, array $solved, int $attemptId): int
     // − 10 για κάθε λάθος απάντηση
     $stmt = db()->prepare('SELECT COUNT(*) FROM player_answers WHERE attempt_id = ? AND is_correct = 0');
     $stmt->execute([$attemptId]);
-    $points -= 10 * (int) $stmt->fetchColumn();
+    $points -= ($case['escape'] ? 20 : 10) * (int) $stmt->fetchColumn();
 
     // − 100 για κάθε λάθος κατηγορία
     $stmt = db()->prepare('SELECT COUNT(*) FROM accusations WHERE attempt_id = ? AND is_correct = 0');
@@ -500,8 +503,12 @@ function save_accusation(int $attemptId, array $case, int $suspectIndex, array $
 function final_score(array $case, int $seconds): int
 {
     $points  = $case['play']['points'];
-    $points += 50 * count($case['proof']);                                   // κάθε σωστό στοιχείο απόδειξης
-    $points += 400;                                                          // σωστή κατηγορία
+    if ($case['escape']) {
+        $points += 300;                                  // απόδραση: άνοιξαν όλα τα λουκέτα
+    } else {
+        $points += 50 * count($case['proof']);           // στοιχεία απόδειξης
+        $points += 400;                                  // σωστή κατηγορία
+    }
 
     // Μπόνους χρόνου: έως 300, όσο πιο γρήγορα τόσο περισσότερο· ποτέ αρνητικό
     $limit   = $case['duration'] * 60;
@@ -547,6 +554,11 @@ function load_result(array $case, int $attemptId): ?array
     $stmt->execute([$attemptId]);
     $hints = (int) $stmt->fetchColumn();
 
+    // Πόσοι γρίφοι (στο escape room: λουκέτα) λύθηκαν
+    $stmt = db()->prepare("SELECT COUNT(*) FROM puzzle_progress WHERE attempt_id = ? AND status = 'solved'");
+    $stmt->execute([$attemptId]);
+    $solved = (int) $stmt->fetchColumn();
+
     $practice = (int) $a['user_id'] === $case['creator_id'];
 
     // Πόσοι παίκτες έχουν λύσει την υπόθεση (χωρίς τον δημιουργό)
@@ -578,6 +590,8 @@ function load_result(array $case, int $attemptId): ?array
         'rank'     => $practice ? null : $rank,           // ο δημιουργός δεν έχει θέση
         'players'  => $players,
         'practice' => $practice,
+        'accusations' => accusations_used($attemptId),   // πόσες κατηγορίες έκανε
+        'solved'   => $solved,                           // πόσοι γρίφοι / λουκέτα λύθηκαν
     ];
 }
 
@@ -588,14 +602,37 @@ function load_result(array $case, int $attemptId): ?array
 function require_result(array $case, string $status): array
 {
     $attemptId = $_SESSION['last_attempt'][$case['id']] ?? null;
+    $isEscape = $case['escape'];
     $result    = $attemptId !== null ? load_result($case, (int) $attemptId) : null;
 
     if ($result === null) {
         redirect('backend/pages/game/intro.php?id=' . $case['id']);
     }
     if ($result['status'] !== $status) {
-        $page = $result['status'] === 'completed' ? 'solved' : 'unsolved';
+        $page = $result['status'] === 'completed' ? ($case['escape'] ? 'escaped' : 'solved') : 'unsolved';
         redirect('backend/pages/game/' . $page . '.php?id=' . $case['id']);
     }
     return $result;
+}
+/**
+ * Οι $limit καλύτεροι παίκτες της υπόθεσης: η καλύτερη λυμένη προσπάθεια του καθενός,
+ * πόντοι ↓, χρόνος ↑, χωρίς τον δημιουργό (7-pontoi.md, ΚΟ-05). Κάθε γραμμή: name, points, seconds.
+ */
+function top_players(array $case, int $limit = 3): array
+{
+    $stmt = db()->prepare(
+        "SELECT u.username AS name, t.score AS points, t.elapsed_seconds AS seconds
+           FROM (SELECT ga.user_id, ga.score, ga.elapsed_seconds,
+                        ROW_NUMBER() OVER (PARTITION BY ga.user_id
+                                           ORDER BY ga.score DESC, ga.elapsed_seconds ASC) AS rn
+                   FROM game_attempts ga JOIN scenarios s ON s.id = ga.scenario_id
+                  WHERE ga.scenario_id = ? AND ga.status = 'completed'
+                    AND (s.creator_id IS NULL OR ga.user_id <> s.creator_id)) t
+           JOIN users u ON u.id = t.user_id
+          WHERE t.rn = 1
+          ORDER BY t.score DESC, t.elapsed_seconds ASC
+          LIMIT " . $limit
+    );
+    $stmt->execute([$case['id']]);
+    return $stmt->fetchAll();
 }

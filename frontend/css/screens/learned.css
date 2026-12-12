@@ -145,3 +145,32 @@
   .learned__list { grid-template-columns: 1fr 1fr; }
   .learned__foot { flex-direction: row; align-items: center; }
 }
+
+/* ── Escape room: ίδια σελίδα, σκηνικό του δωματίου (σκοτεινό ξύλο, ορείχαλκος, φως λάμπας) ── */
+.learned--escape {
+  color: #f3e6cc;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(255 196 110 / .16), transparent 60%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .22) 0 2px, transparent 2px 64px),
+    linear-gradient(180deg, #3a2414, #1e120a);
+  border: 6px solid #231309;
+  border-radius: 10px;
+  box-shadow: inset 0 0 80px rgb(0 0 0 / .65), 0 12px 30px rgb(0 0 0 / .4);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+}
+.learned--escape .learned__title { color: #e9c46a; text-shadow: 0 2px 0 rgb(0 0 0 / .5); }
+.learned--escape .learned__lead,
+.learned--escape .learned__object { color: #d9c7a6; }
+.learned--escape .learned__card {
+  background: linear-gradient(180deg, #f3e6cc, #e4d1aa);   /* καρτέλα αρχείου πάνω στο ξύλο */
+  color: #2b1a0e;
+  border: 1px solid #b08d57;
+  box-shadow: 0 6px 16px rgb(0 0 0 / .45);
+}
+.learned--escape .learned__card .learned__object { color: #5a4027; }
+.learned--escape .learned__meaning span { color: #8a5a1c; }
+.learned--escape .learned__solution summary { color: #e9c46a; cursor: pointer; }
+.learned--escape .learned__solution summary::before { content: "🔒 "; }
+.learned--escape .learned__solution[open] summary::before { content: "🔓 "; }
+.learned--escape .learned__solution p { color: #f3e6cc; }
+.learned--escape .hint-note { background: #f3e6cc; color: #2b1a0e; }

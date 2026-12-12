@@ -9,6 +9,12 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 
 $case   = require_case();
+
+// Escape room: δεν υπάρχει δράστης ούτε πρωτοσέλιδο· το ίδιο σκηνικό με το «Απέδρασες», κλειδωμένο
+if ($case['escape']) {
+    require __DIR__ . '/escaped.php';
+    exit;
+}
 $result = require_result($case, 'failed');
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
@@ -46,9 +52,13 @@ require APP_ROOT . '/backend/includes/header.php';
     <!-- Το άρθρο δεν λέει τη λύση (θα ήταν spoiler): τη βλέπει μόνο με το «Δες τη λύση» -->
     <div class="newspaper__article">
       <h2 class="newspaper__subhead">Η αστυνομία αναζητά ακόμα τον δράστη</h2>
-      <p>Παρά τις έρευνες, ο δράστης δεν βρέθηκε. Ο ντετέκτιβ της υπόθεσης κατηγόρησε
-         <?= $case['attempts'] ?> φορές λάθος πρόσωπο και οι αρχές έκλεισαν προσωρινά τον φάκελο.
-         Μήπως τα στοιχεία κρύβουν κάτι που δεν πρόσεξε κανείς;</p>
+        <p>Παρά τις έρευνες, ο δράστης δεν βρέθηκε.
+<?php if ($result['accusations'] >= $case['attempts']): ?>
+           Ο ντετέκτιβ της υπόθεσης κατηγόρησε <?= $case['attempts'] ?> φορές λάθος πρόσωπο και οι αρχές έκλεισαν προσωρινά τον φάκελο.
+<?php else: ?>
+           Ο χρόνος του ντετέκτιβ τελείωσε πριν καταλήξει, και οι αρχές έκλεισαν προσωρινά τον φάκελο.
+<?php endif; ?>
+           Μήπως τα στοιχεία κρύβουν κάτι που δεν πρόσεξε κανείς;</p>
 
       <!-- ΟΛΑ τα στοιχεία, όχι μόνο όσα αποδεικνύουν την ενοχή (κι αυτό θα ήταν spoiler) -->
       <h3 class="newspaper__clues-title">Τα στοιχεία της υπόθεσης:</h3>
@@ -64,7 +74,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <dl class="newspaper__stats">
         <div><dt>Χρόνος</dt><dd><?= $formatTime($result['seconds']) ?></dd></div>
         <div><dt>Πόντοι</dt><dd class="newspaper__points">0</dd></div>
-        <div><dt>Προσπάθειες</dt><dd><?= $case['attempts'] ?>/<?= $case['attempts'] ?></dd></div>
+        <div><dt>Προσπάθειες</dt><dd><?= $result['accusations'] ?>/<?= $case['attempts'] ?></dd></div>
         <div><dt>Hints</dt><dd><?= $result['hints'] ?></dd></div>
       </dl>
       <!-- 5 radio = 5 αστέρια. Γράφονται ΑΝΑΠΟΔΑ (5→1) και το CSS τα γυρίζει (row-reverse):
