@@ -298,6 +298,7 @@
   column-gap: 24px;
   align-items: start;
 }
+.evidence-info:not([open]) { display: none; }            /* το display: grid «νικά» το κρύψιμο του browser (όπως στο .wrong) */
 .evidence-info__photo { grid-row: 1 / span 5; margin: 0; width: 100%; box-sizing: border-box; }   /* η πολαρόιντ μέσα στη στήλη της */
 .evidence-info__photo img { display: block; width: 100%; }
 .evidence-info .modal__actions { grid-column: 1 / -1; }
