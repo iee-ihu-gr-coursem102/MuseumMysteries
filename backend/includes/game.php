@@ -55,7 +55,7 @@ function load_case(int $id): ?array
     $stmt = db()->prepare(
         'SELECT e.id, e.description, e.position,
                 a.title AS object, a.image_url, a.source_url, a.europeana_id,
-                sa.in_mystery, p.id AS puzzle_id, p.prompt
+                sa.in_mystery, p.id AS puzzle_id, p.prompt, p.points
            FROM evidence e
            JOIN artifacts a           ON a.id = e.artifact_id
            JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
@@ -69,13 +69,14 @@ function load_case(int $id): ?array
 
     // Δύο έτοιμα ερωτήματα, που τρέχουν μία φορά για κάθε γρίφο
     $answers = db()->prepare('SELECT answer_value FROM puzzle_answers WHERE puzzle_id = ? ORDER BY is_primary DESC, id');
-    $hints   = db()->prepare('SELECT hint_text FROM hints WHERE puzzle_id = ? ORDER BY position');
+    $hints   = db()->prepare('SELECT id, hint_text, point_cost FROM hints WHERE puzzle_id = ? ORDER BY position');
 
     $case['evidence'] = [];
     foreach ($rows as $r) {
         $answers->execute([$r['puzzle_id']]);
         $list = $answers->fetchAll(PDO::FETCH_COLUMN);    // [σωστή, παραλλαγή, παραλλαγή…]
         $hints->execute([$r['puzzle_id']]);
+        $hintRows = $hints->fetchAll(); 
 
         $case['evidence'][] = [
             'id'        => (int) $r['id'],               // χρειάζεται για τα «απόδειξη» (βήμα 3)
@@ -87,7 +88,10 @@ function load_case(int $id): ?array
             'puzzle'    => $r['prompt'],                    // η ερώτηση του γρίφου
             'answer'    => $list[0] ?? '',               // η πρώτη είναι η σωστή (is_primary DESC)
             'variants'  => array_slice($list, 1),      // όλες εκτός από την πρώτη
-            'hints'     => $hints->fetchAll(PDO::FETCH_COLUMN),
+            'hints'      => array_column($hintRows, 'hint_text'),                         // τα κείμενα, όπως πριν
+            'hint_ids'   => array_map('intval', array_column($hintRows, 'id')),     // για το used_hints
+            'hint_costs' => array_map('intval', array_column($hintRows, 'point_cost')),    // 20, 30, 50
+            'points'     => (int) $r['points'],                                        // πόντοι γρίφου (+100)
             'meaning'   => $r['in_mystery'],                    // «Στο μυστήριο»
             'rebuttal'  => $r['rebuttal'] ?? null,       // στήλη του #127
         ];
@@ -154,7 +158,7 @@ function require_case(): array
  */
 function start_attempt(int $scenarioId, int $userId): int
 {
-    $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, user_id) VALUES (?, ?)');
+    $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, user_id, resumed_at) VALUES (?, ?, NOW())');
     $stmt->execute([$scenarioId, $userId]);
 
     return (int) db()->lastInsertId();          // το id της γραμμής που μόλις μπήκε
@@ -210,16 +214,26 @@ function load_play(array $case, int $attemptId): array
         }
     }
 
-    // Χρόνος από την έναρξη, σε δευτερόλεπτα (τον υπολογίζει η MySQL)
-    $stmt = db()->prepare('SELECT TIMESTAMPDIFF(SECOND, started_at, NOW()) FROM game_attempts WHERE id = ?');
-    $stmt->execute([$attemptId]);
+    // Πόσα hints του ενεργού γρίφου έχουν ανοίξει (τα used_hints είναι ανά hint, γι' αυτό το JOIN)
+    $hintsOpen = 0;
+    if ($current !== null) {
+        $stmt = db()->prepare(
+            'SELECT COUNT(*) FROM used_hints uh
+            JOIN hints h ON h.id = uh.hint_id
+            WHERE uh.attempt_id = ? AND h.puzzle_id = ?'
+        );
+        $stmt->execute([$attemptId, $case['evidence'][$current]['puzzle_id']]);
+        $hintsOpen = (int) $stmt->fetchColumn();
+    }
 
     return [
         'solved'     => $solved,
         'current'    => $current,
-        'hints_open' => 0,                                // #66
-        'seconds'    => (int) $stmt->fetchColumn(),
-        'points'     => 0,                                // #66
+        'hints_open' => $hintsOpen,                                
+        'seconds'    => attempt_seconds($attemptId),
+        'limit'      => $case['duration'] * 60,          // λεπτά → δευτερόλεπτα
+        'points'     => current_points($case, $solved, $attemptId),
+        'practice'   => (int) (current_user()['id'] ?? 0) === $case['creator_id'],   // ΚΟ-05: ο δημιουργός παίζει χωρίς πόντους
     ];
 }
 
@@ -251,4 +265,103 @@ function save_answer(int $attemptId, array $evidence, string $given): bool
     }
 
     return $ok;
+}
+
+/**
+ * Ανοίγει το επόμενο hint του ενεργού γρίφου και το καταγράφει με το κόστος του.
+ * $hintsOpen: πόσα έχουν ήδη ανοίξει (άρα το επόμενο είναι στη θέση $hintsOpen)
+ */
+function use_hint(int $attemptId, array $evidence, int $hintsOpen): void
+{
+    if ($hintsOpen >= count($evidence['hints'])) {
+        return;                                          // δεν έμειναν άλλα
+    }
+
+    // IGNORE: αν πατηθεί δύο φορές γρήγορα, δεν χρεώνει το ίδιο hint δεύτερη φορά
+    $stmt = db()->prepare('INSERT IGNORE INTO used_hints (attempt_id, hint_id, points_charged) VALUES (?, ?, ?)');
+    $stmt->execute([$attemptId, $evidence['hint_ids'][$hintsOpen], $evidence['hint_costs'][$hintsOpen]]);
+}
+
+/**
+ * Πόντοι της προσπάθειας μέχρι στιγμής: γρίφοι − hints − λάθος απαντήσεις (7-pontoi.md). Μπορεί να είναι < 0.
+ * Μπόνους χρόνου, κατηγορία και δυσκολία μπαίνουν στο τέλος (#67).
+ */
+function current_points(array $case, array $solved, int $attemptId): int
+{
+    // + οι πόντοι κάθε λυμένου γρίφου (puzzles.points, συνήθως 100)
+    $points = 0;
+    foreach ($solved as $i) {
+        $points += $case['evidence'][$i]['points'];
+    }
+
+    // − ό,τι χρεώθηκε για hints (20 / 30 / 50)
+    $stmt = db()->prepare('SELECT COALESCE(SUM(points_charged), 0) FROM used_hints WHERE attempt_id = ?');
+    $stmt->execute([$attemptId]);
+    $points -= (int) $stmt->fetchColumn();
+
+    // − 10 για κάθε λάθος απάντηση
+    $stmt = db()->prepare('SELECT COUNT(*) FROM player_answers WHERE attempt_id = ? AND is_correct = 0');
+    $stmt->execute([$attemptId]);
+    $points -= 10 * (int) $stmt->fetchColumn();
+
+    // Κατά τη διάρκεια μπορεί να είναι αρνητικό (π.χ. hint πριν από τον πρώτο γρίφο).
+    // Το «όχι κάτω από 0» ισχύει μόνο για το τελικό σκορ (#67, 7-pontoi.md)
+    return $points;
+}
+
+/** Δευτερόλεπτα παιχνιδιού: ό,τι μαζεύτηκε + το τρέχον κομμάτι (αν δεν είναι σε παύση) */
+function attempt_seconds(int $attemptId): int
+{
+    $stmt = db()->prepare(
+        'SELECT elapsed_seconds + COALESCE(TIMESTAMPDIFF(SECOND, resumed_at, NOW()), 0)
+           FROM game_attempts WHERE id = ?'
+    );
+    $stmt->execute([$attemptId]);
+    return (int) $stmt->fetchColumn();
+}
+
+/** Τέλος χρόνου: η προσπάθεια λήγει ως «Ανεξιχνίαστη», με 0 πόντους (7-pontoi.md) */
+function fail_attempt(int $attemptId, int $seconds): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET status = 'failed', ended_at = NOW(), elapsed_seconds = ?, resumed_at = NULL, score = 0
+          WHERE id = ? AND status = 'in_progress'"
+    );
+    $stmt->execute([$seconds, $attemptId]);
+}
+
+/** Παύση: ό,τι παίχτηκε στο τρέχον κομμάτι μπαίνει στο elapsed_seconds και ο χρόνος σταματά */
+function pause_attempt(int $attemptId): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET elapsed_seconds = elapsed_seconds + TIMESTAMPDIFF(SECOND, resumed_at, NOW()),
+                resumed_at = NULL
+          WHERE id = ? AND resumed_at IS NOT NULL AND status = 'in_progress'"
+    );
+    $stmt->execute([$attemptId]);
+}
+
+/** Συνέχεια: νέο κομμάτι παιχνιδιού από τώρα (μόνο αν ήταν σε παύση) */
+function resume_attempt(int $attemptId): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts SET resumed_at = NOW()
+          WHERE id = ? AND resumed_at IS NULL AND status = 'in_progress'"
+    );
+    $stmt->execute([$attemptId]);
+}
+
+/** Η ανοιχτή (in_progress) προσπάθεια του χρήστη για την υπόθεση, ή null (ΠΑ-05) */
+function find_open_attempt(int $scenarioId, int $userId): ?int
+{
+    $stmt = db()->prepare(
+        "SELECT id FROM game_attempts
+          WHERE scenario_id = ? AND user_id = ? AND status = 'in_progress'
+          ORDER BY id DESC LIMIT 1"
+    );
+    $stmt->execute([$scenarioId, $userId]);
+    $id = $stmt->fetchColumn();
+    return $id === false ? null : (int) $id;
 }

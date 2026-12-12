@@ -18,7 +18,8 @@ if ($case === null) {
     redirect('backend/pages/catalog.php');
 }
 
-$attemptId = start_attempt($id, (int) current_user()['id']);
+$userId    = (int) current_user()['id'];
+$attemptId = find_open_attempt($id, $userId) ?? start_attempt($id, $userId);   // ΠΑ-05: συνέχεια, αλλιώς νέα
 
 // Μία ενεργή προσπάθεια ανά υπόθεση: attempts[id υπόθεσης] = id προσπάθειας
 $_SESSION['attempts'][$id] = $attemptId;

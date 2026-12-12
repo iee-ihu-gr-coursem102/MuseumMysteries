@@ -12,18 +12,58 @@ require_once APP_ROOT . '/backend/includes/game.php';
 // Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
 // μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
 $case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
+
+// Από το session, αλλιώς από τη βάση (ΠΑ-05: γύρισε άλλη μέρα, με νέο session)
+$attemptId = $_SESSION['attempts'][$case['id']]
+    ?? (current_user() ? find_open_attempt($case['id'], (int) current_user()['id']) : null);
+
 // Χωρίς ενεργή προσπάθεια (π.χ. άνοιξε το play.php κατευθείαν) → πίσω στον φάκελο
-$attemptId = $_SESSION['attempts'][$case['id']] ?? null;
+if ($attemptId !== null) {
+    $_SESSION['attempts'][$case['id']] = $attemptId;
+}
+
 if ($attemptId === null) {
     redirect('backend/pages/game/intro.php?id=' . $case['id']);
+}
+
+// Παύση / Συνέχεια από το κουμπί ❚❚ (play.js), ή παύση όταν ο παίκτης φεύγει από τη σελίδα
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (isset($_POST['pause']) || isset($_POST['resume']))) {
+    isset($_POST['pause']) ? pause_attempt((int) $attemptId) : resume_attempt((int) $attemptId);
+
+    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+        json_response(['seconds' => attempt_seconds((int) $attemptId)]);
+    }
+    redirect('backend/pages/catalog.php');
+}
+
+// Ο παίκτης είναι στη σελίδα: ο χρόνος τρέχει (αν ήταν σε παύση, συνεχίζει από εκεί)
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+    resume_attempt((int) $attemptId);
 }
 
 // Η κατάσταση από τη βάση (αντί για το demo)
 $case['play'] = load_play($case, (int) $attemptId);
 
+// Τελείωσε ο χρόνος (ΠΑ-03) → η υπόθεση μένει ανεξιχνίαστη
+if ($case['play']['seconds'] >= $case['play']['limit']) {
+    fail_attempt((int) $attemptId, $case['play']['limit']);
+    unset($_SESSION['attempts'][$case['id']]);          // η προσπάθεια έκλεισε
+    redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
+}
+
 // Λύθηκαν όλοι οι γρίφοι → ώρα για κατηγορία
 if ($case['play']['current'] === null) {
     redirect('backend/pages/game/accuse.php?id=' . $case['id']);
+}
+
+// Ο παίκτης ζήτησε hint
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['hint'])) {
+    use_hint((int) $attemptId, $case['evidence'][$case['play']['current']], $case['play']['hints_open']);
+
+    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+        json_response(['ok' => true]);                   // το play.js θα ανανεώσει τον πίνακα
+    }
+    redirect('backend/pages/game/play.php?id=' . $case['id']);
 }
 
 // Ο παίκτης έστειλε απάντηση (όχι το κουμπί hint, που είναι στην ίδια φόρμα)
@@ -54,6 +94,7 @@ $current = $case['evidence'][$play['current']];
 $hintsMax = count($current['hints']);
 $hintsOpen = $play['hints_open'];
 
+$nextHintCost = $current['hint_costs'][$hintsOpen] ?? 0;   // πόσο κοστίζει το επόμενο hint
 $game = [
     'title'      => $case['title'],
     'found'      => count($play['solved']),   // πόσα στοιχεία λύθηκαν
@@ -61,6 +102,9 @@ $game = [
     'hints_left' => $hintsMax - $hintsOpen,   // πόσα hints μένουν
     'hints_max'  => $hintsMax,
     'seconds'    => $play['seconds'],
+    'points'     => $play['points'],
+    'practice'   => $play['practice'],
+    'limit'      => $play['limit'],
 ];
 
 $pageTitle = $case['title'];
@@ -184,7 +228,7 @@ require APP_ROOT . '/backend/includes/header.php';
                 <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>
               </svg>
               <span class="puzzle__hints-left"><?= $game['hints_left'] ?></span>
-              Ζήτα hint
+              Ζήτα hint <?php if (!$play['practice']): ?><span class="puzzle__hint-cost">· −<?= $nextHintCost ?></span><?php endif; ?>
             </button>
           <?php else: ?>
             <button class="puzzle__hint-btn" type="button" disabled>Τέλος τα hints</button>
@@ -208,5 +252,14 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </section>
 </div>
+<!-- Παύση (ΠΑ-05): ο χρόνος σταματά. Έξοδος → κατάλογος· η υπόθεση συνεχίζεται από εκεί που έμεινε -->
+<dialog class="modal paper paper--aged" id="pause-modal" aria-labelledby="pause-title">
+  <h2 id="pause-title">Παύση</h2>
+  <p>Ο χρόνος σταμάτησε. Η υπόθεση σε περιμένει: μπορείς να συνεχίσεις τώρα ή αργότερα από τον κατάλογο.</p>
+  <form method="dialog" class="modal__actions">
+    <button class="btn btn--secondary" value="exit">Έξοδος</button>
+    <button class="btn btn--primary" value="continue" autofocus>Συνέχεια</button>
+  </form>
+</dialog>
 <script src="<?= url('frontend/js/play.js?v=' . filemtime(APP_ROOT . '/frontend/js/play.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
