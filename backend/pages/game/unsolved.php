@@ -6,8 +6,10 @@
  * Μόνο εμφάνιση: τα αποτελέσματα τα υπολογίζει η μηχανή του παιχνιδιού (#67), την αξιολόγηση το #89.
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
-
-$case   = require APP_ROOT . '/backend/includes/demo-case.php';
+require_once APP_ROOT . '/backend/includes/game.php';
+// Τα 'play', 'wrong', 'result' (κατάσταση παιχνιδιού) έρχονται ακόμα από το demo,
+// μέχρι να γίνουν τα επόμενα βήματα του #65 (game_attempts, απαντήσεις).
+$case = require_case() + require APP_ROOT . '/backend/includes/demo-case.php';
 $result = $case['result'];                                  // χρόνος, πόντοι, hints, θέση
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
