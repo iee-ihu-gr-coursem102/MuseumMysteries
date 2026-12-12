@@ -223,8 +223,8 @@ require APP_ROOT . '/backend/includes/header.php';
         <!-- Όλοι οι γρίφοι λύθηκαν (το play.js το φέρνει χωρίς ανανέωση μετά τον τελευταίο) -->
         <section class="puzzle puzzle--solved paper paper--white play__done" aria-labelledby="done-title">
           <h2 class="puzzle__title" id="done-title">Βρήκες όλα τα στοιχεία!</h2>
-          <p>Διάβασε τις καταθέσεις των υπόπτων και σύγκρινέ τες με όσα αποκάλυψαν τα στοιχεία. Όταν είσαι σίγουρος, κατηγόρησε τον δράστη.</p>
-          <a class="btn btn--primary btn--block" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
+          <!-- Χωρίς δικό του κουμπί: το «Κατηγόρησε ύποπτο» είναι κάτω από τους υπόπτους, εκεί που διαβάζει τις καταθέσεις -->
+          <p>Οι καταθέσεις των υπόπτων άνοιξαν. Διάβασέ τες και σύγκρινέ τες με όσα αποκάλυψαν τα στοιχεία. Όταν είσαι σίγουρος, πάτα «Κατηγόρησε ύποπτο» κάτω από τους υπόπτους.</p>
           <span class="stamp stamp--green stamp--double puzzle__stamp">Λύθηκε</span>
         </section>
       <?php endif; ?>
