@@ -36,6 +36,7 @@
 
 /* Βοήθειες */
 .game__hints { display: flex; align-items: center; gap: 2px; }
+.game__hints[hidden] { display: none; }                  /* χωρίς ενεργό γρίφο (κατηγορία): το display: flex θα «νικούσε» το hidden */
 .bulb {
   color: var(--gold);
   filter: drop-shadow(0 0 4px rgb(217 164 65 / .7));   /* σαν να καίει */

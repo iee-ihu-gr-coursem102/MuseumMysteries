@@ -264,6 +264,11 @@ function save_answer(int $attemptId, array $evidence, string $given): bool
         $stmt->execute([$attemptId, $evidence['id']]);
     }
 
+    if (!$ok) {
+        $stmt = db()->prepare('UPDATE game_attempts SET mistake_count = mistake_count + 1 WHERE id = ?');
+        $stmt->execute([$attemptId]);
+    }
+
     return $ok;
 }
 
@@ -304,8 +309,13 @@ function current_points(array $case, array $solved, int $attemptId): int
     $stmt->execute([$attemptId]);
     $points -= 10 * (int) $stmt->fetchColumn();
 
+    // − 100 για κάθε λάθος κατηγορία
+    $stmt = db()->prepare('SELECT COUNT(*) FROM accusations WHERE attempt_id = ? AND is_correct = 0');
+    $stmt->execute([$attemptId]);
+    $points -= 100 * (int) $stmt->fetchColumn();
+
     // Κατά τη διάρκεια μπορεί να είναι αρνητικό (π.χ. hint πριν από τον πρώτο γρίφο).
-    // Το «όχι κάτω από 0» ισχύει μόνο για το τελικό σκορ (#67, 7-pontoi.md)
+
     return $points;
 }
 
@@ -364,4 +374,228 @@ function find_open_attempt(int $scenarioId, int $userId): ?int
     $stmt->execute([$scenarioId, $userId]);
     $id = $stmt->fetchColumn();
     return $id === false ? null : (int) $id;
+}
+
+/** Τα στοιχεία της μπάρας του παιχνιδιού (game-header.php), από την κατάσταση της προσπάθειας */
+function game_bar(array $case): array
+{
+    $play     = $case['play'];
+    // Τα hints είναι του ενεργού γρίφου· αν λύθηκαν όλοι (π.χ. στην κατηγορία), δεν υπάρχουν
+    $current  = $play['current'] !== null ? $case['evidence'][$play['current']] : null;
+    $hintsMax = $current ? count($current['hints']) : 0;
+
+    return [
+        'title'      => $case['title'],
+        'found'      => count($play['solved']),
+        'total'      => count($case['evidence']),
+        'hints_left' => $hintsMax - $play['hints_open'],
+        'hints_max'  => $hintsMax,
+        'seconds'    => $play['seconds'],
+        'limit'      => $play['limit'],
+        'points'     => $play['points'],
+        'practice'   => $play['practice'],
+        'page'       => $_SESSION['game_page'] ?? '',     // ο κωδικός αυτού του ανοίγματος σελίδας (game-timer.js)
+    ];
+}
+
+/**
+ * Κοινή αρχή για τις οθόνες του παιχνιδιού (play, accuse): βρίσκει την προσπάθεια, χειρίζεται
+ * παύση/συνέχεια, φορτώνει την κατάσταση στο $case['play'] και κλείνει την προσπάθεια αν τελείωσε ο χρόνος.
+ * &$case: η συνάρτηση αλλάζει τον πίνακα της σελίδας (βάζει το 'play'). Επιστρέφει το id της προσπάθειας.
+ */
+function enter_game(array &$case): int
+{
+    // Από το session, αλλιώς από τη βάση (ΠΑ-05: γύρισε άλλη μέρα, με νέο session)
+    $attemptId = $_SESSION['attempts'][$case['id']]
+        ?? (current_user() ? find_open_attempt($case['id'], (int) current_user()['id']) : null);
+
+    // Χωρίς ανοιχτή προσπάθεια (π.χ. άνοιξε τη σελίδα κατευθείαν) → πίσω στον φάκελο
+    if ($attemptId === null) {
+        redirect('backend/pages/game/intro.php?id=' . $case['id']);
+    }
+    $attemptId = (int) $attemptId;
+    $_SESSION['attempts'][$case['id']] = $attemptId;
+
+    // Παύση / Συνέχεια από το κουμπί ❚❚ (game-timer.js), ή παύση όταν ο παίκτης φεύγει από τη σελίδα.
+    // Το 'page' λέει από ποιο άνοιγμα σελίδας ήρθε. Όταν πάει από το play στην κατηγορία (ή F5), η «παύση»
+    // της παλιάς σελίδας μπορεί να φτάσει ΜΕΤΑ το άνοιγμα της νέας· τότε την αγνοούμε, αλλιώς ο χρόνος
+    // θα σταματούσε ενώ ο παίκτης παίζει
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && (isset($_POST['pause']) || isset($_POST['resume']))) {
+        $samePage = ($_POST['page'] ?? '') === ($_SESSION['game_page'] ?? null);
+        if ($samePage) {
+            isset($_POST['pause']) ? pause_attempt($attemptId) : resume_attempt($attemptId);
+        }
+
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+            json_response(['seconds' => attempt_seconds($attemptId)]);
+        }
+        redirect('backend/pages/catalog.php');
+    }
+
+    // Ο παίκτης είναι στη σελίδα: ο χρόνος τρέχει (αν ήταν σε παύση, συνεχίζει από εκεί)
+    // Κάθε άνοιγμα σελίδας παίρνει δικό του κωδικό (βλ. παραπάνω)
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
+        resume_attempt($attemptId);
+        $_SESSION['game_page'] = bin2hex(random_bytes(8));
+    }
+
+    // Η κατάσταση από τη βάση
+    $case['play'] = load_play($case, $attemptId);
+
+    // Τελείωσε ο χρόνος (ΠΑ-03) → η υπόθεση μένει ανεξιχνίαστη
+    if ($case['play']['seconds'] >= $case['play']['limit']) {
+        fail_attempt($attemptId, $case['play']['limit']);
+        unset($_SESSION['attempts'][$case['id']]);          // η προσπάθεια έκλεισε
+        $_SESSION['last_attempt'][$case['id']] = $attemptId;   // για την οθόνη «Ανεξιχνίαστη»
+        redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
+    }
+
+    return $attemptId;
+}
+
+/** Πόσες κατηγορίες έχει κάνει ο παίκτης σε αυτή την προσπάθεια */
+function accusations_used(int $attemptId): int
+{
+    $stmt = db()->prepare('SELECT COUNT(*) FROM accusations WHERE attempt_id = ?');
+    $stmt->execute([$attemptId]);
+    return (int) $stmt->fetchColumn();
+}
+
+/**
+ * Καταγράφει μια κατηγορία και επιστρέφει αν ήταν σωστή.
+ * Σωστή = σωστός ύποπτος ΚΑΙ ακριβώς τα στοιχεία-απόδειξη (7-pontoi.md).
+ * $suspectIndex: θέση στο $case['suspects'] · $picked: θέσεις στο $case['evidence']
+ */
+function save_accusation(int $attemptId, array $case, int $suspectIndex, array $picked): bool
+{
+    $suspect = $case['suspects'][$suspectIndex];
+    $proof   = $case['proof'];
+    sort($picked);                                       // ίδια σειρά, για να συγκρίνονται
+    sort($proof);
+    $ok = $suspect['guilty'] && $picked === $proof;
+
+    // Η κατηγορία (ύποπτος με το id του στη βάση, όχι τη θέση του)
+    $stmt = db()->prepare('INSERT INTO accusations (attempt_id, suspect_id, is_correct) VALUES (?, ?, ?)');
+    $stmt->execute([$attemptId, $suspect['id'], (int) $ok]);
+    $accusationId = (int) db()->lastInsertId();
+
+    // Τα στοιχεία που διάλεξε (κι αυτά με το id τους)
+    $stmt = db()->prepare('INSERT INTO accusation_evidence (accusation_id, evidence_id) VALUES (?, ?)');
+    foreach ($picked as $j) {
+        $stmt->execute([$accusationId, $case['evidence'][$j]['id']]);
+    }
+
+    // Λάθος κατηγορία = ένα λάθος (game_attempts.mistake_count, 7-pontoi.md)
+    if (!$ok) {
+        $stmt = db()->prepare('UPDATE game_attempts SET mistake_count = mistake_count + 1 WHERE id = ?');
+        $stmt->execute([$attemptId]);
+    }
+    return $ok;
+}
+
+/**
+ * Τελικό σκορ μιας σωστής κατηγορίας (7-pontoi.md).
+ * $case['play']['points']: οι πόντοι της μπάρας (γρίφοι − hints − λάθη − λάθος κατηγορίες).
+ */
+function final_score(array $case, int $seconds): int
+{
+    $points  = $case['play']['points'];
+    $points += 50 * count($case['proof']);                                   // κάθε σωστό στοιχείο απόδειξης
+    $points += 400;                                                          // σωστή κατηγορία
+
+    // Μπόνους χρόνου: έως 300, όσο πιο γρήγορα τόσο περισσότερο· ποτέ αρνητικό
+    $limit   = $case['duration'] * 60;
+    $points += max(0, (int) round(300 * (1 - $seconds / $limit)));
+
+    // Δυσκολία: εύκολη ×1 · μέτρια ×1,2 · δύσκολη ×1,5 (το $case['difficulty'] είναι 1, 2 ή 3)
+    $multiplier = [1 => 1.0, 2 => 1.2, 3 => 1.5][$case['difficulty']] ?? 1.0;
+
+    // Στη δεκάδα (1.006,8 → 1010) και όχι κάτω από 0
+    $total = (int) round($points * $multiplier / 10) * 10;
+    return max(0, $total);
+}
+
+/** Η υπόθεση λύθηκε: η προσπάθεια κλείνει με το σκορ και τον χρόνο της */
+function finish_attempt(int $attemptId, int $score, int $seconds): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET status = 'completed', ended_at = NOW(), elapsed_seconds = ?, resumed_at = NULL, score = ?
+          WHERE id = ? AND status = 'in_progress'"
+    );
+    $stmt->execute([$seconds, $score, $attemptId]);
+}
+
+/**
+ * Τα αποτελέσματα μιας προσπάθειας που έκλεισε (οθόνες «Λύθηκε» / «Ανεξιχνίαστη»), στη μορφή του
+ * 'result' του demo. Θέση: πόντοι ↓, χρόνος ↑, ένας ανά παίκτη, χωρίς τον δημιουργό (7-pontoi.md, ΚΟ-05).
+ */
+function load_result(array $case, int $attemptId): ?array
+{
+    $stmt = db()->prepare(
+        'SELECT status, score, elapsed_seconds, mistake_count, user_id
+           FROM game_attempts WHERE id = ? AND scenario_id = ?'
+    );
+    $stmt->execute([$attemptId, $case['id']]);
+    $a = $stmt->fetch();
+    if (!$a) {
+        return null;
+    }
+
+    // Πόσα hints άνοιξε σε όλη την προσπάθεια
+    $stmt = db()->prepare('SELECT COUNT(*) FROM used_hints WHERE attempt_id = ?');
+    $stmt->execute([$attemptId]);
+    $hints = (int) $stmt->fetchColumn();
+
+    $practice = (int) $a['user_id'] === $case['creator_id'];
+
+    // Πόσοι παίκτες έχουν λύσει την υπόθεση (χωρίς τον δημιουργό)
+    $stmt = db()->prepare(
+        "SELECT COUNT(DISTINCT ga.user_id)
+           FROM game_attempts ga JOIN scenarios s ON s.id = ga.scenario_id
+          WHERE ga.scenario_id = ? AND ga.status = 'completed' AND ga.user_id <> s.creator_id"
+    );
+    $stmt->execute([$case['id']]);
+    $players = (int) $stmt->fetchColumn();
+
+    // Θέση: πόσοι ΑΛΛΟΙ παίκτες έχουν καλύτερη λυμένη προσπάθεια (+1)
+    $stmt = db()->prepare(
+        "SELECT COUNT(DISTINCT ga.user_id)
+           FROM game_attempts ga JOIN scenarios s ON s.id = ga.scenario_id
+          WHERE ga.scenario_id = ? AND ga.status = 'completed' AND ga.user_id <> s.creator_id
+            AND ga.user_id <> ?
+            AND (ga.score > ? OR (ga.score = ? AND ga.elapsed_seconds < ?))"
+    );
+    $stmt->execute([$case['id'], $a['user_id'], $a['score'], $a['score'], $a['elapsed_seconds']]);
+    $rank = (int) $stmt->fetchColumn() + 1;
+
+    return [
+        'status'   => $a['status'],
+        'seconds'  => (int) $a['elapsed_seconds'],
+        'points'   => (int) $a['score'],
+        'hints'    => $hints,
+        'mistakes' => (int) $a['mistake_count'],
+        'rank'     => $practice ? null : $rank,           // ο δημιουργός δεν έχει θέση
+        'players'  => $players,
+        'practice' => $practice,
+    ];
+}
+
+/**
+ * Τα αποτελέσματα της προσπάθειας που μόλις έκλεισε, για την οθόνη με αυτό το $status.
+ * Χωρίς προσπάθεια → στον φάκελο· με άλλο αποτέλεσμα → στη σωστή οθόνη.
+ */
+function require_result(array $case, string $status): array
+{
+    $attemptId = $_SESSION['last_attempt'][$case['id']] ?? null;
+    $result    = $attemptId !== null ? load_result($case, (int) $attemptId) : null;
+
+    if ($result === null) {
+        redirect('backend/pages/game/intro.php?id=' . $case['id']);
+    }
+    if ($result['status'] !== $status) {
+        $page = $result['status'] === 'completed' ? 'solved' : 'unsolved';
+        redirect('backend/pages/game/' . $page . '.php?id=' . $case['id']);
+    }
+    return $result;
 }

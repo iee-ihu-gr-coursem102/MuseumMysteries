@@ -273,3 +273,41 @@
 .lineup__suspect:has(input:checked) .lineup__stamp { animation: motion-stamp .3s ease-in; }
 
 @keyframes line-lights { from { filter: brightness(.25); } }
+
+/* «τι βρήκες» κάτω από κάθε στοιχείο: μικρό κόκκινο κουμπί σαν σύνδεσμος */
+.evidence-pick__list li { display: grid; justify-items: center; gap: 4px; }
+.evidence-pick__info {
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: 600 13px var(--font-ui);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.evidence-pick__info:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+/* Το παράθυρο «Τι βρήκες»: η φωτογραφία, ο γρίφος και η απάντηση */
+/* Φωτογραφία αριστερά, κείμενο δεξιά (όπως το «Λάθος ύποπτος»), και ποτέ ψηλότερο από την οθόνη */
+.evidence-info {
+  width: min(640px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  column-gap: 24px;
+  align-items: start;
+}
+.evidence-info:not([open]) { display: none; }            /* το display: grid «νικά» το κρύψιμο του browser (όπως στο .wrong) */
+.evidence-info__photo { grid-row: 1 / span 5; margin: 0; width: 100%; box-sizing: border-box; }   /* η πολαρόιντ μέσα στη στήλη της */
+.evidence-info__photo img { display: block; width: 100%; }
+.evidence-info .modal__actions { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .evidence-info { grid-template-columns: 1fr; }
+  .evidence-info__photo { grid-row: auto; max-width: 180px; margin: 0 auto 12px; }
+}
+.evidence-info h2 { font-size: 20px; }
+.evidence-info__question { margin: 8px 0; line-height: 1.5; font-style: italic; }
+.evidence-info__answer { margin: 0 0 8px; font-size: 17px; }
+.evidence-info__answer strong { color: var(--green); }
+.evidence-info__link { margin: 0; font-size: 14px; }

@@ -5,7 +5,7 @@
 -- Τα αναμενόμενα πλήθη αφορούν καθαρή βάση με το συγκεκριμένο seed.
 -- Τα αυτόματα IDs μπορεί να διαφέρουν μεταξύ εγκαταστάσεων.
 
--- 1. Πλήθος εγγραφών (αναμενόμενο σύνολο: 61)
+-- 1. Πλήθος εγγραφών (αναμενόμενο σύνολο: 65)
 SELECT 'users' AS table_name, COUNT(*) AS total FROM users
 UNION ALL SELECT 'user_roles', COUNT(*) FROM user_roles
 UNION ALL SELECT 'creator_profiles', COUNT(*) FROM creator_profiles

@@ -354,3 +354,31 @@
 .play--refresh .suspect-cards li { animation: none; }
 .play--refresh .play__active { animation-delay: 0s; }                    /* ο νέος γρίφος ανεβαίνει αμέσως */
 .play--refresh .evidence--just-solved .evidence__stamp { animation: motion-stamp .3s ease-in backwards; }   /* μόνο το νέο ΛΥΘΗΚΕ */
+
+/* Κλειδωμένη κατάθεση και ανενεργό «Κατηγόρησε» (πριν λυθούν όλοι οι γρίφοι) */
+.suspect-card__locked { margin-top: 6px; font-size: 13px; color: var(--muted); }
+/* Το ανενεργό κουμπί: γκρίζο-καφέ, όχι διάφανο, γιατί πάνω στον φελλό η διαφάνεια το «εξαφάνιζε» */
+.play__accuse:disabled {
+  opacity: 1;
+  background: #6f655d;
+  color: #efe7dc;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+/* Η εξήγηση σε χαρτάκι, για να διαβάζεται πάνω στον φελλό */
+.play__accuse-note {
+  display: table;                                  /* όσο φαρδύ όσο το κείμενο, στοιχισμένο με το κουμπί */
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  box-shadow: var(--shadow-rest);
+  rotate: -1deg;
+}
+.play__done p { margin: 0; line-height: 1.5; }
+
+/* «Ξαναδιάβασε την ιστορία» στο πλαίσιο «Βρήκες όλα τα στοιχεία» */
+.play__story { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--muted); }
+.play__story summary { cursor: pointer; font-weight: 600; color: var(--red); }
+.play__story p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
