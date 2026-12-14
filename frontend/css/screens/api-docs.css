@@ -1,0 +1,67 @@
+/* Οθόνη τεκμηρίωσης REST API (Issue #107 · ΚΟ-21) */
+
+.api-docs {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: 28px 64px;
+}
+
+.api-docs__header {
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.api-docs__title {
+  margin: 0 0 6px;
+}
+
+.api-docs__lead {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.api-docs__card {
+  padding: 20px 24px;
+  margin-bottom: 20px;
+}
+
+.api-docs__endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.api-docs__url {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.api-docs__heading {
+  margin: 0 0 8px;
+}
+
+.api-docs__summary {
+  margin: 0 0 16px;
+}
+
+.api-docs__table-wrap {
+  margin-bottom: 16px;
+}
+
+.api-docs__code {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: 8px;
+  margin: 0 0 16px;
+  background: #181a1f;
+  color: #f4f5f7;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.api-docs__code--last {
+  margin-bottom: 0;
+}
