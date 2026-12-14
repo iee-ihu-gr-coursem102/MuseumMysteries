@@ -47,7 +47,8 @@ function load_case(int $id): ?array
         'rating'       => null,
         'ratings'      => 0,
         'plays'        => 0,
-        'leaders'      => [],
+        // Φορτώνουμε τους κορυφαίους του σεναρίου (χωρίς τον δημιουργό, ΚΟ-05)
+        'leaders'      => load_scenario_leaders($id, 5),
     ];
 
     
@@ -134,6 +135,55 @@ function load_case(int $id): ?array
     }
 
     return $case;
+}
+
+/**
+ * Επιστρέφει τους κορυφαίους παίκτες ενός σεναρίου για τον φάκελο της υπόθεσης (intro.php).
+ * Εφαρμόζει τον κανόνα ΚΟ-05: κρατά μόνο ολοκληρωμένες προσπάθειες ('completed')
+ * και εξαιρεί τον δημιουργό του σεναρίου (ga.user_id <> s.creator_id).
+ *
+ * @param int $scenarioId Το ID του σεναρίου
+ * @param int $limit      Μέγιστος αριθμός κορυφαίων που θα επιστραφούν
+ * @return array<int, array{name: string, seconds: int, score: int}>
+ */
+function load_scenario_leaders(int $scenarioId, int $limit = 5): array
+{
+    // Διασφαλίζουμε θετικό όριο εγγραφών (τουλάχιστον 1)
+    $limit = max(1, $limit);
+
+    // Συνδέουμε game_attempts -> scenarios (για έλεγχο creator_id) -> users (για όνομα παίκτη).
+    // Εξαιρούμε τον δημιουργό (ga.user_id <> s.creator_id) και παίρνουμε μόνο ολοκληρωμένες προσπάθειες.
+    // Ταξινόμηση: υψηλότερο σκορ πρώτα (DESC), και σε ισοβαθμία μικρότερος χρόνος (ASC).
+    $sql = "
+        SELECT u.username AS name,
+               ga.elapsed_seconds AS seconds,
+               ga.score AS score
+          FROM game_attempts ga
+          JOIN scenarios s ON s.id = ga.scenario_id
+          JOIN users u     ON u.id = ga.user_id
+         WHERE ga.scenario_id = ?
+           AND ga.status = 'completed'
+           AND ga.user_id IS NOT NULL
+           AND ga.user_id <> s.creator_id
+         ORDER BY ga.score DESC, ga.elapsed_seconds ASC
+         LIMIT " . $limit;
+
+    // Εκτέλεση με prepared statement ώστε το $scenarioId να μπει με ασφάλεια στη θέση του ?
+    $stmt = db()->prepare($sql);
+    $stmt->execute([$scenarioId]);
+    $rows = $stmt->fetchAll();
+
+    // Τυποποιούμε τα πεδία που περιμένει το intro.php ($leader['name'], $leader['seconds'])
+    $leaders = [];
+    foreach ($rows as $row) {
+        $leaders[] = [
+            'name'    => (string) $row['name'],
+            'seconds' => (int) $row['seconds'],
+            'score'   => (int) $row['score'],
+        ];
+    }
+
+    return $leaders;
 }
 
 /**
