@@ -151,29 +151,37 @@ function load_scenario_leaders(int $scenarioId, int $limit = 5): array
     // Διασφαλίζουμε θετικό όριο εγγραφών (τουλάχιστον 1)
     $limit = max(1, $limit);
 
-    // Συνδέουμε game_attempts -> scenarios (για έλεγχο creator_id) -> users (για όνομα παίκτη).
-    // Εξαιρούμε τον δημιουργό (ga.user_id <> s.creator_id) και παίρνουμε μόνο ολοκληρωμένες προσπάθειες.
-    // Ταξινόμηση: υψηλότερο σκορ πρώτα (DESC), και σε ισοβαθμία μικρότερος χρόνος (ASC).
+    // ΚΟ-05: Κάθε παίκτης εμφανίζεται μία φορά με την καλύτερη ολοκληρωμένη προσπάθειά του
+    // (υψηλότερο score DESC, και σε ισοβαθμία μικρότερος χρόνος elapsed_seconds ASC).
+    // Εξαιρείται ο δημιουργός (εκτός αν creator_id είναι NULL, οπότε δεν αποκλείονται όλοι).
     $sql = "
         SELECT u.username AS name,
-               ga.elapsed_seconds AS seconds,
-               ga.score AS score
-          FROM game_attempts ga
-          JOIN scenarios s ON s.id = ga.scenario_id
-          JOIN users u     ON u.id = ga.user_id
-         WHERE ga.scenario_id = ?
-           AND ga.status = 'completed'
-           AND ga.user_id IS NOT NULL
-           AND ga.user_id <> s.creator_id
-         ORDER BY ga.score DESC, ga.elapsed_seconds ASC
+               ranked.elapsed_seconds AS seconds,
+               ranked.score AS score
+          FROM (
+                SELECT ga.user_id,
+                       ga.score,
+                       ga.elapsed_seconds,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY ga.user_id
+                           ORDER BY ga.score DESC, ga.elapsed_seconds ASC
+                       ) AS rn
+                  FROM game_attempts ga
+                  JOIN scenarios s ON s.id = ga.scenario_id
+                 WHERE ga.scenario_id = ?
+                   AND ga.status = 'completed'
+                   AND ga.user_id IS NOT NULL
+                   AND (s.creator_id IS NULL OR ga.user_id <> s.creator_id)
+               ) ranked
+          JOIN users u ON u.id = ranked.user_id
+         WHERE ranked.rn = 1
+         ORDER BY ranked.score DESC, ranked.elapsed_seconds ASC
          LIMIT " . $limit;
 
-    // Εκτέλεση με prepared statement ώστε το $scenarioId να μπει με ασφάλεια στη θέση του ?
     $stmt = db()->prepare($sql);
     $stmt->execute([$scenarioId]);
     $rows = $stmt->fetchAll();
 
-    // Τυποποιούμε τα πεδία που περιμένει το intro.php ($leader['name'], $leader['seconds'])
     $leaders = [];
     foreach ($rows as $row) {
         $leaders[] = [

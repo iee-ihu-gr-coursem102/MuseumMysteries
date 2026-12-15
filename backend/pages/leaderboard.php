@@ -80,50 +80,63 @@ if ($dbError === null) {
     try {
         if ($view === 'scenario') {
             // --- Κατάταξη ανά σενάριο (ΚΟ-01, ΚΟ-05) ---
-            // Μόνο ολοκληρωμένες προσπάθειες ('completed') και εξαίρεση δημιουργού (ga.user_id <> s.creator_id).
+            // Χρησιμοποιούμε την κοινή load_scenario_leaders() ώστε ο κανόνας
+            // «ένας παίκτης = μία θέση με την καλύτερη προσπάθειά του» και η εξαίρεση
+            // του δημιουργού να βρίσκονται σε ένα μόνο σημείο.
             if ($selectedScenarioId !== null) {
-                $sql = "
-                    SELECT u.username AS player_name,
-                           ga.status AS attempt_status,
-                           ga.score AS score,
-                           ga.elapsed_seconds AS seconds
-                      FROM game_attempts ga
-                      JOIN scenarios s ON s.id = ga.scenario_id
-                      JOIN users u     ON u.id = ga.user_id
-                     WHERE ga.scenario_id = ?
-                       AND ga.status = 'completed'
-                       AND ga.user_id IS NOT NULL
-                       AND ga.user_id <> s.creator_id
-                     ORDER BY ga.score DESC, ga.elapsed_seconds ASC
-                     LIMIT " . ($limit + 1);
-                $stmt = db()->prepare($sql);
-                $stmt->execute([$selectedScenarioId]);
-                $fetched = $stmt->fetchAll();
+                $fetchedLeaders = load_scenario_leaders($selectedScenarioId, $limit + 1);
+                $mapped = [];
+                foreach ($fetchedLeaders as $leader) {
+                    $mapped[] = [
+                        'player_name'    => (string) $leader['name'],
+                        'attempt_status' => 'completed',
+                        'score'          => (int) $leader['score'],
+                        'seconds'        => (int) $leader['seconds'],
+                    ];
+                }
 
-                if (count($fetched) > $limit) {
-                    $extraCount = count($fetched) - $limit;
-                    $rows = array_slice($fetched, 0, $limit);
+                if (count($mapped) > $limit) {
+                    $extraCount = count($mapped) - $limit;
+                    $rows = array_slice($mapped, 0, $limit);
                 } else {
-                    $rows = $fetched;
+                    $rows = $mapped;
                 }
             }
         } else {
             // --- Γενική κατάταξη (ΚΟ-02, ΚΟ-05) ---
-            // Συγκεντρώνει ολοκληρωμένες προσπάθειες σε δημόσια σενάρια,
-            // εξαιρώντας τον δημιουργό κάθε σεναρίου (ga.user_id <> s.creator_id).
+            // Κάθε παίκτης μετράει το πολύ μία φορά ανά δημόσιο δημοσιευμένο σενάριο
+            // με την καλύτερη ολοκληρωμένη προσπάθειά του (score DESC, elapsed_seconds ASC),
+            // εξαιρώντας τον δημιουργό του σεναρίου (εκτός αν creator_id είναι NULL).
             $sql = "
                 SELECT u.username AS player_name,
-                       SUM(ga.score) AS total_score,
+                       SUM(best_per_scenario.best_score) AS total_score,
                        COUNT(*) AS solved_count,
-                       SUM(ga.elapsed_seconds) AS total_seconds
-                  FROM game_attempts ga
-                  JOIN scenarios s ON s.id = ga.scenario_id
-                  JOIN users u     ON u.id = ga.user_id
-                 WHERE ga.status = 'completed'
-                   AND s.publication_status = 'published'
-                   AND s.visibility = 'public'
-                   AND ga.user_id IS NOT NULL
-                   AND ga.user_id <> s.creator_id
+                       SUM(best_per_scenario.best_seconds) AS total_seconds
+                  FROM (
+                        SELECT ranked.user_id,
+                               ranked.scenario_id,
+                               ranked.score AS best_score,
+                               ranked.elapsed_seconds AS best_seconds
+                          FROM (
+                                SELECT ga.user_id,
+                                       ga.scenario_id,
+                                       ga.score,
+                                       ga.elapsed_seconds,
+                                       ROW_NUMBER() OVER (
+                                           PARTITION BY ga.user_id, ga.scenario_id
+                                           ORDER BY ga.score DESC, ga.elapsed_seconds ASC
+                                       ) AS rn
+                                  FROM game_attempts ga
+                                  JOIN scenarios s ON s.id = ga.scenario_id
+                                 WHERE ga.status = 'completed'
+                                   AND s.publication_status = 'published'
+                                   AND s.visibility = 'public'
+                                   AND ga.user_id IS NOT NULL
+                                   AND (s.creator_id IS NULL OR ga.user_id <> s.creator_id)
+                               ) ranked
+                         WHERE ranked.rn = 1
+                       ) best_per_scenario
+                  JOIN users u ON u.id = best_per_scenario.user_id
                  GROUP BY u.id, u.username
                  ORDER BY total_score DESC, solved_count DESC, total_seconds ASC
                  LIMIT " . ($limit + 1);

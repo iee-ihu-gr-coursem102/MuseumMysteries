@@ -57,30 +57,48 @@ try {
         ], 404);
     }
 
-    // 2. Ανακτούμε την κατάταξη για το σενάριο:
-    //    - Μόνο ολοκληρωμένες προσπάθειες (ga.status = 'completed')
-    //    - Εξαιρούμε τον δημιουργό του σεναρίου (ga.user_id <> s.creator_id)
-    //    - Επιστρέφουμε μόνο δημόσια πεδία (u.username, score, elapsed_seconds), ποτέ email.
-    $sql = "
-        SELECT u.username AS player_name,
-               ga.score AS score,
-               ga.elapsed_seconds AS completion_time_sec
-          FROM game_attempts ga
-          JOIN scenarios s ON s.id = ga.scenario_id
-          JOIN users u     ON u.id = ga.user_id
-         WHERE ga.scenario_id = ?
-           AND ga.status = 'completed'
-           AND ga.user_id IS NOT NULL
-           AND ga.user_id <> s.creator_id
-         ORDER BY ga.score DESC, ga.elapsed_seconds ASC
-         LIMIT " . $limit;
-
-    $lbStmt = db()->prepare($sql);
-    $lbStmt->execute([$scenarioId]);
-    $rows = $lbStmt->fetchAll();
+    // 2. Ανακτούμε την κατάταξη μέσω της κοινής συνάρτησης load_scenario_leaders()
+    //    (μία εγγραφή ανά παίκτη με την καλύτερη προσπάθειά του & εξαίρεση δημιουργού ΚΟ-05).
+    $leaders = load_scenario_leaders($scenarioId, $limit);
 
     // Προσθέτουμε τη θέση κατάταξης (rank: 1, 2, 3...) και καθαρούς τύπους δεδομένων.
     $entries = [];
+    foreach ($leaders as $index => $leader) {
+        $entries[] = [
+            'rank'              => $index + 1,
+            'playerDisplayName' => (string) $leader['name'],
+            'score'             => (int) $leader['score'],
+            'completionTimeSec' => (int) $leader['seconds'],
+        ];
+    }
+
+    // Επιστρέφουμε επιτυχή απάντηση JSON";
+    $p1 = strpos($content, $needleStart);
+    $p2 = strpos($content, $needleEnd);
+    if ($p1 === false || $p2 === false) {
+        $p1 = strpos($content, "    \$sql = \"");
+        $p2 = strpos($content, "    // Επιστρέφουμε επιτυχή απάντηση JSON");
+    }
+    if ($p1 === false || $p2 === false) { fwrite(STDERR, "Markers not found\n"); exit(1); }
+    $replacement = <<<'\''PHP'\''
+    // 2. Ανακτούμε την κατάταξη μέσω της κοινής συνάρτησης load_scenario_leaders()
+    //    (μία εγγραφή ανά παίκτη με την καλύτερη προσπάθειά του & εξαίρεση δημιουργού ΚΟ-05).
+    $leaders = load_scenario_leaders($scenarioId, $limit);
+
+    // Προσθέτουμε τη θέση κατάταξης (rank: 1, 2, 3...) και καθαρούς τύπους δεδομένων.
+    $entries = [];
+    foreach ($leaders as $index => $leader) {
+        $entries[] = [
+            '\''rank'\''              => $index + 1,
+            '\''playerDisplayName'\'' => (string) $leader['\''name'\''],
+            '\''score'\''             => (int) $leader['\''score'\''],
+            '\''completionTimeSec'\'' => (int) $leader['\''seconds'\''],
+        ];
+    }
+
+    PHP;
+    file_put_contents($file, substr($content, 0, $p1) . $replacement . substr($content, $p2));
+    '
     foreach ($rows as $index => $row) {
         $entries[] = [
             'rank'              => $index + 1,
