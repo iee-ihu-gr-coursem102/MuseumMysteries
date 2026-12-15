@@ -310,7 +310,7 @@ foreach ($rawUsers as $row) {
 }
 
 $pageTitle = 'Χρήστες — Διαχείριση Admin';
-$activeNav = 'admin-users';
+$activeNav = 'users';
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
