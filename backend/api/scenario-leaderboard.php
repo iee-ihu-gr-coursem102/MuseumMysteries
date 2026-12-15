@@ -72,12 +72,7 @@ try {
         ];
     }
 
-    // Επιστρέφουμε επιτυχή απάντηση JSON";
-    $p1 = strpos($content, $needleStart);
-    $p2 = strpos($content, $needleEnd);
-    if ($p1 === false || $p2 === false) {
-        $p1 = strpos($content, "    \$sql = \"");
-        $p2 = strpos($content, "    // Επιστρέφουμε επιτυχή απάντηση JSON");
+    // Επιστρέφουμε επιτυχή απάντηση JSON");
     }
     if ($p1 === false || $p2 === false) { fwrite(STDERR, "Markers not found\n"); exit(1); }
     $replacement = <<<'\''PHP'\''
