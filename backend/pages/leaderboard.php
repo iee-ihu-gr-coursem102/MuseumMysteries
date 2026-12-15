@@ -8,6 +8,7 @@
 
 // Φορτώνουμε το βασικό περιβάλλον (ρυθμίσεις, db(), helpers).
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/game.php';
 
 // Καθορίζουμε ενεργή προβολή: 'scenario' (ανά σενάριο) ή 'global' (γενική).
 $requestedView = (string) ($_GET['view'] ?? 'scenario');
