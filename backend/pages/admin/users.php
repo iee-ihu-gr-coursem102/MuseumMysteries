@@ -495,7 +495,7 @@ require APP_ROOT . '/backend/includes/header.php';
       </tbody>
     </table>
   </div>
-</main>
+</div>
 
 <script>
 // Κλείνει αυτόματα οποιοδήποτε άλλο ανοιχτό μενού ρόλων (<details>) όταν ο χρήστης
