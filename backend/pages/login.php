@@ -1,6 +1,11 @@
 <?php
 
 require_once __DIR__ . '/../includes/bootstrap.php';
+
+if (current_user()) {
+    redirect('backend/pages/catalog.php');
+}
+
 $layout = 'bare';            // σελίδα χωρίς μπάρα (mockup 04)
 $pageTitle = 'Σύνδεση';
 
@@ -8,7 +13,7 @@ $error = '';
 $email = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
+    $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
 
     if ($email === '' || $password === '') {
@@ -47,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 // Αποθήκευση στοιχείων μέσω του μηχανισμού authentication
                 $_SESSION['user'] = [
-                    'id'    => (int)$user['id'],
+                    'id'    => (int) $user['id'],
                     'name'  => $user['username'],
                     'roles' => $roles,
                 ];
@@ -62,56 +67,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-require_once __DIR__ . '/../includes/header.php'; ?>
+require_once __DIR__ . '/../includes/header.php';
+?>
 
-<h1>Σύνδεση</h1>
+<section class="auth">
+    <div class="auth__card">
+        <h1 class="auth__title">Σύνδεση</h1>
 
-<?php if ($error): ?>
-    <div class="flash flash--error" role="alert">
-        <?= e($error) ?>
+        <?php if ($error !== ''): ?>
+            <div class="flash flash--error" role="alert">
+                <?= e($error) ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="" class="auth__form">
+
+            <div class="field">
+                <label for="email">Email</label>
+
+                <input
+                    class="input"
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="<?= e($email) ?>"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="password">Κωδικός πρόσβασης</label>
+
+                <input
+                    class="input"
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn--primary">
+                Σύνδεση
+            </button>
+
+            <p class="auth__footer">
+                Δεν έχεις λογαριασμό;
+                <a href="<?= e(url('backend/pages/register.php')) ?>">
+                    Εγγραφή
+                </a>
+            </p>
+
+        </form>
     </div>
-<?php endif; ?>
+</section>
 
-<form method="POST" action="" class="paper">
+<?php
 
-    <div class="field">
-        <label for="email">Email</label>
-
-        <input
-            class="input"
-            type="email"
-            id="email"
-            name="email"
-            value="<?= e($email) ?>"
-            autocomplete="username"
-            required
-        >
-    </div>
-
-    <div class="field">
-        <label for="password">Κωδικός πρόσβασης</label>
-
-        <input
-            class="input"
-            type="password"
-            id="password"
-            name="password"
-            autocomplete="current-password"
-            required
-        >
-    </div>
-
-    <button type="submit" class="btn btn--primary">
-        Σύνδεση
-    </button>
-
-    <p>
-        Δεν έχεις λογαριασμό;
-        <a href="<?= url('backend/pages/register.php') ?>">Εγγραφή</a>
-    </p>
-
-</form>
-
-<?php require_once __DIR__ . '/../includes/footer.php'; ?>
+require_once __DIR__ . '/../includes/footer.php';
 
 
