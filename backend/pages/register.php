@@ -1,23 +1,33 @@
 <?php
 
-require __DIR__ . '/../../includes/bootstrap.php';
+require __DIR__ . '/../includes/bootstrap.php';
 
 // Διάταξη χωρίς μπάρα πλοήγησης
 $layout = 'bare';
+$pageTitle = 'Εγγραφή';
 
 $error = '';
+$username = '';
 $email = '';
 $role = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Λήψη στοιχείων
+    $username = trim($_POST['username'] ?? '');
     $email = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
+    $passwordConfirm = $_POST['password_confirm'] ?? '';
     $role = $_POST['role'] ?? '';
 
     // Έλεγχος υποχρεωτικών πεδίων
-    if ($email === '' || $password === '' || $role === '') {
+    if (
+        $username === '' ||
+        $email === '' ||
+        $password === '' ||
+        $passwordConfirm === '' ||
+        $role === ''
+    ) {
 
         $error = 'Συμπλήρωσε όλα τα υποχρεωτικά πεδία.';
 
@@ -31,9 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     // Έλεγχος μήκους κωδικού
-    elseif (strlen($password) < 8) {
+    elseif (mb_strlen($password, 'UTF-8') < 8) {
 
         $error = 'Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 8 χαρακτήρες.';
+
+    }
+
+    // Έλεγχος επιβεβαίωσης κωδικού
+    elseif ($password !== $passwordConfirm) {
+
+        $error = 'Η επιβεβαίωση κωδικού δεν ταιριάζει με τον κωδικό πρόσβασης.';
 
     }
 
@@ -46,16 +63,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     else {
 
-        // Έλεγχος μοναδικότητας email
-        $stmt = db()->prepare(
-            'SELECT id FROM users WHERE email = ? LIMIT 1'
-        );
+        $db = db();
 
-        $stmt->execute([$email]);
+        // Έλεγχος μοναδικότητας email και username
+        $stmt = $db->prepare(
+            'SELECT id FROM users WHERE email = ? OR username = ? LIMIT 1'
+        );
+        $stmt->execute([$email, $username]);
 
         if ($stmt->fetch()) {
 
-            $error = 'Το συγκεκριμένο email χρησιμοποιείται ήδη.';
+            $error = 'Το email ή το όνομα χρήστη χρησιμοποιείται ήδη.';
 
         } else {
 
@@ -65,20 +83,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 PASSWORD_DEFAULT
             );
 
-            // Αποθήκευση νέου χρήστη
+            // Αποθήκευση νέου χρήστη και ρόλων σε transaction
             try {
 
-                $stmt = db()->prepare(
-                    'INSERT INTO users (email, password, role, status)
-                     VALUES (?, ?, ?, ?)'
-                );
+                $db->beginTransaction();
 
+                $stmt = $db->prepare(
+                    'INSERT INTO users (username, email, password_hash)
+                     VALUES (?, ?, ?)'
+                );
                 $stmt->execute([
+                    $username,
                     $email,
                     $hashedPassword,
-                    $role,
-                    'active'
                 ]);
+
+                $userId = (int) $db->lastInsertId();
+
+                // Ο χρήστης αποκτά πάντα player, και creator αν επέλεξε συγγραφέα
+                $roles = $role === 'writer' ? ['player', 'creator'] : ['player'];
+                $placeholders = implode(',', array_fill(0, count($roles), '?'));
+
+                $stmt = $db->prepare(
+                    "INSERT INTO user_roles (user_id, role_id)
+                     SELECT ?, id FROM roles WHERE name IN ($placeholders)"
+                );
+                $stmt->execute([$userId, ...$roles]);
+
+                $db->commit();
 
                 // Μήνυμα επιτυχούς εγγραφής
                 flash('success', 'Η εγγραφή σου ολοκληρώθηκε με επιτυχία.');
@@ -88,10 +120,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             } catch (PDOException $exception) {
 
-                // Αν το email καταχωρήθηκε ταυτόχρονα από άλλη εγγραφή
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+
+                // Αν το email ή το username καταχωρήθηκε ταυτόχρονα από άλλη εγγραφή
                 if ($exception->getCode() === '23000') {
 
-                    $error = 'Το συγκεκριμένο email χρησιμοποιείται ήδη.';
+                    $error = 'Το email ή το όνομα χρήστη χρησιμοποιείται ήδη.';
 
                 } else {
 
@@ -104,7 +140,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 // Κοινό header
-require __DIR__ . '/../../includes/header.php';
+require __DIR__ . '/../includes/header.php';
 
 ?>
 
@@ -117,6 +153,20 @@ require __DIR__ . '/../../includes/header.php';
 <?php endif; ?>
 
 <form method="POST" action="" class="paper">
+
+    <div class="field">
+        <label for="username">Όνομα χρήστη</label>
+
+        <input
+            class="input"
+            type="text"
+            id="username"
+            name="username"
+            value="<?= e($username) ?>"
+            autocomplete="username"
+            required
+        >
+    </div>
 
     <div class="field">
         <label for="email">Email</label>
@@ -146,6 +196,20 @@ require __DIR__ . '/../../includes/header.php';
         >
 
         <small>Τουλάχιστον 8 χαρακτήρες.</small>
+    </div>
+
+    <div class="field">
+        <label for="password_confirm">Επιβεβαίωση κωδικού πρόσβασης</label>
+
+        <input
+            class="input"
+            type="password"
+            id="password_confirm"
+            name="password_confirm"
+            minlength="8"
+            autocomplete="new-password"
+            required
+        >
     </div>
 
     <div class="field">
@@ -192,6 +256,6 @@ require __DIR__ . '/../../includes/header.php';
 <?php
 
 // Κοινό footer
-require __DIR__ . '/../../includes/footer.php';
+require __DIR__ . '/../includes/footer.php';
 
 ?>
