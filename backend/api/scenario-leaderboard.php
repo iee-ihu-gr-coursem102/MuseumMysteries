@@ -7,6 +7,7 @@
 // Φορτώνουμε το βασικό περιβάλλον της εφαρμογής (ρυθμίσεις, db(), helpers).
 // Δεν τυπώνουμε ποτέ HTML/κενά εκτός PHP ώστε το JSON να μένει έγκυρο.
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/game.php';
 
 // Επιτρέπουμε μόνο αιτήματα τύπου GET.
 // Σε οποιαδήποτε άλλη μέθοδο (POST, PUT, DELETE κ.λπ.) επιστρέφουμε 405 Method Not Allowed.
