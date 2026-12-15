@@ -1,0 +1,337 @@
+/* ==========================================================================
+   leaderboard.css — Εμφάνιση σελίδας Leaderboard (Mockup 15 / Issue #88)
+   Περιλαμβάνει:
+   - Ενιαίο σκούρο φόντο φακέλου (kraft) που ενώνεται με τις καρτέλες (.tabs)
+   - Φόρμα επιλογής σεναρίου & κύριο ταμπλό κατάταξης
+   - Κορυφαία τριάδα σε polaroid κάρτες (με μετάλλια 1, 2, 3 & τετράγωνη φωτό 1:1)
+   - Πίνακα κατάταξης (styleguide ενότητα 12), ετικέτα «ΛΥΘΗΚΕ» & κάτω μπάρα
+   ========================================================================== */
+
+/* Βασική γραμματοσειρά οθόνης από τα tokens του έργου */
+.leaderboard-screen {
+  font-family: var(--font-ui);
+}
+
+/* Επικεφαλίδα σελίδας πάνω από τις καρτέλες */
+.leaderboard-header {
+  margin-bottom: 18px;
+}
+
+.leaderboard-title {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 38px);
+  line-height: 1.15;
+  color: var(--paper); /* Ανοιχτό χρώμα χαρτιού πάνω στο σκούρο φόντο */
+}
+
+.leaderboard-subtitle {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--paper);
+}
+
+/* Μηδενίζουμε το κάτω κενό των καρτελών ώστε να ενώνεται ομαλά το περιεχόμενό τους */
+.leaderboard-screen .tabs {
+  margin-bottom: 0;
+}
+
+/* Το .tabs-panel παίρνει ενιαίο σκούρο φόντο φακέλου (kraft) και ενώνεται με τις καρτέλες */
+.leaderboard-screen .tabs-panel {
+  margin-top: 0;
+  padding: 20px 24px 24px;
+  background: var(--folder-bg, var(--kraft, #D6BE96));
+  border: 1px solid rgb(0 0 0 / .18);
+  border-radius: 0 6px 6px 6px;
+  color: var(--ink);
+}
+
+/* Φόρμα επιλογής σεναρίου: κάθεται ενιαία μέσα στο panel χωρίς διπλό πλαίσιο */
+.leaderboard-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 0 0 18px;
+  margin-bottom: 18px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-bottom: 1px solid rgb(0 0 0 / .14);
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.leaderboard-picker__field {
+  flex: 1 1 260px;
+  min-width: 0; /* Αποτρέπει το σπάσιμο του flex/grid από μακρύ select */
+}
+
+.leaderboard-picker__field label {
+  font-size: 13px;
+  letter-spacing: .06em;
+  color: var(--ink);
+}
+
+.leaderboard-picker__btn {
+  flex: 0 0 auto;
+}
+
+/* Κύριο ταμπλό κατάταξης: ενώνεται άμεσα από κάτω με απαλή απόχρωση στον ίδιο τόνο */
+.leaderboard-board {
+  padding: 22px 24px;
+  margin-top: 0;
+  background: rgb(255 248 232 / .14);
+  border: 1px solid rgb(0 0 0 / .10);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  box-shadow: none;
+  color: var(--ink);
+}
+
+.leaderboard-board__heading {
+  margin: 0 0 20px;
+  text-align: center;
+  font-size: clamp(20px, 2.5vw, 26px);
+  letter-spacing: .04em;
+  color: var(--ink);
+}
+
+/* Διάταξη 2 στηλών σε desktop: αριστερά το βάθρο/polaroid, δεξιά ο πίνακας */
+.leaderboard-content {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(300px, 1.2fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.leaderboard-podium-col {
+  min-width: 0;
+}
+
+/* Τριάδα κορυφαίων σε polaroid κάρτες */
+.leaderboard-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+
+/* Μικρότερο padding ώστε να είναι λεπτότερο το λευκό περιθώριο γύρω από τη φωτό */
+.polaroid.leaderboard-card {
+  position: relative;
+  margin: 0;
+  padding: 6px 6px 10px;
+  text-align: center;
+}
+
+/* Ελαφριά ανύψωση της 1ης θέσης σαν βάθρο */
+.leaderboard-card--rank-1 {
+  transform: translateY(-8px);
+}
+
+/* Στρογγυλό σήμα θέσης (μετάλλιο 1, 2, 3) */
+.rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.rank-badge--1 {
+  background: #c8962e; /* Χρυσός τόνος για την 1η θέση */
+  color: #ffffff;
+}
+
+.rank-badge--2 {
+  background: #969ba1; /* Ασημί/γκρι τόνος για τη 2η θέση */
+  color: #ffffff;
+}
+
+.rank-badge--3 {
+  background: #a56336; /* Χάλκινος/καφέ τόνος για τη 3η θέση */
+  color: #ffffff;
+}
+
+.rank-badge--plain {
+  background: rgb(0 0 0 / .08);
+  color: var(--ink);
+}
+
+/* Τετράγωνο πλαίσιο (1:1) που γεμίζει το πλάτος της polaroid κάρτας */
+.leaderboard-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  margin-top: 6px;
+  background: #f5efe2;
+  border: 1px solid rgb(0 0 0 / .14);
+  border-radius: 2px;
+  font-size: clamp(48px, 5.5vw, 68px);
+  line-height: 1;
+}
+
+.leaderboard-card__name {
+  margin-top: 8px;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* Λεπτομέρειες κάτω από την polaroid κάρτα (πόντοι / χρόνος) */
+.leaderboard-card__stats {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+/* Σφραγίδα/ετικέτα κορυφαίου ντετέκτιβ κάτω από την τριάδα */
+.leaderboard-best-badge {
+  display: inline-block;
+  margin: 14px 0 0;
+  padding: 6px 12px;
+  border: 2px solid var(--red);
+  color: var(--red);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+
+/* Στήλη και μορφοποίηση πίνακα κατάταξης (styleguide ενότητα 12) */
+.leaderboard-table-col {
+  min-width: 0;
+}
+
+.leaderboard-table-wrap {
+  padding: 8px 12px;
+}
+
+.leaderboard-table th {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 2px solid rgb(0 0 0 / .16);
+}
+
+.leaderboard-table td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid rgb(0 0 0 / .08);
+}
+
+.leaderboard-table tbody tr:nth-child(odd) {
+  background: rgb(239 226 196 / .28);
+}
+
+.leaderboard-player {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Ετικέτα αποτελέσματος προσπάθειας στον πίνακα */
+.leaderboard-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.leaderboard-status--solved {
+  color: var(--green);
+  border: 1px solid var(--green);
+  background: rgb(46 125 50 / .08);
+}
+
+.leaderboard-score {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.leaderboard-time {
+  font-family: var(--font-type);
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Ένδειξη επιπλέον ντετέκτιβ πέρα από το όριο του πίνακα */
+.leaderboard-extra {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink);
+}
+
+/* Κάτω μπάρα με κανόνα κατάταξης και κουμπιά πλοήγησης */
+.leaderboard-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid rgb(0 0 0 / .16);
+}
+
+/* Κανόνας κατάταξης στην κάτω μπάρα */
+.leaderboard-rule {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.leaderboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Responsive προσαρμογή σε tablet */
+@media (max-width: 900px) {
+  .leaderboard-content {
+    grid-template-columns: 1fr;
+  }
+
+  .leaderboard-card--rank-1 {
+    transform: none;
+  }
+}
+
+ /* Responsive προσαρμογή σε κινητό */
+@media (max-width: 600px) {
+  .leaderboard-screen .tabs-panel {
+    padding: 16px;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .leaderboard-podium {
+    grid-template-columns: 1fr;
+    max-width: 260px;
+    margin: 0 auto 8px;
+  }
+
+  /* Σε κινητό στοιχίζουμε τα πεδία της φόρμας κάθετα σε μία στήλη */
+  .leaderboard-picker {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .leaderboard-picker__btn {
+    width: 100%;
+  }
+}
