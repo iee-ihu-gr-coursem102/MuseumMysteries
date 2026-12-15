@@ -315,7 +315,7 @@ $activeNav = 'admin-users';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<main class="container admin-users-page">
+<div class="container admin-users-page">
   <header class="admin-users-header">
     <div>
       <h1>ΧΡΗΣΤΕΣ</h1>
