@@ -52,3 +52,32 @@ if (!empty($row['updated_at'])) {
         $savedAt = date('H:i', $ts);
     }
 }
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $scenario['story']    = trim((string) ($_POST['story'] ?? ''));
+    $scenario['solution'] = trim((string) ($_POST['solution'] ?? ''));
+
+    $upd = db()->prepare(
+        'UPDATE scenarios
+         SET story = :story,
+             solution = :solution
+         WHERE id = :id AND creator_id = :creator_id'
+    );
+    $upd->execute([
+        ':story'      => $scenario['story'],
+        ':solution'   => $scenario['solution'] !== '' ? $scenario['solution'] : null,
+        ':id'         => $scenario['id'],
+        ':creator_id' => $authorId,
+    ]);
+
+    if (isset($_POST['prev_step'])) {
+        redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
+    }
+
+    if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-clues.php')) {
+        redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
+    }
+
+    flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
+    redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+}
