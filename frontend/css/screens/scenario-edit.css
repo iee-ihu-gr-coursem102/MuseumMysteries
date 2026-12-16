@@ -119,3 +119,35 @@
   font: 700 13px var(--font-ui);
 }
 .type-card:has(input:checked) .type-card__check { display: grid; }
+
+/* ---- Πλέγμα πεδίων: 3 στήλες όπως στο mockup ---- */
+.scenario-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+}
+.scenario-form__wide { grid-column: span 2; }
+.scenario-form__full { grid-column: 1 / -1; }
+
+.scenario-form__ages { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+
+/* Δυσκολία: φακοί — αναμμένοι μέχρι τον επιλεγμένο */
+.difficulty__lenses { display: flex; align-items: center; gap: 2px; min-height: 40px; }
+.difficulty__opt { cursor: pointer; color: var(--ink); line-height: 0; }
+.difficulty__opt:has(input:checked) ~ .difficulty__opt { color: rgb(42 33 27 / .25); }
+.difficulty__opt:has(input:focus-visible) { outline: 2px solid var(--gold); border-radius: 50%; }
+.difficulty__lens { width: 20px; height: 20px; }
+.difficulty__text { margin-left: 10px; font: 15px var(--font-ui); color: var(--ink); }
+
+/* Εξώφυλλο: μικρή polaroid + κουμπί Europeana */
+.scenario-form__cover { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.scenario-form__thumb {
+  width: 92px;
+  aspect-ratio: 10 / 9;
+  object-fit: cover;
+  padding: 5px 5px 14px;
+  background: #fff;
+  box-shadow: var(--shadow-rest);
+  transform: rotate(-3deg);
+}
