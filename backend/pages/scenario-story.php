@@ -81,3 +81,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
     redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
 }
+
+$pageTitle        = 'Επεξεργασία σεναρίου · Βήμα 2';
+$activeNav        = 'scenarios';
+$isEscape         = $scenario['type'] === 'escape_room';
+$difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
+$typeLabelUpper   = $isEscape ? 'ESCAPE ROOM' : 'ΦΟΝΟΣ';
+$diffLabel        = $difficultyLabels[$scenario['difficulty']] ?? 'Μέτρια';
+
+$metaParts = [$typeLabelUpper];
+if ($scenario['duration'] !== null) {
+    $metaParts[] = $scenario['duration'] . ' λεπτά';
+}
+$metaParts[] = $diffLabel;
+
+require APP_ROOT . '/backend/includes/header.php';
+?>
