@@ -1,0 +1,207 @@
+/* scenario-edit.css — Οδηγός σεναρίου, βήμα 1: τύπος & βασικά στοιχεία (#45).
+   backend/pages/scenario-edit.php · mockup 25 */
+
+.scenario-editor {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* ---- Πάνω μπάρα ---- */
+.scenario-editor__bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: rgb(28 25 23 / .85);
+  color: var(--paper);
+}
+.scenario-editor__title {
+  flex: 1;
+  margin: 0;
+  font: 700 22px var(--font-title);
+  color: var(--red);
+}
+.scenario-editor__name { font: 400 15px var(--font-ui); color: var(--paper); }
+.scenario-editor__saved { margin: 0; font: 13px var(--font-ui); color: #8fcf94; }
+.scenario-editor__mode {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font: 600 12px var(--font-ui);
+}
+
+/* ---- Ο φάκελος: φόρμα αριστερά, προεπισκόπηση δεξιά, κουμπιά κάτω ---- */
+.scenario-form.tabs-panel {
+  background: var(--folder-bg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas:
+    "main preview"
+    "foot foot";
+  gap: 24px 28px;
+}
+.scenario-form__main { grid-area: main; display: grid; gap: 22px; }
+
+.scenario-form__heading {
+  padding: 0;
+  margin-bottom: 12px;
+  font: 700 20px var(--font-title);
+  color: var(--ink);
+}
+
+/* Τα πεδία εδώ: μικρές ετικέτες χωρίς κεφαλαία, άσπρα πεδία με σκούρο κείμενο (mockup 25) */
+.scenario-form .field label,
+.scenario-form .field__label {
+  padding: 0;
+  font: 500 13px var(--font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.scenario-form .input {
+  min-height: 40px;
+  font: 15px var(--font-ui);
+  color: var(--ink);
+  background: #fffdf9;
+}
+.scenario-form textarea.input { min-height: 0; }
+.scenario-form .input--sm { min-height: 34px; font-size: 13px; }
+.scenario-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+
+/* ---- Κάρτες τύπου ---- */
+.scenario-type { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.scenario-type legend { grid-column: 1 / -1; }
+
+.type-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: rgb(255 255 255 / .25);
+  cursor: pointer;
+  opacity: .65;                                  /* η μη επιλεγμένη: «ξεθωριασμένη» */
+  transition: opacity .15s, background .15s, border-color .15s;
+}
+.type-card:hover { opacity: .9; }
+.type-card:has(input:checked) {
+  opacity: 1;
+  border-color: var(--red);
+  background: var(--paper);
+  box-shadow: var(--shadow-rest);
+}
+.type-card:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.type-card__icon { flex: none; width: 30px; height: 30px; color: var(--ink); }
+.type-card__icon--lock svg { width: 30px; height: 30px; }
+.type-card__text { display: grid; gap: 4px; }
+.type-card__title { font: 700 18px var(--font-title); color: var(--ink); }
+.type-card:has(input:checked) .type-card__title { color: var(--red); }
+.type-card__desc { font: 13px/1.4 var(--font-ui); color: var(--muted); }
+
+.type-card__check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  font: 700 13px var(--font-ui);
+}
+.type-card:has(input:checked) .type-card__check { display: grid; }
+
+/* ---- Πλέγμα πεδίων: 3 στήλες όπως στο mockup ---- */
+.scenario-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+  align-items: start;
+}
+.scenario-form__wide { grid-column: span 2; }
+.scenario-form__full { grid-column: 1 / -1; }
+
+.scenario-form__ages { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+
+/* Δυσκολία: φακοί — αναμμένοι μέχρι τον επιλεγμένο */
+.difficulty__lenses { display: flex; align-items: center; gap: 2px; min-height: 40px; }
+.difficulty__opt { cursor: pointer; color: var(--ink); line-height: 0; }
+.difficulty__opt:has(input:checked) ~ .difficulty__opt { color: rgb(42 33 27 / .25); }
+.difficulty__opt:has(input:focus-visible) { outline: 2px solid var(--gold); border-radius: 50%; }
+.difficulty__lens { width: 20px; height: 20px; }
+.difficulty__text { margin-left: 10px; font: 15px var(--font-ui); color: var(--ink); }
+
+/* Εξώφυλλο: μικρή polaroid + κουμπί Europeana */
+.scenario-form__cover { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; }
+.scenario-form__thumb {
+  width: 92px;
+  aspect-ratio: 10 / 9;
+  object-fit: cover;
+  padding: 5px 5px 14px;
+  background: #fff;
+  box-shadow: var(--shadow-rest);
+  transform: rotate(-3deg);
+}
+
+/* ---- Προεπισκόπηση ---- */
+.scenario-preview {
+  grid-area: preview;
+  align-self: stretch;
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: rgb(70 40 15 / .08);
+}
+.scenario-preview__heading {
+  margin: 0 0 26px;
+  font: 700 12px var(--font-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.scenario-preview__heading small { margin-left: 6px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.scenario-preview .case-card:hover { transform: none; }     /* δεν είναι σύνδεσμος εδώ */
+.scenario-preview__note { margin: 14px 0 0; font: 13px var(--font-ui); color: var(--muted); }
+
+/* ---- Κάτω: βήμα + κουμπιά ---- */
+.scenario-form__foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(42 33 27 / .18);
+}
+.scenario-form__step { margin-right: auto; font: 13px var(--font-ui); color: var(--muted); }
+
+/* ---- Tablet / κινητό ---- */
+@media (max-width: 900px) {
+  .scenario-form.tabs-panel {
+    grid-template-columns: 1fr;
+    grid-template-areas: "main" "preview" "foot";
+  }
+  .scenario-preview .case-card { margin: 0 auto; }
+}
+@media (max-width: 600px) {
+  .scenario-form.tabs-panel { padding: 18px 14px; }
+  .scenario-type,
+  .scenario-form__grid { grid-template-columns: 1fr; }
+  .scenario-form__wide { grid-column: auto; }
+  .scenario-form__foot { flex-wrap: wrap; }
+  .scenario-form__foot .btn { flex: 1; }
+  .scenario-form__step { width: 100%; }
+}
+
+/* Οι καρτέλες κάθονται πάνω στον φάκελο, χωρίς κενό */
+.scenario-editor nav,
+.scenario-editor .tabs { margin: 0; }
+.scenario-form.tabs-panel { margin-top: 0; }
