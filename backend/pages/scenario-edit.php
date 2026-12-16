@@ -69,6 +69,106 @@ if ($scenarioId > 0) {
     ];
 }
 
+$errors = [];
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $rawType = (string) ($_POST['type'] ?? 'mystery');
+    $scenario['type'] = in_array($rawType, ['mystery', 'escape_room'], true) ? $rawType : 'mystery';
+
+    $scenario['title']    = trim((string) ($_POST['title'] ?? ''));
+    $rawLang              = trim((string) ($_POST['language'] ?? 'el'));
+    $scenario['language'] = $rawLang !== '' ? substr($rawLang, 0, 10) : 'el';
+
+    $scenario['era']               = trim((string) ($_POST['era'] ?? ''));
+    $scenario['place']             = trim((string) ($_POST['place'] ?? ''));
+    $scenario['age_min']           = trim((string) ($_POST['age_min'] ?? ''));
+    $scenario['age_max']           = trim((string) ($_POST['age_max'] ?? ''));
+    $rawDiff                       = (string) ($_POST['difficulty'] ?? 'medium');
+    $scenario['difficulty']        = in_array($rawDiff, ['easy', 'medium', 'hard'], true) ? $rawDiff : 'medium';
+    $scenario['duration']          = trim((string) ($_POST['duration'] ?? ''));
+    $scenario['short_description'] = trim((string) ($_POST['short_description'] ?? ''));
+    $scenario['cover_image']       = trim((string) ($_POST['cover_image'] ?? ''));
+
+    $ageMinParam   = ($scenario['age_min'] !== '' && ctype_digit($scenario['age_min'])) ? (int) $scenario['age_min'] : null;
+    $ageMaxParam   = ($scenario['age_max'] !== '' && ctype_digit($scenario['age_max'])) ? (int) $scenario['age_max'] : null;
+    $durationParam = ($scenario['duration'] !== '' && ctype_digit($scenario['duration'])) ? (int) $scenario['duration'] : null;
+
+    if ($ageMinParam !== null && $ageMaxParam !== null && $ageMinParam > $ageMaxParam) {
+        $errors['age_max'] = 'Η ελάχιστη ηλικία δεν μπορεί να είναι μεγαλύτερη από τη μέγιστη.';
+    }
+
+    if (empty($errors)) {
+        $titleToSave = $scenario['title'] !== '' ? $scenario['title'] : 'Πρόχειρο χωρίς τίτλο';
+        $pdo = db();
+
+        if ($scenario['id'] > 0) {
+            $upd = $pdo->prepare(
+                "UPDATE scenarios
+                 SET title = :title,
+                     language = :language,
+                     type = :type,
+                     difficulty = :difficulty,
+                     duration = :duration,
+                     era = :era,
+                     age_min = :age_min,
+                     age_max = :age_max,
+                     publication_status = 'draft',
+                     place = :place,
+                     short_description = :short_description,
+                     cover_image = :cover_image
+                 WHERE id = :id AND creator_id = :creator_id"
+            );
+            $upd->execute([
+                ':title'             => $titleToSave,
+                ':language'          => $scenario['language'],
+                ':type'              => $scenario['type'],
+                ':difficulty'        => $scenario['difficulty'],
+                ':duration'          => $durationParam,
+                ':era'               => $scenario['era'] !== '' ? $scenario['era'] : null,
+                ':age_min'           => $ageMinParam,
+                ':age_max'           => $ageMaxParam,
+                ':place'             => $scenario['place'] !== '' ? $scenario['place'] : null,
+                ':short_description' => $scenario['short_description'] !== '' ? $scenario['short_description'] : null,
+                ':cover_image'       => $scenario['cover_image'] !== '' ? $scenario['cover_image'] : null,
+                ':id'                => $scenario['id'],
+                ':creator_id'        => $authorId,
+            ]);
+            $savedId = $scenario['id'];
+        } else {
+            $ins = $pdo->prepare(
+                "INSERT INTO scenarios (
+                    creator_id, title, language, story, type, difficulty,
+                    duration, era, age_min, age_max, publication_status,
+                    place, short_description, cover_image
+                 ) VALUES (
+                    :creator_id, :title, :language, :story, :type, :difficulty,
+                    :duration, :era, :age_min, :age_max, 'draft',
+                    :place, :short_description, :cover_image
+                 )"
+            );
+            $ins->execute([
+                ':creator_id'        => $authorId,
+                ':title'             => $titleToSave,
+                ':language'          => $scenario['language'],
+                ':story'             => '',
+                ':type'              => $scenario['type'],
+                ':difficulty'        => $scenario['difficulty'],
+                ':duration'          => $durationParam,
+                ':era'               => $scenario['era'] !== '' ? $scenario['era'] : null,
+                ':age_min'           => $ageMinParam,
+                ':age_max'           => $ageMaxParam,
+                ':place'             => $scenario['place'] !== '' ? $scenario['place'] : null,
+                ':short_description' => $scenario['short_description'] !== '' ? $scenario['short_description'] : null,
+                ':cover_image'       => $scenario['cover_image'] !== '' ? $scenario['cover_image'] : null,
+            ]);
+            $savedId = (int) $pdo->lastInsertId();
+        }
+
+        flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
+        redirect('backend/pages/scenario-edit.php?id=' . $savedId);
+    }
+}
+
 $pageTitle = 'Νέο σενάριο · Βήμα 1';
 $activeNav = 'scenarios';
 
