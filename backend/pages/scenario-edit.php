@@ -46,7 +46,7 @@ if ($scenarioId > 0) {
     }
 
     if ((int) $row['creator_id'] !== $authorId) {
-        http_response_code(403);
+        
         flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
         redirect('backend/pages/scenario-edit.php');
     }
@@ -194,7 +194,7 @@ $lens = fn(string $class = ''): string =>
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<section class="catalog-screen">
+<section class="scenario-editor">
   <!-- Πάνω μπάρα: τίτλος, πότε αποθηκεύτηκε, λειτουργία (mockup 25) -->  
   <header class="scenario-editor__bar">
     <h1 class="scenario-editor__title">
@@ -209,7 +209,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
-      <li><span class="tabs__tab" aria-current="page">1 Τύπος</span></li>
+      <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
       <li><span class="tabs__tab">2 Ιστορία</span></li>
       <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
       <li>
