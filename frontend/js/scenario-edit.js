@@ -26,3 +26,16 @@
       lens.classList.toggle('case-card__lens--off', i >= level);
     });
   };
+
+    // Εξώφυλλο: μόνο όταν φύγεις από το πεδίο
+  const cover = form.elements.cover_image;
+  cover.addEventListener('change', () => {
+    const src = cover.value.trim() || sample;
+    $('preview-cover').src = src;
+    $('cover-thumb').src = src;
+  });
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+})();
