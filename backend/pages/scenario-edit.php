@@ -3,13 +3,31 @@ declare(strict_types=1);
 
 /**
  * Editor: νέο σενάριο, βασικά στοιχεία, πρόχειρο (#45)
- * Commit 1: Βασικός σκελετός σελίδας και προσωρινός έλεγχος συγγραφέα.
+ 
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
 // TODO (#44): Αντικατέστησε με require_role('creator') μόλις κλείσει το #44.
 $currentUser = function_exists('current_user') ? current_user() : null;
 $authorId    = (int) ($currentUser['id'] ?? ($_SESSION['user_id'] ?? 1));
+
+$scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+$scenario = [
+    'id'                 => 0,
+    'type'               => 'mystery', // 'mystery' (φόνος) ή 'escape_room'
+    'title'              => '',
+    'language'           => 'el',
+    'era'                => '',
+    'place'              => '',
+    'age_min'            => '',
+    'age_max'            => '',
+    'difficulty'         => 'medium', // 'easy' | 'medium' | 'hard'
+    'duration'           => '',
+    'short_description'  => '',
+    'cover_image'        => '',
+    'publication_status' => 'draft',
+];
 
 $pageTitle = 'Νέο σενάριο · Βήμα 1';
 $activeNav = 'scenarios';
