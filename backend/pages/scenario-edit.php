@@ -189,11 +189,10 @@ $typeLabels = [
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
-
 <section class="catalog-screen">
   <header class="catalog-header motion-rise">
     <div>
-      <h1 class="catalog-title">Νέο σενάριο</h1>
+      <h1 class="catalog-title">Νέο σενάριο<?php if ($scenario['title'] !== ''): ?> · <?= e($scenario['title']) ?><?php endif; ?></h1>
       <p class="catalog-subtitle">Κατάσταση: <strong>Πρόχειρο</strong></p>
     </div>
   </header>
@@ -208,9 +207,95 @@ require APP_ROOT . '/backend/includes/header.php';
     </ol>
   </nav>
 
-  <div class="tabs-panel">
-    <p>Βήμα 1: Βασικά στοιχεία σεναρίου (συγγραφέας #<?= e((string) $authorId) ?>).</p>
-  </div>
-</section>
+  <div class="tabs-panel" style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); gap: 28px; align-items: start;">
+    <form method="post" action="<?= e(url('backend/pages/scenario-edit.php' . ($scenario['id'] > 0 ? '?id=' . $scenario['id'] : ''))) ?>" style="display: grid; gap: 16px;">
+      <fieldset class="field" style="border: 0; padding: 0; margin: 0;">
+        <legend style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">Τι είδους μυστήριο θα γράψεις;</legend>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <label class="paper paper--white" style="padding: 14px; cursor: pointer; display: block;">
+            <input type="radio" name="type" value="mystery" <?= $scenario['type'] === 'mystery' ? 'checked' : '' ?>>
+            <strong>Λύσε τον φόνο</strong>
+            <span style="display: block; font-size: 13px; color: var(--muted); margin-top: 4px;">
+              Ο παίκτης εξετάζει στοιχεία, λύνει γρίφους και βρίσκει τον δράστη.
+            </span>
+          </label>
+
+          <label class="paper paper--white" style="padding: 14px; cursor: pointer; display: block;">
+            <input type="radio" name="type" value="escape_room" <?= $scenario['type'] === 'escape_room' ? 'checked' : '' ?>>
+            <strong>Escape room</strong>
+            <span style="display: block; font-size: 13px; color: var(--muted); margin-top: 4px;">
+              Ο παίκτης ανοίγει λουκέτα με κωδικούς πριν τελειώσει ο χρόνος.
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+        <div class="field">
+          <label for="scenario-title">Τίτλος</label>
+          <input id="scenario-title" name="title" type="text" class="input" value="<?= e($scenario['title']) ?>">
+        </div>
+
+        <div class="field">
+          <label for="scenario-language">Γλώσσα</label>
+          <select id="scenario-language" name="language" class="input input--select">
+            <option value="el" <?= $scenario['language'] === 'el' ? 'selected' : '' ?>>Ελληνικά</option>
+            <option value="en" <?= $scenario['language'] === 'en' ? 'selected' : '' ?>>English</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="scenario-era">Εποχή</label>
+          <input id="scenario-era" name="era" type="text" class="input" value="<?= e($scenario['era']) ?>" placeholder="π.χ. 1850 – 1900">
+        </div>
+
+        <div class="field">
+          <label for="scenario-place">Τόπος</label>
+          <input id="scenario-place" name="place" type="text" class="input" value="<?= e($scenario['place']) ?>" placeholder="π.χ. Παρίσι">
+        </div>
+
+        <div class="field">
+          <label for="scenario-age-min">Ηλικίες από</label>
+          <input id="scenario-age-min" name="age_min" type="number" min="0" max="120" class="input" value="<?= e($scenario['age_min']) ?>" placeholder="12">
+        </div>
+
+        <div class="field<?= isset($errors['age_max']) ? ' field--error' : '' ?>">
+          <label for="scenario-age-max">Ηλικίες έως</label>
+          <input id="scenario-age-max" name="age_max" type="number" min="0" max="120" class="input" value="<?= e($scenario['age_max']) ?>" placeholder="15">
+          <?php if (isset($errors['age_max'])): ?>
+            <p class="field__error"><?= e($errors['age_max']) ?></p>
+          <?php endif; ?>
+        </div>
+
+        <div class="field">
+          <label for="scenario-difficulty">Δυσκολία</label>
+          <select id="scenario-difficulty" name="difficulty" class="input input--select">
+            <option value="easy" <?= $scenario['difficulty'] === 'easy' ? 'selected' : '' ?>>Εύκολη</option>
+            <option value="medium" <?= $scenario['difficulty'] === 'medium' ? 'selected' : '' ?>>Μέτρια</option>
+            <option value="hard" <?= $scenario['difficulty'] === 'hard' ? 'selected' : '' ?>>Δύσκολη</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="scenario-duration">Εκτιμώμενη διάρκεια (λεπτά)</label>
+          <input id="scenario-duration" name="duration" type="number" min="1" class="input" value="<?= e($scenario['duration']) ?>" placeholder="20">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="scenario-cover-image">Εξώφυλλο (URL εικόνας)</label>
+        <input id="scenario-cover-image" name="cover_image" type="text" class="input" value="<?= e($scenario['cover_image']) ?>" placeholder="Από Europeana ή διαδρομή εικόνας">
+      </div>
+
+      <div class="field">
+        <label for="scenario-short-description">Σύντομη περιγραφή (για τον κατάλογο)</label>
+        <textarea id="scenario-short-description" name="short_description" class="input" rows="4"><?= e($scenario['short_description']) ?></textarea>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 6px;">
+        <button type="submit" name="save_draft" value="1" class="btn btn--secondary">Αποθήκευση ως πρόχειρο</button>
+        <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
+      </div>
+    </form>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
