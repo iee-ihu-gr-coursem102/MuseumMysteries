@@ -200,3 +200,8 @@
   .scenario-form__foot .btn { flex: 1; }
   .scenario-form__step { width: 100%; }
 }
+
+/* Οι καρτέλες κάθονται πάνω στον φάκελο, χωρίς κενό */
+.scenario-editor nav,
+.scenario-editor .tabs { margin: 0; }
+.scenario-form.tabs-panel { margin-top: 0; }
