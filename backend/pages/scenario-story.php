@@ -34,3 +34,21 @@ if ((int) $row['creator_id'] !== $authorId) {
     flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
     redirect('backend/pages/scenario-edit.php');
 }
+
+$scenario = [
+    'id'         => (int) $row['id'],
+    'title'      => (string) $row['title'],
+    'type'       => (string) $row['type'],
+    'difficulty' => (string) $row['difficulty'],
+    'duration'   => $row['duration'] !== null ? (int) $row['duration'] : null,
+    'story'      => (string) ($row['story'] ?? ''),
+    'solution'   => (string) ($row['solution'] ?? ''),
+];
+
+$savedAt = null;
+if (!empty($row['updated_at'])) {
+    $ts = strtotime((string) $row['updated_at']);
+    if ($ts !== false) {
+        $savedAt = date('H:i', $ts);
+    }
+}
