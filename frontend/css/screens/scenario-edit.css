@@ -37,6 +37,7 @@
 
 /* ---- Ο φάκελος: φόρμα αριστερά, προεπισκόπηση δεξιά, κουμπιά κάτω ---- */
 .scenario-form.tabs-panel {
+  background: var(--folder-bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
   grid-template-areas:
