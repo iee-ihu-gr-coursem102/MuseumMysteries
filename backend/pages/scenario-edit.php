@@ -32,7 +32,7 @@ if ($scenarioId > 0) {
     $stmt = db()->prepare(
         'SELECT id, creator_id, title, language, type, difficulty, duration, era,
                 age_min, age_max, publication_status, place, short_description,
-                cover_image
+                cover_image, updated_at
          FROM scenarios
          WHERE id = :id
          LIMIT 1'
@@ -66,7 +66,13 @@ if ($scenarioId > 0) {
         'cover_image'        => (string) ($row['cover_image'] ?? ''),
         'publication_status' => (string) ($row['publication_status'] ?? 'draft'),
     ];
-    $savedAt = date('H:i', strtotime((string) $row['updated_at']));   // «Αποθηκεύτηκε 20:14»
+    $savedAt = null;
+    if (!empty($row['updated_at'])) {
+        $ts = strtotime((string) $row['updated_at']);
+        if ($ts !== false) {
+            $savedAt = date('H:i', $ts);
+        }
+    }
 }
 
 $errors = [];
@@ -167,7 +173,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         // «Επόμενο» → βήμα 2 (μέχρι να υπάρξει, μένει στο βήμα 1)
         if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-story.php')) {
             redirect('backend/pages/scenario-story.php?id=' . $savedId);
-
+        }
         flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
         redirect('backend/pages/scenario-edit.php?id=' . $savedId);
     }
@@ -175,6 +181,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $isNew     = $scenario['id'] === 0;
 $pageTitle = ($isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου') . ' · Βήμα 1';
+$activeNav = 'scenarios';
 
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
 $previewCover     = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
@@ -187,29 +194,17 @@ $lens = fn(string $class = ''): string =>
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<style>
-  .tabs-panel .field label,
-  .tabs-panel fieldset legend {
-    color: var(--paper);
-  }
-
-  .tabs-panel .input {
-    background: #f5efe6;
-    color: var(--ink);
-  }
-
-  .tabs-panel .input::placeholder {
-    color: #5c4f42;
-    opacity: 0.85;
-  }
-</style> 
-
 <section class="catalog-screen">
-  <header class="catalog-header motion-rise">
-    <div>
-      <h1 class="catalog-title">Νέο σενάριο<?php if ($scenario['title'] !== ''): ?> · <?= e($scenario['title']) ?><?php endif; ?></h1>
-      <p class="catalog-subtitle">Κατάσταση: <strong>Πρόχειρο</strong></p>
-    </div>
+  <!-- Πάνω μπάρα: τίτλος, πότε αποθηκεύτηκε, λειτουργία (mockup 25) -->  
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      <?= $isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου' ?>
+      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
+    </h1>
+    <?php if (isset($savedAt)): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
   </header>
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
@@ -226,35 +221,40 @@ require APP_ROOT . '/backend/includes/header.php';
     </ol>
   </nav>
 
-  <div class="tabs-panel" style="display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr); gap: 28px; align-items: start;">
-    <form method="post" action="<?= e(url('backend/pages/scenario-edit.php' . ($scenario['id'] > 0 ? '?id=' . $scenario['id'] : ''))) ?>" style="display: grid; gap: 16px;">
-      <fieldset class="field" style="border: 0; padding: 0; margin: 0;">
-        <legend style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">Τι είδους μυστήριο θα γράψεις;</legend>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
-          <label class="paper paper--white" style="padding: 14px; cursor: pointer; display: block;">
-            <input type="radio" name="type" value="mystery" <?= $scenario['type'] === 'mystery' ? 'checked' : '' ?>>
-            <strong>Λύσε τον φόνο</strong>
-            <span style="display: block; font-size: 13px; color: var(--muted); margin-top: 4px;">
-              Ο παίκτης εξετάζει στοιχεία, λύνει γρίφους και βρίσκει τον δράστη.
-            </span>
-          </label>
+  <form class="tabs-panel scenario-form" method="post"
+        action="<?= e(url('backend/pages/scenario-edit.php' . ($isNew ? '' : '?id=' . $scenario['id']))) ?>">
 
-          <label class="paper paper--white" style="padding: 14px; cursor: pointer; display: block;">
-            <input type="radio" name="type" value="escape_room" <?= $scenario['type'] === 'escape_room' ? 'checked' : '' ?>>
-            <strong>Escape room</strong>
-            <span style="display: block; font-size: 13px; color: var(--muted); margin-top: 4px;">
-              Ο παίκτης ανοίγει λουκέτα με κωδικούς πριν τελειώσει ο χρόνος.
-            </span>
-          </label>
-        </div>
+    <div class="scenario-form__main">
+      <!-- Τύπος: δύο κάρτες, η επιλεγμένη με κόκκινο περίγραμμα και ✓ -->
+      <fieldset class="scenario-type">
+        <legend class="scenario-form__heading">Τι είδους μυστήριο θα γράψεις;</legend>
+
+        <label class="type-card">
+          <input class="visually-hidden" type="radio" name="type" value="mystery" <?= !$isEscape ? 'checked' : '' ?>>
+          <?= $lens('type-card__icon') ?>
+          <span class="type-card__text">
+            <strong class="type-card__title">Λύσε τον φόνο</strong>
+            <span class="type-card__desc">Ο παίκτης εξετάζει στοιχεία, λύνει γρίφους και βρίσκει τον δράστη.</span>
+          </span>
+          <span class="type-card__check" aria-hidden="true">✓</span>
+        </label>
+
+        <label class="type-card">
+          <input class="visually-hidden" type="radio" name="type" value="escape_room" <?= $isEscape ? 'checked' : '' ?>>
+          <span class="type-card__icon type-card__icon--lock" aria-hidden="true"><?= padlock() ?></span>
+          <span class="type-card__text">
+            <strong class="type-card__title">Escape room</strong>
+            <span class="type-card__desc">Ο παίκτης ανοίγει λουκέτα με κωδικούς πριν τελειώσει ο χρόνος.</span>
+          </span>
+          <span class="type-card__check" aria-hidden="true">✓</span>
+        </label>
       </fieldset>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-        <div class="field">
+      <div class="scenario-form__grid">
+        <div class="field scenario-form__wide">
           <label for="scenario-title">Τίτλος</label>
-          <input id="scenario-title" name="title" type="text" class="input" value="<?= e($scenario['title']) ?>">
+          <input id="scenario-title" name="title" type="text" class="input" maxlength="255" value="<?= e($scenario['title']) ?>" placeholder="π.χ. Θάνατος στο ατελιέ">
         </div>
-
         <div class="field">
           <label for="scenario-language">Γλώσσα</label>
           <select id="scenario-language" name="language" class="input input--select">
@@ -265,119 +265,85 @@ require APP_ROOT . '/backend/includes/header.php';
 
         <div class="field">
           <label for="scenario-era">Εποχή</label>
-          <input id="scenario-era" name="era" type="text" class="input" value="<?= e($scenario['era']) ?>" placeholder="π.χ. 1850 – 1900">
+          <input id="scenario-era" name="era" type="text" class="input" maxlength="100" value="<?= e($scenario['era']) ?>" placeholder="π.χ. 1850 – 1900">
         </div>
-
         <div class="field">
           <label for="scenario-place">Τόπος</label>
-          <input id="scenario-place" name="place" type="text" class="input" value="<?= e($scenario['place']) ?>" placeholder="π.χ. Παρίσι">
+          <input id="scenario-place" name="place" type="text" class="input" maxlength="255" value="<?= e($scenario['place']) ?>" placeholder="π.χ. Παρίσι">
         </div>
-
-        <div class="field">
-          <label for="scenario-age-min">Ηλικίες από</label>
-          <input id="scenario-age-min" name="age_min" type="number" min="0" max="120" class="input" value="<?= e($scenario['age_min']) ?>" placeholder="12">
-        </div>
-
         <div class="field<?= isset($errors['age_max']) ? ' field--error' : '' ?>">
-          <label for="scenario-age-max">Ηλικίες έως</label>
-          <input id="scenario-age-max" name="age_max" type="number" min="0" max="120" class="input" value="<?= e($scenario['age_max']) ?>" placeholder="15">
-          <?php if (isset($errors['age_max'])): ?>
-            <p class="field__error"><?= e($errors['age_max']) ?></p>
-          <?php endif; ?>
+          <span class="field__label" id="ages-label">Ηλικίες</span>
+          <div class="scenario-form__ages" role="group" aria-labelledby="ages-label">
+            <input name="age_min" type="number" min="0" max="120" class="input" value="<?= e($scenario['age_min']) ?>" placeholder="12" aria-label="Από">
+            <span aria-hidden="true">–</span>
+            <input name="age_max" type="number" min="0" max="120" class="input" value="<?= e($scenario['age_max']) ?>" placeholder="15" aria-label="Έως">
+          </div>
+          <?php if (isset($errors['age_max'])): ?><p class="field__error"><?= e($errors['age_max']) ?></p><?php endif; ?>
         </div>
 
-        <div class="field">
-          <label for="scenario-difficulty">Δυσκολία</label>
-          <select id="scenario-difficulty" name="difficulty" class="input input--select">
-            <option value="easy" <?= $scenario['difficulty'] === 'easy' ? 'selected' : '' ?>>Εύκολη</option>
-            <option value="medium" <?= $scenario['difficulty'] === 'medium' ? 'selected' : '' ?>>Μέτρια</option>
-            <option value="hard" <?= $scenario['difficulty'] === 'hard' ? 'selected' : '' ?>>Δύσκολη</option>
-          </select>
-        </div>
 
+        <!-- Δυσκολία: τρεις φακοί σαν αστέρια βαθμολογίας -->
+        <fieldset class="field difficulty">
+          <legend class="field__label">Δυσκολία</legend>
+          <div class="difficulty__lenses">
+            <?php foreach ($difficultyLabels as $value => $label): ?>
+              <label class="difficulty__opt" title="<?= e($label) ?>">
+                <input class="visually-hidden" type="radio" name="difficulty" value="<?= $value ?>" <?= $scenario['difficulty'] === $value ? 'checked' : '' ?>>
+                <?= $lens('difficulty__lens') ?>
+                <span class="visually-hidden"><?= e($label) ?></span>
+              </label>
+            <?php endforeach; ?>
+            <span class="difficulty__text" id="difficulty-text"><?= e($difficultyLabels[$scenario['difficulty']] ?? 'Μέτρια') ?></span>
+          </div>
+        </fieldset>
         <div class="field">
           <label for="scenario-duration">Εκτιμώμενη διάρκεια (λεπτά)</label>
           <input id="scenario-duration" name="duration" type="number" min="1" class="input" value="<?= e($scenario['duration']) ?>" placeholder="20">
         </div>
-      </div>
+        <div class="field">
+          <label for="scenario-cover-image">Εξώφυλλο</label>
+          <div class="scenario-form__cover">
+            <img class="scenario-form__thumb" id="cover-thumb" src="<?= e($previewCover) ?>" alt="">
+            <a class="btn btn--secondary btn--sm" href="<?= url('backend/pages/archive.php') ?>">Από Europeana</a>
+          </div>
+          <input id="scenario-cover-image" name="cover_image" type="text" class="input input--sm" value="<?= e($scenario['cover_image']) ?>" placeholder="ή URL εικόνας">
+        </div>
 
-      <div class="field">
-        <label for="scenario-cover-image">Εξώφυλλο (URL εικόνας)</label>
-        <input id="scenario-cover-image" name="cover_image" type="text" class="input" value="<?= e($scenario['cover_image']) ?>" placeholder="Από Europeana ή διαδρομή εικόνας">
+        <div class="field scenario-form__full">
+          <label for="scenario-short-description">Σύντομη περιγραφή (για τον κατάλογο)</label>
+          <textarea id="scenario-short-description" name="short_description" class="input" rows="2" placeholder="Ένας έμπορος τέχνης βρίσκεται νεκρός στο ατελιέ ενός ζωγράφου…"><?= e($scenario['short_description']) ?></textarea>
+        </div>
       </div>
+    </div>
 
-      <div class="field">
-        <label for="scenario-short-description">Σύντομη περιγραφή (για τον κατάλογο)</label>
-        <textarea id="scenario-short-description" name="short_description" class="input" rows="4"><?= e($scenario['short_description']) ?></textarea>
-      </div>
-
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 6px;">
-        <button type="submit" name="save_draft" value="1" class="btn btn--secondary">Αποθήκευση ως πρόχειρο</button>
-        <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
-      </div>
-    </form>
-    <?php
-$previewLevelCount = $difficultyLevels[$scenario['difficulty']] ?? 2;
-$previewTypeLabel  = $typeLabels[$scenario['type']] ?? 'Φόνος';
-$previewTitle      = $scenario['title'] !== '' ? $scenario['title'] : 'Τίτλος σεναρίου';
-$previewCover      = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
-?>
-
-    <aside aria-label="Προεπισκόπηση κάρτας">
-      <p style="margin: 0 0 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;">
-        Προεπισκόπηση
-      </p>
+    <!-- Προεπισκόπηση: η κάρτα όπως θα φαίνεται στον κατάλογο, ενημερώνεται καθώς γράφεις -->
+    <aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
+      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
       <article class="case-card paper paper--kraft folder">
         <?= paperclip() ?>
         <figure class="case-card__photo polaroid paper paper--white">
-          <img src="<?= e($previewCover) ?>" alt="">
-          <figcaption>
-            <h2 class="case-card__title"><?= e($previewTitle) ?></h2>
-          </figcaption>
+          <img id="preview-cover" src="<?= e($previewCover) ?>" alt="">
+          <figcaption><h2 class="case-card__title" id="preview-title"><?= e($scenario['title'] !== '' ? $scenario['title'] : 'Τίτλος σεναρίου') ?></h2></figcaption>
         </figure>
         <div class="case-card__meta">
-          <span class="case-card__difficulty" title="Δυσκολία: <?= e($difficultyLabels[$scenario['difficulty']] ?? 'Μέτρια') ?>">
-            <?php for ($i = 1; $i <= 3; $i++): ?>
-              <svg class="case-card__lens<?= $i > $previewLevelCount ? ' case-card__lens--off' : '' ?>"
-                   aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
-                   fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
-              </svg>
-            <?php endfor; ?>
+          <span class="case-card__difficulty" id="preview-difficulty">
+            <?php $level = array_search($scenario['difficulty'], array_keys($difficultyLabels), true) + 1; ?>
+            <?php for ($i = 1; $i <= 3; $i++): ?><?= $lens('case-card__lens' . ($i > $level ? ' case-card__lens--off' : '')) ?><?php endfor; ?>
           </span>
-          <?php if ($scenario['duration'] !== ''): ?>
-            <span class="case-card__time"><?= e($scenario['duration']) ?>'</span>
-          <?php endif; ?>
-          <span class="stamp case-card__stamp"><?= e($previewTypeLabel) ?></span>
+          <span class="case-card__time" id="preview-time"><?= $scenario['duration'] !== '' ? e($scenario['duration']) . "'" : '' ?></span>
+          <span class="stamp case-card__stamp" id="preview-stamp"><?= $isEscape ? 'Escape room' : 'Φόνος' ?></span>
         </div>
       </article>
+      <p class="scenario-preview__note">Έτσι θα εμφανίζεται στον κατάλογο των υποθέσεων.</p>
     </aside>
-  </div>
+
+    <footer class="scenario-form__foot">
+      <span class="scenario-form__step">Βήμα 1 από 5</span>
+      <button type="submit" name="save_draft" value="1" class="btn btn--secondary">Αποθήκευση ως πρόχειρο</button>
+      <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
+    </footer>
+  </form>
 </section>
 
-<script>
-(() => {
-  const typeInputs = document.querySelectorAll('input[name="type"]');
-  const stampEl    = document.querySelector('.case-card__stamp');
-  const step4El    = document.getElementById('step-4-tab');
-
-  if (!typeInputs.length || !stampEl) return;
-
-    const updateByType = () => {
-        const checked   = document.querySelector('input[name="type"]:checked');
-        const isEscape  = Boolean(checked && checked.value === 'escape_room');
-
-        if (stampEl) {
-      stampEl.textContent = isEscape ? 'Escape room' : 'Φόνος';
-        }
-        if (step4El) {
-      step4El.textContent = isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
-        }
-    };
-
-  typeInputs.forEach((input) => input.addEventListener('change', updateByType));
-  updateByType();
-});
-</script>
-
+<script src="<?= url('frontend/js/scenario-edit.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
