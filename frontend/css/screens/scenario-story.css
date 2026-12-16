@@ -64,3 +64,60 @@
   font: 13px/1.4 var(--font-ui);
   color: var(--ink);
 }
+
+/* Προεπισκόπηση αναφοράς αστυνομίας (δεξιά στήλη) */
+.police-brief {
+  display: grid;
+  gap: 14px;
+  padding: 20px 18px;
+  border-radius: 8px;
+  background: #231d19;
+  color: var(--paper);
+  box-shadow: var(--shadow-rest);
+}
+
+.police-brief__title {
+  margin: 0;
+  font: 700 19px var(--font-title);
+  color: #e09f45;
+}
+
+.police-brief__meta {
+  margin: -10px 0 0;
+  font: 11px var(--font-ui);
+  letter-spacing: .04em;
+  color: rgb(245 239 230 / .65);
+}
+
+.police-brief__story {
+  margin: 0;
+  font: italic 13px/1.55 var(--font-typewriter, serif);
+  color: var(--paper);
+  white-space: pre-line;
+  max-height: 150px;
+  overflow: hidden;
+}
+
+.police-brief__rules {
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / .12);
+  font: 12px/1.5 var(--font-ui);
+  color: rgb(245 239 230 / .8);
+}
+
+.police-brief__rules strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--paper);
+}
+
+.police-brief__rules ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+.police-brief__cta {
+  width: 100%;
+  text-align: center;
+  pointer-events: none;
+}
