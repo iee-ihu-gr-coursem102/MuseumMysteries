@@ -34,3 +34,40 @@
   color: #fff;
   font: 600 12px var(--font-ui);
 }
+
+/* ---- Ο φάκελος: φόρμα αριστερά, προεπισκόπηση δεξιά, κουμπιά κάτω ---- */
+.scenario-form.tabs-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas:
+    "main preview"
+    "foot foot";
+  gap: 24px 28px;
+}
+.scenario-form__main { grid-area: main; display: grid; gap: 22px; }
+
+.scenario-form__heading {
+  padding: 0;
+  margin-bottom: 12px;
+  font: 700 20px var(--font-title);
+  color: var(--ink);
+}
+
+/* Τα πεδία εδώ: μικρές ετικέτες χωρίς κεφαλαία, άσπρα πεδία με σκούρο κείμενο (mockup 25) */
+.scenario-form .field label,
+.scenario-form .field__label {
+  padding: 0;
+  font: 500 13px var(--font-ui);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.scenario-form .input {
+  min-height: 40px;
+  font: 15px var(--font-ui);
+  color: var(--ink);
+  background: #fffdf9;
+}
+.scenario-form textarea.input { min-height: 0; }
+.scenario-form .input--sm { min-height: 34px; font-size: 13px; }
+.scenario-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
