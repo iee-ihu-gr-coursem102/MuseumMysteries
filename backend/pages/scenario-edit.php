@@ -7,9 +7,8 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 
-// TODO (#44): Αντικατέστησε με require_role('creator') μόλις κλείσει το #44.
-$currentUser = function_exists('current_user') ? current_user() : null;
-$authorId    = (int) ($currentUser['id'] ?? ($_SESSION['user_id'] ?? 1));
+require_role('creator');                         // μόνο Συγγραφείς (#44)
+$authorId = (int) current_user()['id'];
 
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
@@ -67,6 +66,7 @@ if ($scenarioId > 0) {
         'cover_image'        => (string) ($row['cover_image'] ?? ''),
         'publication_status' => (string) ($row['publication_status'] ?? 'draft'),
     ];
+    $savedAt = date('H:i', strtotime((string) $row['updated_at']));   // «Αποθηκεύτηκε 20:14»
 }
 
 $errors = [];
@@ -164,28 +164,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $savedId = (int) $pdo->lastInsertId();
         }
 
+        // «Επόμενο» → βήμα 2 (μέχρι να υπάρξει, μένει στο βήμα 1)
+        if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-story.php')) {
+            redirect('backend/pages/scenario-story.php?id=' . $savedId);
+
         flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
         redirect('backend/pages/scenario-edit.php?id=' . $savedId);
     }
 }
 
-$pageTitle = 'Νέο σενάριο · Βήμα 1';
-$activeNav = 'scenarios';
+$isNew     = $scenario['id'] === 0;
+$pageTitle = ($isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου') . ' · Βήμα 1';
 
-$difficultyLevels = [
-    'easy'   => 1,
-    'medium' => 2,
-    'hard'   => 3,
-];
-$difficultyLabels = [
-    'easy'   => 'Εύκολη',
-    'medium' => 'Μέτρια',
-    'hard'   => 'Δύσκολη',
-];
-$typeLabels = [
-    'mystery'     => 'Φόνος',
-    'escape_room' => 'Escape room',
-];
+$difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
+$previewCover     = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
+$isEscape         = $scenario['type'] === 'escape_room';
+
+/** Φακός δυσκολίας (ίδιος με την κάρτα του καταλόγου) */
+$lens = fn(string $class = ''): string =>
+    '<svg class="' . $class . '" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
