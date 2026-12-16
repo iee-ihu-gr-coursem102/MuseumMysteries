@@ -29,6 +29,46 @@ $scenario = [
     'publication_status' => 'draft',
 ];
 
+if ($scenarioId > 0) {
+    $stmt = db()->prepare(
+        'SELECT id, creator_id, title, language, type, difficulty, duration, era,
+                age_min, age_max, publication_status, place, short_description,
+                cover_image
+         FROM scenarios
+         WHERE id = :id
+         LIMIT 1'
+    );
+    $stmt->execute([':id' => $scenarioId]);
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$row) {
+        flash('error', 'Το σενάριο δεν βρέθηκε.');
+        redirect('backend/pages/scenario-edit.php');
+    }
+
+    if ((int) $row['creator_id'] !== $authorId) {
+        http_response_code(403);
+        flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
+        redirect('backend/pages/scenario-edit.php');
+    }
+
+    $scenario = [
+        'id'                 => (int) $row['id'],
+        'type'               => (string) $row['type'],
+        'title'              => (string) $row['title'],
+        'language'           => (string) ($row['language'] ?? 'el'),
+        'era'                => (string) ($row['era'] ?? ''),
+        'place'              => (string) ($row['place'] ?? ''),
+        'age_min'            => $row['age_min'] !== null ? (string) $row['age_min'] : '',
+        'age_max'            => $row['age_max'] !== null ? (string) $row['age_max'] : '',
+        'difficulty'         => (string) $row['difficulty'],
+        'duration'           => $row['duration'] !== null ? (string) $row['duration'] : '',
+        'short_description'  => (string) ($row['short_description'] ?? ''),
+        'cover_image'        => (string) ($row['cover_image'] ?? ''),
+        'publication_status' => (string) ($row['publication_status'] ?? 'draft'),
+    ];
+}
+
 $pageTitle = 'Νέο σενάριο · Βήμα 1';
 $activeNav = 'scenarios';
 
