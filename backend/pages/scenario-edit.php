@@ -189,6 +189,24 @@ $typeLabels = [
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
+
+<style>
+  .tabs-panel .field label,
+  .tabs-panel fieldset legend {
+    color: var(--paper);
+  }
+
+  .tabs-panel .input {
+    background: #f5efe6;
+    color: var(--ink);
+  }
+
+  .tabs-panel .input::placeholder {
+    color: #5c4f42;
+    opacity: 0.85;
+  }
+</style> 
+
 <section class="catalog-screen">
   <header class="catalog-header motion-rise">
     <div>
