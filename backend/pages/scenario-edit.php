@@ -336,4 +336,23 @@ $previewCover      = $scenario['cover_image'] !== '' ? $scenario['cover_image'] 
   </div>
 </section>
 
+<script>
+(() => {
+  const typeInputs = document.querySelectorAll('input[name="type"]');
+  const stampEl    = document.querySelector('.case-card__stamp');
+
+  if (!typeInputs.length || !stampEl) return;
+
+  const updateStamp = () => {
+    const checked = document.querySelector('input[name="type"]:checked');
+    stampEl.textContent = (checked && checked.value === 'escape_room')
+      ? 'Escape room'
+      : 'Φόνος';
+  };
+
+  typeInputs.forEach((input) => input.addEventListener('change', updateStamp));
+  updateStamp();
+});
+</script>
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
