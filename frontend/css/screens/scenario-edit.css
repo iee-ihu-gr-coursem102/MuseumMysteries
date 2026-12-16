@@ -170,3 +170,32 @@
 .scenario-preview__heading small { margin-left: 6px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .scenario-preview .case-card:hover { transform: none; }     /* δεν είναι σύνδεσμος εδώ */
 .scenario-preview__note { margin: 14px 0 0; font: 13px var(--font-ui); color: var(--muted); }
+
+/* ---- Κάτω: βήμα + κουμπιά ---- */
+.scenario-form__foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(42 33 27 / .18);
+}
+.scenario-form__step { margin-right: auto; font: 13px var(--font-ui); color: var(--muted); }
+
+/* ---- Tablet / κινητό ---- */
+@media (max-width: 900px) {
+  .scenario-form.tabs-panel {
+    grid-template-columns: 1fr;
+    grid-template-areas: "main" "preview" "foot";
+  }
+  .scenario-preview .case-card { margin: 0 auto; }
+}
+@media (max-width: 600px) {
+  .scenario-form.tabs-panel { padding: 18px 14px; }
+  .scenario-type,
+  .scenario-form__grid { grid-template-columns: 1fr; }
+  .scenario-form__wide { grid-column: auto; }
+  .scenario-form__foot { flex-wrap: wrap; }
+  .scenario-form__foot .btn { flex: 1; }
+  .scenario-form__step { width: 100%; }
+}
