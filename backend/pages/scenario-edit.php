@@ -202,7 +202,11 @@ require APP_ROOT . '/backend/includes/header.php';
       <li><span class="tabs__tab" aria-current="page">1 Τύπος</span></li>
       <li><span class="tabs__tab">2 Ιστορία</span></li>
       <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
-      <li><span class="tabs__tab">4 Ύποπτοι</span></li>
+      <li>
+        <span id="step-4-tab" class="tabs__tab">
+          <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?>
+        </span>
+      </li>
       <li><span class="tabs__tab">5 Δημοσίευση</span></li>
     </ol>
   </nav>
@@ -340,18 +344,24 @@ $previewCover      = $scenario['cover_image'] !== '' ? $scenario['cover_image'] 
 (() => {
   const typeInputs = document.querySelectorAll('input[name="type"]');
   const stampEl    = document.querySelector('.case-card__stamp');
+  const step4El    = document.getElementById('step-4-tab');
 
   if (!typeInputs.length || !stampEl) return;
 
-  const updateStamp = () => {
-    const checked = document.querySelector('input[name="type"]:checked');
-    stampEl.textContent = (checked && checked.value === 'escape_room')
-      ? 'Escape room'
-      : 'Φόνος';
-  };
+    const updateByType = () => {
+        const checked   = document.querySelector('input[name="type"]:checked');
+        const isEscape  = Boolean(checked && checked.value === 'escape_room');
 
-  typeInputs.forEach((input) => input.addEventListener('change', updateStamp));
-  updateStamp();
+        if (stampEl) {
+      stampEl.textContent = isEscape ? 'Escape room' : 'Φόνος';
+        }
+        if (step4El) {
+      step4El.textContent = isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
+        }
+    };
+
+  typeInputs.forEach((input) => input.addEventListener('change', updateByType));
+  updateByType();
 });
 </script>
 
