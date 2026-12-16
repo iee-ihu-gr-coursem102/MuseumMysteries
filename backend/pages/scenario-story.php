@@ -97,3 +97,94 @@ $metaParts[] = $diffLabel;
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
+
+<section class="scenario-editor">
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      Νέο σενάριο
+      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
+    </h1>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
+  </header>
+
+  <nav aria-label="Βήματα οδηγού σεναρίου">
+    <ol class="tabs">
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
+      <li><span class="tabs__tab" aria-current="step">2 Ιστορία</span></li>
+      <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
+      <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
+      <li><span class="tabs__tab">5 Δημοσίευση</span></li>
+    </ol>
+  </nav>
+
+  <form class="tabs-panel scenario-form scenario-story-form" method="post"
+        action="<?= e(url('backend/pages/scenario-story.php?id=' . $scenario['id'])) ?>">
+
+    <div class="scenario-form__main">
+      <h2 class="scenario-form__heading">
+        Γράψε την ιστορία <small class="story-heading__sub">σαν να την έγραφες σε γραφομηχανή</small>
+      </h2>
+
+      <!-- Κάρτα 1: Η Υπόθεση -->
+      <section class="story-sheet paper paper--white">
+        <header class="story-sheet__head">
+          <label for="story-intro" class="story-sheet__label">Η ΥΠΟΘΕΣΗ</label>
+          <span class="story-sheet__hint">Τη διαβάζει ο παίκτης στην αρχή</span>
+        </header>
+        <textarea id="story-intro" name="story" class="story-sheet__textarea" rows="5"
+                  placeholder="Παρίσι, Μάρτιος 1890. Ο έμπορος τέχνης Ζακ Μπερνάρ βρέθηκε νεκρός στο ατελιέ ενός νεαρού ζωγράφου στη Μονμάρτρη..."><?= e($scenario['story']) ?></textarea>
+      </section>
+
+      <!-- Κάρτα 2: Η Λύση -->
+      <section class="story-sheet paper paper--white">
+        <header class="story-sheet__head">
+          <label for="story-solution" class="story-sheet__label">Η ΛΥΣΗ</label>
+          <span class="story-sheet__hint">Κρυφή · εμφανίζεται στο τέλος</span>
+        </header>
+        <textarea id="story-solution" name="solution" class="story-sheet__textarea" rows="4"
+                  placeholder="Ο Ανρί Ντιμπουά ισχυρίστηκε ότι ήταν στη Βιέννη, όμως η επιστολή του έχει σφραγίδα Παρισιού..."><?= e($scenario['solution']) ?></textarea>
+      </section>
+
+      <!-- Συμβουλή -->
+      <p class="story-tip">
+        <strong>Συμβουλή:</strong> 3–5 προτάσεις. Πες τι, πού και πότε έγινε, χωρίς να προδώσεις τον δράστη.
+      </p>
+    </div>
+
+    <!-- Δεξιά: Προεπισκόπηση αναφοράς αστυνομίας -->
+    <aside class="scenario-preview" aria-label="Προεπισκόπηση αναφοράς">
+      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+
+      <article class="police-brief">
+        <h3 class="police-brief__title"><?= e($scenario['title'] !== '' ? $scenario['title'] : 'Τίτλος σεναρίου') ?></h3>
+        <p class="police-brief__meta"><?= e(implode(' · ', $metaParts)) ?></p>
+
+        <p class="police-brief__story" id="preview-story">
+          <?= e($scenario['story'] !== '' ? $scenario['story'] : 'Εδώ θα εμφανιστεί η εισαγωγή της υπόθεσης όπως θα τη διαβάσει ο παίκτης...') ?>
+        </p>
+
+        <div class="police-brief__rules">
+          <strong>Κανόνες</strong>
+          <ul>
+            <li>5 στοιχεία, <?= $isEscape ? '3 λουκέτα' : '3 ύποπτοι' ?></li>
+            <li>κάθε hint: −10 πόντοι</li>
+          </ul>
+        </div>
+
+        <span class="btn btn--primary police-brief__cta">Έναρξη υπόθεσης</span>
+      </article>
+    </aside>
+
+    <footer class="scenario-form__foot">
+      <button type="submit" name="prev_step" value="1" class="btn btn--secondary">← Πίσω</button>
+      <span class="scenario-form__step">Βήμα 2 από 5</span>
+      <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
+    </footer>
+  </form>
+</section>
+
+<script src="<?= url('frontend/js/scenario-story.js') ?>" defer></script>
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>
