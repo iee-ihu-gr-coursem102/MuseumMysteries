@@ -172,6 +172,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $pageTitle = 'Νέο σενάριο · Βήμα 1';
 $activeNav = 'scenarios';
 
+$difficultyLevels = [
+    'easy'   => 1,
+    'medium' => 2,
+    'hard'   => 3,
+];
+$difficultyLabels = [
+    'easy'   => 'Εύκολη',
+    'medium' => 'Μέτρια',
+    'hard'   => 'Δύσκολη',
+];
+$typeLabels = [
+    'mystery'     => 'Φόνος',
+    'escape_room' => 'Escape room',
+];
+
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
