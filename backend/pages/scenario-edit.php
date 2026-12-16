@@ -297,5 +297,43 @@ require APP_ROOT . '/backend/includes/header.php';
         <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
       </div>
     </form>
+    <?php
+$previewLevelCount = $difficultyLevels[$scenario['difficulty']] ?? 2;
+$previewTypeLabel  = $typeLabels[$scenario['type']] ?? 'Φόνος';
+$previewTitle      = $scenario['title'] !== '' ? $scenario['title'] : 'Τίτλος σεναρίου';
+$previewCover      = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
+?>
+
+    <aside aria-label="Προεπισκόπηση κάρτας">
+      <p style="margin: 0 0 10px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;">
+        Προεπισκόπηση
+      </p>
+      <article class="case-card paper paper--kraft folder">
+        <?= paperclip() ?>
+        <figure class="case-card__photo polaroid paper paper--white">
+          <img src="<?= e($previewCover) ?>" alt="">
+          <figcaption>
+            <h2 class="case-card__title"><?= e($previewTitle) ?></h2>
+          </figcaption>
+        </figure>
+        <div class="case-card__meta">
+          <span class="case-card__difficulty" title="Δυσκολία: <?= e($difficultyLabels[$scenario['difficulty']] ?? 'Μέτρια') ?>">
+            <?php for ($i = 1; $i <= 3; $i++): ?>
+              <svg class="case-card__lens<?= $i > $previewLevelCount ? ' case-card__lens--off' : '' ?>"
+                   aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            <?php endfor; ?>
+          </span>
+          <?php if ($scenario['duration'] !== ''): ?>
+            <span class="case-card__time"><?= e($scenario['duration']) ?>'</span>
+          <?php endif; ?>
+          <span class="stamp case-card__stamp"><?= e($previewTypeLabel) ?></span>
+        </div>
+      </article>
+    </aside>
+  </div>
+</section>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
