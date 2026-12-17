@@ -4,16 +4,128 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  padding: 12px 0 24px;
 }
 
-.landing__folder {
+.landing__dossier {
   position: relative;
-  padding: 28px 32px 36px;
+  max-width: 960px;
+  width: 100%;
+  margin: 18px auto 0;
+  padding: 36px 34px 40px;
+  border-radius: 6px;
+}
+
+.landing__tab-label {
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 26px 2px;
+  border-radius: 8px 8px 0 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
 }
 
 .landing__board {
   display: grid;
-  grid-template-columns: minmax(240px, 310px) minmax(260px, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(230px, 290px) minmax(280px, 1fr);
+  gap: 32px;
   align-items: center;
+}
+
+.landing__polaroid {
+  background: #141211;
+  color: #f5efe6;
+  padding: 18px 18px 24px;
+  transform: rotate(-1.5deg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.landing__polaroid-heading {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.landing__polaroid-sub {
+  margin: 10px 0 2px;
+  font-size: 0.96rem;
+}
+
+.landing__polaroid .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.landing__note {
+  position: relative;
+  padding: 26px 28px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 220px;
+  justify-content: center;
+}
+
+.landing__case-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.landing__case-label {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.landing__case-input {
+  max-width: 190px;
+}
+
+.landing__case-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+.landing__stamp-wrap {
+  margin-top: 8px;
+  align-self: flex-end;
+}
+
+.landing__section {
+  padding: 22px 26px;
+}
+
+.landing__section h2 {
+  margin-top: 0;
+}
+
+.landing__steps {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.landing__featured-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 760px) {
+  .landing__board {
+    grid-template-columns: 1fr;
+  }
+
+  .landing__polaroid {
+    transform: none;
+  }
 }

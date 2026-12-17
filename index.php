@@ -50,33 +50,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </ol>
   </section>
 
-  <?php if (!empty($featuredScenarios)): ?>
-    <section class="landing__featured" aria-label="Προτεινόμενα σενάρια">
-      <h2>Προτεινόμενα σενάρια</h2>
-      <div class="catalog__grid">
-        <?php foreach ($featuredScenarios as $item): ?>
-          <?php
-          $itemTitle = (string) ($item['title'] ?? 'Χωρίς τίτλο');
-          $itemCover = !empty($item['cover_image']) ? (string) $item['cover_image'] : url('frontend/img/sample.jpg');
-          $itemType  = (($item['type'] ?? '') === 'escape_room') ? 'Escape room' : 'Φόνος';
-          $itemDur   = isset($item['duration']) && $item['duration'] !== null ? (int) $item['duration'] . "'" : '';
-          ?>
-          <article class="case-card paper paper--kraft folder">
-            <figure class="case-card__photo polaroid paper paper--white">
-              <img src="<?= e($itemCover) ?>" alt="<?= e($itemTitle) ?>">
-              <figcaption><h3 class="case-card__title"><?= e($itemTitle) ?></h3></figcaption>
-            </figure>
-            <div class="case-card__meta">
-              <?php if ($itemDur !== ''): ?>
-                <span class="case-card__time"><?= e($itemDur) ?></span>
-              <?php endif; ?>
-              <span class="stamp case-card__stamp"><?= e($itemType) ?></span>
-            </div>
-          </article>
-        <?php endforeach; ?>
-      </div>
-    </section>
-  <?php endif; ?>
+  
 </section>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
