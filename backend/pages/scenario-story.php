@@ -30,7 +30,6 @@ if (!$row) {
 }
 
 if ((int) $row['creator_id'] !== $authorId) {
-    http_response_code(403);
     flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
     redirect('backend/pages/scenario-edit.php');
 }
@@ -101,7 +100,7 @@ require APP_ROOT . '/backend/includes/header.php';
 <section class="scenario-editor">
   <header class="scenario-editor__bar">
     <h1 class="scenario-editor__title">
-      Νέο σενάριο
+      Επεξεργασία σεναρίου
       <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
     </h1>
     <?php if ($savedAt !== null): ?>
