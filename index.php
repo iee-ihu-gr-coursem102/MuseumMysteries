@@ -19,34 +19,33 @@ $activeNav = 'home';
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="el">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Museum Mysteries</title>
-    <style>
-        body { margin: 0; font-family: Inter, Arial, sans-serif; background: #D6BE96; color: #2A211B; }
-        header { background: #1C1917; padding: 16px 40px; }
-        header h1 { margin: 0; color: #B93829; font-size: 26px; }
-        main { max-width: 640px; margin: 60px auto; background: #F5EFE6; padding: 32px 40px; border-radius: 8px; }
-        .ok { color: #2E7D32; font-weight: 600; }
-        .error { color: #B93829; font-weight: 600; }
-        code { background: #fff; padding: 2px 6px; border-radius: 4px; }
-    </style>
-</head>
-<body>
-<header><h1>Museum Mysteries</h1></header>
-<main>
-    <h2>Η εφαρμογή τρέχει</h2>
-    <p>Σκελετός εφαρμογής: PHP <?= e(PHP_VERSION) ?></p>
-    <?php if ($dbStatus === true): ?>
-        <p class="ok">✔ Σύνδεση με τη βάση <code><?= e(config('db')['name']) ?></code>: επιτυχής</p>
-    <?php else: ?>
-        <p class="error">✖ Σύνδεση με τη βάση: αποτυχία</p>
-        <?php if (config('debug')): ?><p><code><?= e($dbStatus) ?></code></p><?php endif; ?>
-        <p>Έλεγξε τις ρυθμίσεις στο <code>backend/config.php</code> και ότι τρέχει η MySQL στο XAMPP.</p>
-    <?php endif; ?>
-</main>
-</body>
-</html>
+
+<section class="landing">
+  <header class="landing__hero paper paper--kraft folder">
+    <h1 class="landing__title">Museum Mysteries</h1>
+    <p class="landing__lead">
+      Εξιχνίασε ιστορικά μυστήρια ή σχεδίασε τη δική σου υπόθεση με αυθεντικά τεκμήρια και γρίφους.
+    </p>
+
+    <div class="landing__actions">
+      <a class="btn btn--primary" href="<?= e(url('backend/pages/login.php?role=detective')) ?>">Παίξε ως Ντετέκτιβ</a>
+      <a class="btn btn--secondary" href="<?= e(url('backend/pages/login.php?role=creator')) ?>">Γράψε ως Συγγραφέας</a>
+      <a class="btn btn--secondary" href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή</a>
+    </div>
+
+    <form class="landing__session" method="get" action="<?= e(url('backend/pages/guest.php')) ?>">
+      <label for="session-code" class="landing__session-label">Case No: (κωδικός συνεδρίας)</label>
+      <input id="session-code" name="code" type="text" class="input" maxlength="32"
+             placeholder="π.χ. K7M 42Q" required>
+      <button type="submit" class="btn btn--primary">Άνοιξε τον φάκελο →</button>
+    </form>
+  </header>
+
+  <section class="landing__how" aria-label="Πώς λειτουργεί">
+    <h2>Πώς λειτουργεί</h2>
+    <ol class="landing__steps">
+      <li><strong>1. Διάλεξε υπόθεση ή κωδικό:</strong> Μπες σε δημόσιο σενάριο ή άνοιξε έναν φάκελο συνεδρίας.</li>
+      <li><strong>2. Εξέτασε στοιχεία &amp; γρίφους:</strong> Ανακάλυψε τεκμήρια, ζήτησε hints αν χρειαστεί και δες τι έμαθες.</li>
+      <li><strong>3. Λύσε το μυστήριο:</strong> Οδήγησε την έρευνα στο τέλος ή δημιούργησε το δικό σου σενάριο.</li>
+    </ol>
+  </section>
