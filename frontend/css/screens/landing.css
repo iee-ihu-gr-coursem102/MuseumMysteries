@@ -42,7 +42,7 @@
 
 .landing__polaroid-wrap .paperclip {
   position: absolute;
-  top: -18px;
+  top: -26px; /* πιο ψηλά ώστε να πιάνει την πάνω άκρη της polaroid & του φακέλου */
   left: 36px;
   right: auto;
   z-index: 3;
@@ -51,6 +51,7 @@
 
 .landing__polaroid-wrap {
   position: relative;
+  margin-top: -58px; /* ανεβάζει όλο το σετ (polaroid + paperclip) πιο ψηλά στον φάκελο */
 }
 
 .landing__polaroid {
