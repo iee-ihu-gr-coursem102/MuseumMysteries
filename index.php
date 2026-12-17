@@ -1,12 +1,23 @@
 <?php
-/**
- * Museum Mysteries – σημείο εισόδου.
- * Προσωρινή αρχική σελίδα: δείχνει ότι η εφαρμογή και η βάση λειτουργούν.
- * Το κοινό header/footer και η πραγματική αρχική έρχονται με τα επόμενα issues.
- */
-require __DIR__ . '/backend/includes/bootstrap.php';
+declare(strict_types=1);
 
-$dbStatus = db_check();
+/**
+ * Αρχική σελίδα (Mockup 01) — ό,τι βλέπει ο επισκέπτης πριν συνδεθεί
+ */
+require_once __DIR__ . '/backend/includes/bootstrap.php';
+
+$featuredScenarios = [];
+if (function_exists('fetch_public_scenarios')) {
+    $allPublic = fetch_public_scenarios();
+    if (is_array($allPublic)) {
+        $featuredScenarios = array_slice($allPublic, 0, 3);
+    }
+}
+
+$pageTitle = 'Museum Mysteries';
+$activeNav = 'home';
+
+require APP_ROOT . '/backend/includes/header.php';
 ?>
 <!DOCTYPE html>
 <html lang="el">
