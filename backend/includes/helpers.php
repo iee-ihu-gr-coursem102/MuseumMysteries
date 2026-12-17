@@ -22,7 +22,7 @@ function url(string $path = ''): string
  */
 const CSS_FILES = [
     // Βάση
-    'base/fonts', 'base/variables', 'base/base',
+    'base/fonts', 'base/variables', 'base/base', 'base/motion',
     // Υλικά: χαρτί, φελλός
     'materials/paper', 'materials/board',
     // Κοινά στοιχεία
@@ -34,7 +34,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned',
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs',
     'screens/archive',
 ];
 
