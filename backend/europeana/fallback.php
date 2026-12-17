@@ -83,7 +83,7 @@ function europeana_fallback_search(
                 date_text,
                 image_url,
                 rights,
-                place,
+                place AS country,
                 object_type AS type
             FROM artifacts'
             . $whereSql .
