@@ -80,7 +80,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <nav id="archive-pagination"
          aria-label="Σελιδοποίηση αποτελεσμάτων"></nav>
 
-<</section>
+</section>
 
 <script src="<?= url('frontend/js/archive.js') ?>" defer></script>
 
