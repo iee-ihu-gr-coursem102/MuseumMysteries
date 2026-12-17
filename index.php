@@ -18,13 +18,19 @@ require APP_ROOT . '/backend/includes/header.php';
     <span class="landing__tab-label paper paper--white">Museum Mysteries</span>
 
     <div class="landing__board">
-        <div class="landing__polaroid polaroid paper paper--white">
-            <div class="landing__polaroid-screen">
-                <p class="landing__polaroid-heading">Είσαι ντετέκτιβ ή δημιουργός;</p>
-                <a class="btn btn--primary" href="<?= e(url('backend/pages/login.php')) ?>">Σύνδεση</a>
+        <div class="landing__polaroid-wrap">
+            <?php if (function_exists('paperclip')): ?>
+                <?= paperclip() ?>
+            <?php endif; ?>
 
-                <p class="landing__polaroid-sub">Νέος στην ομάδα;</p>
-                <a class="btn btn--secondary" href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή</a>
+            <div class="landing__polaroid polaroid paper paper--white">
+                <div class="landing__polaroid-screen">
+                    <p class="landing__polaroid-heading">Είσαι ντετέκτιβ ή δημιουργός;</p>
+                    <a class="btn btn--primary" href="<?= e(url('backend/pages/login.php')) ?>">Σύνδεση</a>
+
+                    <p class="landing__polaroid-sub">Νέος στην ομάδα;</p>
+                    <a class="btn btn--secondary" href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή</a>
+                </div>
             </div>
         </div>
 

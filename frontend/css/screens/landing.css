@@ -35,6 +35,15 @@
   align-items: center;
 }
 
+.landing__polaroid-wrap .paperclip {
+  position: absolute;
+  top: -18px;
+  left: 36px;
+  right: auto;
+  z-index: 3;
+  transform: rotate(-4deg);
+}
+
 .landing__polaroid {
   padding: 14px 14px 34px;
   transform: rotate(-2deg);
