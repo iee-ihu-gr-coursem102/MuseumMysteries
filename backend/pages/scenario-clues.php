@@ -204,3 +204,122 @@ require APP_ROOT . '/backend/includes/header.php';
 
         <p class="clues-archive__drag-note">Σύρε ένα αντικείμενο σε μια θέση →</p>
       </aside>
+
+      <!-- Δεξιά κύρια περιοχή: Στοιχεία υπόθεσης & φόρμα γρίφου -->
+      <div class="clues-main">
+        <div class="clues-top">
+          <h2 class="scenario-form__heading">
+            ΣΤΟΙΧΕΙΑ ΥΠΟΘΕΣΗΣ <small class="story-heading__sub" id="clues-count-label"><?= count($clues) ?> από 3–6</small>
+          </h2>
+        </div>
+
+        <div class="clues-slots-wrap">
+          <div class="clues-slots" id="clues-slots" role="tablist" aria-label="Λίστα στοιχείων">
+            <?php foreach ($clues as $idx => $clue): ?>
+              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>">
+                <button type="button"
+                        class="clue-slot<?= $idx === 0 ? ' is-active' : '' ?>"
+                        data-clue-index="<?= $idx ?>"
+                        role="tab"
+                        aria-selected="<?= $idx === 0 ? 'true' : 'false' ?>">
+                  <span class="clue-slot__box" aria-hidden="true"></span>
+                </button>
+                <span class="clue-slot__label">
+                  <span class="clue-slot__num"><?= ($idx + 1) ?>.</span>
+                  <span class="clue-slot__name"><?= e($clue['title']) ?></span>
+                </span>
+              </div>
+            <?php endforeach; ?>
+          </div>
+
+          <button type="button" class="clue-add-card" id="add-clue-btn" aria-label="Προσθήκη στοιχείου">+</button>
+        </div>
+
+        <div id="clue-editors">
+          <?php foreach ($clues as $idx => $clue): ?>
+            <fieldset class="clue-editor paper paper--white<?= $idx !== 0 ? ' is-hidden' : '' ?>" data-clue-panel="<?= $idx ?>">
+              <legend class="clue-editor__legend">
+                Στοιχείο <?= ($idx + 1) ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span>
+              </legend>
+
+              <div class="clue-year-banner">
+                <span class="clue-year-banner__text">
+                  <span aria-hidden="true">⚠</span> Το αντικείμενο δεν έχει χρονιά στο Europeana. Συμπλήρωσέ τη:
+                </span>
+                <input id="clue-year-<?= $idx ?>" name="clues[<?= $idx ?>][year]" type="text"
+                       class="input input--sm clue-year-input" value="<?= e($clue['year']) ?>" placeholder="1889">
+              </div>
+
+              <div class="scenario-form__grid">
+                <div class="field">
+                  <label for="clue-title-<?= $idx ?>">Τίτλος αντικειμένου</label>
+                  <input id="clue-title-<?= $idx ?>" name="clues[<?= $idx ?>][title]" type="text"
+                         class="input clue-title-input" data-clue-idx="<?= $idx ?>"
+                         value="<?= e($clue['title']) ?>" placeholder="π.χ. Χάρτης του Παρισιού">
+                </div>
+
+                <div class="field">
+                  <label for="clue-url-<?= $idx ?>">Σύνδεσμος Europeana</label>
+                  <input id="clue-url-<?= $idx ?>" name="clues[<?= $idx ?>][europeana_url]" type="text"
+                         class="input clue-url-input" data-clue-idx="<?= $idx ?>"
+                         value="<?= e($clue['europeana_url']) ?>" placeholder="https://www.europeana.eu/...">
+                </div>
+
+                <div class="field scenario-form__full">
+                  <label for="clue-riddle-<?= $idx ?>">Γρίφος (ερώτηση)</label>
+                  <input id="clue-riddle-<?= $idx ?>" name="clues[<?= $idx ?>][riddle]" type="text"
+                         class="input" value="<?= e($clue['riddle']) ?>" placeholder="Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;">
+                </div>
+
+                <div class="field">
+                  <label for="clue-answer-<?= $idx ?>">Σωστή απάντηση</label>
+                  <input id="clue-answer-<?= $idx ?>" name="clues[<?= $idx ?>][answer]" type="text"
+                         class="input" value="<?= e($clue['answer']) ?>" placeholder="Μονμάρτρη">
+                </div>
+
+                <div class="field scenario-form__wide">
+                  <label for="clue-variants-<?= $idx ?>">Δεκτές και παραλλαγές</label>
+                  <input id="clue-variants-<?= $idx ?>" name="clues[<?= $idx ?>][variants]" type="text"
+                         class="input" value="<?= e($clue['variants']) ?>" placeholder="montmartre, μονμαρτη">
+                </div>
+
+                <div class="field scenario-form__full">
+                  <span class="field__label">Hints (έως 3)</span>
+                  <div class="clues-hints">
+                    <input name="clues[<?= $idx ?>][hints][0]" type="text" class="input"
+                           value="<?= e($clue['hints'][0] ?? '') ?>" placeholder="Hint 1">
+                    <input name="clues[<?= $idx ?>][hints][1]" type="text" class="input"
+                           value="<?= e($clue['hints'][1] ?? '') ?>" placeholder="Hint 2">
+                    <input name="clues[<?= $idx ?>][hints][2]" type="text" class="input"
+                           value="<?= e($clue['hints'][2] ?? '') ?>" placeholder="+ hint">
+                  </div>
+                </div>
+
+                <div class="field scenario-form__full">
+                  <label for="clue-mystery-<?= $idx ?>">Στο μυστήριο (τι αποδεικνύει το στοιχείο)</label>
+                  <textarea id="clue-mystery-<?= $idx ?>" name="clues[<?= $idx ?>][in_mystery]"
+                            class="input" rows="2" placeholder="Τι αποδεικνύει αυτό το στοιχείο στην υπόθεση..."><?= e($clue['in_mystery']) ?></textarea>
+                </div>
+              </div>
+            </fieldset>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="field did-you-know-box paper paper--white">
+          <label for="scenario-did-you-know">«Ήξερες ότι…» (για το σενάριο)</label>
+          <textarea id="scenario-did-you-know" name="did_you_know" class="input" rows="2"
+                    placeholder="Ιστορικό ή μουσειακό trivia σχετικό με το σενάριο..."><?= e($didYouKnow) ?></textarea>
+        </div>
+      </div>
+    </div>
+
+    <footer class="scenario-form__foot">
+      <button type="submit" name="prev_step" value="1" class="btn btn--secondary">← Πίσω</button>
+      <span class="scenario-form__step">Βήμα 3 από 5</span>
+      <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
+    </footer>
+  </form>
+</section>
+
+<script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>
