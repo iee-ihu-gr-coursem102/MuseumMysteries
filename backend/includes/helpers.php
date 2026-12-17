@@ -22,7 +22,7 @@ function url(string $path = ''): string
  */
 const CSS_FILES = [
     // Βάση
-    'base/fonts', 'base/variables', 'base/base', 'base/motion',
+    'base/fonts', 'base/variables', 'base/base',
     // Υλικά: χαρτί, φελλός
     'materials/paper', 'materials/board',
     // Κοινά στοιχεία
@@ -34,7 +34,8 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs',
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned',
+    'screens/archive',
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
