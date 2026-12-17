@@ -16,7 +16,7 @@ if ($scenarioId <= 0) {
 }
 
 $stmt = db()->prepare(
-    'SELECT id, creator_id, title, type, difficulty, duration, story, solution, updated_at
+    'SELECT id, creator_id, title, type, difficulty, duration, story, question, did_you_know, solution, updated_at
      FROM scenarios
      WHERE id = :id
      LIMIT 1'
@@ -41,6 +41,8 @@ $scenario = [
     'difficulty' => (string) $row['difficulty'],
     'duration'   => $row['duration'] !== null ? (int) $row['duration'] : null,
     'story'      => (string) ($row['story'] ?? ''),
+    'question'     => (string) ($row['question'] ?? ''),
+    'did_you_know' => (string) ($row['did_you_know'] ?? ''),
     'solution'   => (string) ($row['solution'] ?? ''),
 ];
 
@@ -52,33 +54,48 @@ if (!empty($row['updated_at'])) {
     }
 }
 
+$errors   = [];
+$isEscape = $scenario['type'] === 'escape_room';
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    $scenario['story']    = trim((string) ($_POST['story'] ?? ''));
-    $scenario['solution'] = trim((string) ($_POST['solution'] ?? ''));
+    $scenario['story']        = trim((string) ($_POST['story'] ?? ''));
+    $scenario['question']     = trim((string) ($_POST['question'] ?? ''));
+    $scenario['did_you_know'] = trim((string) ($_POST['did_you_know'] ?? ''));
+    $scenario['solution']     = trim((string) ($_POST['solution'] ?? ''));
 
-    $upd = db()->prepare(
-        'UPDATE scenarios
-         SET story = :story,
-             solution = :solution
-         WHERE id = :id AND creator_id = :creator_id'
-    );
-    $upd->execute([
-        ':story'      => $scenario['story'],
-        ':solution'   => $scenario['solution'] !== '' ? $scenario['solution'] : null,
-        ':id'         => $scenario['id'],
-        ':creator_id' => $authorId,
-    ]);
-
-    if (isset($_POST['prev_step'])) {
-        redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
+    if (!$isEscape && $scenario['question'] === '') {
+        $errors['question'] = 'Η ερώτηση της υπόθεσης είναι υποχρεωτική για σενάρια φόνου.';
     }
 
-    if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-clues.php')) {
-        redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
-    }
+    if (empty($errors)) {
+        $upd = db()->prepare(
+            'UPDATE scenarios
+             SET story = :story,
+                 question = :question,
+                 did_you_know = :did_you_know,
+                 solution = :solution
+             WHERE id = :id AND creator_id = :creator_id'
+        );
+        $upd->execute([
+            ':story'        => $scenario['story'],
+            ':question'     => $scenario['question'] !== '' ? $scenario['question'] : null,
+            ':did_you_know' => $scenario['did_you_know'] !== '' ? $scenario['did_you_know'] : null,
+            ':solution'     => $scenario['solution'] !== '' ? $scenario['solution'] : null,
+            ':id'           => $scenario['id'],
+            ':creator_id'   => $authorId,
+        ]);
 
-    flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
-    redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+        if (isset($_POST['prev_step'])) {
+            redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
+        }
+
+        if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-clues.php')) {
+            redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
+        }
+
+        flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
+        redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+    }
 }
 
 $pageTitle        = 'Επεξεργασία σεναρίου · Βήμα 2';
@@ -136,6 +153,14 @@ require APP_ROOT . '/backend/includes/header.php';
         <textarea id="story-intro" name="story" class="story-sheet__textarea" rows="5"
                   placeholder="Παρίσι, Μάρτιος 1890. Ο έμπορος τέχνης Ζακ Μπερνάρ βρέθηκε νεκρός στο ατελιέ ενός νεαρού ζωγράφου στη Μονμάρτρη..."><?= e($scenario['story']) ?></textarea>
       </section>
+      <div class="field<?= isset($errors['question']) ? ' field--error' : '' ?>" <?= $isEscape ? 'hidden' : '' ?>>
+        <label for="story-question">Ερώτηση της υπόθεσης</label>
+        <input id="story-question" name="question" type="text" class="input" maxlength="255"
+              value="<?= e($scenario['question']) ?>" placeholder="π.χ. Ποιος σκότωσε τον Ζακ Μπερνάρ;">
+        <?php if (isset($errors['question'])): ?>
+          <p class="field__error"><?= e($errors['question']) ?></p>
+        <?php endif; ?>
+      </div>
 
       <!-- Κάρτα 2: Η Λύση -->
       <section class="story-sheet paper paper--white">
@@ -146,6 +171,16 @@ require APP_ROOT . '/backend/includes/header.php';
         <textarea id="story-solution" name="solution" class="story-sheet__textarea" rows="4"
                   placeholder="Ο Ανρί Ντιμπουά ισχυρίστηκε ότι ήταν στη Βιέννη, όμως η επιστολή του έχει σφραγίδα Παρισιού..."><?= e($scenario['solution']) ?></textarea>
       </section>
+
+      <!-- Κάρτα 3: Ήξερες ότι; -->
+       <section class="story-sheet paper paper--white">
+          <header class="story-sheet__head">
+            <label for="story-did-you-know" class="story-sheet__label">«ΗΞΕΡΕΣ ΟΤΙ;»</label>
+            <span class="story-sheet__hint">Προαιρετικό · εμφανίζεται στο «Τι έμαθες»</span>
+          </header>
+          <textarea id="story-did-you-know" name="did_you_know" class="story-sheet__textarea" rows="2"
+            placeholder="Ιστορικό ή πολιτιστικό στοιχείο που μαθαίνει ο παίκτης στο τέλος..."><?= e($scenario['did_you_know']) ?></textarea>
+        </section>
 
       <!-- Συμβουλή -->
       <p class="story-tip">
@@ -164,12 +199,19 @@ require APP_ROOT . '/backend/includes/header.php';
         <p class="police-brief__story" id="preview-story">
           <?= e($scenario['story'] !== '' ? $scenario['story'] : 'Εδώ θα εμφανιστεί η εισαγωγή της υπόθεσης όπως θα τη διαβάσει ο παίκτης...') ?>
         </p>
-
+        <?php if (!$isEscape): ?>
+          <p class="police-brief__question" id="preview-question">
+            <?= e($scenario['question'] !== '' ? $scenario['question'] : 'Ερώτηση υπόθεσης...') ?>
+          </p>
+        <?php endif; ?>
+          
         <div class="police-brief__rules">
           <strong>Κανόνες</strong>
           <ul>
-            <li>5 στοιχεία, <?= $isEscape ? '3 λουκέτα' : '3 ύποπτοι' ?></li>
-            <li>κάθε hint: −10 πόντοι</li>
+            <?php if ($scenario['duration'] !== null): ?>
+              <li>Εκτιμώμενη διάρκεια: <?= (int) $scenario['duration'] ?> λεπτά</li>
+            <?php endif; ?>
+              <li>Κάθε hint κοστίζει πόντους (−20 / −30 / −50)</li>
           </ul>
         </div>
 
