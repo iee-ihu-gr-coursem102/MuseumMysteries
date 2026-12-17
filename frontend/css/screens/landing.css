@@ -1,0 +1,19 @@
+/* landing.css — Αρχική σελίδα (Mockup 01) */
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.landing__folder {
+  position: relative;
+  padding: 28px 32px 36px;
+}
+
+.landing__board {
+  display: grid;
+  grid-template-columns: minmax(240px, 310px) minmax(260px, 1fr);
+  gap: 28px;
+  align-items: center;
+}
