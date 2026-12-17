@@ -34,7 +34,9 @@ require APP_ROOT . '/backend/includes/header.php';
             </div>
         </div>
 
-      <form class="landing__note paper paper--white" method="get" action="<?= e(url('backend/pages/guest.php')) ?>">
+      <form class="landing__note paper paper--white paper--lined" method="get" action="<?= e(url('backend/pages/guest.php')) ?>">
+        <span class="tape landing__tape--tl" aria-hidden="true"></span>
+        <span class="tape landing__tape--tr" aria-hidden="true"></span>
         <div class="landing__case-row">
           <label for="session-code" class="landing__case-label">Case No:</label>
           <input id="session-code" name="code" type="text" class="input landing__case-input"
