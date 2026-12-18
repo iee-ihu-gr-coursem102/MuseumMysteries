@@ -1,4 +1,3 @@
-
 const archiveForm = document.getElementById('archive-search-form');
 const archiveMessage = document.getElementById('archive-message');
 const archiveResults = document.getElementById('archive-results');
