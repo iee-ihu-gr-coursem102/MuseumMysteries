@@ -243,3 +243,33 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
+
+.did-you-know-box {
+  padding: 14px 18px;
+  border-radius: 6px;
+  color: var(--ink);
+}
+
+.did-you-know-box .input {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .clues-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .clues-hints {
+    grid-template-columns: 1fr;
+  }
+}
