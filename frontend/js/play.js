@@ -64,6 +64,8 @@ document.addEventListener('submit', async (event) => {
   form.querySelectorAll('.code-cell').forEach((c) => { c.value = ''; });
   form.querySelector('.code-cell')?.focus();
 
+  lockWait(form.querySelector('.escape-keypad__submit'), result.wait);
+
   if (!result.ok) {
     // Λάθος: το πεδίο κουνιέται. remove → offsetWidth → add: ξεκινά το animation από την αρχή,
     // αλλιώς θα έπαιζε μόνο την πρώτη φορά
@@ -89,15 +91,32 @@ document.addEventListener('submit', async (event) => {
 });
 
 /* Escape room: κελί προς κελί. Γράφεις → πάει στο επόμενο · Backspace σε άδειο → πίσω ·
-   επικόλληση → μοιράζεται στα κελιά · γέμισαν όλα → έλεγχος αμέσως.
+   επικόλληση → μοιράζεται στα κελιά. Ο έλεγχος γίνεται μόνο με το «Ξεκλείδωσε» (όχι αυτόματα).
    Ακροατές στο document, γιατί ο πίνακας αλλάζει μετά από κάθε λουκέτο */
 function syncCode(cell) {
   const form  = cell.closest('form');
   const cells = [...form.querySelectorAll('.code-cell')];
   const code  = cells.map((c) => c.value).join('');
   form.querySelector('#answer').value = code;
-  if (code.length === cells.length) form.requestSubmit();       // γέμισαν όλα → έλεγχος
 }
+
+/* Escape room: μετά από 3 λάθη το λουκέτο μπλοκάρει. Το κουμπί μετράει αντίστροφα και ξανανοίγει */
+function lockWait(button, seconds) {
+  if (!button || !seconds) return;
+  const label = button.dataset.label ?? button.textContent;
+  button.dataset.label = label;
+  button.disabled = true;
+  let left = seconds;
+  const tick = () => {
+    if (!button.isConnected) return;                            // άλλαξε ο πίνακας
+    if (left <= 0) { button.disabled = false; button.textContent = label; return; }
+    button.textContent = `Μπλοκαρισμένο · ${left--}''`;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+lockWait(document.querySelector('.escape-keypad__submit[data-wait]'),
+         Number(document.querySelector('.escape-keypad__submit[data-wait]')?.dataset.wait));
 
 document.addEventListener('input', (event) => {
   const cell = event.target.closest('.code-cell');

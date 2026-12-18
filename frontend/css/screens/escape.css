@@ -1010,32 +1010,14 @@
 .escaped-room--locked .escaped-card__headline { color: var(--red); }
 .escaped-room--locked .escaped-portal { position: relative; }
 .escaped-room--locked .escaped-portal__light { filter: grayscale(.85) brightness(.35); }   /* ο θησαυρός μόλις διακρίνεται */
-.escaped-portal__closed {                         /* το κλειστό φύλλο: σανίδες, σκοτάδι, μεγάλο λουκέτο */
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background:
-    repeating-linear-gradient(90deg, rgb(0 0 0 / .28) 0 2px, transparent 2px 56px),
-    linear-gradient(180deg, rgb(58 34 18 / .82), rgb(30 17 9 / .9));
-  border: 6px solid #231309;
-  box-shadow: inset 0 0 60px rgb(0 0 0 / .7);
-  z-index: 5;                                      /* πάνω από το φως και τον θησαυρό */
-}
-.escaped-portal__padlock svg {
-  width: 96px;
-  height: 96px;
-  filter: drop-shadow(0 10px 18px rgb(0 0 0 / .8));
-  animation: lock-shake .6s .4s ease-in-out 2;    /* «τραβάς» το λουκέτο, δεν ανοίγει */
-}
 @keyframes lock-shake {
   0%, 100% { rotate: 0deg; }
   25% { rotate: -8deg; }
   75% { rotate: 8deg; }
 }
-.escaped-room--locked .escaped-card__cta + .escaped-card__cta { margin-top: 10px; }
+.escaped-card__cta + .escaped-card__cta { margin-top: 10px; }          /* κενό ανάμεσα στα κουμπιά */
 @media (prefers-reduced-motion: reduce) {
-  .escaped-portal__padlock svg { animation: none; }
+  .escaped-portal__door .door-lock { animation: none; }
 }
 
 /* Κορυφαίοι δραπέτες (στο «Απέδρασες!») */
@@ -1053,3 +1035,125 @@
 .escaped-leaders__name { flex: 1; font-weight: 600; color: #f3e6cc; }
 .escaped-leaders__score { color: #d9c7a6; font-variant-numeric: tabular-nums; }
 .escaped-card__cta--ghost { background: transparent; color: #e9c46a; border: 1px solid #e9c46a; box-shadow: none; }
+
+/* =========================================================
+   Η πόρτα στην οθόνη αποτελέσματος: ίδια με του παιχνιδιού (ΕΞΟΔΟΣ, λουκέτα 1-2-3)
+   ========================================================= */
+.escaped-portal { perspective: 1200px; }
+.escaped-portal__door {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100%, 300px);
+  min-height: 0;
+}
+/* Έμεινες κλειδωμένος: τα κλειστά λουκέτα «τραντάζονται», η πόρτα δεν ανοίγει */
+.escaped-room--locked .escaped-portal__door .door-lock:not(.door-lock--open) {
+  animation: lock-shake .6s .4s ease-in-out 2;
+}
+
+/* Κατώφλι και φως που συνεχίζει στο πάτωμα */
+.escaped-portal__light { border-bottom: 8px solid #b8933f; }
+.escaped-portal__light::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: -8px;
+  right: -8px;
+  height: 48px;
+  background: linear-gradient(180deg, rgb(245 225 175 / .6), rgb(245 225 175 / 0));
+  pointer-events: none;
+}
+.escaped-room--locked .escaped-portal__light::after { display: none; }
+
+/* Απόδραση: η πόρτα ανοίγει, το φως ανάβει, το φύλλο φαίνεται στο πλάι, τα λουκέτα πέφτουν */
+.escaped-portal__door--swing {
+  transform-origin: right center;
+  animation: door-swing 1.6s .6s cubic-bezier(.5, 0, .3, 1) forwards;
+}
+@keyframes door-swing {
+  0%   { transform: rotateY(0); opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: rotateY(-100deg); opacity: 0; visibility: hidden; }
+}
+.escaped-room:not(.escaped-room--locked) .escaped-portal__light { animation: light-on 1.4s 1s both; }
+@keyframes light-on {
+  from { filter: brightness(.25) saturate(.4); }
+  to   { filter: none; }
+}
+.escaped-room:not(.escaped-room--locked) .escaped-portal__leaf { animation: leaf-in .4s 2s both; }
+@keyframes leaf-in { from { opacity: 0; } }
+.escaped-room:not(.escaped-room--locked) .dropped-lock { animation: lock-drop .55s ease-in both; }
+.escaped-room:not(.escaped-room--locked) .dropped-lock:nth-child(1) { animation-delay: .2s; }
+.escaped-room:not(.escaped-room--locked) .dropped-lock:nth-child(2) { animation-delay: .4s; }
+.escaped-room:not(.escaped-room--locked) .dropped-lock:nth-child(3) { animation-delay: .6s; }
+@keyframes lock-drop {
+  from { translate: 0 -160px; opacity: 0; }
+  60%  { opacity: 1; }
+  to   { translate: 0 0; }
+}
+
+/* Το σημείωμα (η ιστορία): κουμπί στη γωνία, ανοίγει παράθυρο */
+.escape-note-btn {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  padding: 10px 16px;
+  border: 1px solid rgb(212 166 74 / .6);
+  border-radius: 6px;
+  background: #f3e6cc;
+  color: #2b1a0e;
+  font: 600 14px var(--font-ui);
+  box-shadow: 0 8px 20px rgb(0 0 0 / .45);
+  rotate: -2deg;
+  cursor: pointer;
+}
+.escape-note-btn:hover { rotate: 0deg; }
+.escape-story { max-width: 560px; }
+.escape-story p { line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .escaped-portal__door--swing { animation: none; display: none; }
+  .escaped-room .escaped-portal__light,
+  .escaped-room .escaped-portal__leaf,
+  .escaped-room .dropped-lock { animation: none; }
+}
+
+/* Κάδρα: η «κορνίζα έργου» του styleguide (ενότητα 14), η ίδια με το «Τι έμαθες»:
+   επίχρυση ανάγλυφη κορνίζα, κρεμ πασπαρτού, τζάμι. Το έργο φαίνεται ολόκληρο (contain) */
+.escape-frame__outer.object-frame,
+.escaped-treasure__frame.object-frame {
+  padding: 10px 10px 8px;
+  border-width: 12px;
+  border-radius: 0;
+  background: radial-gradient(ellipse at 50% 35%, #f6f1e6, #e9e0cd);
+}
+.object-frame .escape-frame__mat,
+.object-frame .escaped-treasure__mat {
+  aspect-ratio: 4 / 3;
+  border: 0;
+  background: #1f1b18;
+  box-shadow:
+    inset 0 2px 6px rgb(0 0 0 / .45),
+    0 0 0 2px #f3ecdd,
+    -1px -1px 0 2px #fff,
+    1px 1px 0 2px #c9bb9c;
+}
+.object-frame .escape-frame__mat img,
+.object-frame .escaped-treasure__mat img {
+  aspect-ratio: auto;
+  height: 100%;
+  object-fit: contain;
+  background: transparent;
+  box-shadow: none;
+}
+.escape-frame--active .escape-frame__outer.object-frame {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 24px rgb(212 166 74 / .45),
+    0 18px 26px -10px rgb(0 0 0 / .6);
+}

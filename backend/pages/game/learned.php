@@ -54,7 +54,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="hint-note__text"><?= e($case['did_you_know']) ?></p>
     </aside>
     <nav class="learned__actions" aria-label="Μετά την υπόθεση">
-      <a class="btn btn--secondary" href="#">Leaderboard</a>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
       <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>"><?= $escape ? 'Άλλο δωμάτιο' : 'Άλλη υπόθεση' ?></a>
     </nav>
   </footer>

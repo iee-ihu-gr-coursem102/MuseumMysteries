@@ -1,0 +1,157 @@
+.museum-archive .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.museum-archive .archive-card {
+    width: 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 10px 10px 16px;
+}
+
+.museum-archive .archive-card img,
+.museum-archive .polaroid__blank {
+    aspect-ratio: 16 / 9;
+}
+
+.museum-archive .archive-metadata {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.museum-archive .archive-metadata p {
+    margin: 6px 0;
+}
+
+@media (max-width: 1000px) {
+    .museum-archive .archive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .museum-archive .archive-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.museum-archive h1 {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.museum-archive .archive-search-row {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.museum-archive .archive-search-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 1px solid #c5b69d;
+    border-radius: 4px;
+    background: #fffdf7;
+}
+
+.museum-archive .archive-search-row button {
+    background: #b63827;
+    color: white;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.museum-archive .archive-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+    margin-bottom: 20px;
+}
+
+.museum-archive .archive-filters label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.museum-archive .archive-filters input:not([type="checkbox"]),
+.museum-archive .archive-filters select {
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #c5b69d;
+    border-radius: 4px;
+    background: #fffdf7;
+}
+
+.museum-archive .archive-filters label:last-child {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 10px;
+}
+
+.museum-archive #archive-count {
+    margin: 16px 0;
+    font-weight: bold;
+}
+
+.museum-archive .archive-completeness {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 12px;
+}
+
+.museum-archive .archive-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.museum-archive .archive-dot--present {
+    background: #368b45;
+}
+
+.museum-archive .archive-dot--missing {
+    background: #c5bda9;
+}
+
+.museum-archive #archive-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 30px;
+}
+
+.museum-archive #archive-pagination button {
+    background: #b63827;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 20px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.museum-archive #archive-pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.museum-archive #archive-pagination span {
+    font-weight: bold;
+}

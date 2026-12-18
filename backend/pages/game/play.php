@@ -34,24 +34,49 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['hint'])) {
     redirect('backend/pages/game/play.php?id=' . $case['id']);
 }
 
+// Escape room: μετά από 3 λάθος κωδικούς στο ίδιο λουκέτο, μπλοκάρει για 30'' (όχι άπειρες δοκιμές)
+const ESCAPE_TRIES = 3;
+const ESCAPE_WAIT  = 30;
+$lockKey   = $allSolved ? null : $attemptId . ':' . $case['play']['current'];
+$waitUntil = $lockKey ? ($_SESSION['escape_wait'][$lockKey] ?? 0) : 0;
+$waitLeft  = $case['escape'] ? max(0, $waitUntil - time()) : 0;
+
 // Ο παίκτης έστειλε απάντηση
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !isset($_POST['hint'])) {
     $given = trim((string) ($_POST['answer'] ?? ''));
+    $wait  = 0;
 
-    if ($given === '') {
+    if ($waitLeft > 0) {
+        $ok      = false;
+        $wait    = $waitLeft;
+        $message = 'Το λουκέτο μπλόκαρε. Περίμενε ' . $waitLeft . "'' πριν ξαναδοκιμάσεις.";
+    } elseif ($given === '') {
         $ok      = false;
         $message = 'Γράψε πρώτα μια απάντηση.';
     } else {
         $ok = save_answer($attemptId, $case['evidence'][$case['play']['current']], $given);
         if ($case['escape']) {
-            $message = $ok ? 'ΑΝΟΙΞΕ! Το λουκέτο ξεκλείδωσε.' : 'Λάθος κωδικός. Δοκίμασε ξανά ή ζήτα ένα hint.';
+            $message = 'ΑΝΟΙΞΕ! Το λουκέτο ξεκλείδωσε.';
+            if (!$ok) {
+                $tries = ($_SESSION['escape_tries'][$lockKey] ?? 0) + 1;
+                if ($tries >= ESCAPE_TRIES) {
+                    $tries = 0;
+                    $wait  = ESCAPE_WAIT;
+                    $_SESSION['escape_wait'][$lockKey] = time() + ESCAPE_WAIT;
+                    $message = ESCAPE_TRIES . " λάθος κωδικοί: το λουκέτο μπλόκαρε για " . ESCAPE_WAIT . "''. Ζήτα ένα hint;";
+                } else {
+                    $left    = ESCAPE_TRIES - $tries;
+                    $message = 'Λάθος κωδικός. ' . ($left === 1 ? 'Μία προσπάθεια ακόμα' : "$left προσπάθειες ακόμα") . ' πριν μπλοκάρει.';
+                }
+                $_SESSION['escape_tries'][$lockKey] = $tries;
+            }
         } else {
             $message = $ok ? 'ΛΥΘΗΚΕ! Το στοιχείο μπήκε στον φάκελο.' : 'Λάθος απάντηση. Δοκίμασε ξανά ή ζήτα ένα hint.';
         }
     }
 
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
-        json_response(['ok' => $ok, 'message' => $message]);
+        json_response(['ok' => $ok, 'message' => $message, 'wait' => $wait]);
     }
 
     flash($ok ? 'success' : 'error', $message);
@@ -113,7 +138,7 @@ require APP_ROOT . '/backend/includes/header.php';
             ?>
             <li class="escape-frame <?= $isSolved ? 'escape-frame--solved' : ($isCurrent ? 'escape-frame--active' : 'escape-frame--locked') ?>"
                 <?= $isCurrent ? 'aria-current="true"' : '' ?>>
-              <figure class="escape-frame__outer">
+              <figure class="object-frame escape-frame__outer">
                 <div class="escape-frame__mat">
                   <?php if ($isSolved || $isCurrent): ?>
                     <img src="<?= url($evidence['image']) ?>" alt="<?= e($evidence['object']) ?>">
@@ -142,7 +167,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <div class="escape-door-zone">
         <div class="escape-door">
           <div class="escape-door__panel escape-door__panel--top">
-            <span class="escape-door__sign">ΑΡΧΕΙΟ</span>
+            <span class="escape-door__sign">ΕΞΟΔΟΣ</span>
           </div>
 
           <div class="escape-door__panel escape-door__panel--bottom">
@@ -176,16 +201,15 @@ require APP_ROOT . '/backend/includes/header.php';
             <div class="field puzzle__field">
               <label class="visually-hidden" for="answer">Κωδικός λουκέτου</label>
               <div class="puzzle__answer escape-keypad__input-row">
-                <?php $codeLength = mb_strlen($current['answer']); ?>
-                <!-- Ένα κελί ανά χαρακτήρα· το play.js στέλνει το κρυφό #answer (το γεμίζει το «κελί προς κελί» πιο κάτω) -->
+                <?php $cellCount = max(4, mb_strlen($current['answer'])); ?>
+                <!-- Πάντα 4 κελιά (όχι όσα ο κωδικός, για να μη μαρτυρά το μήκος). Το play.js στέλνει το κρυφό #answer -->
                 <div class="code-cells">
-                  <?php for ($k = 0; $k < $codeLength; $k++): ?>
+                  <?php for ($k = 0; $k < $cellCount; $k++): ?>
                     <input class="code-cell" maxlength="1" autocomplete="off" inputmode="text"
-                          aria-label="Χαρακτήρας <?= $k + 1 ?> από <?= $codeLength ?>" <?= $k === 0 ? 'autofocus' : '' ?>>
+                          aria-label="Χαρακτήρας <?= $k + 1 ?>" <?= $k === 0 ? 'autofocus' : '' ?>>
                   <?php endfor; ?>
                 </div>
                 <input type="hidden" id="answer" name="answer">
-                <p class="code-cells__note">Ο κωδικός έχει <?= $codeLength ?> <?= $codeLength === 1 ? 'χαρακτήρα' : 'χαρακτήρες' ?>.</p>
               </div>
             </div>
 
@@ -199,7 +223,7 @@ require APP_ROOT . '/backend/includes/header.php';
               <button type="button" class="escape-numpad__key escape-numpad__key--fn" data-action="back">⌫</button>
             </div>
 
-            <button class="btn btn--primary escape-keypad__submit" type="submit">Ξεκλείδωσε</button>
+            <button class="btn btn--primary escape-keypad__submit" type="submit" <?= $waitLeft ? 'data-wait="' . $waitLeft . '"' : '' ?>>Ξεκλείδωσε</button>
 
             <!-- Το κουμπί hint παραμένει ΜΕΣΑ στη .puzzle__form με name="hint" για το play.js -->
             <div class="escape-keypad__tools">
@@ -218,7 +242,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
           <p class="puzzle__feedback escape-keypad__feedback" aria-live="polite"></p>
 
-          <!-- Τα hints που άνοιξαν και οι σημειώσεις της υπόθεσης: εδώ, στο πάνελ, για να μη χρειάζεται κύλιση -->
+          <!-- Τα hints που άνοιξαν: εδώ, στο πάνελ, για να μη χρειάζεται κύλιση -->
           <?php if ($hintsOpen): ?>
             <div class="hints escape-keypad__hints" aria-live="polite">
               <?php for ($h = 0; $h < $hintsOpen; $h++): ?>
@@ -229,19 +253,27 @@ require APP_ROOT . '/backend/includes/header.php';
               <?php endfor; ?>
             </div>
           <?php endif; ?>
-          <?php if (!empty($case['story'])): ?>
-            <details class="escape-keypad__story">
-              <summary>Σημειώσεις υπόθεσης</summary>
-              <?php foreach ($case['story'] as $p): ?>
-                <p><?= e($p) ?></p>
-              <?php endforeach; ?>
-            </details>
-          <?php endif; ?>
         <?php endif; ?>
       </aside>
     </div>
 
   </div>
+
+  <!-- Η ιστορία: σημείωμα που ανοίγει σε παράθυρο. Έξω από το .play, για να μη χάνεται στο refreshBoard -->
+  <?php if (!empty($case['story'])): ?>
+    <button class="escape-note-btn" type="button" data-open="escape-story" aria-label="Διάβασε το σημείωμα">
+      <span aria-hidden="true">✉</span> Το σημείωμα
+    </button>
+    <dialog class="modal paper paper--aged escape-story" id="escape-story" aria-labelledby="escape-story-title">
+      <h2 id="escape-story-title">Το σημείωμα που βρήκες</h2>
+      <?php foreach ($case['story'] as $p): ?>
+        <p><?= e($p) ?></p>
+      <?php endforeach; ?>
+      <form class="modal__actions" method="dialog">
+        <button class="btn btn--primary" type="submit">Πίσω στο δωμάτιο</button>
+      </form>
+    </dialog>
+  <?php endif; ?>
 
 
 <?php else: ?>

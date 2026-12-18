@@ -48,7 +48,8 @@ function load_case(int $id): ?array
         'rating'       => null,
         'ratings'      => 0,
         'plays'        => 0,
-        'leaders'      => [],
+        // Φορτώνουμε τους κορυφαίους του σεναρίου (χωρίς τον δημιουργό, ΚΟ-05)
+        'leaders'      => load_scenario_leaders($id, 5),
     ];
 
     
@@ -137,6 +138,63 @@ function load_case(int $id): ?array
     }
 
     return $case;
+}
+
+/**
+ * Επιστρέφει τους κορυφαίους παίκτες ενός σεναρίου για τον φάκελο της υπόθεσης (intro.php).
+ * Εφαρμόζει τον κανόνα ΚΟ-05: κρατά μόνο ολοκληρωμένες προσπάθειες ('completed')
+ * και εξαιρεί τον δημιουργό του σεναρίου (ga.user_id <> s.creator_id).
+ *
+ * @param int $scenarioId Το ID του σεναρίου
+ * @param int $limit      Μέγιστος αριθμός κορυφαίων που θα επιστραφούν
+ * @return array<int, array{name: string, seconds: int, score: int}>
+ */
+function load_scenario_leaders(int $scenarioId, int $limit = 5): array
+{
+    // Διασφαλίζουμε θετικό όριο εγγραφών (τουλάχιστον 1)
+    $limit = max(1, $limit);
+
+    // ΚΟ-05: Κάθε παίκτης εμφανίζεται μία φορά με την καλύτερη ολοκληρωμένη προσπάθειά του
+    // (υψηλότερο score DESC, και σε ισοβαθμία μικρότερος χρόνος elapsed_seconds ASC).
+    // Εξαιρείται ο δημιουργός (εκτός αν creator_id είναι NULL, οπότε δεν αποκλείονται όλοι).
+    $sql = "
+        SELECT u.username AS name,
+               ranked.elapsed_seconds AS seconds,
+               ranked.score AS score
+          FROM (
+                SELECT ga.user_id,
+                       ga.score,
+                       ga.elapsed_seconds,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY ga.user_id
+                           ORDER BY ga.score DESC, ga.elapsed_seconds ASC
+                       ) AS rn
+                  FROM game_attempts ga
+                  JOIN scenarios s ON s.id = ga.scenario_id
+                 WHERE ga.scenario_id = ?
+                   AND ga.status = 'completed'
+                   AND ga.user_id IS NOT NULL
+                   AND (s.creator_id IS NULL OR ga.user_id <> s.creator_id)
+               ) ranked
+          JOIN users u ON u.id = ranked.user_id
+         WHERE ranked.rn = 1
+         ORDER BY ranked.score DESC, ranked.elapsed_seconds ASC
+         LIMIT " . $limit;
+
+    $stmt = db()->prepare($sql);
+    $stmt->execute([$scenarioId]);
+    $rows = $stmt->fetchAll();
+
+    $leaders = [];
+    foreach ($rows as $row) {
+        $leaders[] = [
+            'name'    => (string) $row['name'],
+            'seconds' => (int) $row['seconds'],
+            'score'   => (int) $row['score'],
+        ];
+    }
+
+    return $leaders;
 }
 
 /**
@@ -613,26 +671,4 @@ function require_result(array $case, string $status): array
         redirect('backend/pages/game/' . $page . '.php?id=' . $case['id']);
     }
     return $result;
-}
-/**
- * Οι $limit καλύτεροι παίκτες της υπόθεσης: η καλύτερη λυμένη προσπάθεια του καθενός,
- * πόντοι ↓, χρόνος ↑, χωρίς τον δημιουργό (7-pontoi.md, ΚΟ-05). Κάθε γραμμή: name, points, seconds.
- */
-function top_players(array $case, int $limit = 3): array
-{
-    $stmt = db()->prepare(
-        "SELECT u.username AS name, t.score AS points, t.elapsed_seconds AS seconds
-           FROM (SELECT ga.user_id, ga.score, ga.elapsed_seconds,
-                        ROW_NUMBER() OVER (PARTITION BY ga.user_id
-                                           ORDER BY ga.score DESC, ga.elapsed_seconds ASC) AS rn
-                   FROM game_attempts ga JOIN scenarios s ON s.id = ga.scenario_id
-                  WHERE ga.scenario_id = ? AND ga.status = 'completed'
-                    AND (s.creator_id IS NULL OR ga.user_id <> s.creator_id)) t
-           JOIN users u ON u.id = t.user_id
-          WHERE t.rn = 1
-          ORDER BY t.score DESC, t.elapsed_seconds ASC
-          LIMIT " . $limit
-    );
-    $stmt->execute([$case['id']]);
-    return $stmt->fetchAll();
 }

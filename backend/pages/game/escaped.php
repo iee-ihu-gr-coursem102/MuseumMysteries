@@ -71,7 +71,7 @@ require APP_ROOT . '/backend/includes/header.php';
           <?php if ($result['rank'] !== null): ?>από <?= $result['players'] ?><?php endif; ?>
         </p>
         <a class="btn btn--primary escaped-card__cta" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
-        <a class="btn btn--ghost escaped-card__cta escaped-card__cta--ghost" href="#">Leaderboard</a>   <!-- η σελίδα έρχεται αργότερα, όπως στο solved.php -->
+        <a class="btn btn--ghost escaped-card__cta escaped-card__cta--ghost" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
       <?php endif; ?>
     </section>
 
@@ -80,7 +80,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <div class="escaped-portal__light">
         <div class="escaped-treasure">
           <span class="escaped-treasure__label"><?= $locked ? 'Πίσω από την πόρτα…' : 'Ο θησαυρός του αρχείου' ?></span>
-          <figure class="escaped-treasure__frame">
+          <figure class="object-frame escaped-treasure__frame">
             <div class="escaped-treasure__mat">
               <img src="<?= url($treasure['image']) ?>" alt="<?= $locked ? '' : e($treasure['object']) ?>">
               <?php if (!$locked && !empty($treasure['europeana'])): ?>
@@ -92,12 +92,31 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
       </div>
 
-      <?php if ($locked): ?>
-        <!-- Κλειστό φύλλο πόρτας με ένα μεγάλο λουκέτο -->
-        <div class="escaped-portal__closed" aria-hidden="true">
-          <span class="escaped-portal__padlock"><?= padlock() ?></span>
+      <?php
+        // Η ίδια πόρτα με την οθόνη του παιχνιδιού: κλειστή (έμεινε κλειδωμένος) ή, στην απόδραση,
+        // κλειστή στην αρχή και ανοίγει (animation) αφήνοντας να φανεί το φως
+        $openLocks = $locked ? $result['solved'] : $total;
+      ?>
+      <div class="escape-door escaped-portal__door<?= $locked ? '' : ' escaped-portal__door--swing' ?>" aria-hidden="true">
+        <div class="escape-door__panel escape-door__panel--top">
+          <span class="escape-door__sign">ΕΞΟΔΟΣ</span>
         </div>
-      <?php else: ?>
+        <div class="escape-door__panel escape-door__panel--bottom">
+          <ul class="escape-door__locks">
+            <?php for ($i = 0; $i < $total; $i++): ?>
+              <li class="door-lock <?= $i < $openLocks ? 'door-lock--open' : '' ?>">
+                <span class="door-lock__shackle"></span>
+                <span class="door-lock__body">
+                  <span class="door-lock__keyhole"></span>
+                  <span class="door-lock__num"><?= $i + 1 ?></span>
+                </span>
+              </li>
+            <?php endfor; ?>
+          </ul>
+          <span class="escape-door__knob"></span>
+        </div>
+      </div>
+      <?php if (!$locked): ?>
         <div class="escaped-portal__leaf" aria-hidden="true">
           <div class="escaped-portal__leaf-panel"></div>
           <div class="escaped-portal__leaf-panel"></div>
@@ -107,13 +126,13 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Δεξιά κάρτα: πώς σου φάνηκε (η αξιολόγηση θα αποθηκεύεται με το #89) -->
     <aside class="escaped-card escaped-card--board" aria-labelledby="rating-title">
-      <?php if (!$locked && ($leaders = top_players($case))): ?>
+      <?php if (!$locked && ($leaders = load_scenario_leaders($case['id'], 3))): ?>
         <h2 class="escaped-board__title">Κορυφαίοι δραπέτες</h2>
         <ol class="escaped-leaders">
           <?php foreach ($leaders as $leader): ?>
             <li>
               <span class="escaped-leaders__name"><?= e($leader['name']) ?></span>
-              <span class="escaped-leaders__score"><?= (int) $leader['points'] ?> · <?= sprintf('%02d:%02d', intdiv($leader['seconds'], 60), $leader['seconds'] % 60) ?></span>
+              <span class="escaped-leaders__score"><?= (int) $leader['score'] ?> · <?= sprintf('%02d:%02d', intdiv($leader['seconds'], 60), $leader['seconds'] % 60) ?></span>
             </li>
           <?php endforeach; ?>
         </ol>
