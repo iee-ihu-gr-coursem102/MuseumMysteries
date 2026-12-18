@@ -214,6 +214,10 @@
     grid-template-columns: 1fr;
   }
 
+  .landing__polaroid-wrap {
+    margin-top: 0;
+  }
+
   .landing__polaroid {
     transform: none;
   }
@@ -227,5 +231,17 @@
     align-self: flex-end;
     margin-top: 8px;
     transform: rotate(-4deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .landing__polaroid-wrap {
+    margin: 0 auto;
+    max-width: 100%;
+    transform: rotate(-2deg);
+  }
+
+  .landing__polaroid {
+    transform: none;
   }
 }
