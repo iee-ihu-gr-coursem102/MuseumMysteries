@@ -58,7 +58,37 @@
     selectClue(targetIdx);
   };
 
-  
+  slotsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    selectClue(Number(btn.dataset.clueIndex));
+  });
+
+  slotsContainer.addEventListener('dragover', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    e.preventDefault();
+    btn.classList.add('is-drag-over');
+  });
+
+  slotsContainer.addEventListener('dragleave', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    btn.classList.remove('is-drag-over');
+  });
+
+  slotsContainer.addEventListener('drop', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    e.preventDefault();
+    btn.classList.remove('is-drag-over');
+    const droppedTitle = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    if (droppedTitle) {
+      applyPresetToClue(Number(btn.dataset.clueIndex), droppedTitle);
+    }
+  });
+
+
 
 
 
