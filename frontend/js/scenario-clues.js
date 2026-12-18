@@ -22,6 +22,43 @@
       addBtn.disabled = getClueCount() >= 6;
     }
   };
+  
+  const syncUrlBox = () => {
+    if (!urlInput) return;
+    const panelUrl = editorsContainer.querySelector(`#clue-url-${activeIndex}`);
+    urlInput.value = panelUrl ? panelUrl.value : '';
+  };
+
+  const selectClue = (index) => {
+    const total = getClueCount();
+    if (index < 0 || index >= total) return;
+    activeIndex = index;
+
+    slotsContainer.querySelectorAll('[data-clue-index]').forEach((btn) => {
+      const idx = Number(btn.dataset.clueIndex);
+      const isAct = idx === activeIndex;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+
+    editorsContainer.querySelectorAll('[data-clue-panel]').forEach((panel) => {
+      const idx = Number(panel.dataset.cluePanel);
+      panel.classList.toggle('is-hidden', idx !== activeIndex);
+    });
+
+    syncUrlBox();
+  };
+
+  const applyPresetToClue = (targetIdx, titleText) => {
+    const panelTitle = editorsContainer.querySelector(`#clue-title-${targetIdx}`);
+    if (panelTitle) {
+      panelTitle.value = titleText;
+      panelTitle.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    selectClue(targetIdx);
+  };
+
+  
 
 
 
