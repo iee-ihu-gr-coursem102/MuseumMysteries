@@ -45,43 +45,51 @@
   align-items: center;
 }
 
-.landing__polaroid-wrap .paperclip {
-  position: absolute;
-  top: -26px; /* πιο ψηλά ώστε να πιάνει την πάνω άκρη της polaroid & του φακέλου */
-  left: 36px;
-  right: auto;
-  z-index: 3;
-  transform: rotate(-4deg);
-}
-
 .landing__polaroid-wrap {
   position: relative;
   margin-top: -58px; /* ανεβάζει όλο το σετ (polaroid + paperclip) πιο ψηλά στον φάκελο */
 }
 
+/* Συνδετήρας εκτός κειμένου της polaroid */
+.landing__polaroid-wrap .paperclip {
+  position: absolute;
+  top: -26px;
+  right: 18px;
+  left: auto;
+  z-index: 4;
+  transform: rotate(12deg);
+}
+
 .landing__polaroid {
   --tilt: -2deg;
-  padding: 16px 16px 36px;
+  padding: 18px 18px 38px;
+  transform: scale(1.04) rotate(-1.5deg);
 }
 
 .landing__polaroid-screen {
   background: #141211;
   color: #f5efe6;
-  padding: 22px 20px;
+  padding: 24px 22px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
+.landing__polaroid-heading,
+.landing__polaroid-sub {
+  font-family: var(--font-title);
+  font-style: italic;
+}
+
 .landing__polaroid-heading {
   margin: 0 0 4px;
-  font-size: 1.02rem;
+  font-size: 1.05rem;
   line-height: 1.35;
 }
 
 .landing__polaroid-sub {
   margin: 10px 0 2px;
-  font-size: 0.96rem;
+  font-size: 0.98rem;
 }
 
 .landing__polaroid .btn {
