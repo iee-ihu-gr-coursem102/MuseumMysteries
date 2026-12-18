@@ -47,17 +47,17 @@
 
 .landing__polaroid-wrap {
   position: relative;
-  margin-top: -58px; /* ανεβάζει όλο το σετ (polaroid + paperclip) πιο ψηλά στον φάκελο */
+  margin-top: 0; /* keep inside folder/board so the polaroid isn't pushed/clipped */
 }
 
-/* Συνδετήρας εκτός κειμένου της polaroid */
 .landing__polaroid-wrap .paperclip {
   position: absolute;
-  top: -26px;
-  right: 18px;
-  left: auto;
+  top: -38px;     /* sits on the top edge of the polaroid, not over the black screen */
+  left: 10px;     /* back on the polaroid side like before */
+  right: auto;
   z-index: 4;
-  transform: rotate(12deg);
+  transform: rotate(-12deg) scale(0.9);
+  pointer-events: none;
 }
 
 .landing__polaroid {
