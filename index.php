@@ -19,9 +19,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <div class="landing__board">
         <div class="landing__polaroid-wrap">
-            <?php if (function_exists('paperclip')): ?>
-                <?= paperclip() ?>
-            <?php endif; ?>
+            <?= paperclip() ?>
 
             <div class="landing__polaroid polaroid paper paper--white">
                 <div class="landing__polaroid-screen">
