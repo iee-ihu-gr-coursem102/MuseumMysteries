@@ -92,6 +92,13 @@
   font-size: 0.98rem;
 }
 
+/* «Εγγραφή» ως περίγραμμα πάνω σε μαύρο */
+.landing__polaroid .btn--secondary {
+  background: #141211;
+  color: #f5efe6;
+  border: 1.5px solid #f5efe6;
+}
+
 .landing__polaroid .btn {
   width: 100%;
   justify-content: center;
@@ -166,10 +173,14 @@
   min-width: 210px;
 }
 
+/* Σφραγίδα TOP SECRET μεγαλύτερη, κάτω δεξιά πάνω στον φάκελο (εκτός σημειώματος) */
 .landing__stamp {
   position: absolute;
-  right: 28px;
-  bottom: 20px;
+  right: -12px;
+  bottom: -24px;
+  z-index: 3;
+  font-size: 1.15rem;
+  padding: 6px 14px;
   transform: rotate(-8deg);
 }
 
