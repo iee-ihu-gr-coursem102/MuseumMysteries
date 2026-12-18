@@ -88,6 +88,81 @@
     }
   });
 
+  editorsContainer.addEventListener('input', (e) => {
+    const input = e.target;
+    if (input.classList.contains('clue-title-input')) {
+      const idx = Number(input.dataset.clueIdx);
+      const val = input.value.trim() || `Στοιχείο ${idx + 1}`;
+      const slotName = slotsContainer.querySelector(`[data-slot-wrap="${idx}"] .clue-slot__name`);
+      const headingName = editorsContainer.querySelector(`[data-clue-heading-title="${idx}"]`);
+      if (slotName) slotName.textContent = val;
+      if (headingName) headingName.textContent = val;
+    }
+    if (input.classList.contains('clue-url-input') && Number(input.dataset.clueIdx) === activeIndex) {
+      syncUrlBox();
+    }
+  });
+
+  if (urlInput) {
+    urlInput.addEventListener('input', () => {
+      const panelUrl = editorsContainer.querySelector(`#clue-url-${activeIndex}`);
+      if (panelUrl) panelUrl.value = urlInput.value;
+    });
+  }
+
+  presets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const presetTitle = btn.dataset.presetTitle || '';
+      if (presetTitle) {
+        applyPresetToClue(activeIndex, presetTitle);
+      }
+    });
+
+    btn.addEventListener('dragstart', (e) => {
+      const presetTitle = btn.dataset.presetTitle || '';
+      if (e.dataTransfer && presetTitle) {
+        e.dataTransfer.setData('text/plain', presetTitle);
+      }
+    });
+  });
+
+  if (searchInput) {
+    const filterPresets = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      presets.forEach((btn) => {
+        const text = `${btn.textContent || ''} ${btn.dataset.presetTitle || ''}`.toLowerCase();
+        btn.classList.toggle('is-hidden', q !== '' && !text.includes(q));
+      });
+    };
+    searchInput.addEventListener('input', filterPresets);
+  }
+
+  if (addBtn) {
+    addBtn.addEventListener('click', () => {
+      const currentTotal = getClueCount();
+      if (currentTotal >= 6) return;
+
+      const idx = currentTotal;
+      const defaultTitle = `Στοιχείο ${idx + 1}`;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'clue-slot-item';
+      wrap.dataset.slotWrap = String(idx);
+      wrap.innerHTML = `
+        <button type="button"
+                class="clue-slot"
+                data-clue-index="${idx}"
+                role="tab"
+                aria-selected="false">
+          <span class="clue-slot__box" aria-hidden="true"></span>
+        </button>
+        <span class="clue-slot__label">
+          <span class="clue-slot__num">${idx + 1}.</span>
+          <span class="clue-slot__name">${defaultTitle}</span>
+        </span>
+      `;
+      slotsContainer.appendChild(wrap);
+
 
 
 
