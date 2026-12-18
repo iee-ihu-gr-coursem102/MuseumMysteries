@@ -20,6 +20,11 @@
   align-items: center;
 }
 
+/* Κρύβει τη διπλή αριστερή καρτέλα του .folder ώστε να μένει μόνο η κεντρική ετικέτα */
+.landing__dossier.folder::before {
+  display: none;
+}
+
 .landing__tab-label {
   position: absolute;
   top: -28px;
