@@ -1,3 +1,4 @@
+
 .museum-archive .archive-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -9,7 +10,9 @@
     width: 100%;
     box-sizing: border-box;
     min-width: 0;
+    margin: 0;
     padding: 10px 10px 16px;
+    text-align: left;
 }
 
 .museum-archive .archive-card img,
@@ -17,25 +20,26 @@
     aspect-ratio: 16 / 9;
 }
 
+.museum-archive .archive-card figcaption {
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
 .museum-archive .archive-metadata {
     font-size: 14px;
     overflow-wrap: anywhere;
+    text-align: left;
 }
 
 .museum-archive .archive-metadata p {
     margin: 6px 0;
 }
 
-@media (max-width: 1000px) {
-    .museum-archive .archive-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 600px) {
-    .museum-archive .archive-grid {
-        grid-template-columns: 1fr;
-    }
+.museum-archive .archive-date-place {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .museum-archive h1 {
@@ -84,6 +88,8 @@
     flex-direction: column;
     gap: 6px;
     font-size: 14px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .museum-archive .archive-filters input:not([type="checkbox"]),
@@ -93,6 +99,8 @@
     border: 1px solid #c5b69d;
     border-radius: 4px;
     background: #fffdf7;
+    box-sizing: border-box;
+    max-width: 100%;
 }
 
 .museum-archive .archive-filters label:last-child {
@@ -101,9 +109,46 @@
     padding-bottom: 10px;
 }
 
-.museum-archive #archive-count {
+/* Αριθμός αποτελεσμάτων και υπόμνημα πληρότητας. */
+.museum-archive .archive-results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin: 16px 0;
+}
+
+.museum-archive #archive-count {
+    margin: 0;
     font-weight: bold;
+}
+
+.museum-archive .archive-legend {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+    padding: 8px 12px;
+    background: #fffdf7;
+    color: #493b2c;
+    border: 1px solid #c5b69d;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.museum-archive .archive-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.museum-archive .archive-legend-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
 }
 
 .museum-archive .archive-completeness {
@@ -117,6 +162,7 @@
     display: inline-block;
     width: 10px;
     height: 10px;
+    flex-shrink: 0;
     border-radius: 50%;
 }
 
@@ -126,6 +172,13 @@
 
 .museum-archive .archive-dot--missing {
     background: #c5bda9;
+}
+
+/* Προειδοποίηση για ελλιπή χρονολογία ή τόπο. */
+.museum-archive .archive-warning {
+    color: #a65c00;
+    font-size: 16px;
+    font-weight: bold;
 }
 
 .museum-archive #archive-pagination {
@@ -154,4 +207,83 @@
 
 .museum-archive #archive-pagination span {
     font-weight: bold;
+}
+
+/* Εμφάνιση σε tablet. */
+@media (max-width: 1000px) {
+    .museum-archive .archive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Εμφάνιση σε κινητό. */
+@media (max-width: 600px) {
+    .museum-archive .archive-search-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .museum-archive .archive-search-row input,
+    .museum-archive .archive-search-row button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .museum-archive .archive-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .museum-archive .archive-card {
+        padding: 6px 6px 10px;
+    }
+
+    .museum-archive .archive-card figcaption {
+        font-size: 13px;
+    }
+
+    .museum-archive .archive-metadata {
+        font-size: 12px;
+    }
+
+    .museum-archive .archive-date-place {
+        font-size: 11px;
+    }
+
+    .museum-archive .archive-legend {
+        font-size: 12px;
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    .museum-archive .archive-results-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .museum-archive #archive-pagination {
+        gap: 10px;
+    }
+
+    .museum-archive #archive-pagination button {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+@media (max-width: 600px) {
+    .museum-archive .archive-filters label:nth-child(3),
+    .museum-archive .archive-filters label:nth-child(4) {
+        width: 100%;
+    }
+
+    .museum-archive .archive-filters select,
+    .museum-archive .archive-filters input[name="country"] {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+@media (max-width: 600px) {
+    .museum-archive .archive-legend-separator {
+        display: none;
+    }
 }
