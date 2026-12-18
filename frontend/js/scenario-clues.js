@@ -162,11 +162,72 @@
         </span>
       `;
       slotsContainer.appendChild(wrap);
+      
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'clue-editor paper paper--white is-hidden';
+      fieldset.dataset.cluePanel = String(idx);
+      fieldset.innerHTML = `
+        <legend class="clue-editor__legend">
+          Στοιχείο ${idx + 1} · <span data-clue-heading-title="${idx}">${defaultTitle}</span>
+        </legend>
+        <div class="clue-year-banner">
+          <span class="clue-year-banner__text">
+            <span aria-hidden="true">⚠</span> Το αντικείμενο δεν έχει χρονιά στο Europeana. Συμπλήρωσέ τη:
+          </span>
+          <input id="clue-year-${idx}" name="clues[${idx}][year]" type="text"
+                 class="input input--sm clue-year-input" value="" placeholder="1889">
+        </div>
+        <div class="scenario-form__grid">
+          <div class="field">
+            <label for="clue-title-${idx}">Τίτλος αντικειμένου</label>
+            <input id="clue-title-${idx}" name="clues[${idx}][title]" type="text"
+                   class="input clue-title-input" data-clue-idx="${idx}"
+                   value="${defaultTitle}" placeholder="π.χ. Χάρτης του Παρισιού">
+          </div>
+          <div class="field">
+            <label for="clue-url-${idx}">Σύνδεσμος Europeana</label>
+            <input id="clue-url-${idx}" name="clues[${idx}][europeana_url]" type="text"
+                   class="input clue-url-input" data-clue-idx="${idx}"
+                   value="" placeholder="https://www.europeana.eu/...">
+          </div>
+          <div class="field scenario-form__full">
+            <label for="clue-riddle-${idx}">Γρίφος (ερώτηση)</label>
+            <input id="clue-riddle-${idx}" name="clues[${idx}][riddle]" type="text"
+                   class="input" value="" placeholder="Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;">
+          </div>
+          <div class="field">
+            <label for="clue-answer-${idx}">Σωστή απάντηση</label>
+            <input id="clue-answer-${idx}" name="clues[${idx}][answer]" type="text"
+                   class="input" value="" placeholder="Μονμάρτρη">
+          </div>
+          <div class="field scenario-form__wide">
+            <label for="clue-variants-${idx}">Δεκτές και παραλλαγές</label>
+            <input id="clue-variants-${idx}" name="clues[${idx}][variants]" type="text"
+                   class="input" value="" placeholder="montmartre, μονμαρτη">
+          </div>
+          <div class="field scenario-form__full">
+            <span class="field__label">Hints (έως 3)</span>
+            <div class="clues-hints">
+              <input name="clues[${idx}][hints][0]" type="text" class="input" value="" placeholder="Hint 1">
+              <input name="clues[${idx}][hints][1]" type="text" class="input" value="" placeholder="Hint 2">
+              <input name="clues[${idx}][hints][2]" type="text" class="input" value="" placeholder="+ hint">
+            </div>
+          </div>
+          <div class="field scenario-form__full">
+            <label for="clue-mystery-${idx}">Στο μυστήριο (τι αποδεικνύει το στοιχείο)</label>
+            <textarea id="clue-mystery-${idx}" name="clues[${idx}][in_mystery]"
+                      class="input" rows="2" placeholder="Τι αποδεικνύει αυτό το στοιχείο στην υπόθεση..."></textarea>
+          </div>
+        </div>
+      `;
+      editorsContainer.appendChild(fieldset);
 
+      updateCountLabel();
+      selectClue(idx);
+    });
+  }
 
-
-
-
-
+  updateCountLabel();
+  syncUrlBox();
 
   })();
