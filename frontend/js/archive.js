@@ -9,7 +9,7 @@ let archiveSearchParams = null;
 
 async function searchArchive(page = 1) {
 
-        if (archiveSearchParams === null) {
+    if (archiveSearchParams === null) {
         archiveSearchParams =
             new URLSearchParams(new FormData(archiveForm));
     }
@@ -24,8 +24,8 @@ async function searchArchive(page = 1) {
 
     try {
         const response = await fetch(
-    archiveForm.dataset.endpoint + '?' + params.toString()
-);
+            archiveForm.dataset.endpoint + '?' + params.toString()
+        );
 
         const data = await response.json();
 
@@ -38,9 +38,10 @@ async function searchArchive(page = 1) {
         archiveMessage.textContent = data.message || '';
 
         archiveCount.textContent =
-            'Συνολικά αποτελέσματα: ' + data.totalResults;
+    'Συνολικά αποτελέσματα: ' +
+    Number(data.totalResults).toLocaleString('el-GR');
 
-                // Εμφάνιση εκθεμάτων σε polaroid.
+        // Εμφάνιση εκθεμάτων σε polaroid.
         data.items.forEach(function (item) {
 
             const card = document.createElement('figure');
@@ -79,17 +80,28 @@ async function searchArchive(page = 1) {
             creator.textContent =
                 item.creator || 'Άγνωστος δημιουργός';
 
-            const date = document.createElement('p');
-            date.textContent =
-                item.date_text || 'Άγνωστη χρονολογία';
+            // Χρονολογία και τόπος στην ίδια γραμμή.
+            const dateValue = String(item.date_text ?? '').trim();
+            const placeValue = String(
+                item.place || item.country || ''
+            ).trim();
 
-            metadata.append(creator, date);
+            const datePlace = document.createElement('p');
+            datePlace.className = 'archive-date-place';
+
+            datePlace.textContent =
+                (dateValue || '——') + ' · ' + (placeValue || '——');
+
+            datePlace.title = datePlace.textContent;
+
+            metadata.append(creator, datePlace);
+
             const completeness = document.createElement('div');
             completeness.className = 'archive-completeness';
 
             const fields = [
                 ['Δημιουργός', item.creator],
-                ['Χρονολογία', item.date_text],
+                ['Χρονολογία', dateValue],
                 ['Εικόνα', item.image_url]
             ];
 
@@ -108,6 +120,25 @@ async function searchArchive(page = 1) {
                 completeness.appendChild(dot);
             });
 
+            // Προειδοποίηση όταν λείπει χρονιά ή τόπος.
+            if (!dateValue || !placeValue) {
+                const warning = document.createElement('span');
+                warning.className = 'archive-warning';
+                warning.textContent = '⚠';
+
+                if (!dateValue && !placeValue) {
+                    warning.title = 'Λείπει χρονιά και τόπος';
+                } else if (!dateValue) {
+                    warning.title = 'Λείπει χρονιά';
+                } else {
+                    warning.title = 'Λείπει τόπος';
+                }
+
+                warning.setAttribute('aria-label', warning.title);
+
+                completeness.appendChild(warning);
+            }
+
             metadata.appendChild(completeness);
 
             card.append(photo, caption, metadata);
@@ -125,6 +156,7 @@ async function searchArchive(page = 1) {
             const previous = document.createElement('button');
             previous.textContent = '« Προηγούμενη';
             previous.disabled = page <= 1;
+
             previous.addEventListener('click', function () {
                 searchArchive(page - 1);
             });
@@ -136,6 +168,7 @@ async function searchArchive(page = 1) {
             const next = document.createElement('button');
             next.textContent = 'Επόμενη »';
             next.disabled = page >= totalPages;
+
             next.addEventListener('click', function () {
                 searchArchive(page + 1);
             });
