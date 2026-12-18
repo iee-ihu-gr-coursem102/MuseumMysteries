@@ -15,7 +15,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <p>Αναζήτηση αντικειμένων πολιτιστικής κληρονομιάς στη Europeana.</p>
 
     <form id="archive-search-form"
-    data-endpoint="<?= e(url('backend/europeana/search.php')) ?>">
+          data-endpoint="<?= e(url('backend/europeana/search.php')) ?>">
 
         <div class="archive-search-row">
             <input
@@ -73,7 +73,29 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <div id="archive-message" role="status"></div>
 
-    <p id="archive-count"></p>
+    <div class="archive-results-header">
+
+        <p id="archive-count"></p>
+
+        <div class="archive-legend" aria-label="Υπόμνημα πληρότητας">
+            <span class="archive-legend-item">
+                <span class="archive-legend-dots" aria-hidden="true">
+                    <span class="archive-dot archive-dot--present"></span>
+                    <span class="archive-dot archive-dot--present"></span>
+                    <span class="archive-dot archive-dot--present"></span>
+                </span>
+                πλήρη στοιχεία
+            </span>
+
+            <span class="archive-legend-separator" aria-hidden="true">·</span>
+
+            <span class="archive-legend-item">
+                <span class="archive-warning" aria-hidden="true">⚠</span>
+                λείπει χρονιά/τόπος
+            </span>
+        </div>
+
+    </div>
 
     <div id="archive-results" class="archive-grid"></div>
 

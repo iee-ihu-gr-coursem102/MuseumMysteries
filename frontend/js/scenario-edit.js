@@ -16,6 +16,11 @@
     $('step-4-tab').textContent = isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
     $('preview-title').textContent = data.get('title').trim() || 'Τίτλος σεναρίου';
 
+    const accusationsField = $('accusations-field');
+    if (accusationsField) {
+      accusationsField.hidden = isEscape;
+    }
+
     const minutes = data.get('duration').trim();
     $('preview-time').textContent = minutes ? minutes + "'" : '';
 

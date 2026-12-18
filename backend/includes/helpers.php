@@ -36,6 +36,7 @@ const CSS_FILES = [
     // Οθόνες
     'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit',
      'screens/archive', 'screens/landing', 'screens/scenario-story',
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive',
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
