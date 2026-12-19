@@ -143,6 +143,26 @@ async function searchArchive(page = 1) {
 
             card.append(photo, caption, metadata);
 
+            // Άνοιγμα φακέλου αντικειμένου - Mockup 20.
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-haspopup', 'dialog');
+            card.setAttribute(
+                'aria-label',
+                'Λεπτομέρειες: ' + (item.title || 'Έκθεμα')
+            );
+
+            card.addEventListener('click', function () {
+                openArtifactDetails(item.europeana_id);
+            });
+
+            card.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openArtifactDetails(item.europeana_id);
+                }
+            });
+
             archiveResults.appendChild(card);
         });
 
@@ -186,4 +206,345 @@ archiveForm.addEventListener('submit', function (event) {
     event.preventDefault();
     archiveSearchParams = null;
     searchArchive(1);
+});
+
+// Φάκελος αντικειμένου - Mockup 20.
+const artifactDialog = document.getElementById('artifact-dialog');
+const artifactMessage = document.getElementById('artifact-message');
+const artifactContent = document.getElementById('artifact-content');
+
+let artifactRequest = null;
+
+// Κλείσιμο του φακέλου αντικειμένου.
+document.getElementById('artifact-close')
+    .addEventListener('click', function () {
+        artifactDialog.close();
+    });
+
+artifactDialog.addEventListener('close', function () {
+    if (artifactRequest) {
+        artifactRequest.abort();
+    }
+});
+
+// Ανάκτηση λεπτομερειών από το Record API.
+async function openArtifactDetails(recordId) {
+    if (artifactRequest) {
+        artifactRequest.abort();
+    }
+
+    const request = new AbortController();
+    artifactRequest = request;
+
+    artifactContent.hidden = true;
+    artifactMessage.textContent = 'Φόρτωση στοιχείων αντικειμένου...';
+
+    if (!artifactDialog.open) {
+        artifactDialog.showModal();
+    }
+
+    try {
+        const params = new URLSearchParams({
+            id: recordId
+        });
+
+        const response = await fetch(
+            archiveForm.dataset.recordEndpoint +
+            '?' + params.toString(),
+            { signal: request.signal }
+        );
+
+        const data = await response.json();
+
+        if (request.signal.aborted) {
+            return;
+        }
+
+        if (!response.ok || !data.success || !data.artifact) {
+            artifactMessage.textContent =
+                data.message || 'Αποτυχία ανάκτησης στοιχείων.';
+            return;
+        }
+
+        renderArtifactDetails(data.artifact);
+
+        artifactMessage.textContent = '';
+        artifactContent.hidden = false;
+
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            artifactMessage.textContent =
+                'Αδυναμία επικοινωνίας με τον server.';
+        }
+    }
+}
+
+// Εμφάνιση μεταδεδομένων του αντικειμένου.
+function renderArtifactDetails(artifact) {
+
+    const fields = {
+        'artifact-title': artifact.title,
+        'artifact-creator': artifact.creator,
+        'artifact-date': artifact.date_text,
+        'artifact-museum': artifact.museum,
+        'artifact-place': artifact.place,
+        'artifact-type': artifact.object_type,
+        'artifact-description': artifact.description
+    };
+
+    Object.entries(fields).forEach(function ([id, value]) {
+        document.getElementById(id).textContent =
+            value || 'Δεν υπάρχουν διαθέσιμα στοιχεία';
+    });
+
+    renderArtifactLink(
+        'artifact-source',
+        artifact.source_url,
+        'Προβολή στην αρχική πηγή'
+    );
+
+    renderArtifactLink(
+        'artifact-rights',
+        artifact.rights,
+        artifact.rights
+    );
+
+    loadArtifactImage(artifact);
+}
+
+// Ασφαλής εμφάνιση εξωτερικών συνδέσμων.
+function renderArtifactLink(id, value, label) {
+
+    const container = document.getElementById(id);
+    container.replaceChildren();
+
+    if (!value) {
+        container.textContent = 'Δεν υπάρχουν διαθέσιμα στοιχεία';
+        return;
+    }
+
+    try {
+        const address = new URL(value);
+
+        if (!['http:', 'https:'].includes(address.protocol)) {
+            container.textContent = value;
+            return;
+        }
+
+        const link = document.createElement('a');
+
+        link.href = address.href;
+        link.textContent = label || value;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+
+        container.appendChild(link);
+
+    } catch (error) {
+        container.textContent = value;
+    }
+}
+
+// Προβολή εικόνας και υποστήριξη IIIF.
+let artifactViewer = null;
+
+async function loadArtifactImage(artifact) {
+
+    const viewer = document.getElementById('artifact-viewer');
+    const status = document.getElementById('artifact-image-status');
+    const request = artifactRequest;
+
+    if (artifactViewer) {
+        artifactViewer.destroy();
+        artifactViewer = null;
+    }
+
+    viewer.replaceChildren();
+    status.textContent = 'Φόρτωση εικόνας...';
+
+    // Εμφάνιση απλής εικόνας όταν δεν υπάρχει διαθέσιμο IIIF.
+    function showFallbackImage() {
+
+        if (request.signal.aborted) {
+            return;
+        }
+
+        if (artifactViewer) {
+            artifactViewer.destroy();
+            artifactViewer = null;
+        }
+
+        viewer.replaceChildren();
+
+        const image = document.createElement('img');
+        image.id = 'artifact-image';
+        image.alt = artifact.title || 'Εικόνα εκθέματος';
+
+        const sources = [
+            artifact.image_url,
+            artifact.thumbnail_url
+        ].filter(function (value) {
+            return typeof value === 'string' &&
+                /^https?:\/\//i.test(value);
+        });
+
+        let index = 0;
+
+        function nextImage() {
+            if (index < sources.length) {
+                image.src = sources[index++];
+            } else {
+                viewer.textContent = 'Η εικόνα δεν είναι διαθέσιμη.';
+                status.textContent = '';
+            }
+        }
+
+        image.addEventListener('error', nextImage);
+
+        viewer.appendChild(image);
+        nextImage();
+
+        if (sources.length) {
+            status.textContent = 'Απλή προβολή εικόνας (χωρίς IIIF).';
+        }
+    }
+
+    if (!artifact.iiif_url || !window.OpenSeadragon) {
+        showFallbackImage();
+        return;
+    }
+
+    try {
+        const manifestUrl = new URL(artifact.iiif_url);
+
+        if (!['http:', 'https:'].includes(manifestUrl.protocol)) {
+            throw new Error('Μη έγκυρο IIIF URL.');
+        }
+
+        const response = await fetch(manifestUrl.href, {
+            signal: request.signal
+        });
+
+        if (!response.ok) {
+            throw new Error('Αποτυχία φόρτωσης IIIF.');
+        }
+
+        const manifest = await response.json();
+
+        if (request.signal.aborted) {
+            return;
+        }
+
+        // Υποστήριξη IIIF Presentation API 2 και 3.
+        const resource =
+            manifest.sequences?.[0]?.canvases?.[0]
+                ?.images?.[0]?.resource
+            || manifest.items?.[0]?.items?.[0]
+                ?.items?.[0]?.body;
+
+        const service = Array.isArray(resource?.service)
+            ? resource.service[0]
+            : resource?.service;
+
+        const serviceId = service?.id || service?.['@id'];
+
+        if (!serviceId) {
+            showFallbackImage();
+            return;
+        }
+
+        const infoUrl = new URL(
+            serviceId.replace(/\/$/, '') + '/info.json',
+            manifestUrl
+        );
+
+        if (!['http:', 'https:'].includes(infoUrl.protocol)) {
+            throw new Error('Μη έγκυρη υπηρεσία IIIF.');
+        }
+
+        artifactViewer = OpenSeadragon({
+            id: 'artifact-viewer',
+            tileSources: infoUrl.href,
+            showNavigationControl: false,
+            animationTime: 0.5
+        });
+
+        artifactViewer.addHandler('open', function () {
+            if (!request.signal.aborted) {
+                status.textContent = 'Εικόνα υψηλής ανάλυσης (IIIF).';
+            }
+        });
+
+        artifactViewer.addHandler('open-failed', function () {
+            showFallbackImage();
+        });
+
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            showFallbackImage();
+        }
+    }
+}
+
+// Μεγέθυνση και σμίκρυνση εικόνας.
+function zoomArtifact(factor) {
+
+    if (artifactViewer && artifactViewer.viewport) {
+        artifactViewer.viewport.zoomBy(factor);
+        artifactViewer.viewport.applyConstraints();
+        return;
+    }
+
+    // Μεγέθυνση απλής εικόνας όταν δεν υπάρχει IIIF.
+    const image = document.getElementById('artifact-image');
+
+    if (!image) {
+        return;
+    }
+
+    const currentZoom = Number(image.dataset.zoom || 1);
+
+    const newZoom = Math.min(
+        4,
+        Math.max(1, currentZoom * factor)
+    );
+
+    image.dataset.zoom = newZoom;
+    image.style.transform = 'scale(' + newZoom + ')';
+}
+
+document.getElementById('artifact-zoom-in')
+    .addEventListener('click', function () {
+        zoomArtifact(1.25);
+    });
+
+document.getElementById('artifact-zoom-out')
+    .addEventListener('click', function () {
+        zoomArtifact(0.8);
+    });
+
+// Προβολή εικόνας σε πλήρη οθόνη.
+document.getElementById('artifact-fullscreen')
+    .addEventListener('click', async function () {
+
+        const viewer = document.getElementById('artifact-viewer');
+
+        try {
+            if (document.fullscreenElement) {
+                await document.exitFullscreen();
+            } else {
+                await viewer.requestFullscreen();
+            }
+        } catch (error) {
+            document.getElementById('artifact-image-status')
+                .textContent = 'Η πλήρης οθόνη δεν είναι διαθέσιμη.';
+        }
+    });
+
+// Αποδέσμευση του IIIF viewer κατά το κλείσιμο.
+artifactDialog.addEventListener('close', function () {
+    if (artifactViewer) {
+        artifactViewer.destroy();
+        artifactViewer = null;
+    }
 });
