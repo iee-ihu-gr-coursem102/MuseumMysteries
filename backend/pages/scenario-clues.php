@@ -49,12 +49,118 @@ $makeEmptyClue = static function (int $index): array {
         'title'         => 'Στοιχείο ' . $index,
         'europeana_url' => '',
         'year'          => '',
+        'place'           => '',
+        'creator'         => '',
+        'missing_year'    => false,
+        'missing_place'   => false,
+        'missing_creator' => false,
         'riddle'        => '',
         'answer'        => '',
         'variants'      => '',
         'hints'         => ['', '', ''],
         'in_mystery'    => '',
     ];
+};
+
+$extractEuropeanaId = static function (string $url): string {
+    $url = trim($url);
+    if ($url === '') {
+        return '';
+    }
+    $path = parse_url($url, PHP_URL_PATH);
+    if (!is_string($path) || $path === '') {
+        return ltrim($url, '/');
+    }
+    if (preg_match('#/item/([^/]+/[^/]+)#i', $path, $m)) {
+        return '/' . $m[1];
+    }
+    if (preg_match('#^/([^/]+/[^/]+)$#', $path, $m)) {
+        return '/' . $m[1];
+    }
+    return $path;
+};
+
+$loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyClue): array {
+    $clues = [];
+
+    $evStmt = $pdo->prepare(
+        'SELECT e.id, e.description, e.artifact_id, e.position,
+                a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url
+         FROM evidence e
+         LEFT JOIN artifacts a ON a.id = e.artifact_id
+         WHERE e.scenario_id = :sid
+         ORDER BY e.position ASC, e.id ASC'
+    );
+    $evStmt->execute([':sid' => $scenarioId]);
+    $evidenceRows = $evStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    $pzStmt = $pdo->prepare(
+        'SELECT id, type, prompt, position
+         FROM puzzles
+         WHERE scenario_id = :sid
+         ORDER BY position ASC, id ASC'
+    );
+    $pzStmt->execute([':sid' => $scenarioId]);
+    $puzzleRows = $pzStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    $puzzlesByPos = [];
+    $ansStmt      = $pdo->prepare(
+        'SELECT answer_value, is_primary
+         FROM puzzle_answers
+         WHERE puzzle_id = :pid
+         ORDER BY is_primary DESC, id ASC'
+    );
+    $hintStmt     = $pdo->prepare('SELECT hint_text FROM hints WHERE puzzle_id = :pid ORDER BY position ASC, id ASC');
+
+    foreach ($puzzleRows as $pz) {
+        $pid = (int) $pz['id'];
+        $ansStmt->execute([':pid' => $pid]);
+        $answers = array_column($ansStmt->fetchAll(PDO::FETCH_ASSOC) ?: [], 'answer_text');
+
+        $hintStmt->execute([':pid' => $pid]);
+        $hints = array_column($hintStmt->fetchAll(PDO::FETCH_ASSOC) ?: [], 'hint_text');
+        while (count($hints) < 3) {
+            $hints[] = '';
+        }
+
+        $puzzlesByPos[(int) $pz['position']] = [
+            'riddle'   => (string) ($pz['prompt'] ?? ''),
+            'answer'   => (string) ($answers[0] ?? ''),
+            'variants' => implode(', ', array_slice($answers, 1)),
+            'hints'    => array_slice($hints, 0, 3),
+        ];
+    }
+
+    foreach ($evidenceRows as $i => $ev) {
+        $pos     = (int) ($ev['position'] ?? ($i + 1));
+        $pz      = $puzzlesByPos[$pos] ?? ['riddle' => '', 'answer' => '', 'variants' => '', 'hints' => ['', '', '']];
+        $hasId   = !empty($ev['europeana_id']);
+        $year    = (string) ($ev['date_text'] ?? '');
+        $place   = (string) ($ev['place'] ?? '');
+        $creator = (string) ($ev['creator'] ?? '');
+
+        $clues[] = [
+            'title'           => (string) ($ev['description'] !== '' ? $ev['description'] : ($ev['artifact_title'] ?? ('Στοιχείο ' . ($i + 1)))),
+            'europeana_url'   => (string) ($ev['source_url'] ?? $ev['europeana_id'] ?? ''),
+            'year'            => $year,
+            'place'           => $place,
+            'creator'         => $creator,
+            'missing_year'    => $hasId && $year === '',
+            'missing_place'   => $hasId && $place === '',
+            'missing_creator' => $hasId && $creator === '',
+            'riddle'          => $pz['riddle'],
+            'answer'          => $pz['answer'],
+            'variants'        => $pz['variants'],
+            'hints'           => $pz['hints'],
+            'in_mystery'      => '',
+        ];
+    }
+
+    while (count($clues) < 3) {
+        $clues[] = $makeEmptyClue(count($clues) + 1);
+    }
+
+    return array_slice($clues, 0, 6);
 };
 
 $clues = $loadCluesFromDb($pdo, $scenarioId);
@@ -75,9 +181,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 trim((string) ($hintsRaw[2] ?? '')),
             ];
             $parsed[] = [
-                'title'         => trim((string) ($item['title'] ?? '')) !== '' ? trim((string) ($item['title'])) : ('Στοιχείο ' . ($idx + 1)),
+                'title' => trim((string) ($item['title'] ?? '')) !== ''? trim((string) $item['title']): ('Στοιχείο ' . ($idx + 1)),
                 'europeana_url' => trim((string) ($item['europeana_url'] ?? '')),
                 'year'          => trim((string) ($item['year'] ?? '')),
+                'place'         => trim((string) ($item['place'] ?? '')),
+                'creator'       => trim((string) ($item['creator'] ?? '')),
                 'riddle'        => trim((string) ($item['riddle'] ?? '')),
                 'answer'        => trim((string) ($item['answer'] ?? '')),
                 'variants'      => trim((string) ($item['variants'] ?? '')),
@@ -87,6 +195,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
+
     while (count($parsed) < 3) {
         $parsed[] = $makeEmptyClue(count($parsed) + 1);
     }
@@ -95,7 +204,91 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->beginTransaction();
         $pdo->prepare('DELETE FROM evidence WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
         $pdo->prepare('DELETE FROM puzzles WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
-        // UPSERT artifacts (europeana_record) -> scenario_artifacts -> evidence -> puzzles -> puzzle_answers -> hints
+    
+        $artUpsert = $pdo->prepare(
+            'INSERT INTO artifacts (europeana_id, title, date_text, place, creator, source_url, image_url)
+             VALUES (:europeana_id, :title, :date_text, :place, :creator, :source_url, :image_url)
+             ON DUPLICATE KEY UPDATE
+               title = VALUES(title),
+               date_text = COALESCE(NULLIF(VALUES(date_text), ""), date_text),
+               place = COALESCE(NULLIF(VALUES(place), ""), place),
+               creator = COALESCE(NULLIF(VALUES(creator), ""), creator),
+               source_url = VALUES(source_url),
+               image_url = COALESCE(NULLIF(VALUES(image_url), ""), image_url),
+               id = LAST_INSERT_ID(id)'
+        );
+        $scArtIns = $pdo->prepare('INSERT IGNORE INTO scenario_artifacts (scenario_id, artifact_id) VALUES (:sid, :aid)');
+        $evIns    = $pdo->prepare('INSERT INTO evidence (scenario_id, description, artifact_id, position) VALUES (:sid, :desc, :aid, :pos)');
+        $pzIns    = $pdo->prepare('INSERT INTO puzzles (scenario_id, type, prompt, position) VALUES (:sid, :type, :prompt, :pos)');
+        $ansIns   = $pdo->prepare('INSERT INTO puzzle_answers (puzzle_id, answer_text) VALUES (:pid, :ans)');
+        $hintIns  = $pdo->prepare('INSERT INTO hints (puzzle_id, hint_text, position) VALUES (:pid, :hint, :pos)');
+
+        foreach ($parsed as $idx => $clue) {
+            $pos        = $idx + 1;
+            $artifactId = null;
+            $recordId   = $extractEuropeanaId($clue['europeana_url']);
+
+            if ($recordId !== '') {
+                $record     = function_exists('europeana_record') ? europeana_record($recordId) : null;
+                $recTitle   = is_array($record) && !empty($record['title']) ? (string) $record['title'] : $clue['title'];
+                $recYear    = $clue['year'] !== '' ? $clue['year'] : (is_array($record) ? (string) ($record['year'] ?? '') : '');
+                $recPlace   = $clue['place'] !== '' ? $clue['place'] : (is_array($record) ? (string) ($record['place'] ?? '') : '');
+                $recCreator = $clue['creator'] !== '' ? $clue['creator'] : (is_array($record) ? (string) ($record['creator'] ?? '') : '');
+                $recImage   = is_array($record) ? (string) ($record['image_url'] ?? '') : '';
+
+                $artUpsert->execute([
+                    ':europeana_id' => $recordId,
+                    ':title'        => $recTitle,
+                    ':date_text'    => $recYear !== '' ? $recYear : null,
+                    ':place'        => $recPlace !== '' ? $recPlace : null,
+                    ':creator'      => $recCreator !== '' ? $recCreator : null,
+                    ':source_url'   => $clue['europeana_url'],
+                    ':image_url'    => $recImage !== '' ? $recImage : null,
+                ]);
+                $artifactId = (int) $pdo->lastInsertId();
+
+                $scArtIns->execute([':sid' => $scenarioId, ':aid' => $artifactId]);
+            }
+
+            $evIns->execute([
+                ':sid'  => $scenarioId,
+                ':desc' => $clue['title'],
+                ':aid'  => $artifactId,
+                ':pos'  => $pos,
+            ]);
+
+            if ($clue['riddle'] !== '' || $clue['answer'] !== '') {
+                $pzIns->execute([
+                    ':sid'    => $scenarioId,
+                    ':type'   => 'text',
+                    ':prompt' => $clue['riddle'],
+                    ':pos'    => $pos,
+                ]);
+                $puzzleId = (int) $pdo->lastInsertId();
+
+                $answers = $clue['answer'] !== '' ? [$clue['answer']] : [];
+                if ($clue['variants'] !== '') {
+                    foreach (explode(',', $clue['variants']) as $v) {
+                        $v = trim($v);
+                        if ($v !== '') {
+                            $answers[] = $v;
+                        }
+                    }
+                }
+                foreach ($answers as $ansText) {
+                    $ansIns->execute([':pid' => $puzzleId, ':ans' => $ansText]);
+                }
+
+                $hintPos = 1;
+                foreach ($clue['hints'] as $hintText) {
+                    if ($hintText === '') {
+                        continue;
+                    }
+                    $hintIns->execute([':pid' => $puzzleId, ':hint' => $hintText, ':pos' => $hintPos++]);
+                }
+            }
+        }
+
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
@@ -118,7 +311,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
-    flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στο πρόχειρο.');
+    flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στη βάση δεδομένων.');
     redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
 }
 
