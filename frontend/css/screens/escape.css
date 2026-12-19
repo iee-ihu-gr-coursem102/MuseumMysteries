@@ -1337,3 +1337,43 @@
 .escape-keypad .puzzle__feedback { color: #ff6b5e; font-weight: 700; }
 .escape-keypad.puzzle--solved .puzzle__feedback { color: #6fd283; }
 .escape-keypad__submit:disabled { background: #7a1f1c; color: #ffd9d4; opacity: 1; }
+
+/* =========================================================
+   Μεγάλη οθόνη: όλο το δωμάτιο χωράει στην οθόνη, χωρίς κύλιση
+   (56px header + ~54px footer· κάτω από 600px ύψος επιτρέπεται κύλιση)
+   ========================================================= */
+@media (min-width: 1025px) and (min-height: 600px) {
+  .escape-room,
+  .escaped-room {
+    min-height: 0;
+    height: calc(100dvh - 56px - 54px);
+    overflow: hidden;
+  }
+  .escape-room__wall,
+  .escaped-room__wall {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: 16px;
+  }
+  .escape-door { height: min(clamp(460px, 66vh, 680px), calc(100dvh - 56px - 54px - 70px - 40px)); }
+  .escaped-room__floor { min-height: 110px; }
+  .escaped-portal__light,
+  .escaped-door3d { height: min(clamp(460px, 66vh, 680px), calc(100dvh - 56px - 54px - 110px - 40px)); }
+}
+
+/* «Άνοιξε!»: συμπαγής πράσινη σφραγίδα με λευκά γράμματα, ευδιάκριτη πάνω στο σκούρο πληκτρολόγιο */
+.escape-keypad .puzzle__stamp {
+  --stamp-color: #ffffff;
+  padding: 10px 28px;
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  color: #fff;
+  background: #1f9a3e;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 4px #1f9a3e, 0 0 36px rgb(80 230 120 / .85), 0 12px 30px rgb(0 0 0 / .6);
+  text-shadow: 0 2px 4px rgb(0 0 0 / .45);
+  opacity: 1;
+  mix-blend-mode: normal;   /* το multiply της σφραγίδας την «έσβηνε» πάνω στο σκούρο */
+  mask-image: none;
+}
