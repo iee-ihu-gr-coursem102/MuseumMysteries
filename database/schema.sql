@@ -197,6 +197,7 @@ CREATE TABLE `artifacts` (
   `europeana_id` VARCHAR(512) COLLATE utf8mb4_bin NOT NULL,
   `title` VARCHAR(255) NOT NULL,
   `creator` TEXT NULL,
+  `museum` VARCHAR(255) NULL,
   `date_text` VARCHAR(100) NULL,
   `description` TEXT NULL,
   `image_url` TEXT NULL,

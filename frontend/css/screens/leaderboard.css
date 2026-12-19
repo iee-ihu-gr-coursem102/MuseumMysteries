@@ -335,3 +335,12 @@
     width: 100%;
   }
 }
+
+/* Ο φάκελος δεν φτάνει ως τις άκρες: περιθώριο γύρω του, για να φαίνεται το γραφείο */
+.leaderboard-screen {
+  width: min(100% - 48px, 1200px);
+  margin: 32px auto 40px;
+}
+@media (max-width: 600px) {
+  .leaderboard-screen { width: calc(100% - 24px); margin: 20px auto 28px; }
+}
