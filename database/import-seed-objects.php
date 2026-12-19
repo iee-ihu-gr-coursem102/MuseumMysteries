@@ -66,9 +66,19 @@ foreach ($scenarioObjects as $scenario => $recordIds) {
             $result = europeana_record($recordId);
             $artifact = $result['artifact'];
 
-            $artifacts[$recordId] = $artifact;
+			if (preg_match('/(?:^|;\s*)name=([^;]+)/', $artifact['date_text'] ?? '', $matches)) {
+                $artifact['date_text'] = trim($matches[1]);
+            }
 
-            echo PHP_EOL . 'ID: ' . $recordId . PHP_EOL;
+            if (
+                preg_match('~^http://~i', $artifact['image_url'] ?? '') &&
+                preg_match('~^https://~i', $artifact['thumbnail_url'] ?? '')
+            ) {
+                $artifact['image_url'] = $artifact['thumbnail_url'];
+            }
+            
+			$artifacts[$recordId] = $artifact;
+			echo PHP_EOL . 'ID: ' . $recordId . PHP_EOL;
             echo 'Title: ' . ($artifact['title'] ?? '-') . PHP_EOL;
             echo 'Creator: ' . ($artifact['creator'] ?? '-') . PHP_EOL;
             echo 'Museum: ' . ($artifact['museum'] ?? '-') . PHP_EOL;
@@ -143,9 +153,19 @@ foreach ($queries as $query) {
             try {
                 $record = europeana_record($id);
                 $artifact = $record['artifact'];
+				if (preg_match('/(?:^|;\s*)name=([^;]+)/', $artifact['date_text'] ?? '', $matches)) {
+                    $artifact['date_text'] = trim($matches[1]);
+                }
+
+                if (
+                    preg_match('~^http://~i', $artifact['image_url'] ?? '') &&
+                    preg_match('~^https://~i', $artifact['thumbnail_url'] ?? '')
+                ) {
+                    $artifact['image_url'] = $artifact['thumbnail_url'];
+                }
 				if (stripos($artifact['date_text'] ?? '', 'ajoittamaton') !== false) {
-                continue;
-}
+                    continue;
+                }
 
                 $rights = preg_replace(
                     '~^http://~',
