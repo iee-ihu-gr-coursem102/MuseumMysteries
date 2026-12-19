@@ -1274,7 +1274,7 @@
    Πόρτα 3D στις οθόνες τέλους: ένα φύλλο με μπροστινή και πίσω όψη, μεντεσέδες δεξιά.
    Απόδραση: γυρίζει ομαλά προς τα έξω (0° → 115°), χωρίς «μέσα-έξω»
    ========================================================= */
-.escaped-portal { perspective: 2600px; }
+.escaped-portal { perspective: 2600px; perspective-origin: 50% 100%; }   /* η κάτω άκρη του φύλλου μένει πάνω στο πάτωμα */
 .escaped-door3d {
   --door-h: clamp(440px, 64vh, 600px);
   position: absolute;
@@ -1302,7 +1302,7 @@
   padding: 18px 14px;
   background: linear-gradient(90deg, #684229 0%, #4b2e1b 100%);
   border: 6px solid #331d10;
-  box-shadow: 12px 14px 26px rgb(0 0 0 / .55);
+  box-shadow: none;   /* η σκιά έπεφτε πάνω στο πάτωμα σαν σκούρο κομμάτι */
 }
 .escaped-door3d--swing { animation: door-open 1.8s .6s cubic-bezier(.45, 0, .25, 1) forwards; }
 @keyframes door-open {
