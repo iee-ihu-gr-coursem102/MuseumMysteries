@@ -241,4 +241,4 @@ function flash_messages(): array
     $messages = $_SESSION['flash'] ?? [];       // αν δεν υπάρχουν: άδεια λίστα
     unset($_SESSION['flash']);                  // σβήσε τα από το session
     return $messages;
-};
+}
