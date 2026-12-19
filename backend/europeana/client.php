@@ -7,9 +7,7 @@
  */
 function europeana_request(string $endpoint, array $params = []): array
 {
-    $config = require __DIR__ . '/../config.php';
-    $apiKey = $config['europeana_key'] ?? '';
-
+    $apiKey = config('europeana_key', '');
     if (!is_string($apiKey) || trim($apiKey) === '') {
         throw new RuntimeException(
             'Δεν έχει οριστεί Europeana API key.'
@@ -38,7 +36,12 @@ function europeana_request(string $endpoint, array $params = []): array
             'Αποτυχία αρχικοποίησης cURL.'
         );
     }
-
+    // Use the Windows certificate store for CLI requests when supported.
+    if (PHP_SAPI === 'cli' &&
+        PHP_OS_FAMILY === 'Windows' &&
+        defined('CURLSSLOPT_NATIVE_CA')) {
+        curl_setopt($ch, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+    }
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_HTTPHEADER => [
@@ -92,7 +95,11 @@ function europeana_search(
     string $yearFrom = '',
     string $yearTo = '',
     string $country = '',
-    string $type = ''
+    string $type = '',
+    int $page = 1,
+    bool $completeOnly = false,
+    int $rows = 20,
+    bool $openOnly = false
 ): array {
     $query = trim($query);
     $yearFrom = trim($yearFrom);
@@ -106,11 +113,30 @@ function europeana_search(
         );
     }
 
+    // Η βασική σελιδοποίηση της Europeana
+    // περιορίζεται στα πρώτα 1000 αποτελέσματα.
+    if ($rows < 1 || $rows > 50) {
+        throw new InvalidArgumentException(
+            'Μη έγκυρος αριθμός αποτελεσμάτων.'
+        );
+    }
+
+    if ($page < 1 || $page > intdiv(1000, $rows)) {
+        throw new InvalidArgumentException(
+            'Μη έγκυρος αριθμός σελίδας.'
+        );
+    }
+
     $params = [
         'query' => $query,
-        'rows' => 20,
+        'rows' => $rows,
+        'start' => ($page - 1) * $rows + 1,
         'media' => 'true',
     ];
+
+    if ($openOnly) {
+        $params['reusability'] = 'open';
+    }
 
     $filters = [];
 
@@ -173,7 +199,14 @@ function europeana_search(
 
         $filters[] = 'TYPE:' . $type;
     }
+// Φίλτρο πληρότητας μεταδεδομένων.
+    if ($completeOnly) {
+        if ($yearFrom === '' && $yearTo === '') {
+            $filters[] = 'YEAR:*';
+        }
 
+        $filters[] = 'who:*';
+    }
     if (!empty($filters)) {
         $params['qf'] = $filters;
     }
@@ -183,16 +216,34 @@ function europeana_search(
     $items = [];
 
     foreach ($data['items'] ?? [] as $item) {
-        $items[] = [
+        $artifact = [
             'europeana_id' => $item['id'] ?? null,
             'title' => $item['title'][0] ?? null,
-            'creator' => $item['dcCreator'][0] ?? null,
+            'creator' => europeana_metadata_value(
+    $item['dcCreatorLangAware'] ?? []
+) ?? europeana_metadata_value(
+    $item['dcCreator'] ?? []
+),
             'date_text' => $item['year'][0] ?? null,
             'image_url' => $item['edmPreview'][0] ?? null,
             'rights' => $item['rights'][0] ?? null,
             'country' => $item['country'][0] ?? null,
             'type' => $item['type'] ?? null,
         ];
+        // Έλεγχος πληρότητας μεταδεδομένων μετά την ανάκτηση από τη Europeana.
+       // Επειδή ο έλεγχος γίνεται μετά τη σελιδοποίηση, μια σελίδα μπορεί
+      // να περιέχει λιγότερα από 20 εκθέματα ή ακόμη και κανένα.
+     // Το totalResults αφορά τα αποτελέσματα της Europeana πριν
+    // από αυτόν τον πρόσθετο τοπικό έλεγχο.
+        if ($completeOnly && (
+            empty($artifact['date_text']) ||
+            empty($artifact['creator']) ||
+            empty($artifact['image_url'])
+        )) {
+            continue;
+        }
+
+        $items[] = $artifact;
     }
 
     return [
@@ -241,7 +292,7 @@ function europeana_metadata_value(
             return $value;
         }
 
-        foreach (['agents', 'concepts', 'places', 'timespans'] as $kind) {
+        foreach (['agents', 'concepts', 'places', 'timespans', 'organizations'] as $kind) {
             foreach ($object[$kind] ?? [] as $entity) {
                 if (($entity['about'] ?? '') === $value) {
                     $label = europeana_metadata_value(
@@ -308,8 +359,12 @@ function europeana_record(string $recordId): array
             $proxy['dcTitle'] ?? [], $object
         ),
 
-        'creator' => europeana_metadata_value(
+          'creator' => europeana_metadata_value(
             $proxy['dcCreator'] ?? [], $object
+        ),
+
+        'museum' => europeana_metadata_value(
+            $aggregation['edmDataProvider'] ?? [], $object
         ),
 
         'date_text' => europeana_metadata_value(

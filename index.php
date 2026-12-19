@@ -1,41 +1,68 @@
 <?php
-/**
- * Museum Mysteries – σημείο εισόδου.
- * Προσωρινή αρχική σελίδα: δείχνει ότι η εφαρμογή και η βάση λειτουργούν.
- * Το κοινό header/footer και η πραγματική αρχική έρχονται με τα επόμενα issues.
- */
-require __DIR__ . '/backend/includes/bootstrap.php';
+declare(strict_types=1);
 
-$dbStatus = db_check();
+/**
+ * Αρχική σελίδα (Mockup 01) — ό,τι βλέπει ο επισκέπτης πριν συνδεθεί
+ */
+require_once __DIR__ . '/backend/includes/bootstrap.php';
+
+// Όποιος έχει ήδη συνδεθεί δεν χρειάζεται τη σελίδα υποδοχής
+if (current_user()) {
+    redirect('backend/pages/catalog.php');
+}
+
+
+$pageTitle = 'Museum Mysteries';
+$activeNav = 'home';
+
+require APP_ROOT . '/backend/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="el">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Museum Mysteries</title>
-    <style>
-        body { margin: 0; font-family: Inter, Arial, sans-serif; background: #D6BE96; color: #2A211B; }
-        header { background: #1C1917; padding: 16px 40px; }
-        header h1 { margin: 0; color: #B93829; font-size: 26px; }
-        main { max-width: 640px; margin: 60px auto; background: #F5EFE6; padding: 32px 40px; border-radius: 8px; }
-        .ok { color: #2E7D32; font-weight: 600; }
-        .error { color: #B93829; font-weight: 600; }
-        code { background: #fff; padding: 2px 6px; border-radius: 4px; }
-    </style>
-</head>
-<body>
-<header><h1>Museum Mysteries</h1></header>
-<main>
-    <h2>Η εφαρμογή τρέχει</h2>
-    <p>Σκελετός εφαρμογής: PHP <?= e(PHP_VERSION) ?></p>
-    <?php if ($dbStatus === true): ?>
-        <p class="ok">✔ Σύνδεση με τη βάση <code><?= e(config('db')['name']) ?></code>: επιτυχής</p>
-    <?php else: ?>
-        <p class="error">✖ Σύνδεση με τη βάση: αποτυχία</p>
-        <?php if (config('debug')): ?><p><code><?= e($dbStatus) ?></code></p><?php endif; ?>
-        <p>Έλεγξε τις ρυθμίσεις στο <code>backend/config.php</code> και ότι τρέχει η MySQL στο XAMPP.</p>
-    <?php endif; ?>
-</main>
-</body>
-</html>
+
+<section class="landing">
+  <div class="landing__dossier paper paper--kraft folder">
+    <span class="landing__tab-label paper paper--white">Museum Mysteries</span>
+
+    <div class="landing__board">
+        <div class="landing__polaroid-wrap">
+            <?= paperclip() ?>
+
+            <div class="landing__polaroid polaroid paper paper--white">
+                <div class="landing__polaroid-screen">
+                    <p class="landing__polaroid-heading">Είσαι ντετέκτιβ ή δημιουργός;</p>
+                    <a class="btn btn--primary" href="<?= e(url('backend/pages/login.php')) ?>">Σύνδεση</a>
+
+                    <p class="landing__polaroid-sub">Νέος στην ομάδα;</p>
+                    <a class="btn btn--secondary" href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή</a>
+                </div>
+            </div>
+        </div>
+
+      <form class="landing__note paper paper--white paper--lined" method="get" action="<?= e(url('backend/pages/guest.php')) ?>">
+        <span class="tape landing__tape--tl" aria-hidden="true"></span>
+        <span class="tape landing__tape--tr" aria-hidden="true"></span>
+        <div class="landing__case-row">
+          <label for="session-code" class="landing__case-label">Case No:</label>
+          <input id="session-code" name="code" type="text" class="input landing__case-input"
+                 maxlength="32" placeholder="K7M 42Q" required>
+        </div>
+        <p class="landing__case-hint">(γράψε τον κωδικό της υπόθεσης)</p>
+        <!-- ενεργοποιείται με το #87 (σημείωση: η ΧΡ-53 θέλει κωδικό και ψευδώνυμο) -->
+        <button type="submit" class="btn btn--primary landing__case-submit" disabled title="Σύντομα">Άνοιξε τον φάκελο →</button>
+        <span class="stamp landing__stamp">TOP SECRET</span>
+      </form>
+    </div>
+  </div>
+
+  <section class="landing__how paper paper--kraft" aria-label="Πώς λειτουργεί">
+    <h2>Πώς λειτουργεί</h2>
+    <ol class="landing__steps">
+        <li><strong>Διάλεξε υπόθεση ή κωδικό:</strong> Μπες σε δημόσιο σενάριο ή άνοιξε έναν φάκελο συνεδρίας.</li>
+        <li><strong>Εξέτασε στοιχεία &amp; γρίφους:</strong> Ανακάλυψε τεκμήρια, ζήτησε hints αν χρειαστεί και δες τι έμαθες.</li>
+        <li><strong>Λύσε το μυστήριο:</strong> Οδήγησε την έρευνα στο τέλος ή δημιούργησε το δικό σου σενάριο.</li>
+    </ol>
+  </section>
+
+  
+</section>
+
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>

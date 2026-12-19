@@ -23,6 +23,7 @@ $scenario = [
     'age_max'            => '',
     'difficulty'         => 'medium', // 'easy' | 'medium' | 'hard'
     'duration'           => '',
+    'max_accusations'    => '3',
     'short_description'  => '',
     'cover_image'        => '',
     'publication_status' => 'draft',
@@ -30,7 +31,7 @@ $scenario = [
 
 if ($scenarioId > 0) {
     $stmt = db()->prepare(
-        'SELECT id, creator_id, title, language, type, difficulty, duration, era,
+        'SELECT id, creator_id, title, language, type, difficulty, duration, max_accusations, era,
                 age_min, age_max, publication_status, place, short_description,
                 cover_image, updated_at
          FROM scenarios
@@ -62,6 +63,7 @@ if ($scenarioId > 0) {
         'age_max'            => $row['age_max'] !== null ? (string) $row['age_max'] : '',
         'difficulty'         => (string) $row['difficulty'],
         'duration'           => $row['duration'] !== null ? (string) $row['duration'] : '',
+        'max_accusations'    => (string) ($row['max_accusations'] ?? '3'),
         'short_description'  => (string) ($row['short_description'] ?? ''),
         'cover_image'        => (string) ($row['cover_image'] ?? ''),
         'publication_status' => (string) ($row['publication_status'] ?? 'draft'),
@@ -98,6 +100,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $ageMinParam   = ($scenario['age_min'] !== '' && ctype_digit($scenario['age_min'])) ? (int) $scenario['age_min'] : null;
     $ageMaxParam   = ($scenario['age_max'] !== '' && ctype_digit($scenario['age_max'])) ? (int) $scenario['age_max'] : null;
     $durationParam = ($scenario['duration'] !== '' && ctype_digit($scenario['duration'])) ? (int) $scenario['duration'] : null;
+    $maxAccusationsParam = $scenario['type'] === 'escape_room'
+        ? null
+        : max(1, min(5, (int) ($_POST['max_accusations'] ?? 3)));
 
     if ($ageMinParam !== null && $ageMaxParam !== null && $ageMinParam > $ageMaxParam) {
         $errors['age_max'] = 'Η ελάχιστη ηλικία δεν μπορεί να είναι μεγαλύτερη από τη μέγιστη.';
@@ -120,6 +125,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                      age_max = :age_max,
                      publication_status = 'draft',
                      place = :place,
+                     max_accusations = :max_accusations,
                      short_description = :short_description,
                      cover_image = :cover_image
                  WHERE id = :id AND creator_id = :creator_id"
@@ -130,6 +136,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':type'              => $scenario['type'],
                 ':difficulty'        => $scenario['difficulty'],
                 ':duration'          => $durationParam,
+                ':max_accusations' => $maxAccusationsParam,
                 ':era'               => $scenario['era'] !== '' ? $scenario['era'] : null,
                 ':age_min'           => $ageMinParam,
                 ':age_max'           => $ageMaxParam,
@@ -144,11 +151,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $ins = $pdo->prepare(
                 "INSERT INTO scenarios (
                     creator_id, title, language, story, type, difficulty,
-                    duration, era, age_min, age_max, publication_status,
+                    duration, max_accusations, era, age_min, age_max, publication_status,
                     place, short_description, cover_image
                  ) VALUES (
                     :creator_id, :title, :language, :story, :type, :difficulty,
-                    :duration, :era, :age_min, :age_max, 'draft',
+                    :duration, :max_accusations, :era, :age_min, :age_max, 'draft',
                     :place, :short_description, :cover_image
                  )"
             );
@@ -160,6 +167,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':type'              => $scenario['type'],
                 ':difficulty'        => $scenario['difficulty'],
                 ':duration'          => $durationParam,
+                ':max_accusations' => $maxAccusationsParam,
                 ':era'               => $scenario['era'] !== '' ? $scenario['era'] : null,
                 ':age_min'           => $ageMinParam,
                 ':age_max'           => $ageMaxParam,
@@ -299,6 +307,10 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="field">
           <label for="scenario-duration">Εκτιμώμενη διάρκεια (λεπτά)</label>
           <input id="scenario-duration" name="duration" type="number" min="1" class="input" value="<?= e($scenario['duration']) ?>" placeholder="20">
+        </div>
+        <div class="field" id="accusations-field" <?= $isEscape ? 'hidden' : '' ?>>
+          <label for="scenario-accusations">Προσπάθειες κατηγορίας</label>
+          <input id="scenario-accusations" name="max_accusations" type="number" min="1" max="5" class="input" value="<?= e($scenario['max_accusations']) ?>">
         </div>
         <div class="field">
           <label for="scenario-cover-image">Εξώφυλλο</label>
