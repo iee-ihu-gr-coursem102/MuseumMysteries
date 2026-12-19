@@ -325,3 +325,12 @@
 
 @keyframes file-slide { from { opacity: 0; translate: 0 50px; scale: .96; } }
 @keyframes file-drop  { from { opacity: 0; translate: -30px -40px; scale: 1.2; } }
+
+/* Ο φάκελος της υπόθεσης δεν φτάνει ως τις άκρες: περιθώριο γύρω του, για να φαίνεται το γραφείο */
+.case-file {
+  width: min(100% - 48px, 1280px);
+  margin: 40px auto;
+}
+@media (max-width: 600px) {
+  .case-file { width: calc(100% - 24px); margin: 28px auto; }
+}

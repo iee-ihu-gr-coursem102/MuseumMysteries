@@ -1339,14 +1339,24 @@
 .escape-keypad__submit:disabled { background: #7a1f1c; color: #ffd9d4; opacity: 1; }
 
 /* =========================================================
-   Μεγάλη οθόνη: όλο το δωμάτιο χωράει στην οθόνη, χωρίς κύλιση
-   (56px header + ~54px footer· κάτω από 600px ύψος επιτρέπεται κύλιση)
+   Μεγάλη οθόνη: όλο το δωμάτιο χωράει στην οθόνη, χωρίς κύλιση.
+   Το body πιάνει ακριβώς το ύψος της οθόνης, το δωμάτιο το υπόλοιπο ανάμεσα σε header και footer,
+   και η πόρτα μετριέται από το ύψος του τοίχου (cqh), όποιο κι αν είναι το ύψος του footer
    ========================================================= */
 @media (min-width: 1025px) and (min-height: 600px) {
+  body:has(.escape-room, .escaped-room) { height: 100dvh; min-height: 0; }
+  .page:has(> .escape-room, > .escaped-room) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+  }
   .escape-room,
   .escaped-room {
+    flex: 1 1 auto;
     min-height: 0;
-    height: calc(100dvh - 56px - 54px);
+    height: auto;
     overflow: hidden;
   }
   .escape-room__wall,
@@ -1354,11 +1364,12 @@
     flex: 1 1 auto;
     min-height: 0;
     padding-top: 16px;
+    container-type: size;
   }
-  .escape-door { height: min(clamp(460px, 66vh, 680px), calc(100dvh - 56px - 54px - 70px - 40px)); }
-  .escaped-room__floor { min-height: 110px; }
+  .escape-door { height: min(680px, calc(100cqh - 24px)); }
+  .escaped-room__floor { min-height: 110px; flex: 0 0 auto; }
   .escaped-portal__light,
-  .escaped-door3d { height: min(clamp(460px, 66vh, 680px), calc(100dvh - 56px - 54px - 110px - 40px)); }
+  .escaped-door3d { height: min(680px, calc(100cqh - 24px)); }
 }
 
 /* «Άνοιξε!»: συμπαγής πράσινη σφραγίδα με λευκά γράμματα, ευδιάκριτη πάνω στο σκούρο πληκτρολόγιο */
