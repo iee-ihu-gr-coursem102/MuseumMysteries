@@ -86,9 +86,15 @@ require APP_ROOT . '/backend/includes/header.php';
     <details class="case-file__more case-file__how" open data-mobile-closed>
       <summary class="case-file__heading">Πώς παίζεται</summary>
       <ol class="steps">
-        <li>Εξέτασε τα <?= count($case['evidence']) ?> εκθέματα και λύσε τους γρίφους.</li>
-        <li>Κάθε σωστή απάντηση ξεκλειδώνει ένα στοιχείο.</li>
-        <li>Κατηγόρησε τον δράστη πριν τελειώσει ο χρόνος.</li>
+        <?php if ($case['escape']): ?>
+          <li>Η πόρτα έχει <?= count($case['evidence']) ?> λουκέτα· κάθε κωδικός κρύβεται σε ένα έκθεμα.</li>
+          <li>Λύσε τον γρίφο και γράψε τον κωδικό στο πληκτρολόγιο. Μετά από 3 λάθη το λουκέτο μπλοκάρει για λίγο.</li>
+          <li>Άνοιξε όλα τα λουκέτα και απόδρασε πριν τελειώσει ο χρόνος.</li>
+        <?php else: ?>
+          <li>Εξέτασε τα <?= count($case['evidence']) ?> εκθέματα και λύσε τους γρίφους.</li>
+          <li>Κάθε σωστή απάντηση ξεκλειδώνει ένα στοιχείο.</li>
+          <li>Κατηγόρησε τον δράστη πριν τελειώσει ο χρόνος.</li>
+        <?php endif; ?>
       </ol>
     </details>
   </div>

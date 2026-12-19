@@ -23,7 +23,7 @@ foreach ($case['suspects'] as $i => $suspect) {
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
 $city       = explode(',', $case['place'])[0];          // «Παρίσι, Γαλλία» → «Παρίσι»
-$detective  = current_user()['username'] ?? 'Επισκέπτης';   // μέχρι να έρθει η σύνδεση
+$detective  = current_user()['name'] ?? 'Επισκέπτης';
 
 $pageTitle = 'Λύθηκε · ' . $case['title'];
 require APP_ROOT . '/backend/includes/header.php';
@@ -90,7 +90,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <footer class="newspaper__actions">
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
-    <a class="btn btn--secondary" href="#">Leaderboard</a>                          <!-- η σελίδα έρχεται αργότερα -->
+    <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
   </footer>
 </article>
