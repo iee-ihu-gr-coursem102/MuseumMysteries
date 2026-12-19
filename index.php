@@ -41,7 +41,7 @@ require APP_ROOT . '/backend/includes/header.php';
                  maxlength="32" placeholder="K7M 42Q" required>
         </div>
         <p class="landing__case-hint">(γράψε τον κωδικό της υπόθεσης)</p>
-        <!-- ενεργοποιείται με το #87 (σημείωση: η XP-53 θέλει κωδικό και ψευδώνυμο) -->
+        <!-- ενεργοποιείται με το #87 (σημείωση: η ΧΡ-53 θέλει κωδικό και ψευδώνυμο) -->
         <button type="submit" class="btn btn--primary landing__case-submit" disabled title="Σύντομα">Άνοιξε τον φάκελο →</button>
         <span class="stamp landing__stamp">TOP SECRET</span>
       </form>
