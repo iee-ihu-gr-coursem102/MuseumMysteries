@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 3 — Στοιχεία υπόθεσης & γρίφοι (Mockup 27)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../europeana/client.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -15,7 +16,8 @@ if ($scenarioId <= 0) {
     redirect('backend/pages/scenario-edit.php');
 }
 
-$stmt = db()->prepare(
+$pdo  = db();
+$stmt = $pdo->prepare(
     'SELECT id, creator_id, title, type, updated_at
      FROM scenarios
      WHERE id = :id
@@ -30,7 +32,6 @@ if (!$row) {
 }
 
 if ((int) $row['creator_id'] !== $authorId) {
-    http_response_code(403);
     flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
     redirect('backend/pages/scenario-edit.php');
 }
@@ -56,24 +57,9 @@ $makeEmptyClue = static function (int $index): array {
     ];
 };
 
-$draftKey = 'scenario_step3_' . $row['id'];
-if (!isset($_SESSION[$draftKey]) || !is_array($_SESSION[$draftKey])) {
-    $_SESSION[$draftKey] = [
-        'did_you_know' => '',
-        'clues'        => [$makeEmptyClue(1), $makeEmptyClue(2), $makeEmptyClue(3)],
-    ];
-}
-
-$didYouKnow = (string) ($_SESSION[$draftKey]['did_you_know'] ?? '');
-$clues      = is_array($_SESSION[$draftKey]['clues'] ?? null) ? $_SESSION[$draftKey]['clues'] : [];
-if (count($clues) < 3) {
-    for ($i = count($clues) + 1; $i <= 3; $i++) {
-        $clues[] = $makeEmptyClue($i);
-    }
-}
+$clues = $loadCluesFromDb($pdo, $scenarioId);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    $didYouKnow = trim((string) ($_POST['did_you_know'] ?? ''));
     $rawClues   = $_POST['clues'] ?? [];
     $parsed     = [];
 
@@ -105,11 +91,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $parsed[] = $makeEmptyClue(count($parsed) + 1);
     }
 
-    $clues = $parsed;
-    $_SESSION[$draftKey] = [
-        'did_you_know' => $didYouKnow,
-        'clues'        => $clues,
-    ];
+    try {
+        $pdo->beginTransaction();
+        $pdo->prepare('DELETE FROM evidence WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
+        $pdo->prepare('DELETE FROM puzzles WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
+        // UPSERT artifacts (europeana_record) -> scenario_artifacts -> evidence -> puzzles -> puzzle_answers -> hints
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) { $pdo->rollBack(); }
+        flash('error', 'Σφάλμα κατά την αποθήκευση στη βάση: ' . $e->getMessage());
+        redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
+    }
+
+
 
     if (isset($_POST['prev_step'])) {
         redirect('backend/pages/scenario-story.php?id=' . $row['id']);
@@ -132,17 +126,6 @@ $pageTitle = 'Επεξεργασία σεναρίου · Βήμα 3';
 $activeNav = 'scenarios';
 $isEscape  = $row['type'] === 'escape_room';
 
-$archiveItems = [
-    ['label' => 'Πίνακας',  'title' => 'Πίνακας του ατελιέ',   'meta' => '1889 · Παρίσι'],
-    ['label' => 'Επιστολή', 'title' => 'Επιστολή με σφραγίδα', 'meta' => '1890 · Αρχείο'],
-    ['label' => 'Χάρτης',   'title' => 'Χάρτης του Παρισιού',  'meta' => '1889 · Μονμάρτρη'],
-    ['label' => 'Δρόμος',   'title' => 'Δρόμος της Μονμάρτρης','meta' => '1890 · Φωτογραφία'],
-    ['label' => 'Πορτρέτα', 'title' => 'Πορτρέτο καλλιτέχνη',  'meta' => '1888 · Συλλογή'],
-    ['label' => 'Όπερα',    'title' => 'Όπερα των Παρισίων',   'meta' => '1885 · Αρχιτεκτονική'],
-    ['label' => 'Γέφυρα',   'title' => 'Γέφυρα στον Σηκουάνα', 'meta' => '1887 · Τοπίο'],
-    ['label' => 'Ατελιέ',   'title' => 'Εσωτερικό ατελιέ',     'meta' => '1890 · Σκηνή'],
-    ['label' => 'Σφραγίδα', 'title' => 'Επίσημη σφραγίδα',     'meta' => '1890 · Τεκμήριο'],
-];
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
@@ -170,7 +153,8 @@ require APP_ROOT . '/backend/includes/header.php';
   </nav>
 
   <form class="tabs-panel scenario-form clues-form" method="post"
-        action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>">
+        action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
+        data-search-url="<?= e(url('backend/europeana/search.php')) ?>">
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
@@ -196,18 +180,7 @@ require APP_ROOT . '/backend/includes/header.php';
           </label>
         </div>
 
-        <div class="clues-archive__grid" id="archive-presets">
-          <?php foreach ($archiveItems as $preset): ?>
-            <button type="button"
-                    class="archive-card"
-                    draggable="true"
-                    data-preset-title="<?= e($preset['title']) ?>"
-                    data-preset-label="<?= e($preset['label']) ?>">
-              <span class="archive-card__thumb" aria-hidden="true"></span>
-              <span class="archive-card__caption"><?= e($preset['label']) ?></span>
-            </button>
-          <?php endforeach; ?>
-        </div>
+        <div class="clues-archive__grid" id="archive-presets" aria-live="polite"></div>
 
         <div class="field clues-archive__url">
           <label for="clue-europeana-url">Σύνδεσμος Europeana (URL)</label>
