@@ -1,0 +1,263 @@
+/* landing.css — Αρχική σελίδα (Mockup 01) */
+
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 18px 0 32px;
+}
+
+.landing__dossier {
+  position: relative;
+  max-width: 1080px;
+  width: 100%;
+  min-height: 0;
+  margin: 22px auto 0;
+  padding: 46px 42px 52px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-rest);
+  display: flex;
+  align-items: center;
+}
+
+/* Κρύβει τη διπλή αριστερή καρτέλα του .folder ώστε να μένει μόνο η κεντρική ετικέτα */
+.landing__dossier.folder::before {
+  display: none;
+}
+
+.landing__dossier .landing__tab-label,
+.landing__dossier .landing__tab-label.paper,
+.landing__dossier .landing__tab-label.paper--white {
+  position: absolute;
+  top: -27px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 28px 8px;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 0;
+  box-shadow: none;
+  background-color: var(--paper-kraft, #c8b28e);
+  background-image: var(--tex-paper, none);
+  background-size: auto, 400px;
+  color: #8f2419;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.landing__board {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(320px, 1fr);   /* polaroid ~35–40% του φακέλου, όπως στο mockup 01 */
+  gap: 38px;
+  align-items: center;
+}
+
+.landing__polaroid-wrap {
+  position: relative;
+  margin-top: 0; /* keep inside folder/board so the polaroid isn't pushed/clipped */
+}
+
+.landing__polaroid-wrap .paperclip {
+  position: absolute;
+  top: -38px;     /* sits on the top edge of the polaroid, not over the black screen */
+  left: 10px;     /* back on the polaroid side like before */
+  right: auto;
+  z-index: 4;
+  transform: rotate(-12deg) scale(0.9);
+  pointer-events: none;
+}
+
+.landing__polaroid {
+  --tilt: -2deg;
+  width: 100%;                                    /* το .polaroid έχει 240px· εδώ πιάνει τη στήλη (έως 400px) */
+  padding: 18px 18px 38px;
+  transform: scale(1.04) rotate(-1.5deg);
+}
+
+.landing__polaroid-screen {
+  background: #141211;
+  color: #f5efe6;
+  padding: 34px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.landing__polaroid-heading,
+.landing__polaroid-sub {
+  font-family: var(--font-title);
+  font-style: italic;
+}
+
+.landing__polaroid-heading {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+
+.landing__polaroid-sub {
+  margin: 10px 0 2px;
+  font-size: 0.98rem;
+}
+
+/* «Εγγραφή» ως περίγραμμα πάνω σε μαύρο */
+.landing__polaroid .btn--secondary {
+  background: #141211;
+  color: #f5efe6;
+  border: 1.5px solid #f5efe6;
+}
+
+.landing__polaroid .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.landing__tape--tl {
+  top: -8px;
+  left: 24px;
+  translate: 0 0;
+  rotate: -28deg;
+}
+
+.landing__tape--tr {
+  top: -8px;
+  left: auto;
+  right: 24px;
+  translate: 0 0;
+  rotate: 26deg;
+}
+
+/* Χαρτί σημειώσεων με γραμμές και κόκκινη κάθετη γραμμή στα αριστερά */
+.landing__note {
+  position: relative;
+  padding: 28px 34px 36px 46px;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  justify-content: center;
+  box-shadow: var(--shadow-rest);
+}
+
+/* Κόκκινη κάθετη γραμμή περιθωρίου στα αριστερά του σημειώματος */
+.landing__note::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 30px;
+  width: 1px;
+  background: rgb(185 56 41 / .35);
+  pointer-events: none;
+}
+
+.landing__case-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.landing__case-label {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.45rem;
+}
+
+.landing__case-input {
+  max-width: 215px;
+  background: rgb(255 255 255 / .92);
+}
+
+.landing__case-hint {
+  margin: -4px 0 4px;
+  font-size: 0.95rem;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.landing__case-submit {
+  align-self: flex-start;
+  min-width: 210px;
+}
+
+/* Σφραγίδα TOP SECRET μεγαλύτερη, κάτω δεξιά πάνω στον φάκελο (εκτός σημειώματος) */
+.landing__stamp {
+  position: absolute;
+  right: -12px;
+  bottom: -24px;
+  z-index: 3;
+  font-size: 1.15rem;
+  padding: 6px 14px;
+  transform: rotate(-8deg);
+}
+
+.landing__how {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 22px 28px;
+}
+
+.landing__how h2 {
+  margin: 0 0 12px;
+  font-size: 1.25rem;
+}
+
+.landing__steps {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+
+
+@media (max-width: 820px) {
+   .landing__dossier {
+    padding: 36px 22px 40px;
+    min-height: auto;
+  }
+
+  .landing__board {
+    grid-template-columns: 1fr;
+  }
+
+  .landing__polaroid-wrap {
+    margin-top: 0;
+  }
+
+  .landing__polaroid {
+    transform: none;
+  }
+
+  .landing__note {
+    padding: 24px 20px 28px 34px;
+  }
+
+  .landing__stamp {
+    position: static;
+    align-self: flex-end;
+    margin-top: 8px;
+    transform: rotate(-4deg);
+  }
+}
+
+@media (max-width: 600px) {
+  .landing__polaroid-wrap {
+    margin: 0 auto;
+    max-width: 100%;
+    transform: rotate(-2deg);
+  }
+
+  .landing__polaroid {
+    transform: none;
+  }
+}
