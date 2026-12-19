@@ -6,6 +6,11 @@ if (current_user()) {
     redirect('backend/pages/catalog.php');
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$csrfToken = $_SESSION['csrf_token'];
+
 // Διάταξη χωρίς μπάρα πλοήγησης
 $layout = 'bare';            // σελίδα χωρίς μπάρα (mockup 05)
 $pageTitle = 'Εγγραφή';
@@ -16,6 +21,8 @@ $email = '';
 $role = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $postedToken = $_POST['csrf_token'] ?? '';
+
     // Λήψη στοιχείων
     $username = trim($_POST['username'] ?? '');
     $email = strtolower(trim($_POST['email'] ?? ''));
@@ -23,8 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $passwordConfirm = $_POST['password_confirm'] ?? '';
     $role = $_POST['role'] ?? '';
 
-    // Έλεγχος υποχρεωτικών πεδίων
     if (
+        !is_string($postedToken) ||
+        $postedToken === '' ||
+        !hash_equals($csrfToken, $postedToken)
+    ) {
+        $error = 'Η συνεδρία της φόρμας έληξε. Ανανέωσε τη σελίδα και δοκίμασε ξανά.';
+    } elseif (
+        // Έλεγχος υποχρεωτικών πεδίων
         $username === '' ||
         $email === '' ||
         $password === '' ||
@@ -52,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Έλεγχος μοναδικότητας email και username
         $stmt = $db->prepare(
-            'SELECT id FROM users WHERE email = ? OR username = ? LIMIT 1'
+            'SELECT id FROM users WHERE LOWER(email) = ? OR username = ? LIMIT 1'
         );
         $stmt->execute([$email, $username]);
 
@@ -77,6 +90,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
 
                 $userId = (int) $db->lastInsertId();
+                if ($userId <= 0) {
+                    throw new RuntimeException('Invalid inserted user ID.');
+                }
 
                 // Ο χρήστης αποκτά πάντα player, και creator αν επέλεξε συγγραφέα
                 $roles = $role === 'writer' ? ['player', 'creator'] : ['player'];
@@ -88,24 +104,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 $stmt->execute([$userId, ...$roles]);
 
+                if ($stmt->rowCount() !== count($roles)) {
+                    throw new RuntimeException('Missing expected roles in roles table.');
+                }
+
                 $db->commit();
 
-                // Μήνυμα επιτυχούς εγγραφής
+                // Ανανέωση CSRF token μετά από επιτυχή εγγραφή
+                unset($_SESSION['csrf_token']);
+
+                // Μήνυμα επιτυχούς εγγραφής (εμφανίζεται στο login.php μέσω flash_messages())
                 flash('success', 'Η εγγραφή σου ολοκληρώθηκε με επιτυχία.');
 
-                // Μετάβαση στη σύνδεση (επιβεβαίωσε το path ανάλογα με τη redirect())
                 redirect('backend/pages/login.php');
             } catch (PDOException $exception) {
                 if ($db->inTransaction()) {
                     $db->rollBack();
                 }
 
-                // Αν το email ή το username καταχωρήθηκε ταυτόχρονα από άλλη εγγραφή
-                if ((string) $exception->getCode() === '23000') {
+                $message = $exception->getMessage();
+                $isDuplicateUser = (string) $exception->getCode() === '23000'
+                    && (
+                        stripos($message, 'users.email') !== false
+                        || stripos($message, 'users.username') !== false
+                        || stripos($message, 'email') !== false
+                        || stripos($message, 'username') !== false
+                    );
+
+                if ($isDuplicateUser) {
                     $error = 'Το email ή το όνομα χρήστη χρησιμοποιείται ήδη.';
                 } else {
                     throw $exception;
                 }
+            } catch (Throwable $exception) {
+                if ($db->inTransaction()) {
+                    $db->rollBack();
+                }
+                throw $exception;
             }
         }
     }
@@ -125,6 +160,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php endif; ?>
 
         <form method="POST" action="" class="auth__form">
+            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
             <div class="field">
                 <label for="username">Όνομα χρήστη</label>
@@ -212,7 +248,6 @@ require_once __DIR__ . '/../includes/header.php';
                     >
                         Συγγραφέας
                     </option>
-
                 </select>
             </div>
 
@@ -226,7 +261,6 @@ require_once __DIR__ . '/../includes/header.php';
                     Σύνδεση
                 </a>
             </p>
-
         </form>
     </div>
 </section>
