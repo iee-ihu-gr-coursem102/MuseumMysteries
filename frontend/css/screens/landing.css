@@ -77,6 +77,7 @@
 
 .landing__polaroid {
   --tilt: -2deg;
+  width: 100%;                                    /* το .polaroid έχει 240px· εδώ πιάνει τη στήλη (έως 400px) */
   padding: 18px 18px 38px;
   transform: scale(1.04) rotate(-1.5deg);
 }
