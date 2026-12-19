@@ -99,31 +99,33 @@ require APP_ROOT . '/backend/includes/header.php';
         // κλειστή στην αρχή και ανοίγει (animation) αφήνοντας να φανεί το φως
         $openLocks = $locked ? $result['solved'] : $total;
       ?>
-      <div class="escape-door escaped-portal__door<?= $locked ? '' : ' escaped-portal__door--swing' ?>" aria-hidden="true">
-        <div class="escape-door__panel escape-door__panel--top">
-          <span class="escape-door__sign">ΕΞΟΔΟΣ</span>
+      <!-- Η πόρτα σε 3D: μπροστινή όψη (ΕΞΟΔΟΣ, κλειστά λουκέτα) και πίσω όψη (φύλλο).
+           Στην απόδραση γυρίζει ομαλά στους μεντεσέδες προς τα έξω· στο «κλειδωμένος» μένει κλειστή -->
+      <div class="escaped-door3d<?= $locked ? '' : ' escaped-door3d--swing' ?>" aria-hidden="true">
+        <div class="escape-door escaped-door3d__front">
+          <div class="escape-door__panel escape-door__panel--top">
+            <span class="escape-door__sign">ΕΞΟΔΟΣ</span>
+          </div>
+          <div class="escape-door__panel escape-door__panel--bottom">
+            <ul class="escape-door__locks">
+              <?php for ($i = $openLocks; $i < $total; $i++): ?>   <!-- όσα άνοιξαν είναι ήδη στο πάτωμα -->
+                <li class="door-lock">
+                  <span class="door-lock__shackle"></span>
+                  <span class="door-lock__body">
+                    <span class="door-lock__keyhole"></span>
+                    <span class="door-lock__num"><?= $i + 1 ?></span>
+                  </span>
+                </li>
+              <?php endfor; ?>
+            </ul>
+            <span class="escape-door__knob"></span>
+          </div>
         </div>
-        <div class="escape-door__panel escape-door__panel--bottom">
-          <ul class="escape-door__locks">
-            <?php for ($i = $openLocks; $i < $total; $i++): ?>   <!-- όσα άνοιξαν είναι ήδη στο πάτωμα -->
-              <li class="door-lock">
-                <span class="door-lock__shackle"></span>
-                <span class="door-lock__body">
-                  <span class="door-lock__keyhole"></span>
-                  <span class="door-lock__num"><?= $i + 1 ?></span>
-                </span>
-              </li>
-            <?php endfor; ?>
-          </ul>
-          <span class="escape-door__knob"></span>
+        <div class="escaped-door3d__back">
+          <div class="escaped-portal__leaf-panel"></div>
+          <div class="escaped-portal__leaf-panel"></div>
         </div>
       </div>
-      <?php if (!$locked): ?>
-        <div class="escaped-portal__leaf" aria-hidden="true">
-          <div class="escaped-portal__leaf-panel"></div>
-          <div class="escaped-portal__leaf-panel"></div>
-        </div>
-      <?php endif; ?>
     </div>
 
     <!-- Δεξιά κάρτα: πώς σου φάνηκε (η αξιολόγηση θα αποθηκεύεται με το #89) -->

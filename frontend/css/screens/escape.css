@@ -1051,7 +1051,7 @@
   min-height: 0;
 }
 /* Έμεινες κλειδωμένος: τα κλειστά λουκέτα «τραντάζονται», η πόρτα δεν ανοίγει */
-.escaped-room--locked .escaped-portal__door .door-lock:not(.door-lock--open) {
+.escaped-room--locked .escaped-door3d .door-lock {
   animation: lock-shake .6s .4s ease-in-out 2;
 }
 
@@ -1259,7 +1259,7 @@
 /* «Έμεινες κλειδωμένος»: ομαλή μετάβαση — το φως σβήνει, η πόρτα «χτυπά», οι κάρτες εμφανίζονται */
 .escaped-room--locked .escaped-light-beam { animation: beam-dim 1.8s .2s both; }
 @keyframes beam-dim { from { opacity: 1; } to { opacity: .25; } }
-.escaped-room--locked .escaped-portal__door { animation: door-thud .5s .3s both; }
+.escaped-room--locked .escaped-door3d { animation: door-thud .5s .3s both; }
 @keyframes door-thud { 0% { translate: -50% 0; } 30% { translate: calc(-50% - 4px) 0; } 60% { translate: calc(-50% + 3px) 0; } 100% { translate: -50% 0; } }
 .escaped-room--locked .escaped-card { animation: card-in .6s 1s both; }
 @keyframes card-in { from { opacity: 0; translate: 0 14px; } }
@@ -1269,3 +1269,71 @@
   .escaped-room--locked .escaped-card { animation: none; }
   .escaped-room--locked .escaped-light-beam { opacity: .25; }
 }
+
+/* =========================================================
+   Πόρτα 3D στις οθόνες τέλους: ένα φύλλο με μπροστινή και πίσω όψη, μεντεσέδες δεξιά.
+   Απόδραση: γυρίζει ομαλά προς τα έξω (0° → 115°), χωρίς «μέσα-έξω»
+   ========================================================= */
+.escaped-portal { perspective: 2600px; }
+.escaped-door3d {
+  --door-h: clamp(440px, 64vh, 600px);
+  position: absolute;
+  z-index: 5;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(100%, 300px);
+  height: var(--door-h);
+  transform-style: preserve-3d;
+  transform-origin: right center;
+}
+.escaped-door3d__front,
+.escaped-door3d__back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+.escaped-door3d__front { width: auto; height: auto; min-height: 0; }
+.escaped-door3d__back {
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 14px;
+  background: linear-gradient(90deg, #684229 0%, #4b2e1b 100%);
+  border: 6px solid #331d10;
+  box-shadow: 12px 14px 26px rgb(0 0 0 / .55);
+}
+.escaped-door3d--swing { animation: door-open 1.8s .6s cubic-bezier(.45, 0, .25, 1) forwards; }
+@keyframes door-open {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(115deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .escaped-door3d--swing { animation: none; transform: rotateY(115deg); }
+}
+
+/* Ο θησαυρός: μεγαλύτερος και στο κέντρο του φωτός */
+.escaped-portal__light { justify-content: center; padding-bottom: 18px; }
+.escaped-portal .escaped-treasure__frame.object-frame { width: 92%; max-width: none; }
+.escaped-treasure__pedestal { height: 56px; }
+
+/* Οθόνες τέλους σε μεγάλη οθόνη: χώρος για την πόρτα και το ανοιχτό φύλλο, οι κάρτες στις πλευρές */
+@media (min-width: 1025px) {
+  .escaped-room__wall {
+    grid-template-columns: minmax(260px, 330px) minmax(560px, 1fr) minmax(260px, 330px);
+    padding-inline: max(24px, calc((100vw - 1500px) / 2));
+  }
+  .escaped-room__wall > .escaped-card:first-child { justify-self: start; }
+  .escaped-room__wall > .escaped-card--board { justify-self: end; }
+  .escaped-door3d { --door-h: clamp(460px, 66vh, 680px); }
+}
+@media (max-width: 1024px) {
+  .escaped-door3d { --door-h: 360px; }
+  .escaped-door3d--swing { display: none; }      /* στο κινητό: μόνο το φως και ο θησαυρός */
+}
+
+/* Προειδοποιήσεις στο πληκτρολόγιο: πιο έντονο κόκκινο */
+.escape-keypad .puzzle__feedback { color: #ff6b5e; font-weight: 700; }
+.escape-keypad.puzzle--solved .puzzle__feedback { color: #6fd283; }
+.escape-keypad__submit:disabled { background: #7a1f1c; color: #ffd9d4; opacity: 1; }
