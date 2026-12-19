@@ -150,7 +150,7 @@ require APP_ROOT . '/backend/includes/header.php';
 <section class="scenario-editor">
   <header class="scenario-editor__bar">
     <h1 class="scenario-editor__title">
-      Νέο σενάριο
+      Επεξεργασία σεναρίου
       <?php if ((string) $row['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($row['title']) ?></span><?php endif; ?>
     </h1>
     <?php if ($savedAt !== null): ?>
