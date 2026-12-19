@@ -227,12 +227,17 @@ require APP_ROOT . '/backend/includes/header.php';
                 Στοιχείο <?= ($idx + 1) ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span>
               </legend>
 
-              <div class="clue-year-banner">
+              <?php $hasMissingMeta = !empty($clue['missing_year']) || !empty($clue['missing_place']) || !empty($clue['missing_creator']); ?>
+              <div class="clue-year-banner" <?= !$hasMissingMeta ? 'hidden' : '' ?> data-missing-banner="<?= $idx ?>">
                 <span class="clue-year-banner__text">
-                  <span aria-hidden="true">⚠</span> Το αντικείμενο δεν έχει χρονιά στο Europeana. Συμπλήρωσέ τη:
+                  <span aria-hidden="true">⚠</span> Λείπουν στοιχεία από τη Europeana. Συμπλήρωσέ τα:
                 </span>
                 <input id="clue-year-<?= $idx ?>" name="clues[<?= $idx ?>][year]" type="text"
-                       class="input input--sm clue-year-input" value="<?= e($clue['year']) ?>" placeholder="1889">
+                       class="input input--sm clue-year-input" value="<?= e($clue['year']) ?>" placeholder="Χρονιά" <?= empty($clue['missing_year']) ? 'hidden' : '' ?>>
+                <input id="clue-place-<?= $idx ?>" name="clues[<?= $idx ?>][place]" type="text"
+                       class="input input--sm clue-place-input" value="<?= e($clue['place']) ?>" placeholder="Τόπος" <?= empty($clue['missing_place']) ? 'hidden' : '' ?>>
+                <input id="clue-creator-<?= $idx ?>" name="clues[<?= $idx ?>][creator]" type="text"
+                       class="input input--sm clue-creator-input" value="<?= e($clue['creator']) ?>" placeholder="Δημιουργός" <?= empty($clue['missing_creator']) ? 'hidden' : '' ?>>
               </div>
 
               <div class="scenario-form__grid">
@@ -290,11 +295,7 @@ require APP_ROOT . '/backend/includes/header.php';
           <?php endforeach; ?>
         </div>
 
-        <div class="field did-you-know-box paper paper--white">
-          <label for="scenario-did-you-know">«Ήξερες ότι…» (για το σενάριο)</label>
-          <textarea id="scenario-did-you-know" name="did_you_know" class="input" rows="2"
-                    placeholder="Ιστορικό ή μουσειακό trivia σχετικό με το σενάριο..."><?= e($didYouKnow) ?></textarea>
-        </div>
+        
       </div>
     </div>
 
