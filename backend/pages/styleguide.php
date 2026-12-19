@@ -45,6 +45,7 @@ require __DIR__ . '/../includes/bootstrap.php';
       '18-newspaper' => 'Εφημερίδα (mockups 11: Λύθηκε, 14: Ανεξιχνίαστη)',
       '19-puzzle' => 'Γρίφος και hints (mockup 09)',
       '20-lineup' => 'Κατηγορία: παράταξη υπόπτων (mockup 10)',
+      '21-motion' => 'Κίνηση',
       ];
     ?>
 

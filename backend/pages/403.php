@@ -6,9 +6,9 @@ http_response_code(403);           // «δεν επιτρέπεται η πρό�
 $pageTitle = 'Χωρίς πρόσβαση';     // ο τίτλος στην καρτέλα του browser
 require APP_ROOT . '/backend/includes/header.php';
 ?>
-<section class="error-page paper paper--tilt-left">
-  <div class="error-page__icon"><?= padlock() ?></div>
-  <span class="stamp">Απόρρητο</span>
+<section class="error-page paper paper--tilt-left motion-drop">
+  <div class="error-page__icon motion-pop" style="--delay: .4s"><?= padlock() ?></div>
+  <span class="stamp motion-stamp" style="--delay: .7s">Απόρρητο</span>
 
   <h1>Δεν έχεις πρόσβαση σε αυτή τη σελίδα</h1>
   <p>Αυτός ο φάκελος είναι μόνο για συγγραφείς ή διαχειριστές. Συνδέσου με τον σωστό λογαριασμό ή γύρνα στην αρχική.</p>

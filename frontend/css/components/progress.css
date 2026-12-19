@@ -28,10 +28,6 @@
 .progress__fill--green { background: linear-gradient(90deg, #1f5a23, var(--green)); }
 .progress__fill--amber { background: linear-gradient(90deg, #9a5512, var(--amber)); }
 
-@media (prefers-reduced-motion: reduce) {
-  .progress__fill { transition: none; }
-}
-
 /* Λίστα με μπάρες (στατιστικά): αριθμημένη, μία σειρά ανά στοιχείο */
 .progress-list {
   display: grid;

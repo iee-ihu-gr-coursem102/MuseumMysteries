@@ -10,6 +10,15 @@
   padding: 12px 12px 48px;                   /* η polaroid έχει πολύ πιο φαρδύ περιθώριο ΚΑΤΩ, για τη λεζάντα */
 }
 
+.polaroid { transition: translate var(--motion-fast), box-shadow var(--motion-fast); }   /* η γρήγορη διάρκεια */
+
+@media (hover: hover) {                                                  /* hover: μόνο σε συσκευές με ποντίκι */
+  .polaroid:hover {
+    translate: 0 -4px;                                                
+    box-shadow: var(--shadow-lift);                                     /* η σκιά «σηκωμένου» χαρτιού */
+  }
+}
+
 .polaroid img {
   display: block;                           /* χωρίς αυτό μένει ένα κενό από κάτω (η εικόνα θεωρείται «κείμενο») */
   width: 100%;

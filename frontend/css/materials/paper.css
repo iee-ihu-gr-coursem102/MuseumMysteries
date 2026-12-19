@@ -62,11 +62,6 @@
   background-size: auto, 400px;
 }
 
-/* ---- Σεβασμός σε όσους έχουν κλειστά τα animations ---- */
-@media (prefers-reduced-motion: reduce) {
-  .paper { transition: none; }
-}
-
 /* ---- Kraft (χαρτόνι φακέλου) ---- */
 .paper--kraft {
   --fold-back: #B89D72;

@@ -156,8 +156,6 @@
   rotate: 8deg;                                   
 }
 
-/* Όποιος έχει ζητήσει «λιγότερη κίνηση» στη συσκευή του: χωρίς κούνημα και πέσιμο */
-@media (prefers-reduced-motion: reduce) {
-  .puzzle--wrong .input,
-  .hint-note { animation: none; }                 
-}
+/* Το μήνυμα του ελέγχου (play.js): κόκκινο στο λάθος, πράσινο στο σωστό */
+.puzzle__feedback { min-height: 1.4em; margin: 8px 0 0; font-weight: 600; color: var(--red); }
+.puzzle--solved .puzzle__feedback { color: var(--green); }

@@ -12,6 +12,7 @@
   color: var(--ink);
   box-shadow: var(--shadow-rest);
   rotate: -0.5deg;                                            /* ελάχιστα στραβό, σαν χαρτάκι */
+  animation: motion-drop var(--motion-slow) var(--ease-out) backwards;     /* το χαρτάκι πέφτει από πάνω */
 }
 .flash--success { --flash-color: var(--green); }    /* πράσινο */
 .flash--error   { --flash-color: var(--red); }    /* κόκκινο */

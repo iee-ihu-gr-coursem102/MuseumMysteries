@@ -37,6 +37,7 @@
   border-bottom: 1px solid rgb(42 33 27 / .12);   /* γραμμές του βιβλίου */
 }
 .table tbody tr:hover { background: rgb(42 33 27 / .04); }
+/* Οι γραμμές να μπαίνουν μία μία: class="motion-stagger" στο <tbody> (base/motion.css) */
 .table td.table__num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Σειρά που θέλει προσοχή (π.χ. χρήστης σε αναστολή): ροζ, σαν σημαδεμένη με κόκκινο */

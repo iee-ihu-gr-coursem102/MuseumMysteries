@@ -1,0 +1,291 @@
+/* ==========================================================================
+   Οθόνη διαχείρισης χρηστών Admin (Mockup 33 · ΧΡ-39 – ΧΡ-45, ΧΡ-66, ΧΡ-67, ΧΡ-70)
+   ========================================================================== */
+
+/* Προσβασιμότητα (a11y): κρύβει οπτικά ετικέτες (όπως το <label> αναζήτησης)
+   χωρίς να τις αφαιρεί από screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Κύριο περιεχόμενο οθόνης διαχείρισης χρηστών, με επαρκή κάτω χώρο
+   ώστε να φαίνεται άνετα το ανοιχτό μενού ρόλων και στις χαμηλές γραμμές */
+.admin-users-page {
+  padding-block: 28px 220px;
+}
+
+/* Οριζόντια κύλιση εντός του περιβλήματος του πίνακα ώστε να μην κόβονται
+   οι στήλες και τα κουμπιά ενεργειών στα δεξιά σε στενά παράθυρα */
+.admin-users-page .table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Κεφαλίδα σελίδας με καλή αντίθεση πάνω από το ξύλινο φόντο */
+.admin-users-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.admin-users-header h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 2.05rem);
+  letter-spacing: 0.04em;
+  color: var(--paper-bg, #f4ebd9);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+}
+
+.admin-users-count {
+  margin: 6px 0 0;
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  font-weight: 600;
+  color: var(--paper-bg, #f4ebd9);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+}
+
+/* Μπάρα αναζήτησης & φίλτρων χρηστών (ΧΡ-41) */
+.admin-users-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.admin-users-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+/* min-width: 0 επιτρέπει στο πεδίο αναζήτησης να μικραίνει ομαλά
+   χωρίς να πιέζει το κουμπί «Αναζήτηση» */
+.admin-users-search-form .input {
+  flex: 1 1 200px;
+  min-width: 0;
+  background: var(--paper-bg, #f4ebd9);
+  color: var(--ink, #231c15);
+  text-overflow: ellipsis;
+}
+
+.admin-users-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Κόκκινη ένδειξη όταν πατιέται κουμπί/φίλτρο (:active), όσο παραμένει
+   ενεργό το φίλτρο (.chip.chip--active) ή ανοιχτό το μενού «Ρόλοι» */
+.admin-users-page .chip.chip--active,
+.admin-users-page .chip:active,
+.admin-users-page .btn:active,
+.admin-roles-popover[open] > summary.btn {
+  background-color: #9e2a2b;
+  border-color: #7a1c1d;
+  color: #fff8ee;
+}
+
+/* Κελιά χρήστη, ρόλων, δραστηριότητας, κενής κατάστασης και κουμπιών */
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-cell__name {
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.user-cell__email {
+  font-size: 0.85rem;
+  opacity: 0.78;
+}
+
+.admin-users-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Κεντράρει την επικεφαλίδα και τις τιμές «Σενάρια / Παιχνίδια» σε κάθε μέγεθος οθόνης */
+.admin-users-table th.admin-users-col-activity,
+.admin-users-table td.admin-users-col-activity {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.admin-users-empty {
+  text-align: center;
+  padding: 28px 16px;
+  opacity: 0.8;
+}
+
+.inline-form {
+  display: inline-block;
+  margin: 0;
+}
+
+.admin-users-table .table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Popover επιλογής ρόλων (<details>/<summary>) */
+.admin-roles-popover {
+  position: relative;
+  display: inline-block;
+}
+
+.admin-roles-popover > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.admin-roles-popover > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-roles-form {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 60;
+  min-width: 235px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  background: var(--paper-bg, #f4ebd9);
+  color: var(--ink, #231c15);
+  border: 1px solid rgb(0 0 0 / 0.22);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+/* Στις τελευταίες γραμμές του πίνακα το μενού ανοίγει προς τα πάνω */
+.admin-users-table tbody tr:last-child .admin-roles-form,
+.admin-users-table tbody tr:nth-last-child(2) .admin-roles-form {
+  top: auto;
+  bottom: calc(100% + 4px);
+  box-shadow: 0 -10px 24px rgb(0 0 0 / 0.28);
+}
+
+.admin-roles-form__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.admin-roles-form__option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.admin-roles-form__note {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.admin-roles-form button[type="submit"] {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   Responsive κανόνες
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  .admin-users-table th,
+  .admin-users-table td {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-users-page {
+    padding-block: 20px 160px;
+  }
+
+  .admin-users-toolbar {
+    align-items: stretch;
+  }
+
+  .admin-users-search-form {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-users-search-form {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .admin-users-search-form .input {
+    font-size: 0.875rem;
+    padding-inline: 10px;
+  }
+
+  .admin-users-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-users-filters .chip {
+    flex: 0 0 auto;
+    font-size: 0.85rem;
+  }
+
+  .admin-users-table {
+    font-size: 0.875rem;
+  }
+
+  .user-cell__email {
+    font-size: 0.78rem;
+  }
+
+  .admin-users-table .btn--sm {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+
+  .admin-roles-form {
+    right: auto;
+    left: 0;
+    min-width: 210px;
+    font-size: 0.875rem;
+  }
+}

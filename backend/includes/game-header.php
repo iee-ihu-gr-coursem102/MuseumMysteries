@@ -3,10 +3,10 @@
  * Μπάρα μέσα στο παιχνίδι (mockup Navbar/Game).
  * Τη φορτώνει το header.php όταν η σελίδα έχει $layout = 'game'.
  * Η σελίδα δίνει τον πίνακα $game:
- *   title, found, total, hints_left, hints_max, seconds
+ *   title, found, total, hints_left, hints_max, seconds, points, practice, limit, page
  */
 
-/** @var array{title: string, found: int, total: int, hints_left: int, hints_max: int, seconds: int} $game */
+/** @var array{title: string, found: int, total: int, hints_left: int, hints_max: int, seconds: int, limit: int, points: int, practice: bool, page: string} $game */
 
 // Πρόοδος: πόσα στοιχεία βρέθηκαν, σε ποσοστό για τη μπάρα (προσοχή στο total = 0)
 $found   = $game['found'];
@@ -39,8 +39,9 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
     </div>
   </div>
 
-  <!-- Βοήθειες: αναμμένα λαμπάκια = όσες έμειναν -->
-  <div class="game__hints" role="img" aria-label="Βοήθειες: <?= $hintsLeft ?> από <?= $hintsMax ?>">
+  <!-- Βοήθειες: αναμμένα λαμπάκια = όσες έμειναν. Χωρίς ενεργό γρίφο (π.χ. στην κατηγορία) κρύβεται,
+       αλλά μένει στη σελίδα (hidden), γιατί το play.js αλλάζει το .game__hints μετά από κάθε γρίφο -->
+  <div class="game__hints" role="img" aria-label="Βοήθειες: <?= $hintsLeft ?> από <?= $hintsMax ?>"<?= $hintsMax > 0 ? '' : ' hidden' ?>>
     <?php for ($i = 1; $i <= $hintsMax; $i++): ?>
       <svg class="bulb<?= $i > $hintsLeft ? ' bulb--used' : '' ?>" aria-hidden="true"
            width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -53,22 +54,45 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
     <span class="game__hints-label" aria-hidden="true">βοήθειες</span>
   </div>
 
-  <!-- Χρόνος (θα τον μετράει αργότερα η JS της μηχανής του παιχνιδιού) -->
+  <!-- Πόντοι μέχρι στιγμής (ο δημιουργός βλέπει «Δοκιμή»: ΚΟ-05) -->
+  <div class="game__points" data-points="<?= $game['points'] ?>">
+    <?php if ($game['practice']): ?>
+      <span class="game__practice">Δοκιμή</span>
+    <?php else: ?>
+      <span aria-hidden="true">★</span>
+      <span class="game__points-value"><?= $game['points'] < 0 ? '−' . abs($game['points']) : $game['points'] ?></span>   <!-- «−20» με κανονικό σύμβολο πλην -->
+      <span class="visually-hidden">πόντοι</span>
+    <?php endif; ?>
+  </div>
+
+  <!-- Χρόνος -->
   <div class="game__time">
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"/>
       <polyline points="12 6 12 12 16 14"/>
     </svg>
-    <time id="game-timer"><?= $time ?></time>
+    <time id="game-timer" data-seconds="<?= $game['seconds'] ?>" data-limit="<?= $game['limit'] ?>" data-exit="<?= url('backend/pages/catalog.php') ?>" data-page="<?= e($game['page']) ?>"><?= $time ?></time>
   </div>
 
-  <!-- Η Παύση θα ανοίγει modal (Συνέχεια / Έξοδος): το συνδέει η μηχανή του παιχνιδιού -->
+  <!-- Η Παύση ανοίγει το #pause-modal (Συνέχεια / Έξοδος): game-timer.js -->
   <button class="btn btn--on-dark game__pause" type="button">
     <span aria-hidden="true">❚❚</span>
     <span class="game__pause-label">Παύση</span>
   </button>
 </header>
+
+<!-- Παύση (ΠΑ-05): ο χρόνος σταματά. Έξοδος → κατάλογος· η υπόθεση συνεχίζεται από εκεί που έμεινε -->
+<dialog class="modal paper paper--aged" id="pause-modal" aria-labelledby="pause-title">
+  <h2 id="pause-title">Παύση</h2>
+  <p>Ο χρόνος σταμάτησε. Η υπόθεση σε περιμένει: μπορείς να συνεχίσεις τώρα ή αργότερα από τον κατάλογο.</p>
+  <form method="dialog" class="modal__actions">
+    <button class="btn btn--secondary" value="exit">Έξοδος</button>
+    <button class="btn btn--primary" value="continue" autofocus>Συνέχεια</button>
+  </form>
+</dialog>
+<!-- Χρονόμετρο και παύση, σε κάθε οθόνη του παιχνιδιού. defer: τρέχει αφού φορτώσει όλο το HTML -->
+<script src="<?= url('frontend/js/game-timer.js?v=' . filemtime(APP_ROOT . '/frontend/js/game-timer.js')) ?>" defer></script>
 
 <!-- Κινητό σε κάθετη θέση: «γύρισε τη συσκευή». Φεύγει μόνο του όταν γυρίσει (CSS),
      ή με το κουμπί, για όποιον δεν μπορεί να το γυρίσει (WCAG 1.3.4) -->
