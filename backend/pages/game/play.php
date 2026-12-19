@@ -104,6 +104,12 @@ require APP_ROOT . '/backend/includes/header.php';
     <div class="escape-room__wall">
       <!-- Αριστερή / Κεντρική περιοχή τοίχου: Ρολόι, γρίφος & εκθέματα -->
       <div class="escape-room__gallery">
+        <?php if (!empty($case['story'])): ?>
+          <!-- Η ιστορία: ανοίγει το #escape-story (play.js, γιατί ο πίνακας ανανεώνεται χωρίς reload) -->
+          <button class="escape-note-btn" type="button" aria-haspopup="dialog">
+            <span aria-hidden="true">✉</span> Το σημείωμα
+          </button>
+        <?php endif; ?>
         <div class="escape-clock" aria-hidden="true">
           <div class="escape-clock__face">
             <span class="escape-clock__hand escape-clock__hand--hour"></span>
@@ -261,9 +267,6 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <!-- Η ιστορία: σημείωμα που ανοίγει σε παράθυρο. Έξω από το .play, για να μη χάνεται στο refreshBoard -->
   <?php if (!empty($case['story'])): ?>
-    <button class="escape-note-btn" type="button" data-open="escape-story" aria-label="Διάβασε το σημείωμα">
-      <span aria-hidden="true">✉</span> Το σημείωμα
-    </button>
     <dialog class="modal paper paper--aged escape-story" id="escape-story" aria-labelledby="escape-story-title">
       <h2 id="escape-story-title">Το σημείωμα που βρήκες</h2>
       <?php foreach ($case['story'] as $p): ?>

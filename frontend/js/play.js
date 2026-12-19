@@ -79,8 +79,9 @@ document.addEventListener('submit', async (event) => {
 
   // Σωστό: πράσινο και σφραγίδα «ΛΥΘΗΚΕ»
   puzzle.classList.add('puzzle--solved');
+  const stampText = puzzle.classList.contains('escape-keypad') ? 'Άνοιξε!' : 'Λύθηκε';
   puzzle.insertAdjacentHTML('beforeend',
-    '<span class="stamp stamp--green stamp--double puzzle__stamp motion-stamp">Λύθηκε</span>');
+    `<span class="stamp stamp--green stamp--double puzzle__stamp motion-stamp">${stampText}</span>`);
 
   await new Promise((resolve) => setTimeout(resolve, 1200));   // να προλάβει να φανεί η σφραγίδα
 
@@ -158,4 +159,12 @@ document.addEventListener('click', (event) => {
     cells.forEach((c) => { c.value = ''; });
     cells[0]?.focus();
   }
+});
+
+/* Escape room: «Το σημείωμα» ανοίγει την ιστορία. Ακροατής στο document, γιατί το κουμπί
+   είναι μέσα στον πίνακα που αλλάζει μετά από κάθε λουκέτο */
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('.escape-note-btn')) return;
+  const dialog = document.getElementById('escape-story');
+  if (dialog && !dialog.open) dialog.showModal();
 });

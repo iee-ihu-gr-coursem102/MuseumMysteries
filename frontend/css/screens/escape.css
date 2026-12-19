@@ -1096,23 +1096,22 @@
   to   { translate: 0 0; }
 }
 
-/* Το σημείωμα (η ιστορία): κουμπί στη γωνία, ανοίγει παράθυρο */
+/* Το σημείωμα (η ιστορία): χαρτάκι καρφιτσωμένο στον τοίχο, πάνω από το ρολόι */
 .escape-note-btn {
-  position: fixed;
-  left: 16px;
-  bottom: 16px;
-  z-index: 20;
-  padding: 10px 16px;
+  align-self: flex-start;
+  padding: 9px 16px;
   border: 1px solid rgb(212 166 74 / .6);
-  border-radius: 6px;
+  border-radius: 4px;
   background: #f3e6cc;
   color: #2b1a0e;
   font: 600 14px var(--font-ui);
-  box-shadow: 0 8px 20px rgb(0 0 0 / .45);
+  box-shadow: 0 8px 18px rgb(0 0 0 / .45);
   rotate: -2deg;
   cursor: pointer;
+  transition: rotate .15s;
 }
-.escape-note-btn:hover { rotate: 0deg; }
+.escape-note-btn:hover,
+.escape-note-btn:focus-visible { rotate: 0deg; }
 .escape-story { max-width: 560px; }
 .escape-story p { line-height: 1.6; }
 
@@ -1156,4 +1155,55 @@
     0 0 0 3px var(--gold),
     0 0 24px rgb(212 166 74 / .45),
     0 18px 26px -10px rgb(0 0 0 / .6);
+}
+
+/* =========================================================
+   Αναλογίες πόρτας (όχι μακρόστενη): ~1:2, πατάει στο πάτωμα
+   ========================================================= */
+.escape-door-zone { align-items: flex-end; }
+.escape-door {
+  width: clamp(240px, 20vw, 300px);
+  height: clamp(440px, 64vh, 600px);
+  min-height: 0;
+}
+.escaped-portal { align-items: flex-end; }
+.escaped-portal__light,
+.escaped-portal__door {
+  width: min(100%, 300px);
+  height: clamp(440px, 64vh, 600px);
+}
+.escaped-portal__door { top: auto; }
+
+/* Ανοιχτό φύλλο: γυρισμένο προς τα μέσα με προοπτική (η ελεύθερη άκρη, πιο κοντά μας, φαίνεται ψηλότερη) */
+.escaped-portal__leaf {
+  top: auto;
+  bottom: 0;
+  left: calc(50% + min(150px, 50%));
+  width: 300px;
+  height: clamp(440px, 64vh, 600px);
+  padding: 18px 14px;
+  box-sizing: border-box;
+  transform: perspective(1600px) rotateY(-65deg);
+  transform-origin: left center;
+}
+
+/* Η σφραγίδα «Άνοιξε!» πάνω στο πληκτρολόγιο: μεγάλη, στη μέση, ευδιάκριτη */
+.escape-keypad { position: relative; }
+.escape-keypad .puzzle__stamp {
+  top: 38%;
+  left: 50%;
+  right: auto;
+  translate: -50% -50%;
+  z-index: 6;
+  padding: 8px 22px;
+  font-size: 30px;
+  background: rgb(246 239 226 / .95);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .55);
+  rotate: -8deg;
+}
+.escape-keypad.puzzle--solved { border-color: var(--green); box-shadow: 0 0 0 2px rgb(46 125 50 / .55), 0 18px 36px rgb(0 0 0 / .6); }
+
+@media (max-width: 1024px) {
+  .escape-note-btn { order: 0; align-self: center; }
+  .escaped-portal__light, .escaped-portal__door { height: 360px; }
 }
