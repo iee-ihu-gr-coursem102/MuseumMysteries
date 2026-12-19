@@ -38,7 +38,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing',
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth'
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
@@ -241,20 +241,4 @@ function flash_messages(): array
     $messages = $_SESSION['flash'] ?? [];       // αν δεν υπάρχουν: άδεια λίστα
     unset($_SESSION['flash']);                  // σβήσε τα από το session
     return $messages;
-}
-const CSS_FILES = [
-    // Βάση
-    'base/fonts', 'base/variables', 'base/base', 'base/motion',
-    // Υλικά: χαρτί, φελλός
-    'materials/paper', 'materials/board',
-    // Κοινά στοιχεία
-    'components/folder', 'components/polaroid', 'components/stamps', 'components/buttons',
-    'components/forms', 'components/chips',
-    // Διάταξη σελίδας
-    'layout/navbar', 'layout/game-header', 'layout/footer',
-    // Κοινά στοιχεία
-    'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
-    'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
-    // Οθόνες
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth',
-];
+};
