@@ -15,7 +15,7 @@
 
 - `import-seed-objects.php` – script εισαγωγής εκθεμάτων από την Europeana.
 - `seed-queries.txt` – λίστα θεματικών αναζητήσεων για επιπλέον εκθέματα.
-- `migrations/002_add_artifact_museum.sql` – προσθήκη του πεδίου `museum` στον πίνακα `artifacts` για υπάρχουσες βάσεις.
+- `migrations/003_add_artifact_museum.sql` – προσθήκη του πεδίου `museum` στον πίνακα `artifacts` για υπάρχουσες βάσεις.
 
 ### Αρχικά δεδομένα
 
