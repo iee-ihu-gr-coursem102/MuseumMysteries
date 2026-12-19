@@ -1207,3 +1207,65 @@
   .escape-note-btn { order: 0; align-self: center; }
   .escaped-portal__light, .escaped-portal__door { height: 360px; }
 }
+
+/* =========================================================
+   Μεγάλη οθόνη: το δωμάτιο απλώνεται σε όλο το πλάτος, η πόρτα στο κέντρο και πατάει στο πάτωμα
+   ========================================================= */
+@media (min-width: 1025px) {
+  .play.escape-room { max-width: none; margin: 0; padding: 0; }
+  .escape-room__wall {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(24px, 3vw, 56px);
+    padding: 32px max(24px, calc((100vw - 1500px) / 2)) 0;
+  }
+  .escape-room__gallery { justify-self: end; align-self: center; width: min(100%, 660px); }
+  .escape-keypad { justify-self: start; align-self: center; width: min(100%, 340px); }
+  .escape-door-zone { align-self: end; }
+  .escape-door,
+  .escaped-portal__light,
+  .escaped-portal__door,
+  .escaped-portal__leaf {
+    height: clamp(460px, 66vh, 680px);
+  }
+  .escape-door { width: clamp(260px, 18vw, 330px); }
+
+  /* Οθόνες τέλους: οι κάρτες πιο κοντά στην πόρτα, όχι στις άκρες */
+  .escaped-room__wall {
+    grid-template-columns: minmax(260px, 340px) minmax(300px, 1fr) minmax(260px, 340px);
+    justify-content: center;
+    padding-inline: max(24px, calc((100vw - 1300px) / 2));
+  }
+}
+/* Πάτωμα κάτω από τον τοίχο και στην οθόνη του παιχνιδιού */
+.escape-room::after {
+  content: "";
+  height: 70px;
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / .16) 0 1px, transparent 1px 110px),
+    linear-gradient(180deg, #4b2f1d 0%, #634029 48%, #472c1b 100%);
+  box-shadow: inset 0 12px 24px rgb(0 0 0 / .45);
+}
+@media (max-width: 1024px) { .escape-room::after { display: none; } }
+
+/* Ανοιχτό φύλλο: πιο ήπια προοπτική, για να μην ξεπερνά πολύ την κάσα πάνω και κάτω */
+.escaped-portal__leaf { transform: perspective(2600px) rotateY(-70deg); }
+
+/* «Άνοιξε!»: πιο έντονο πράσινο */
+.escape-keypad .puzzle__stamp { --stamp-color: #2e9a43; background: rgb(233 247 235 / .96); }
+/* Λουκέτο που έσπασε */
+.escape-keypad.puzzle--broken { border-color: var(--red); box-shadow: 0 0 0 2px rgb(163 42 41 / .6), 0 18px 36px rgb(0 0 0 / .6); }
+
+/* «Έμεινες κλειδωμένος»: ομαλή μετάβαση — το φως σβήνει, η πόρτα «χτυπά», οι κάρτες εμφανίζονται */
+.escaped-room--locked .escaped-light-beam { animation: beam-dim 1.8s .2s both; }
+@keyframes beam-dim { from { opacity: 1; } to { opacity: .25; } }
+.escaped-room--locked .escaped-portal__door { animation: door-thud .5s .3s both; }
+@keyframes door-thud { 0% { translate: -50% 0; } 30% { translate: calc(-50% - 4px) 0; } 60% { translate: calc(-50% + 3px) 0; } 100% { translate: -50% 0; } }
+.escaped-room--locked .escaped-card { animation: card-in .6s 1s both; }
+@keyframes card-in { from { opacity: 0; translate: 0 14px; } }
+@media (prefers-reduced-motion: reduce) {
+  .escaped-room--locked .escaped-light-beam,
+  .escaped-room--locked .escaped-portal__door,
+  .escaped-room--locked .escaped-card { animation: none; }
+  .escaped-room--locked .escaped-light-beam { opacity: .25; }
+}

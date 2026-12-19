@@ -37,6 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['hint'])) {
 // Escape room: μετά από 3 λάθος κωδικούς στο ίδιο λουκέτο, μπλοκάρει για 30'' (όχι άπειρες δοκιμές)
 const ESCAPE_TRIES = 3;
 const ESCAPE_WAIT  = 30;
+const ESCAPE_BREAK = 6;     // 6 λάθη στο ίδιο λουκέτο (2 γύροι): το λουκέτο σπάει, το δωμάτιο μένει κλειδωμένο
 $lockKey   = $allSolved ? null : $attemptId . ':' . $case['play']['current'];
 $waitUntil = $lockKey ? ($_SESSION['escape_wait'][$lockKey] ?? 0) : 0;
 $waitLeft  = $case['escape'] ? max(0, $waitUntil - time()) : 0;
@@ -58,15 +59,31 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !isset($_POST['hint'])) {
         if ($case['escape']) {
             $message = 'ΑΝΟΙΞΕ! Το λουκέτο ξεκλείδωσε.';
             if (!$ok) {
+                $wrong = ($_SESSION['escape_wrong'][$lockKey] ?? 0) + 1;      // όλα τα λάθη σε αυτό το λουκέτο
+                $_SESSION['escape_wrong'][$lockKey] = $wrong;
                 $tries = ($_SESSION['escape_tries'][$lockKey] ?? 0) + 1;
+                if ($wrong >= ESCAPE_BREAK) {
+                    // Το λουκέτο έσπασε: η προσπάθεια λήγει ως αποτυχία (οθόνη «Έμεινες κλειδωμένος»)
+                    fail_attempt($attemptId, attempt_seconds($attemptId));
+                    unset($_SESSION['attempts'][$case['id']]);
+                    $_SESSION['last_attempt'][$case['id']]  = $attemptId;
+                    $_SESSION['escape_broken'][$case['id']] = true;
+                    $target = 'backend/pages/game/unsolved.php?id=' . $case['id'];
+                    if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch') {
+                        json_response(['ok' => false, 'message' => 'Πάρα πολλά λάθη: το λουκέτο έσπασε!', 'redirect' => url($target)]);
+                    }
+                    redirect($target);
+                }
                 if ($tries >= ESCAPE_TRIES) {
                     $tries = 0;
                     $wait  = ESCAPE_WAIT;
                     $_SESSION['escape_wait'][$lockKey] = time() + ESCAPE_WAIT;
-                    $message = ESCAPE_TRIES . " λάθος κωδικοί: το λουκέτο μπλόκαρε για " . ESCAPE_WAIT . "''. Ζήτα ένα hint;";
+                    $message = ESCAPE_TRIES . " λάθος κωδικοί: το λουκέτο μπλόκαρε για " . ESCAPE_WAIT . "''. "
+                             . 'Άλλα ' . (ESCAPE_BREAK - $wrong) . ' λάθη και σπάει. Ζήτα ένα hint;';
                 } else {
                     $left    = ESCAPE_TRIES - $tries;
-                    $message = 'Λάθος κωδικός. ' . ($left === 1 ? 'Μία προσπάθεια ακόμα' : "$left προσπάθειες ακόμα") . ' πριν μπλοκάρει.';
+                    $message = 'Λάθος κωδικός. ' . ($left === 1 ? 'Μία προσπάθεια ακόμα' : "$left προσπάθειες ακόμα")
+                             . ($wrong > ESCAPE_TRIES ? ' πριν σπάσει το λουκέτο.' : ' πριν μπλοκάρει.');
                 }
                 $_SESSION['escape_tries'][$lockKey] = $tries;
             }

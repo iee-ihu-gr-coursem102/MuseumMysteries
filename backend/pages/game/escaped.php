@@ -17,6 +17,8 @@ if (!$case['escape']) {
 // Από το unsolved.php (τέλος χρόνου) ή κατευθείαν (απέδρασε)
 $locked = basename($_SERVER['SCRIPT_NAME']) === 'unsolved.php';
 $result = require_result($case, $locked ? 'failed' : 'completed');
+$broken = $locked && !empty($_SESSION['escape_broken'][$case['id']]);   // έσπασε λουκέτο (όχι τέλος χρόνου)
+unset($_SESSION['escape_broken'][$case['id']]);
 
 $total      = count($case['evidence']);
 $maxSeconds = $case['duration'] * 60;
@@ -41,7 +43,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <span class="escaped-stat__label">Χρόνος</span>
         <p class="escaped-stat__value">
           <strong><?= $formatTime($result['seconds']) ?></strong>
-          <span class="escaped-stat__sub"><?= $locked ? 'τελείωσε ο χρόνος' : 'από ' . $formatTime($maxSeconds) ?></span>
+          <span class="escaped-stat__sub"><?= $broken ? 'έσπασε ένα λουκέτο' : ($locked ? 'τελείωσε ο χρόνος' : 'από ' . $formatTime($maxSeconds)) ?></span>
         </p>
       </div>
 
@@ -103,8 +105,8 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
         <div class="escape-door__panel escape-door__panel--bottom">
           <ul class="escape-door__locks">
-            <?php for ($i = 0; $i < $total; $i++): ?>
-              <li class="door-lock <?= $i < $openLocks ? 'door-lock--open' : '' ?>">
+            <?php for ($i = $openLocks; $i < $total; $i++): ?>   <!-- όσα άνοιξαν είναι ήδη στο πάτωμα -->
+              <li class="door-lock">
                 <span class="door-lock__shackle"></span>
                 <span class="door-lock__body">
                   <span class="door-lock__keyhole"></span>

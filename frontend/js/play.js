@@ -66,6 +66,13 @@ document.addEventListener('submit', async (event) => {
 
   lockWait(form.querySelector('.escape-keypad__submit'), result.wait);
 
+  // Escape room: το λουκέτο έσπασε → λίγο να διαβαστεί το μήνυμα και πάμε στο «Έμεινες κλειδωμένος»
+  if (result.redirect) {
+    puzzle.classList.add('puzzle--broken');
+    setTimeout(() => { location.href = result.redirect; }, 1600);
+    return;
+  }
+
   if (!result.ok) {
     // Λάθος: το πεδίο κουνιέται. remove → offsetWidth → add: ξεκινά το animation από την αρχή,
     // αλλιώς θα έπαιζε μόνο την πρώτη φορά
