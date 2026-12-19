@@ -6,6 +6,11 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/backend/includes/bootstrap.php';
 
+// Όποιος έχει ήδη συνδεθεί δεν χρειάζεται τη σελίδα υποδοχής
+if (current_user()) {
+    redirect('backend/pages/catalog.php');
+}
+
 
 $pageTitle = 'Museum Mysteries';
 $activeNav = 'home';
