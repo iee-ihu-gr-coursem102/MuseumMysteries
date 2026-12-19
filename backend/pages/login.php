@@ -61,7 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['mode'] = $roles[0];
 
                 // Ανακατεύθυνση μετά τη σύνδεση (επιβεβαίωσε το path ανάλογα με τη redirect())
-                redirect('backend/pages/catalog.php');
+                $menu = (require APP_ROOT . '/backend/includes/nav.php')[$roles[0]] ?? [];
+                redirect($menu ? reset($menu)[1] : 'backend/pages/catalog.php');
             }
         }
     }
