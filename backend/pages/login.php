@@ -1,0 +1,131 @@
+<?php
+
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+if (current_user()) {
+    redirect('backend/pages/catalog.php');
+}
+
+$layout = 'bare';            // σελίδα χωρίς μπάρα (mockup 04)
+$pageTitle = 'Σύνδεση';
+
+$error = '';
+$email = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $password = $_POST['password'] ?? '';
+
+    if ($email === '' || $password === '') {
+        $error = 'Συμπληρώστε όλα τα πεδία.';
+    } else {
+        $stmt = db()->prepare(
+            'SELECT u.id, u.username, u.password_hash, u.status,
+                    GROUP_CONCAT(r.name ORDER BY r.id) AS roles
+             FROM users u
+             LEFT JOIN user_roles ur ON ur.user_id = u.id
+             LEFT JOIN roles r       ON r.id = ur.role_id
+             WHERE u.email = ?
+             GROUP BY u.id'
+        );
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        $validPassword = $user && password_verify($password, $user['password_hash']);
+
+        if (!$validPassword) {
+            $error = 'Λανθασμένο email ή κωδικός πρόσβασης.';
+        } elseif ($user['status'] !== 'active') {
+            // Σωστός κωδικός, αλλά ο λογαριασμός είναι σε αναστολή ή διαγραμμένος
+            $error = 'Ο λογαριασμός σου είναι ανενεργός ή σε αναστολή.';
+        } else {
+            // Έλεγχος και αποκωδικοποίηση ρόλων
+            $rawRoles = $user['roles'] ? explode(',', $user['roles']) : [];
+            $allowedRoles = ['player', 'creator', 'admin'];
+            $roles = array_values(array_intersect($rawRoles, $allowedRoles));
+
+            if (empty($roles)) {
+                $error = 'Ο λογαριασμός δεν διαθέτει έγκυρο ρόλο.';
+            } else {
+                // Ανανέωση session ID μετά την επιτυχή σύνδεση
+                session_regenerate_id(true);
+
+                // Αποθήκευση στοιχείων μέσω του μηχανισμού authentication
+                $_SESSION['user'] = [
+                    'id'    => (int) $user['id'],
+                    'name'  => $user['username'],
+                    'roles' => $roles,
+                ];
+
+                // Αρχική λειτουργία χρήστη
+                $_SESSION['mode'] = $roles[0];
+
+                // Ανακατεύθυνση μετά τη σύνδεση (επιβεβαίωσε το path ανάλογα με τη redirect())
+                redirect('backend/pages/catalog.php');
+            }
+        }
+    }
+}
+
+require_once __DIR__ . '/../includes/header.php';
+?>
+
+<section class="auth">
+    <div class="auth__card">
+        <h1 class="auth__title">Σύνδεση</h1>
+
+        <?php if ($error !== ''): ?>
+            <div class="flash flash--error" role="alert">
+                <?= e($error) ?>
+            </div>
+        <?php endif; ?>
+
+        <form method="POST" action="" class="auth__form">
+
+            <div class="field">
+                <label for="email">Email</label>
+
+                <input
+                    class="input"
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="<?= e($email) ?>"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="field">
+                <label for="password">Κωδικός πρόσβασης</label>
+
+                <input
+                    class="input"
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn--primary">
+                Σύνδεση
+            </button>
+
+            <p class="auth__footer">
+                Δεν έχεις λογαριασμό;
+                <a href="<?= e(url('backend/pages/register.php')) ?>">
+                    Εγγραφή
+                </a>
+            </p>
+
+        </form>
+    </div>
+</section>
+
+<?php
+
+require_once __DIR__ . '/../includes/footer.php';
+
+
