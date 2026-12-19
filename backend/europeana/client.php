@@ -116,27 +116,27 @@ function europeana_search(
     // Η βασική σελιδοποίηση της Europeana
     // περιορίζεται στα πρώτα 1000 αποτελέσματα.
     if ($rows < 1 || $rows > 50) {
-    throw new InvalidArgumentException(
-        'Μη έγκυρος αριθμός αποτελεσμάτων.'
-    );
-}
+        throw new InvalidArgumentException(
+            'Μη έγκυρος αριθμός αποτελεσμάτων.'
+        );
+    }
 
-if ($page < 1 || $page > intdiv(1000, $rows)) {
-    throw new InvalidArgumentException(
-        'Μη έγκυρος αριθμός σελίδας.'
-    );
-}
+    if ($page < 1 || $page > intdiv(1000, $rows)) {
+        throw new InvalidArgumentException(
+            'Μη έγκυρος αριθμός σελίδας.'
+        );
+    }
 
     $params = [
-    'query' => $query,
-    'rows' => $rows,
-    'start' => ($page - 1) * $rows + 1,
-    'media' => 'true',
-];
+        'query' => $query,
+        'rows' => $rows,
+        'start' => ($page - 1) * $rows + 1,
+        'media' => 'true',
+    ];
 
-if ($openOnly) {
-    $params['reusability'] = 'open';
-}
+    if ($openOnly) {
+        $params['reusability'] = 'open';
+    }
 
     $filters = [];
 
