@@ -55,7 +55,7 @@
 .landing__board {
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(250px, 320px) minmax(320px, 1fr);
+  grid-template-columns: minmax(280px, 400px) minmax(320px, 1fr);   /* polaroid ~35–40% του φακέλου, όπως στο mockup 01 */
   gap: 38px;
   align-items: center;
 }
