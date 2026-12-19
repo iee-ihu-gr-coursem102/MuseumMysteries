@@ -12,6 +12,10 @@ function e($value): string
 /** Πλήρης διαδρομή μέσα στην εφαρμογή, π.χ. url('frontend/js/main.js') */
 function url(string $path = ''): string
 {
+    if (preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+
     return rtrim((string) config('base_url', ''), '/') . '/' . ltrim($path, '/');
 }
 
