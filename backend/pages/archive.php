@@ -179,7 +179,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
 </section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js" defer></script>
+<script src="<?= e(url('frontend/js/vendor/openseadragon.min.js')) ?>" defer></script>
 <script src="<?= url('frontend/js/archive.js') ?>" defer></script>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
