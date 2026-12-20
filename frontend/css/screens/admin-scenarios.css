@@ -1,0 +1,426 @@
+/* ==========================================================================
+   Admin Scenarios Review — Screen Stylesheet
+   File: frontend/css/screens/admin-scenarios.css
+   Scope: Exclusively under .admin-review so styles stay isolated,
+          responsive, and free of duplicate base/component rules.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Scoped Design Tokens & Outer Frame
+   -------------------------------------------------------------------------- */
+.admin-review {
+  --review-sidebar-bg: #222429;
+  --review-sidebar-border: rgba(255, 255, 255, 0.14);
+  --review-sidebar-ink: #f2efe9;
+  --review-sidebar-muted: #c6bfb2;
+
+  --review-folder-bg: #d6be8a;
+  --review-folder-light: #e6d5ad;
+  --review-folder-dark: #c5aa72;
+  --review-folder-tab: #dec898;
+  --review-border: rgba(58, 42, 24, 0.38);
+
+  --review-ink: #231911;
+  --review-muted: #554534;
+  --review-surface: rgba(255, 251, 244, 0.94);
+  --review-crimson: #b92b27;
+  --review-crimson-dark: #7f1d1d;
+
+  position: relative;
+  max-width: 1280px;
+  margin: 1rem auto;
+  padding: clamp(0.85rem, 2.2vw, 1.5rem);
+  background: var(--review-sidebar-bg);
+  border: 1px solid var(--review-sidebar-border);
+  border-radius: 12px;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.42);
+  color: var(--review-sidebar-ink);
+  overflow-x: clip;
+}
+
+.admin-review,
+.admin-review * {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+/* --------------------------------------------------------------------------
+   2. Header & Counter
+   -------------------------------------------------------------------------- */
+.admin-review__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--review-sidebar-border);
+}
+
+.admin-review__header h1,
+.admin-review__title {
+  margin: 0;
+  color: var(--review-sidebar-ink);
+  font-size: clamp(1.3rem, 2.8vw, 1.95rem);
+  line-height: 1.2;
+}
+
+.admin-review__subtitle,
+.admin-review__count {
+  margin: 0.25rem 0 0;
+  color: var(--review-sidebar-muted);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   3. Responsive Two-Column Layout (Queue Sidebar + Folder)
+   -------------------------------------------------------------------------- */
+.admin-review__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 285px) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.admin-review__queue,
+.admin-review__content,
+.admin-review__detail,
+.admin-review__empty {
+  min-width: 0;
+}
+
+/* Πλαϊνή στήλη: Ουρά ελέγχου */
+.admin-review__queue {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--review-sidebar-border);
+  border-radius: 10px;
+  padding: 0.9rem;
+  color: var(--review-sidebar-ink);
+}
+
+.admin-review__queue h2,
+.admin-review__queue-title {
+  margin: 0 0 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--review-sidebar-muted);
+}
+
+.admin-review__queue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.admin-review__queue-list > li {
+  margin: 0;
+}
+
+/* Το <a> έχει την κλάση .admin-review__queue-item */
+.admin-review a.admin-review__queue-item,
+.admin-review a.admin-review__queue-item:link,
+.admin-review a.admin-review__queue-item:visited {
+  display: block;
+  padding: 0.8rem 0.9rem;
+  border-radius: 9px;
+  text-decoration: none;
+  background: linear-gradient(180deg, var(--review-folder-light) 0%, var(--review-folder-bg) 100%);
+  border: 1px solid var(--review-border);
+  border-left: 5px solid #9c7e47;
+  color: var(--review-ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.admin-review a.admin-review__queue-item:hover,
+.admin-review a.admin-review__queue-item:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(58, 42, 24, 0.7);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.38);
+  outline: none;
+}
+
+.admin-review a.admin-review__queue-item.is-active,
+.admin-review a.admin-review__queue-item.is-active:visited {
+  background: linear-gradient(180deg, #efe0b8 0%, var(--review-folder-tab) 100%);
+  border-color: rgba(58, 42, 24, 0.78);
+  border-left: 5px solid var(--review-crimson);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.admin-review__queue-name {
+  display: block;
+  font-weight: 700;
+  font-size: 0.96rem;
+  line-height: 1.3;
+  color: var(--review-ink);
+}
+
+.admin-review__queue-meta {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--review-muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. Error Banner (Previous Style) & Folder ("ΥΠΟΘΕΣΗ ΠΡΟΣ ΕΛΕΓΧΟ")
+   -------------------------------------------------------------------------- */
+.admin-review .flash,
+.admin-review .flash--error,
+.admin-review .admin-review__error {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.85rem;
+  padding: 0.75rem 1rem;
+  background: var(--review-surface);
+  border: 1px solid var(--review-border);
+  border-left: 4px solid var(--review-crimson);
+  border-radius: 8px;
+  color: var(--review-crimson-dark);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.admin-review__content {
+  position: relative;
+}
+
+/* Το «αυτάκι» κολλάει ακριβώς πάνω από τον φάκελο (.admin-review__detail) */
+.admin-review__detail {
+  position: relative;
+  margin-top: 2.15rem;
+  background: linear-gradient(
+    180deg,
+    var(--review-folder-bg) 0%,
+    var(--review-folder-dark) 100%
+  );
+  border: 1px solid var(--review-border);
+  border-radius: 0 12px 12px 12px;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  color: var(--review-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.admin-review__detail::before {
+  content: "ΥΠΟΘΕΣΗ ΠΡΟΣ ΕΛΕΓΧΟ";
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0.42rem 1.15rem;
+  background: var(--review-folder-tab);
+  border: 1px solid var(--review-border);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  color: var(--review-ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-review__empty {
+  background: var(--review-surface);
+  border: 1px solid var(--review-border);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  color: var(--review-ink);
+}
+
+.admin-review__detail-head .btn {
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.admin-review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  font-size: 0.9rem;
+  color: var(--review-muted);
+}
+
+.admin-review__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.admin-review__panel,
+.admin-review__block {
+  background: var(--review-surface);
+  border: 1px solid var(--review-border);
+  border-radius: 8px;
+  padding: 0.95rem;
+  color: var(--review-ink);
+}
+
+.admin-review__block + .admin-review__block {
+  margin-top: 0.85rem;
+}
+
+.admin-review__list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.admin-review__answer {
+  display: inline-block;
+  margin-top: 0.25rem;
+  font-weight: 600;
+  color: var(--review-crimson-dark);
+}
+
+/* --------------------------------------------------------------------------
+   5. Checklist & Crimson Checkboxes
+   -------------------------------------------------------------------------- */
+.admin-review__checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.admin-review__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  color: var(--review-ink);
+  background: var(--review-surface);
+  border: 1px solid var(--review-border);
+  border-radius: 7px;
+  padding: 0.55rem 0.7rem;
+}
+
+.admin-review__check input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.12rem;
+  accent-color: var(--review-crimson);
+  cursor: pointer;
+}
+
+.admin-review__check input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--review-crimson-dark);
+  outline-offset: 2px;
+}
+
+.admin-review__check input[type="checkbox"]:checked + span {
+  color: var(--review-crimson-dark);
+  font-weight: 600;
+}
+
+/* PICTURES*/
+
+.admin-review__clues-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin: 0.65rem 0 0.9rem;
+}
+
+.admin-review__clue-card {
+  margin: 0;
+  background: #fffdf9;
+  border: 1px solid var(--review-border);
+  border-radius: 7px;
+  padding: 0.5rem;
+  color: var(--review-ink);
+}
+
+.admin-review__clue-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid var(--review-border);
+  display: block;
+  margin-bottom: 0.45rem;
+}
+
+.admin-review__clue-caption {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--review-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Stamp Overlay & Actions
+   -------------------------------------------------------------------------- */
+.admin-review__detail-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem 1rem; 
+  margin-bottom: 1rem;
+}
+
+.admin-review__detail .stamp {
+  position: static;
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  pointer-events: none;
+}
+
+.admin-review__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.admin-review__actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   7. Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .admin-review__layout,
+  .admin-review__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-review {
+    margin: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .admin-review__detail::before {
+    font-size: 0.7rem;
+    padding: 0.4rem 0.85rem;
+  }
+
+  .admin-review__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-review .stamp {
+    position: static;
+    display: inline-block;
+    transform: rotate(-4deg);
+    margin-bottom: 0.75rem;
+  }
+}
