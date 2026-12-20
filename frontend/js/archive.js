@@ -304,11 +304,10 @@ function renderArtifactDetails(artifact) {
     );
 
     renderArtifactLink(
-        'artifact-rights',
-        artifact.rights,
-        artifact.rights
-    );
-
+    'artifact-rights',
+    artifact.rights,
+    formatArtifactRights(artifact.rights)
+);
     loadArtifactImage(artifact);
 }
 
@@ -548,3 +547,33 @@ artifactDialog.addEventListener('close', function () {
         artifactViewer = null;
     }
 });
+// Σύντομη ονομασία δικαιωμάτων χρήσης.
+function formatArtifactRights(rights) {
+    if (!rights) {
+        return '';
+    }
+
+    const value = rights.toLowerCase();
+
+    if (value.includes('creativecommons.org/publicdomain/mark/')) {
+        return 'Public Domain';
+    }
+
+    if (value.includes('creativecommons.org/publicdomain/zero/')) {
+        return 'CC0';
+    }
+
+    const cc = value.match(
+        /creativecommons\.org\/licenses\/([a-z-]+)\/([\d.]+)/
+    );
+
+    if (cc) {
+        return 'CC ' + cc[1].toUpperCase() + ' ' + cc[2];
+    }
+
+    if (value.includes('rightsstatements.org/vocab/inc/')) {
+        return 'In Copyright';
+    }
+
+    return rights;
+}
