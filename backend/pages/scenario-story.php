@@ -100,7 +100,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $pageTitle        = 'Επεξεργασία σεναρίου · Βήμα 2';
 $activeNav        = 'scenarios';
-$isEscape         = $scenario['type'] === 'escape_room';
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
 $typeLabelUpper   = $isEscape ? 'ESCAPE ROOM' : 'ΦΟΝΟΣ';
 $diffLabel        = $difficultyLabels[$scenario['difficulty']] ?? 'Μέτρια';
@@ -114,17 +113,6 @@ $metaParts[] = $diffLabel;
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<section class="scenario-editor">
-  <header class="scenario-editor__bar">
-    <h1 class="scenario-editor__title">
-      Επεξεργασία σεναρίου
-      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
-    </h1>
-    <?php if ($savedAt !== null): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-    <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-  </header>
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
@@ -190,7 +178,12 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Δεξιά: Προεπισκόπηση αναφοράς αστυνομίας -->
     <aside class="scenario-preview" aria-label="Προεπισκόπηση αναφοράς">
-      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+      <div class="scenario-preview__head">
+        <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+        <?php if ($savedAt !== null): ?>
+          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+        <?php endif; ?>
+      </div>
 
       <article class="police-brief">
         <h3 class="police-brief__title"><?= e($scenario['title'] !== '' ? $scenario['title'] : 'Τίτλος σεναρίου') ?></h3>
