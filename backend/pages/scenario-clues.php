@@ -282,7 +282,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ':pos'    => $pos,
                 ]);
                 $puzzleId = (int) $pdo->lastInsertId();
-                $unlockIns->execute([':pid' => $puzzleId, ':eid' => $evidenceId]);
+                $evIns->execute([
+                    ':sid'  => $scenarioId,
+                    ':desc' => $clue['title'],
+                    ':aid'  => $artifactId,
+                    ':pos'  => $pos,
+                ]);
+                $evidenceId = (int) $pdo->lastInsertId();
 
                 $answers = $clue['answer'] !== '' ? [$clue['answer']] : [];
                 if ($clue['variants'] !== '') {
@@ -342,17 +348,6 @@ $isEscape  = $row['type'] === 'escape_room';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<section class="scenario-editor">
-  <header class="scenario-editor__bar">
-    <h1 class="scenario-editor__title">
-      Επεξεργασία σεναρίου
-      <?php if ((string) $row['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($row['title']) ?></span><?php endif; ?>
-    </h1>
-    <?php if ($savedAt !== null): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-    <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-  </header>
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
@@ -408,6 +403,9 @@ require APP_ROOT . '/backend/includes/header.php';
           <h2 class="scenario-form__heading">
             ΣΤΟΙΧΕΙΑ ΥΠΟΘΕΣΗΣ <small class="story-heading__sub" id="clues-count-label"><?= count($clues) ?> από 3–6</small>
           </h2>
+          <?php if ($savedAt !== null): ?>
+            <p class="scenario-editor__saved clues-saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+          <?php endif; ?>
         </div>
 
         <div class="clues-slots-wrap">
