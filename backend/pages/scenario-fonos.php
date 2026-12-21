@@ -69,3 +69,21 @@ $evStmt = $pdo->prepare(
 );
 $evStmt->execute([':sid' => $scenarioId]);
 $evidenceList = $evStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+// Υπάρχοντες ύποπτοι
+$susStmt = $pdo->prepare(
+    'SELECT id, name, portrait, alibi, statement, is_culprit, position
+     FROM suspects
+     WHERE scenario_id = :sid
+     ORDER BY position ASC, id ASC'
+);
+$susStmt->execute([':sid' => $scenarioId]);
+$suspects = $susStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+if (empty($suspects)) {
+    $suspects = [
+        ['name' => '', 'portrait' => $portraits[0] ?? '', 'alibi' => '', 'statement' => '', 'is_culprit' => 0],
+        ['name' => '', 'portrait' => $portraits[1] ?? ($portraits[0] ?? ''), 'alibi' => '', 'statement' => '', 'is_culprit' => 1],
+        ['name' => '', 'portrait' => $portraits[2] ?? ($portraits[0] ?? ''), 'alibi' => '', 'statement' => '', 'is_culprit' => 0],
+    ];
+}
