@@ -48,3 +48,13 @@ if (!empty($scenario['updated_at'])) {
         $savedAt = date('H:i', $ts);
     }
 }
+
+// Διαθέσιμα πορτρέτα από frontend/img/suspects/
+$portraits = [];
+$suspectsDir = APP_ROOT . '/frontend/img/suspects';
+if (is_dir($suspectsDir)) {
+    foreach (glob($suspectsDir . '/*.{png,jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $file) {
+        $portraits[] = basename($file);
+    }
+    sort($portraits);
+}
