@@ -100,6 +100,7 @@
 
 .clues-main {
   display: grid;
+  min-width: 0;
   gap: 14px;
 }
 
@@ -150,6 +151,13 @@
 .clue-slot.is-drag-over {
   border-style: dashed;
   border-color: var(--red);
+}
+
+.clues-saved {
+  margin: 0 0 0 auto;
+  font: 700 13px var(--font-ui);
+  color: #1b4326;
+  white-space: nowrap;
 }
 
 .clue-slot__box {
@@ -209,19 +217,8 @@
   box-shadow: var(--shadow-rest);
 }
 
-.clue-year-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-  padding: 10px 14px;
-  border-radius: 4px;
-  background: #f5dfb8;
-  border: 1px solid rgb(180 120 30 / .35);
-  color: var(--ink);
-  font-size: 0.9rem;
+.clue-year-banner[hidden] {
+  display: none;
 }
 
 .clue-year-input {
