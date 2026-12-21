@@ -230,9 +230,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
              ON DUPLICATE KEY UPDATE in_mystery = VALUES(in_mystery)'
         );
         $evIns    = $pdo->prepare('INSERT INTO evidence (scenario_id, description, artifact_id, position) VALUES (:sid, :desc, :aid, :pos)');
-        $pzIns    = $pdo->prepare('INSERT INTO puzzles (scenario_id, type, prompt, position) VALUES (:sid, :type, :prompt, :pos)');
-        $ansIns   = $pdo->prepare('INSERT INTO puzzle_answers (puzzle_id, answer_text) VALUES (:pid, :ans)');
-        $hintIns  = $pdo->prepare('INSERT INTO hints (puzzle_id, hint_text, position) VALUES (:pid, :hint, :pos)');
+        $pzIns    = $pdo->prepare('INSERT INTO puzzles (scenario_id, type, prompt, position, points) VALUES (:sid, :type, :prompt, :pos, 100)');
+        $ansIns   = $pdo->prepare('INSERT INTO puzzle_answers (puzzle_id, answer_value, is_primary) VALUES (:pid, :ans, :primary)');
+        $hintIns  = $pdo->prepare('INSERT INTO hints (puzzle_id, hint_text, point_cost, position) VALUES (:pid, :hint, :cost, :pos)');
+        $unlockIns = $pdo->prepare('INSERT INTO puzzle_unlocks (puzzle_id, evidence_id) VALUES (:pid, :eid)');
 
         foreach ($parsed as $idx => $clue) {
             $pos        = $idx + 1;
