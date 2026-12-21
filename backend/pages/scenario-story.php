@@ -118,7 +118,13 @@ require APP_ROOT . '/backend/includes/header.php';
     <ol class="tabs">
       <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
       <li><span class="tabs__tab" aria-current="step">2 Ιστορία</span></li>
-      <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
+      <li>
+        <?php if (is_file(APP_ROOT . '/backend/pages/scenario-clues.php')): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenario['id'])) ?>">3 Στοιχεία &amp; γρίφοι</a>
+        <?php else: ?>
+          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
+        <?php endif; ?>
+      </li>
       <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
       <li><span class="tabs__tab">5 Δημοσίευση</span></li>
     </ol>

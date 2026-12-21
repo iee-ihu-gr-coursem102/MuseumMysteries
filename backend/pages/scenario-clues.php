@@ -348,16 +348,27 @@ $isEscape  = $row['type'] === 'escape_room';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-
-  <nav aria-label="Βήματα οδηγού σεναρίου">
-    <ol class="tabs">
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">1 Τύπος ✓</a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $row['id'])) ?>">2 Ιστορία ✓</a></li>
-      <li><span class="tabs__tab" aria-current="step">3 Στοιχεία &amp; γρίφοι</span></li>
-      <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
-      <li><span class="tabs__tab">5 Δημοσίευση</span></li>
-    </ol>
-  </nav>
+<?php
+$step4File = $isEscape
+    ? 'backend/pages/scenario-locks.php'
+    : 'backend/pages/scenario-suspects.php';
+$step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
+?>
+<nav aria-label="Βήματα οδηγού σεναρίου">
+  <ol class="tabs">
+    <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">1 Τύπος ✓</a></li>
+    <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $row['id'])) ?>">2 Ιστορία ✓</a></li>
+    <li><span class="tabs__tab" aria-current="step">3 Στοιχεία &amp; γρίφοι</span></li>
+    <li>
+      <?php if (is_file(APP_ROOT . '/' . $step4File)): ?>
+        <a class="tabs__tab" href="<?= e(url($step4File . '?id=' . $row['id'])) ?>"><?= $step4Label ?></a>
+      <?php else: ?>
+        <span class="tabs__tab"><?= $step4Label ?></span>
+      <?php endif; ?>
+    </li>
+    <li><span class="tabs__tab">5 Δημοσίευση</span></li>
+  </ol>
+</nav>
 
   <form class="tabs-panel scenario-form clues-form" method="post"
         action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"

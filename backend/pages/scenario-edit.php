@@ -204,12 +204,24 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-
+<?php $sid = (int) $scenario['id']; ?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
-      <li><span class="tabs__tab">2 Ιστορία</span></li>
-      <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
+      <li>
+        <?php if ($sid > 0): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">2 Ιστορία</a>
+        <?php else: ?>
+          <span class="tabs__tab">2 Ιστορία</span>
+        <?php endif; ?>
+      </li>
+      <li>
+        <?php if ($sid > 0): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">3 Στοιχεία &amp; γρίφοι</a>
+        <?php else: ?>
+          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
+        <?php endif; ?>
+      </li>
       <li>
         <span id="step-4-tab" class="tabs__tab">
           <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?>
