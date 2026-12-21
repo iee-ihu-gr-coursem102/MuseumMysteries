@@ -24,3 +24,27 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute([':id' => $scenarioId]);
 $scenario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$scenario) {
+    flash('error', 'Το σενάριο δεν βρέθηκε.');
+    redirect('backend/pages/scenario-edit.php');
+}
+
+if ((int) $scenario['creator_id'] !== $authorId) {
+    http_response_code(403);
+    flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
+    redirect('backend/pages/scenario-edit.php');
+}
+
+$isEscape = ($scenario['type'] ?? '') === 'escape_room';
+if ($isEscape && is_file(APP_ROOT . '/backend/pages/scenario-locks.php')) {
+    redirect('backend/pages/scenario-locks.php?id=' . $scenarioId);
+}
+
+$savedAt = null;
+if (!empty($scenario['updated_at'])) {
+    $ts = strtotime((string) $scenario['updated_at']);
+    if ($ts !== false) {
+        $savedAt = date('H:i', $ts);
+    }
+}
