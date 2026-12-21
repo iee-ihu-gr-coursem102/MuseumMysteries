@@ -58,3 +58,14 @@ if (is_dir($suspectsDir)) {
     }
     sort($portraits);
 }
+
+// Στοιχεία από το Βήμα 3 (για σύνδεση με την ενοχή του δράστη)
+$evStmt = $pdo->prepare(
+    'SELECT e.id, e.position, e.description, a.title AS artifact_title
+     FROM evidence e
+     LEFT JOIN artifacts a ON a.id = e.artifact_id
+     WHERE e.scenario_id = :sid
+     ORDER BY e.position ASC, e.id ASC'
+);
+$evStmt->execute([':sid' => $scenarioId]);
+$evidenceList = $evStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
