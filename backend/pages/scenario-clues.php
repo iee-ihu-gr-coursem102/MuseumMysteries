@@ -259,7 +259,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ]);
                 $artifactId = (int) $pdo->lastInsertId();
 
-                $scArtIns->execute([':sid' => $scenarioId, ':aid' => $artifactId]);
+                $scArtIns->execute([':sid' => $scenarioId, ':aid' => $artifactId, ':im' => $clue['in_mystery'] !== '' ? $clue['in_mystery'] : null]);
             }
 
             $evIns->execute([
