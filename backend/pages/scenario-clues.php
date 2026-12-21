@@ -305,7 +305,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) { $pdo->rollBack(); }
-        flash('error', 'Σφάλμα κατά την αποθήκευση στη βάση: ' . $e->getMessage());
+        error_log($e->getMessage());
+        flash('error', 'Η αποθήκευση δεν έγινε. Δοκίμασε ξανά.');
         redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
     }
 
