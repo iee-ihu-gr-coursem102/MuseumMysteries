@@ -302,7 +302,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     if ($hintText === '') {
                         continue;
                     }
-                    $hintIns->execute([':pid' => $puzzleId, ':hint' => $hintText, ':pos' => $hintPos++]);
+                    $hintIns->execute([':pid' => $puzzleId, ':hint' => $hintText, ':cost' => [1 => 20, 2 => 30, 3 => 50][$hintPos] ?? 50, ':pos' => $hintPos++]);
                 }
             }
         }
