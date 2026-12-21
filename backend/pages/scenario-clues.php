@@ -115,7 +115,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
     foreach ($puzzleRows as $pz) {
         $pid = (int) $pz['id'];
         $ansStmt->execute([':pid' => $pid]);
-        $answers = array_column($ansStmt->fetchAll(PDO::FETCH_ASSOC) ?: [], 'answer_text');
+        $answers = array_column($ansStmt->fetchAll(PDO::FETCH_ASSOC) ?: [], 'answer_value');
 
         $hintStmt->execute([':pid' => $pid]);
         $hints = array_column($hintStmt->fetchAll(PDO::FETCH_ASSOC) ?: [], 'hint_text');
