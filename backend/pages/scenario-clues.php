@@ -200,6 +200,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $parsed[] = $makeEmptyClue(count($parsed) + 1);
     }
 
+    // Κάθε στοιχείο είναι ένα έκθεμα: χωρίς σύνδεσμο Europeana δεν μπορεί να αποθηκευτεί
+    foreach ($parsed as $clue) {
+        if ($clue['europeana_url'] === '') {
+            flash('error', 'Το «' . $clue['title'] . '» χρειάζεται σύνδεσμο Europeana.');
+            redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
+        }
+    }
+
     try {
         $pdo->beginTransaction();
         $pdo->prepare('DELETE FROM evidence WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
