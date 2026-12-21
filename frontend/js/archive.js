@@ -304,10 +304,11 @@ function renderArtifactDetails(artifact) {
     );
 
     renderArtifactLink(
-    'artifact-rights',
-    artifact.rights,
-    formatArtifactRights(artifact.rights)
-);
+        'artifact-rights',
+        artifact.rights,
+        formatArtifactRights(artifact.rights)
+    );
+
     loadArtifactImage(artifact);
 }
 
