@@ -618,6 +618,7 @@ function load_result(array $case, int $attemptId): ?array
     $solved = (int) $stmt->fetchColumn();
 
     $practice = (int) $a['user_id'] === $case['creator_id'];
+    $guest    = $a['user_id'] === null;                   // παίκτης συνεδρίας (#87): η θέση του είναι στην κατάταξη της ομάδας (#96)
 
     // Πόσοι παίκτες έχουν λύσει την υπόθεση (χωρίς τον δημιουργό)
     $stmt = db()->prepare(
@@ -645,7 +646,7 @@ function load_result(array $case, int $attemptId): ?array
         'points'   => (int) $a['score'],
         'hints'    => $hints,
         'mistakes' => (int) $a['mistake_count'],
-        'rank'     => $practice ? null : $rank,           // ο δημιουργός δεν έχει θέση
+        'rank'     => ($practice || $guest) ? null : $rank,   // ο δημιουργός δεν έχει θέση· ο παίκτης συνεδρίας έχει στην ομάδα του
         'players'  => $players,
         'practice' => $practice,
         'accusations' => accusations_used($attemptId),   // πόσες κατηγορίες έκανε

@@ -19,7 +19,7 @@ $result = require_result($case, 'failed');
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
 $city       = explode(',', $case['place'])[0];          // «Παρίσι, Γαλλία» → «Παρίσι»
-$detective  = current_user()['name'] ?? 'Επισκέπτης';
+$detective  = current_user()['name'] ?? ($_SESSION['guest']['nickname'] ?? 'Επισκέπτης');   // #87: το ψευδώνυμο του παίκτη συνεδρίας
 
 $pageTitle = 'Ανεξιχνίαστη · ' . $case['title'];
 require APP_ROOT . '/backend/includes/header.php';
