@@ -183,3 +183,25 @@
 .scenario-editor nav,
 .scenario-editor .tabs { margin: 0; }
 .scenario-form.tabs-panel { margin-top: 0; }
+
+/* Ενιαίο ύψος εκκίνησης & ευθυγράμμιση φακέλου στα Βήματα 1–3 */
+.scenario-editor {
+  padding: 24px 20px 48px;
+}
+
+.scenario-editor > nav {
+  margin: 0;
+}
+
+.scenario-editor > .tabs-panel,
+.scenario-editor > form.tabs-panel {
+  margin-top: 0;
+}
+
+/* Ισοστάθμιση ύψους tabs είτε είναι <a> είτε <span> */
+.scenario-editor .tabs__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  box-sizing: border-box;
+}
