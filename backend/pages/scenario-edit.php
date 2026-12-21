@@ -11,6 +11,7 @@ require_role('creator');                         // μόνο Συγγραφεί�
 $authorId = (int) current_user()['id'];
 
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$savedAt = null;
 
 $scenario = [
     'id'                 => 0,
@@ -203,17 +204,6 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <!-- Πάνω μπάρα: τίτλος, πότε αποθηκεύτηκε, λειτουργία (mockup 25) -->  
-  <header class="scenario-editor__bar">
-    <h1 class="scenario-editor__title">
-      <?= $isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου' ?>
-      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
-    </h1>
-    <?php if (isset($savedAt)): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-    <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-  </header>
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
@@ -330,7 +320,13 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Προεπισκόπηση: η κάρτα όπως θα φαίνεται στον κατάλογο, ενημερώνεται καθώς γράφεις -->
     <aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
-      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+  <div class="scenario-preview__head">
+    <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+  </div>
+      
       <article class="case-card paper paper--kraft folder">
         <?= paperclip() ?>
         <figure class="case-card__photo polaroid paper paper--white">
