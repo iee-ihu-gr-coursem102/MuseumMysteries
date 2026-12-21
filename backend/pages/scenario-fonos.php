@@ -9,3 +9,18 @@ require_once __DIR__ . '/../includes/bootstrap.php';
 require_role('creator');
 $authorId   = (int) current_user()['id'];
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+if ($scenarioId <= 0) {
+    flash('error', 'Πρέπει πρώτα να επιλέξεις ή να δημιουργήσεις σενάριο.');
+    redirect('backend/pages/scenario-edit.php');
+}
+
+$pdo  = db();
+$stmt = $pdo->prepare(
+    'SELECT id, creator_id, title, type, duration, max_accusations, updated_at
+     FROM scenarios
+     WHERE id = :id
+     LIMIT 1'
+);
+$stmt->execute([':id' => $scenarioId]);
+$scenario = $stmt->fetch(PDO::FETCH_ASSOC);
