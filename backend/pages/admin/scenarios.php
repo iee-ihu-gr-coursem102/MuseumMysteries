@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 
 // Κόβει άμεσα όποιον δεν έχει ρόλο διαχειριστή (εμφανίζει 403 και σταματά).
 require_role('admin');
+$_SESSION['mode'] = 'admin'; // σελίδα Διαχείρισης: η μπάρα δείχνει το μενού του admin
 
 $admin = current_user();
 $adminId = (int) ($admin['id'] ?? 0);
@@ -89,6 +90,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!$target) {
             $pdo->rollBack();
             flash('error', 'Το σενάριο δεν βρέθηκε.');
+            redirect('backend/pages/admin/scenarios.php');
+        }
+        if ($target['publication_status'] !== 'in_review') {
+            $pdo->rollBack();
+            flash('error', 'Το σενάριο δεν είναι σε κατάσταση ελέγχου.');
             redirect('backend/pages/admin/scenarios.php');
         }
 
@@ -175,7 +181,8 @@ try {
     );
     $queue = $qStmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
-    $errors[] = 'Αδυναμία φόρτωσης λεπτομερειών σεναρίου';
+    error_log('Admin scenario details error: ' . $e->getMessage());
+    $errors[] = 'Αδυναμία φόρτωσης ουράς ελέγχου.';
 }
 
 // Επιλογή σεναρίου από το ?id=... ή προεπιλογή στο πρώτο της ουράς.
@@ -261,12 +268,12 @@ if ($selectedScenario !== null) {
         }
     } catch (Throwable $e) {
         error_log('Admin scenario details error: ' . $e->getMessage());
-        $errors[] = 'Αδυναμία φόρτωσης ουράς ελέγχου.';
+        $errors[] = 'Αδυναμία φόρτωσης λεπτομερειών σεναρίου.';
     }
 }
 
 $pageTitle = 'Έλεγχος σεναρίων';
-$activeNav = 'admin-scenarios';
+$activeNav = 'review';
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>
@@ -290,9 +297,15 @@ require_once __DIR__ . '/../../includes/header.php';
       <p>Δεν υπάρχουν σενάρια σε κατάσταση «σε έλεγχο» αυτή τη στιγμή.</p>
     </div>
   <?php else: ?>
+    <div class="admin-review__toggles">
+      <button type="button" class="btn btn--secondary btn--sm" data-drawer="queue" aria-controls="review-queue" aria-expanded="false">☰ Ουρά (<?= count($queue) ?>)</button>
+      <button type="button" class="btn btn--primary btn--sm" data-drawer="panel" aria-controls="review-panel" aria-expanded="false">Απόφαση ✓</button>
+    </div>
+    <div class="admin-review__scrim" data-drawer-close hidden></div>
     <div class="admin-review__layout">
       <!-- Αριστερή στήλη: ουρά εκκρεμών σεναρίων -->
-      <aside class="admin-review__queue" aria-label="Ουρά ελέγχου">
+      <aside class="admin-review__queue" id="review-queue" aria-label="Ουρά ελέγχου">
+        <button type="button" class="admin-review__drawer-close" data-drawer-close aria-label="Κλείσιμο">✕</button>
         <h2 class="admin-review__queue-title">Ουρά ελέγχου</h2>
         <ul class="admin-review__queue-list">
           <?php foreach ($queue as $item): ?>
@@ -465,7 +478,8 @@ require_once __DIR__ . '/../../includes/header.php';
             </section>
           </div>
 
-          <form method="post" action="<?= e(url('backend/pages/admin/scenarios.php')) ?>" class="admin-review__panel">
+          <form method="post" action="<?= e(url('backend/pages/admin/scenarios.php')) ?>" class="admin-review__panel" id="review-panel">
+            <button type="button" class="admin-review__drawer-close" data-drawer-close aria-label="Κλείσιμο">✕</button>
             <input type="hidden" name="scenario_id" value="<?= (int) $fullScenario['id'] ?>">
 
             <h3>Λίστα ελέγχου</h3>
@@ -497,7 +511,38 @@ require_once __DIR__ . '/../../includes/header.php';
       </article>
     </div>
   <?php endif; ?>
-</section>
+  </section>
+
+  <script>
+  (() => {
+    const root  = document.querySelector('.admin-review');
+    const scrim = root?.querySelector('.admin-review__scrim');
+    if (!root || !scrim) return;
+
+    const close = () => {
+      root.classList.remove('is-queue-open', 'is-panel-open');
+      scrim.hidden = true;
+      root.querySelectorAll('[data-drawer]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    };
+
+    root.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-drawer]');
+      if (btn) {
+        const wasOpen = root.classList.contains('is-' + btn.dataset.drawer + '-open');
+        close();
+        if (!wasOpen) {
+          root.classList.add('is-' + btn.dataset.drawer + '-open');
+          scrim.hidden = false;
+          btn.setAttribute('aria-expanded', 'true');
+        }
+        return;
+      }
+      if (event.target.closest('[data-drawer-close]')) close();
+    });
+
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+  })();
+  </script>
 
 <?php
 require_once __DIR__ . '/../../includes/footer.php';
