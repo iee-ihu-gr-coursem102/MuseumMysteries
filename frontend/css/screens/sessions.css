@@ -125,6 +125,29 @@
   box-shadow: var(--shadow-rest);
 }
 .session__invite { margin: 0; font: italic 32px/1.4 var(--font-title); }
+
+/* #103: QR δίπλα στο «Μπείτε στο…», πάτημα → μεγάλο */
+.session__board-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; align-self: stretch; }
+.session__qr {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(245 239 230 / .7);
+  font-size: 12px;
+  cursor: zoom-in;
+}
+.session__qr-img { display: block; width: 160px; padding: 8px; background: #fff; border-radius: 4px; }
+.session__qr-img svg,
+.session__qr-big svg { display: block; width: 100%; height: auto; }
+.session__qr-modal { width: min(640px, calc(100% - 32px)); text-align: center; rotate: 0deg; }
+.session__qr-big { display: block; width: min(520px, 100%, 72vh); margin: 8px auto 0; }
+.session__qr-code { margin: 8px 0 0; font: 800 40px var(--font-ui); letter-spacing: .04em; }
+.session__qr-modal .modal__actions { justify-content: center; }
 .session__invite strong {
   display: block;
   font: 700 32px var(--font-ui);
@@ -242,6 +265,7 @@
   .session__board { gap: 10px; padding: 20px 18px; border-width: 5px; }
   .session__invite { font-size: 18px; }
   .session__invite strong { display: inline; font-size: 18px; }
+  .session__qr-img { width: 120px; padding: 6px; }
   .session__code { font-size: 44px; margin: 0; }
   .session__count { margin-top: 4px; font-size: 17px; }
   .session__progress { padding: 18px 14px 20px; }
@@ -285,6 +309,7 @@
   .session__copy { font-size: 18px; }
   .session__count { margin-top: 2px; font-size: 16px; }
   .session__chip { font-size: 12px; }
+  .session__qr-img { width: 112px; padding: 5px; }
 
   .session__progress { padding: 14px 16px 16px; }
   .session__progress .session__progress-title { margin-bottom: 8px; font-size: 15px; }
