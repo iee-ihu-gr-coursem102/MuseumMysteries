@@ -225,7 +225,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                image_url = COALESCE(NULLIF(VALUES(image_url), ""), image_url),
                id = LAST_INSERT_ID(id)'
         );
-        $scArtIns = $pdo->prepare('INSERT IGNORE INTO scenario_artifacts (scenario_id, artifact_id) VALUES (:sid, :aid)');
+        $scArtIns = $pdo->prepare(
+            'INSERT INTO scenario_artifacts (scenario_id, artifact_id, in_mystery) VALUES (:sid, :aid, :im)
+             ON DUPLICATE KEY UPDATE in_mystery = VALUES(in_mystery)'
+        );
         $evIns    = $pdo->prepare('INSERT INTO evidence (scenario_id, description, artifact_id, position) VALUES (:sid, :desc, :aid, :pos)');
         $pzIns    = $pdo->prepare('INSERT INTO puzzles (scenario_id, type, prompt, position) VALUES (:sid, :type, :prompt, :pos)');
         $ansIns   = $pdo->prepare('INSERT INTO puzzle_answers (puzzle_id, answer_text) VALUES (:pid, :ans)');
