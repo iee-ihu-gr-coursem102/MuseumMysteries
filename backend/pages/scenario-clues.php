@@ -241,12 +241,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $recordId   = $extractEuropeanaId($clue['europeana_url']);
 
             if ($recordId !== '') {
-                $record     = function_exists('europeana_record') ? europeana_record($recordId) : null;
-                $recTitle   = is_array($record) && !empty($record['title']) ? (string) $record['title'] : $clue['title'];
-                $recYear    = $clue['year'] !== '' ? $clue['year'] : (is_array($record) ? (string) ($record['year'] ?? '') : '');
-                $recPlace   = $clue['place'] !== '' ? $clue['place'] : (is_array($record) ? (string) ($record['place'] ?? '') : '');
-                $recCreator = $clue['creator'] !== '' ? $clue['creator'] : (is_array($record) ? (string) ($record['creator'] ?? '') : '');
-                $recImage   = is_array($record) ? (string) ($record['image_url'] ?? '') : '';
+                $record = null;
+                try {
+                    $record = europeana_record($recordId)['artifact'] ?? null;
+                } catch (Throwable $e) {
+                    error_log($e->getMessage());   // χωρίς Europeana κρατάμε ό,τι έγραψε ο συγγραφέας
+                }
+                $recTitle   = (string) ($record['title'] ?? '') !== '' ? (string) $record['title'] : $clue['title'];
+                $recYear    = $clue['year'] !== '' ? $clue['year'] : (string) ($record['date_text'] ?? '');
+                $recPlace   = $clue['place'] !== '' ? $clue['place'] : (string) ($record['place'] ?? '');
+                $recCreator = $clue['creator'] !== '' ? $clue['creator'] : (string) ($record['creator'] ?? '');
+                $recImage   = (string) ($record['image_url'] ?? '');
 
                 $artUpsert->execute([
                     ':europeana_id' => $recordId,
