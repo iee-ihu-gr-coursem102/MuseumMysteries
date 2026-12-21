@@ -288,8 +288,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                         }
                     }
                 }
-                foreach ($answers as $ansText) {
-                    $ansIns->execute([':pid' => $puzzleId, ':ans' => $ansText]);
+                foreach ($answers as $n => $ansText) {
+                    $ansIns->execute([':pid' => $puzzleId, ':ans' => $ansText, ':primary' => $n === 0 ? 1 : 0]);
                 }
 
                 $hintPos = 1;
