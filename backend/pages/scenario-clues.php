@@ -273,6 +273,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':aid'  => $artifactId,
                 ':pos'  => $pos,
             ]);
+            $evidenceId = (int) $pdo->lastInsertId();
 
             if ($clue['riddle'] !== '' || $clue['answer'] !== '') {
                 $pzIns->execute([
