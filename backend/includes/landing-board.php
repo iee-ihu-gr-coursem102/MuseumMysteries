@@ -35,5 +35,4 @@
         <span class="stamp landing__stamp">TOP SECRET</span>
       </form>
     </div>
- </div>
   <?php require APP_ROOT . '/backend/includes/landing-board.php'; ?>
