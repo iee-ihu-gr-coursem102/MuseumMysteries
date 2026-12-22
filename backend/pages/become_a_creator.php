@@ -8,7 +8,7 @@ declare(strict_types=1);
  * προσαρμοσμένο στο schema.sql (roles, user_roles, creator_profiles).
  */
 
-require_once APP_ROOT . '/backend/helpers.php';
+require_once __DIR__ . '/../includes/bootstrap.php';
 
 function wants_json_response(): bool
 {
