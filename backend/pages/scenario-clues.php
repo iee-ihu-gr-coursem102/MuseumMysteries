@@ -283,13 +283,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ':pos'    => $pos,
                 ]);
                 $puzzleId = (int) $pdo->lastInsertId();
-                $evIns->execute([
-                    ':sid'  => $scenarioId,
-                    ':desc' => $clue['title'],
-                    ':aid'  => $artifactId,
-                    ':pos'  => $pos,
-                ]);
-                $evidenceId = (int) $pdo->lastInsertId();
+                $unlockIns->execute([':pid' => $puzzleId, ':eid' => $evidenceId]);
 
                 $answers = $clue['answer'] !== '' ? [$clue['answer']] : [];
                 if ($clue['variants'] !== '') {
