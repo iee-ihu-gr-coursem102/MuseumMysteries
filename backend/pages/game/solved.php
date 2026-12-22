@@ -23,7 +23,7 @@ foreach ($case['suspects'] as $i => $suspect) {
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
 $city       = explode(',', $case['place'])[0];          // «Παρίσι, Γαλλία» → «Παρίσι»
-$detective  = current_user()['name'] ?? 'Επισκέπτης';
+$detective  = current_user()['name'] ?? ($_SESSION['guest']['nickname'] ?? 'Επισκέπτης');   // #87: το ψευδώνυμο του παίκτη συνεδρίας
 
 $pageTitle = 'Λύθηκε · ' . $case['title'];
 require APP_ROOT . '/backend/includes/header.php';
@@ -90,8 +90,18 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <footer class="newspaper__actions">
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <!-- #96: ο παίκτης συνεδρίας βλέπει την κατάταξη της ομάδας του -->
+    <a class="btn btn--secondary" href="<?= url($result['session'] ? 'backend/pages/session-ranking.php' : 'backend/pages/leaderboard.php?id=' . $case['id']) ?>"><?= $result['session'] ? 'Κατάταξη συνεδρίας' : 'Leaderboard' ?></a>
+    <?php if (!$result['session']): ?>
+      <!-- ΠΑ-18: ξανά από τον φάκελο (στην κατάταξη μετράει η καλύτερη προσπάθεια) -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
+    <?php endif; ?>
+    <?php if ($result['session'] && !current_user()): ?>
+      <!-- Παίκτης συνεδρίας χωρίς λογαριασμό: για άλλες υποθέσεις χρειάζεται σύνδεση (αλλιώς ο κατάλογος βγάζει 403 στο «Άνοιξε») -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για άλλες υποθέσεις →</a>
+    <?php else: ?>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <?php endif; ?>
   </footer>
 </article>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

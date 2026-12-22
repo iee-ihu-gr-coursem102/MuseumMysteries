@@ -19,7 +19,7 @@ $result = require_result($case, 'failed');
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
 $city       = explode(',', $case['place'])[0];          // «Παρίσι, Γαλλία» → «Παρίσι»
-$detective  = current_user()['name'] ?? 'Επισκέπτης';
+$detective  = current_user()['name'] ?? ($_SESSION['guest']['nickname'] ?? 'Επισκέπτης');   // #87: το ψευδώνυμο του παίκτη συνεδρίας
 
 $pageTitle = 'Ανεξιχνίαστη · ' . $case['title'];
 require APP_ROOT . '/backend/includes/header.php';
@@ -93,8 +93,18 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <footer class="newspaper__actions">
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id'] . '#solution') ?>">Δες τη λύση →</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <?php if ($result['session']): ?>
+      <!-- #96: σε συνεδρία ο παίκτης παίζει μία φορά· βλέπει την κατάταξη της ομάδας του -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/session-ranking.php') ?>">Κατάταξη συνεδρίας</a>
+    <?php else: ?>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
+    <?php endif; ?>
+    <?php if ($result['session'] && !current_user()): ?>
+      <!-- Παίκτης συνεδρίας χωρίς λογαριασμό: για άλλες υποθέσεις χρειάζεται σύνδεση (αλλιώς ο κατάλογος βγάζει 403 στο «Άνοιξε») -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για άλλες υποθέσεις →</a>
+    <?php else: ?>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <?php endif; ?>
   </footer>
 </article>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

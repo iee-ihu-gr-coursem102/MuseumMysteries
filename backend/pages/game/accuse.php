@@ -164,6 +164,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="accuse__name">Διάλεξε ύποπτο</p>
       <p class="accuse__meta">Στοιχεία <span class="accuse__count">0</span>/<?= $proofCount ?> · Προσπάθειες: <?= $case['attempts'] ?></p>
       <button class="btn btn--primary btn--block" type="submit">Κατηγόρησε →</button>
+      <!-- ΠΑ-21: οι σημειώσεις του, πριν αποφασίσει -->
+      <button class="btn btn--secondary btn--block accuse__notebook" type="button" data-notebook>Σημειωματάριο</button>
     </div>
   </div>
 </form>
@@ -237,4 +239,5 @@ require APP_ROOT . '/backend/includes/header.php';
 </dialog>
 <!-- Η JS μόνο αυτής της σελίδας. defer: τρέχει αφού φορτώσει όλο το HTML -->
 <script src="<?= url('frontend/js/accuse.js?v=' . filemtime(APP_ROOT . '/frontend/js/accuse.js')) ?>" defer></script>
+<?php require APP_ROOT . '/backend/includes/notebook.php'; ?>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

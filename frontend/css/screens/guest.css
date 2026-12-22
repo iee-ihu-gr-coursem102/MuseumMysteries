@@ -1,0 +1,121 @@
+/* guest.css — Είσοδος με κωδικό (mockup 02) και μικρή εισαγωγή (mockup 03). #87 */
+
+/* Το παράθυρο πάνω στην αρχική: χωρίς δικό του πλαίσιο, η πολαρόιντ / κάρτα είναι το «παράθυρο» */
+.guest-dialog {
+  width: min(100% - 24px, 470px);
+  max-height: none;
+  margin: auto;
+  padding: 32px 0 0;                  /* χώρος για τον συνδετήρα πάνω από την πολαρόιντ */
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.guest-dialog::backdrop { background: rgb(12 10 9 / .72); }   /* η αρχική σκοτεινιάζει από πίσω, όπως στα mockups */
+
+/* =========================================================
+   Είσοδος (mockup 02): πολαρόιντ με συνδετήρα, σκούρα «οθόνη» με τη φόρμα
+   ========================================================= */
+.guest__wrap { position: relative; width: 100%; }
+.guest__wrap .paperclip { top: -30px; left: 64px; right: auto; transform: rotate(-4deg); }
+
+.guest__polaroid { width: 100%; padding: 22px 22px 26px; rotate: 1deg; }
+.guest__polaroid:hover { translate: none; }
+
+.guest__screen {
+  position: relative;
+  padding: 32px 34px 30px;
+  background: #141211;
+  color: #f5efe6;
+}
+.guest__close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  color: #f5efe6;
+  font-size: 22px;
+  line-height: 1;
+  text-decoration: none;
+}
+.guest-dialog .guest__title { margin: 0 0 22px; padding-inline: 24px; text-align: center; font: 700 28px/1.2 var(--font-ui); color: #f5efe6; }
+
+.guest__form { display: flex; flex-direction: column; gap: 16px; }
+.guest__form label { color: #e8dfd2; font-size: 14px; }
+.guest__screen .input { background: #2a2522; border: 1px solid #8a7a66; color: #f5efe6; }
+.guest__screen .input::placeholder { color: #9a8f82; }
+.guest__code-input { font: 700 20px var(--font-type); letter-spacing: .12em; text-transform: uppercase; }
+
+/* Ο κωδικός βρέθηκε: πράσινο πλαίσιο με την υπόθεση και την ομάδα */
+.guest__found {
+  padding: 12px 16px;
+  border: 1.5px solid #3f9d55;
+  border-radius: 4px;
+  background: rgb(46 125 50 / .18);
+}
+.guest__found-code { margin: 0; font-weight: 700; }
+.guest__found-code span { color: #6fd283; margin-right: 6px; }
+.guest__found-meta { margin: 4px 0 0 22px; font-size: 13px; color: #cfc6b8; }
+
+.guest__hint { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: #a89c8d; }
+.guest__error {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--red);
+  background: rgb(185 56 41 / .18);
+  color: #ffb4a8;
+  font-size: 14px;
+}
+.guest__submit { align-self: center; min-width: 220px; margin-top: 6px; }
+
+.guest__caption { margin: 18px 0 4px; text-align: center; font: italic 28px/1.2 var(--font-title); color: var(--dark); }
+.guest__footer { margin: 0; text-align: center; font-size: 14px; color: var(--muted); }
+.guest__footer a { color: var(--red); font-weight: 700; text-decoration: none; }
+
+/* =========================================================
+   Μικρή εισαγωγή (mockup 03): κάρτα με εξώφυλλο, καλωσόρισμα, «Ξεκίνα την έρευνα»
+   ========================================================= */
+.guest__card {
+  width: min(100%, 360px);
+  margin: 0 auto;
+  padding: 14px 14px 18px;
+  rotate: -.8deg;
+  box-shadow: 0 20px 50px rgb(0 0 0 / .55);
+}
+.guest__cover { position: relative; margin: 0 0 14px; }
+.guest__close--card:focus:not(:focus-visible) { outline: none; }
+.guest__close--card {
+  top: 4px;
+  right: 6px;
+  z-index: 2;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.guest__cover img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; filter: sepia(.2); }
+.guest__stamp { position: absolute; right: 10px; bottom: 10px; background: rgb(246 239 226 / .85); }
+
+.guest__welcome { margin: 0 6px; font: italic 20px var(--font-title); color: var(--red); }
+.guest-dialog .guest__case-title { margin: 6px 6px 8px; font: 700 24px/1.2 var(--font-ui); color: var(--ink); }
+.guest__summary { margin: 0 6px 12px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+.guest__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 6px 18px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.guest__card .btn--block { width: 100%; }
+.guest__card form { margin: 0; }
+.guest__notice { margin: 10px 6px 0; font-size: 13px; color: var(--muted); text-align: center; }
+.guest__team { margin: 14px 6px 0; font-size: 13px; color: var(--muted); text-align: center; }
+
+@media (max-width: 480px) {
+  .guest__polaroid { rotate: 0deg; padding: 14px 14px 20px; }
+  .guest__screen { padding: 26px 18px; }
+  .guest__caption { font-size: 24px; }
+  .guest__card { rotate: 0deg; }
+}

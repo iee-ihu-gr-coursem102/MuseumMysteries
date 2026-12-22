@@ -54,8 +54,14 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="hint-note__text"><?= e($case['did_you_know']) ?></p>
     </aside>
     <nav class="learned__actions" aria-label="Μετά την υπόθεση">
-      <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
-      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>"><?= $escape ? 'Άλλο δωμάτιο' : 'Άλλη υπόθεση' ?></a>
+      <?php if (!current_user() && !empty($_SESSION['guest'])): ?>
+        <!-- Παίκτης συνεδρίας χωρίς λογαριασμό (#87): η κατάταξη της ομάδας του, και σύνδεση για άλλες υποθέσεις -->
+        <a class="btn btn--secondary" href="<?= url('backend/pages/session-ranking.php') ?>">Κατάταξη συνεδρίας</a>
+        <a class="btn btn--secondary" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για άλλες υποθέσεις →</a>
+      <?php else: ?>
+        <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
+        <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>"><?= $escape ? 'Άλλο δωμάτιο' : 'Άλλη υπόθεση' ?></a>
+      <?php endif; ?>
     </nav>
   </footer>
 </section>

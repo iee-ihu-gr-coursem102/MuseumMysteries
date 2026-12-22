@@ -1,0 +1,482 @@
+/* sessions.css — Οι συνεδρίες μου & μία συνεδρία (#85 · mockup 23). */
+
+/* =========================================================
+   Οι συνεδρίες μου: φόρμα «Νέα συνεδρία» αριστερά, λίστα δεξιά
+   ========================================================= */
+.sessions {
+  width: min(100% - 48px, 1240px);
+  margin: 32px auto 48px;
+}
+
+.sessions__head h1 {
+  margin: 0 0 6px;
+  font: 700 32px/1.2 var(--font-title);
+  color: var(--paper);
+}
+.sessions__intro {
+  max-width: 70ch;
+  margin: 0 0 24px;
+  color: rgb(245 239 230 / .8);
+}
+
+.sessions__layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.sessions__new,
+.sessions__list { padding: 24px; }
+
+.sessions__new { display: flex; flex-direction: column; gap: 14px; }
+.sessions__new h2,
+.sessions__list h2,
+.session__people h2 {
+  margin: 0 0 4px;
+  font: 700 22px/1.2 var(--font-title);
+}
+.sessions__hint { margin: 0; font-size: 13px; color: var(--muted); }
+.sessions__empty,
+.session__empty { margin: 0; color: var(--muted); }
+
+/* Ο κωδικός μέσα στον πίνακα: γραμματοσειρά γραφομηχανής, αραιά γράμματα */
+.sessions__code {
+  font: 700 16px var(--font-type);
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Μία συνεδρία (mockup 23): μπάρα όπως του παιχνιδιού, πίνακας με τον κωδικό αριστερά,
+   πρόοδος ομάδας σε kraft δεξιά. Όλη η οθόνη, για να προβάλλεται στην τάξη.
+   ========================================================= */
+.session-bar { gap: 18px; }
+.session-bar__back { color: var(--paper); font-size: 22px; text-decoration: none; }
+.session-bar__back:hover { color: var(--gold); }
+.session-bar__title { flex: none; }
+.session-bar__meta {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  color: var(--paper);
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.session-bar__meta span + span::before { content: "·"; margin-right: 10px; opacity: .6; }
+.session-bar__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  color: var(--paper);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.session-bar__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+.session-bar__status--active .session-bar__dot { background: var(--red); animation: live-pulse 1.4s infinite; }
+@keyframes live-pulse { 50% { opacity: .35; } }
+.session-bar__time { display: flex; align-items: baseline; gap: 6px; margin: 0; color: var(--paper); }
+.session-bar__time strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.session-bar__limit { font-size: 14px; opacity: .6; }
+
+.session {
+  display: grid;
+  grid-template-columns: minmax(300px, 480px) 1fr;
+  gap: 20px;
+  width: auto;
+  min-height: calc(100dvh - 64px);
+  margin: 0;
+  padding: 24px;
+}
+
+/* Τα μηνύματα (flash) σε αυτή την οθόνη: ειδοποίηση που «αιωρείται» κάτω από τη μπάρα, χωρίς να τη σπρώχνει */
+.page:has(.session-bar) > .flash {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  z-index: 50;
+  width: min(560px, calc(100% - 24px));
+  margin: 0;
+  translate: -50% 0;
+  box-shadow: 0 12px 30px rgb(0 0 0 / .45);
+  transition: opacity .4s, translate .4s;
+}
+.page:has(.session-bar) > .flash.is-leaving { opacity: 0; translate: -50% -12px; }
+
+/* Χωρίς αυτό, ο πίνακας της προόδου «σπρώχνει» τη σελίδα στο κινητό αντί να κυλά μέσα του */
+.session > *,
+.session__progress > * { min-width: 0; max-width: 100%; }
+.session__progress .table-wrap { position: relative; }   /* κρατά μέσα του και τα κρυφά labels (.visually-hidden) */
+
+/* Σκούρος πίνακας με ξύλινη κορνίζα */
+.session__board {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 36px 32px 28px;
+  background: #282320;
+  color: var(--paper);
+  border: 8px solid #7a5532;
+  border-radius: 4px;
+  box-shadow: var(--shadow-rest);
+}
+.session__invite { margin: 0; font: italic 32px/1.4 var(--font-title); }
+
+/* #103: QR δίπλα στο «Μπείτε στο…», πάτημα → μεγάλο */
+.session__board-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; align-self: stretch; }
+.session__qr {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgb(245 239 230 / .7);
+  font-size: 12px;
+  cursor: zoom-in;
+}
+.session__qr-img { display: block; width: 160px; padding: 8px; background: #fff; border-radius: 4px; }
+.session__qr-img svg,
+.session__qr-big svg { display: block; width: 100%; height: auto; }
+.session__qr-modal { width: min(640px, calc(100% - 32px)); text-align: center; rotate: 0deg; }
+.session__qr-big { display: block; width: min(520px, 100%, 72vh); margin: 8px auto 0; }
+.session__qr-code { margin: 8px 0 0; font: 800 40px var(--font-ui); letter-spacing: .04em; }
+.session__qr-modal .modal__actions { justify-content: center; }
+.session__invite strong {
+  display: block;
+  font: 700 32px var(--font-ui);
+  font-style: normal;
+  color: var(--gold);
+}
+.session__code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+  font: 800 clamp(48px, 5vw, 80px)/1 var(--font-ui);
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.session__copy {
+  border: 0;
+  background: none;
+  color: rgb(245 239 230 / .5);
+  font-size: 24px;
+  cursor: pointer;
+}
+.session__copy:hover { color: var(--gold); }
+.session__count { margin: 12px 0 0; font-size: 24px; font-weight: 600; }
+.session__wait { margin: 0; color: rgb(245 239 230 / .6); font-style: italic; }
+
+/* Τα ψευδώνυμα σαν μικρά ταμπελάκια, με ✕ για αφαίρεση */
+.session__chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.session__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 4px 3px 12px;
+  border: 1px solid rgb(245 239 230 / .55);
+  border-radius: 999px;
+  font-size: 14px;
+}
+.session__remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(245 239 230 / .6);
+  font-size: 11px;
+  cursor: pointer;
+}
+.session__remove:hover,
+.session__remove:focus-visible { background: var(--red); color: #fff; }
+
+.session__start { align-self: stretch; margin-top: auto; }
+.session__start + .session__lock { margin-top: 0; }
+.session__lock {
+  align-self: stretch;
+  margin-top: auto;
+  background: transparent;
+  color: var(--paper);
+  border: 2px solid var(--paper);
+  box-shadow: none;
+}
+
+/* Πρόοδος ομάδας */
+.session__progress { display: flex; flex-direction: column; padding: 24px 24px 32px; }
+.session__progress .session__progress-title {
+  margin: 0 0 16px;
+  font: 700 18px var(--font-ui);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.session__progress .session__progress-title span { margin-left: 10px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.session__empty { margin: 0; color: var(--muted); }
+
+.session__table { width: 100%; border-collapse: collapse; color: var(--ink); }
+.session__table thead th { padding: 0 8px 12px; font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+.session__table tbody th { padding: 12px 8px 12px 0; text-align: left; font-weight: 600; white-space: nowrap; }
+.session__table td { padding: 10px 8px; text-align: center; }
+.session__table tbody tr { border-bottom: 1px solid rgb(42 33 27 / .2); }
+.session__dot {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgb(42 33 27 / .25);
+  border-radius: 50%;
+}
+.session__state { min-width: 110px; text-align: right; font-weight: 700; }
+
+.session__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+/* =========================================================
+   Κινητό: όλα σε μία στήλη, ο πίνακας γίνεται κάρτες
+   ========================================================= */
+@media (max-width: 900px) {
+  .sessions__layout { grid-template-columns: 1fr; }
+  .session { grid-template-columns: 1fr; min-height: 0; padding: 16px; }
+  .session-bar__meta { display: none; }
+}
+
+@media (max-width: 600px) {
+  .sessions { width: calc(100% - 24px); margin: 20px auto 32px; }
+  .session { padding: 10px; gap: 12px; }
+  .session-bar { gap: 10px; }
+  .session-bar__title { font-size: 20px; }
+  .session-bar__limit { display: none; }
+  .sessions__new,
+  .sessions__list { padding: 18px; }
+  .session__board { gap: 10px; padding: 20px 18px; border-width: 5px; }
+  .session__invite { font-size: 18px; }
+  .session__invite strong { display: inline; font-size: 18px; }
+  .session__qr-img { width: 120px; padding: 6px; }
+  .session__code { font-size: 44px; margin: 0; }
+  .session__count { margin-top: 4px; font-size: 17px; }
+  .session__progress { padding: 18px 14px 20px; }
+  .session__actions { flex-direction: column; }
+
+
+  .sessions__table thead { display: none; }
+  .sessions__table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgb(42 33 27 / .2);
+  }
+  .sessions__table td { padding: 0; border: 0; }
+  .sessions__table td[data-label="Σενάριο"],
+  .sessions__table td[data-label="Κατάσταση"] { grid-column: 1; font-size: 14px; color: var(--muted); }
+}
+
+/* Το κουμπί «Νέα συνεδρία» στον φάκελο της υπόθεσης (intro), μόνο για Συγγραφείς */
+.case-file__session { margin-top: 14px; }
+
+/* =========================================================
+   Κινητό οριζόντια (χαμηλή οθόνη): πίνακας και πρόοδος δίπλα δίπλα, όλα πιο μαζεμένα
+   ========================================================= */
+@media (orientation: landscape) and (max-height: 500px) {
+  .session-bar { min-height: 0; padding-block: 6px; }
+  .session-bar__title { font-size: 20px; }
+  .session-bar__meta { display: none; }
+
+  .session {
+    grid-template-columns: minmax(240px, 38%) 1fr;
+    gap: 12px;
+    min-height: 0;
+    padding: 10px 12px;
+  }
+  .session__board { gap: 8px; padding: 16px 18px; border-width: 5px; }
+  .session__invite,
+  .session__invite strong { display: inline; font-size: 16px; }
+  .session__code { margin: 0; font-size: 40px; }
+  .session__copy { font-size: 18px; }
+  .session__count { margin-top: 2px; font-size: 16px; }
+  .session__chip { font-size: 12px; }
+  .session__qr-img { width: 112px; padding: 5px; }
+
+  .session__progress { padding: 14px 16px 16px; }
+  .session__progress .session__progress-title { margin-bottom: 8px; font-size: 15px; }
+  .session__actions { padding-top: 12px; }
+  .session__actions .btn { padding-block: 8px; }
+}
+
+/* Πρόοδος σε κινητό (κάθετα και οριζόντια): χωρίς οριζόντιο scroll. Κάθε ντετέκτιβ σε δική του γραμμή,
+   από κάτω οι κύκλοι με μικρή ετικέτα (data-label) αντί για επικεφαλίδες στηλών */
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  .session__table thead { display: none; }
+  .session__table,
+  .session__table tbody { display: block; }
+  .session__table tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 6px;
+    padding: 12px 0;
+  }
+  .session__table tbody th { flex: 1 0 100%; padding: 0; }
+  .session__table td {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    width: 58px;
+    padding: 0;
+  }
+  .session__table td::after {
+    content: attr(data-label);
+    max-width: 100%;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session__table td.session__state { display: none; }
+  .session__dot { width: 20px; height: 20px; }
+  .session__progress .session__progress-title span { display: none; }
+}
+
+/* Οριζόντια υπάρχει πλάτος: το ψευδώνυμο στην ίδια γραμμή με τους κύκλους */
+@media (orientation: landscape) and (max-height: 500px) {
+  .session__table tbody tr { flex-wrap: nowrap; align-items: center; padding: 8px 0; }
+  .session__table tbody th { flex: 0 0 130px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* =========================================================
+   Ζωντανή συνεδρία (#96): κύκλοι προόδου, κατάσταση, κλείδωμα, κατάταξη
+   ========================================================= */
+.session-bar__status--locked .session-bar__dot { background: var(--red); animation: live-pulse 1.4s infinite; }
+.session-bar__status--finished .session-bar__dot { background: var(--gold); }
+.session-bar__time strong.is-low { color: #ff8a7a; }
+
+/* Κύκλοι: ✓ πράσινος · μαύρος κύκλος εκεί που λύνει τώρα · πορτοκαλί αν κόλλησε · ✕ κόκκινος · αχνός ό,τι δεν έφτασε */
+.session__dot {
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+.session__dot--done  { background: var(--green); border-color: var(--green); }
+.session__dot--done::before  { content: "✓"; }
+.session__dot--wrong { background: var(--red); border-color: var(--red); }
+.session__dot--wrong::before { content: "✕"; font-size: 12px; }
+.session__dot--current { border-color: var(--ink); }
+.session__dot--stuck   { border-color: var(--amber); }
+.session__dot--todo    { border-color: rgb(42 33 27 / .14); }
+
+/* Λάθος απαντήσεις στον γρίφο που λύνει τώρα: μικρός κόκκινος αριθμός πάνω δεξιά στον κύκλο */
+.session__dot { position: relative; }
+.session__miss {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px rgb(239 226 196);     /* λεπτό «περίγραμμα» στο χρώμα του χαρτιού */
+}
+
+/* Η κατάσταση στο τέλος της γραμμής */
+.session__state { font-size: 14px; letter-spacing: .04em; white-space: nowrap; }
+.session__state--solved { color: var(--green); }
+.session__state--failed { color: var(--red); }
+.session__state--stuck  { color: var(--amber); font-weight: 400; font-style: italic; letter-spacing: 0; }
+.session__state--idle   { color: var(--muted); font-weight: 400; font-style: italic; letter-spacing: 0; }
+
+/* Η ίδια κατάσταση δίπλα στο όνομα: μόνο στο κινητό, όπου η στήλη κρύβεται */
+.session__tag { display: none; margin-left: 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.session__tag--solved { color: var(--green); }
+.session__tag--failed { color: var(--red); }
+.session__tag--stuck  { color: var(--amber); font-weight: 400; font-style: italic; }
+.session__tag--idle   { color: var(--muted); font-weight: 400; font-style: italic; }
+@media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  .session__tag { display: inline; }
+}
+
+/* Κλείδωμα εισόδου: η φόρμα κάθεται στο κάτω μέρος του πίνακα, όπως το κουμπί */
+.session__lock-form { display: flex; flex-direction: column; align-self: stretch; gap: 10px; margin-top: auto; }
+.session__lock-form .session__lock { margin-top: 0; }
+.session__lock:not(:disabled):hover { background: rgb(245 239 230 / .1); }
+.session__lock:disabled { opacity: .45; cursor: not-allowed; }
+.session__locked { margin: 0; color: var(--gold); font-weight: 600; text-align: center; }
+
+.session__actions form { display: contents; }   /* το κουμπί της φόρμας στοιχίζεται σαν τα άλλα */
+
+/* Κατάταξη (τέλος): οι κλάσεις του leaderboard.css, εδώ μόνο οι διαφορές */
+.session__progress--ranking .session__progress-title { text-align: center; font: 700 clamp(20px, 2.5vw, 26px) var(--font-title); letter-spacing: .04em; }
+.session-ranking { margin-top: 8px; }
+/* Στη σελίδα της συνεδρίας ο χώρος είναι μισός: οι polaroid πάνω, ο πίνακας από κάτω */
+.session__progress--ranking .session-ranking.leaderboard-content { grid-template-columns: 1fr; }
+.session__progress--ranking .leaderboard-podium-col { width: min(100%, 520px); margin: 0 auto; }
+.session-ranking-page .session-ranking.leaderboard-content { grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.4fr); }
+.session-ranking .leaderboard-podium { padding-top: 20px; }
+.session-ranking .polaroid.leaderboard-card { width: auto; }   /* η polaroid έχει 240px: εδώ γεμίζει τη στήλη της */
+.session-ranking__me { background: var(--red) !important; color: #fff; }
+.session-ranking__me td,
+.session-ranking__me .leaderboard-player,
+.session-ranking__me .leaderboard-score,
+.session-ranking__me .leaderboard-time { color: #fff; }
+.session-ranking__me .leaderboard-status,
+.session-ranking__me .session-ranking__playing { color: #fff; border-color: #fff; background: transparent; }
+.session-ranking__playing { color: var(--muted); }
+.session-ranking__failed { color: var(--red); border: 1px solid var(--red); background: rgb(185 56 41 / .08); }
+.session__progress--ranking .session__actions { flex-wrap: wrap; align-items: center; border-top: 1px solid rgb(0 0 0 / .16); padding-top: 14px; margin-top: 24px; }
+.session__progress--ranking .leaderboard-rule { flex: 1 1 260px; color: var(--muted); }
+
+/* Σελίδα κατάταξης του παίκτη */
+.session-ranking-page { padding: 24px; }
+.session-bar__time[hidden] { display: none; }
+.session-ranking-page .session__progress { max-width: 1240px; margin: 0 auto; }
+.session-ranking__heading { margin: 0 0 8px; text-align: center; text-transform: uppercase; font: 700 clamp(22px, 3vw, 30px) var(--font-title); letter-spacing: .04em; color: var(--ink); }
+.session-ranking__code { padding: 2px 10px; border-radius: 4px; background: var(--paper); color: var(--ink); font-family: var(--font-type); }
+
+@media (max-width: 900px) {
+  .session-ranking-page .session-ranking.leaderboard-content { grid-template-columns: 1fr; }
+  .session-ranking-page { padding: 12px; }
+}
+
+/* Κατάταξη: το κείμενο του κανόνα δεν «τεντώνει» όταν τα κουμπιά πάνε από κάτω (κινητό) */
+.session__progress--ranking .session__actions .leaderboard-rule { flex: 1 1 auto; }
+.session-ranking .leaderboard-status,
+.session-ranking__playing { white-space: nowrap; }
+
+@media (max-width: 600px) {
+  /* Οι τρεις πρώτοι δίπλα-δίπλα και μικροί, όχι ο ένας κάτω από τον άλλο */
+  .session-ranking .leaderboard-podium { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 360px; margin: 0 auto; gap: 8px; }
+  .session-ranking .leaderboard-avatar { font-size: 32px; }
+  .session-ranking .leaderboard-card__name { font-size: 12px; }
+  .session-ranking .leaderboard-card__stats { font-size: 11px; }
+  /* Ο πίνακας χωράει χωρίς οριζόντιο scroll: χωρίς τη στήλη «Χρόνος», πιο σφιχτά */
+  .session-ranking .leaderboard-table-wrap { padding: 4px 6px; }
+  .session-ranking .leaderboard-table th,
+  .session-ranking .leaderboard-table td { padding: 8px 5px; font-size: 13px; }
+  .session-ranking .leaderboard-table th:nth-child(4),
+  .session-ranking .leaderboard-table td:nth-child(4) { display: none; }
+  .session-ranking .leaderboard-status { padding: 2px 5px; font-size: 10px; }
+}

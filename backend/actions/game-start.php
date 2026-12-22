@@ -18,8 +18,16 @@ if ($case === null) {
     redirect('backend/pages/catalog.php');
 }
 
-$userId    = (int) current_user()['id'];
-$attemptId = find_open_attempt($id, $userId) ?? start_attempt($id, $userId);   // ΠΑ-05: συνέχεια, αλλιώς νέα
+$userId = (int) current_user()['id'];
+$open   = find_open_attempt($id, $userId);
+
+// ΠΑ-18 (#102): «Ξεκίνα από την αρχή» → η ανοιχτή κλείνει (εγκαταλειμμένη) και ξεκινά νέα
+if ($open !== null && !empty($_POST['restart'])) {
+    abandon_attempt($open);
+    $open = null;
+}
+
+$attemptId = $open ?? start_attempt($id, $userId);   // ΠΑ-05: συνέχεια, αλλιώς νέα (και μετά από λύση/αποτυχία: ξαναπαίξιμο)
 
 // Μία ενεργή προσπάθεια ανά υπόθεση: attempts[id υπόθεσης] = id προσπάθειας
 $_SESSION['attempts'][$id] = $attemptId;

@@ -330,6 +330,7 @@ CREATE TABLE `game_sessions` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `scenario_id` INT UNSIGNED NOT NULL,
   `creator_id` INT UNSIGNED NOT NULL,
+  `name` VARCHAR(100) NOT NULL DEFAULT '',
   `join_code` VARCHAR(32) NOT NULL,
   `status` ENUM('waiting','active','locked','finished') NOT NULL DEFAULT 'waiting',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
