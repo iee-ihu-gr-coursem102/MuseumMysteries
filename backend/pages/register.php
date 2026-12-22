@@ -148,10 +148,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
+<!-- Η αρχική από πίσω, σκοτεινιασμένη (mockups 04/05). inert: δεν πατιέται · aria-hidden: δεν τη διαβάζει ο screen reader -->
+<div class="auth__backdrop" aria-hidden="true" inert>
+  <?php require APP_ROOT . '/backend/includes/landing-board.php'; ?>
+</div>
 
 <section class="auth">
-    <div class="auth__card">
-        <h1 class="auth__title">Δημιουργία λογαριασμού</h1>
+  <div class="auth__wrap">
+    <?= paperclip() ?>
+    <div class="auth__polaroid polaroid paper paper--white">
+      <div class="auth__screen">
+        <a class="auth__close" href="<?= e(url('index.php')) ?>" aria-label="Κλείσιμο">✕</a>
+        <h1 class="auth__title">Εγγραφή</h1>
 
         <?php if ($error !== ''): ?>
             <div class="flash flash--error" role="alert">
@@ -159,7 +167,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="" class="auth__form">
+        <form method="POST" action="" class="auth__form"> novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
             <div class="field">
@@ -223,32 +231,19 @@ require_once __DIR__ . '/../includes/header.php';
                     required
                 >
             </div>
-
-            <div class="field">
-                <label for="role">Επιλογή ρόλου</label>
-
-                <select
-                    class="input"
-                    id="role"
-                    name="role"
-                    required
-                >
-                    <option value="">Επίλεξε ρόλο</option>
-
-                    <option
-                        value="detective"
-                        <?= $role === 'detective' ? 'selected' : '' ?>
-                    >
-                        Ντετέκτιβ
-                    </option>
-
-                    <option
-                        value="writer"
-                        <?= $role === 'writer' ? 'selected' : '' ?>
-                    >
-                        Συγγραφέας
-                    </option>
-                </select>
+            <fieldset class="auth__roles">
+                <legend>Θέλω να γίνω:</legend>
+                <label class="auth__role">
+                    <input type="radio" name="role" value="detective" <?= $role !== 'writer' ? 'checked' : '' ?>>
+                    <strong>Ντετέκτιβ</strong>
+                    <small>Λύνω μυστήρια</small>
+                </label>
+                <label class="auth__role">
+                    <input type="radio" name="role" value="writer" <?= $role === 'writer' ? 'checked' : '' ?>>
+                    <strong>Συγγραφέας μυστηρίων</strong>
+                    <small>Φτιάχνω μυστήρια για άλλους</small>
+                </label>
+            </fieldset>
             </div>
 
             <button type="submit" class="btn btn--primary">
