@@ -19,7 +19,7 @@ function wants_json_response(): bool
         || strcasecmp($requestedWith, 'XMLHttpRequest') === 0;
 }
 
-function respond_error(string $message, int $status = 400, string $redirectTo = 'profile', array $errors = []): void
+function respond_error(string $message, int $status = 400, string $redirectTo = 'backend/pages/become-creator.php', array $errors = []): void
 {
     if (wants_json_response()) {
         $payload = ['ok' => false, 'error' => $message];
