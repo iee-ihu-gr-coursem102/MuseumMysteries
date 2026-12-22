@@ -47,16 +47,22 @@
   background: #141211;
   color: #f5efe6;
 }
-.auth__close {
+.auth__close {                              /* μέσα στη μαύρη οθόνη, πάνω δεξιά: πάντα ορατό */
   position: absolute;
-  top: -10px;
-  right: -6px;
-  color: var(--ink);
-  font-size: 20px;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #f5efe6;
+  font-size: 18px;
   line-height: 1;
   text-decoration: none;
-  translate: 0 -100%;                        /* πάνω από την οθόνη, στο λευκό πλαίσιο */
 }
+.auth__close:hover,
+.auth__close:focus-visible { background: rgb(245 239 230 / .12); color: #fff; }
 .auth__polaroid .auth__title {
   margin: 0 0 22px;
   font: 700 26px/1.2 var(--font-ui);
