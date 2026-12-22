@@ -336,16 +336,13 @@ require_once __DIR__ . '/../../includes/header.php';
               <?php if (!empty($fullScenario['era'])): ?> · <?= e((string) $fullScenario['era']) ?><?php endif; ?>
               <?php if ($fullScenario['duration'] !== null): ?> · <?= e((string) $fullScenario['duration']) ?>'<?php endif; ?>
               <?php if ($fullScenario['age_min'] !== null || $fullScenario['age_max'] !== null): ?>
-                · <?= e((string) ($fullScenario['age_min'] ?? '?')) ?>–<?= e((string) ($fullScenario['age_max'] ?? '?')) ?> ετών
+                · <?= $fullScenario['age_max'] === null
+                      ? e($fullScenario['age_min'] . '+')
+                      : e(($fullScenario['age_min'] ?? '0') . '–' . $fullScenario['age_max']) ?> ετών
               <?php endif; ?>
               · <?= e((string) count($evidenceList)) ?> στοιχεία · <?= e((string) count($suspectsList)) ?> ύποπτοι
             </p>
-          </div>
-          <a class="btn btn--secondary btn--sm"
-             href="<?= e(url('backend/pages/game/intro.php?id=' . (int) $fullScenario['id'])) ?>"
-             target="_blank" rel="noopener">
-            Παίξε το ολόκληρο
-          </a>
+          </div>   
         </div>
 
         <div class="admin-review__grid">
@@ -395,7 +392,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 </div>
               <?php endif; ?>
 
-              <?php if ($evidenceList !== []): ?>
+              <?php if ($evidenceList !== [] && $scenarioArtifacts === []): ?>
                 <ul class="admin-review__list">
                   <?php foreach ($evidenceList as $ev): ?>
                     <li>
@@ -437,7 +434,7 @@ require_once __DIR__ . '/../../includes/header.php';
 
                       <?php if ($points > 0): ?>
                         <!-- Βαθμολογία γρίφου (εμφανίζεται μόνο όταν είναι > 0) -->
-                        <span class="admin-review__meta">(<?= $points ?> pts)</span>
+                        <span class="admin-review__meta">(<?= $points ?> πόντοι)</span>
                       <?php endif; ?>
 
                       <?php if (!empty($pz['answers'])): ?>
