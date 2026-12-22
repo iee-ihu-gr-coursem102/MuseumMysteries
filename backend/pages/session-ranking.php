@@ -43,7 +43,12 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="leaderboard-rule">Κατάταξη: πόντοι ↓, μετά χρόνος ↑ · ψευδώνυμα μόνο από αυτή τη συνεδρία</p>
       <div class="leaderboard-actions">
         <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $scenario) ?>">Τι έμαθες →</a>
-        <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+        <?php if (current_user()): ?>
+          <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+        <?php else: ?>
+          <!-- Χωρίς λογαριασμό: οι άλλες υποθέσεις θέλουν σύνδεση -->
+          <a class="btn btn--secondary" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για άλλες υποθέσεις →</a>
+        <?php endif; ?>
       </div>
     </div>
   </section>

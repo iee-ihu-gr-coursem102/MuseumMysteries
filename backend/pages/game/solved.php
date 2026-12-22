@@ -96,7 +96,12 @@ require APP_ROOT . '/backend/includes/header.php';
       <!-- ΠΑ-18: ξανά από τον φάκελο (στην κατάταξη μετράει η καλύτερη προσπάθεια) -->
       <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
     <?php endif; ?>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <?php if ($result['session'] && !current_user()): ?>
+      <!-- Παίκτης συνεδρίας χωρίς λογαριασμό: για άλλες υποθέσεις χρειάζεται σύνδεση (αλλιώς ο κατάλογος βγάζει 403 στο «Άνοιξε») -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για άλλες υποθέσεις →</a>
+    <?php else: ?>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <?php endif; ?>
   </footer>
 </article>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

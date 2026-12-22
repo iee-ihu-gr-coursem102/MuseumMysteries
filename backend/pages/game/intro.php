@@ -137,14 +137,21 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <div class="case-file__start">
       <!-- στην οθόνη παιχνιδιού, με το id της υπόθεσης στο URL -->
-      <form method="post" action="<?= url('backend/actions/game-start.php') ?>">
-        <input type="hidden" name="id" value="<?= (int) $case['id'] ?>">
-        <button class="btn btn--primary btn--block" type="submit">
-          <?= $openAttempt ? 'Συνέχισε την υπόθεση' : ($history['played'] ? 'Ξαναπαίξε την υπόθεση' : 'Άνοιξε την υπόθεση') ?>
-        </button>
-      </form>
+      <?php if (!current_user()): ?>
+        <!-- Επισκέπτης: για να παίξει χρειάζεται λογαριασμό (το game-start θέλει ρόλο Ντετέκτιβ, αλλιώς 403) -->
+        <a class="btn btn--primary btn--block" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για να παίξεις</a>
+      <?php else: ?>
+        <form method="post" action="<?= url('backend/actions/game-start.php') ?>">
+          <input type="hidden" name="id" value="<?= (int) $case['id'] ?>">
+          <button class="btn btn--primary btn--block" type="submit">
+            <?= $openAttempt ? 'Συνέχισε την υπόθεση' : ($history['played'] ? 'Ξαναπαίξε την υπόθεση' : 'Άνοιξε την υπόθεση') ?>
+          </button>
+        </form>
+      <?php endif; ?>
       <p class="case-file__note">
-        <?php if ($openAttempt): ?>
+        <?php if (!current_user()): ?>
+          ή μπες με τον κωδικό που σου έδωσε ο εκπαιδευτικός στην αρχική
+        <?php elseif ($openAttempt): ?>
           ο χρόνος συνεχίζει από εκεί που έμεινε ·
           <!-- ΠΑ-18: νέα προσπάθεια από την αρχή (το #restart-case ρωτά πρώτα) -->
           <button class="case-file__restart" type="button" data-open="restart-case">ξεκίνα από την αρχή</button>
@@ -155,7 +162,8 @@ require APP_ROOT . '/backend/includes/header.php';
         <?php endif; ?>
       </p>
 
-      <?php if (has_role('creator')): ?>
+      <?php if (has_role('creator') && current_mode() === 'creator'): ?>
+        <!-- Μόνο στη λειτουργία Συγγραφέα: ως Ντετέκτιβ ο ίδιος χρήστης απλώς παίζει -->
         <!-- #85: ο Συγγραφέας ανοίγει συνεδρία με αυτό το σενάριο για την ομάδα του (η σελίδα ελέγχει αν επιτρέπεται) -->
         <a class="btn btn--secondary btn--block case-file__session" href="<?= url('backend/pages/sessions.php?scenario=' . (int) $case['id']) ?>">Νέα συνεδρία με αυτή την υπόθεση</a>
       <?php endif; ?>
