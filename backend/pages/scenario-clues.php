@@ -203,7 +203,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     // Κάθε στοιχείο είναι ένα έκθεμα: χωρίς σύνδεσμο Europeana δεν μπορεί να αποθηκευτεί
     foreach ($parsed as $clue) {
         if ($clue['europeana_url'] === '') {
-            flash('error', 'Το «' . $clue['title'] . '» χρειάζεται σύνδεσμο Europeana.');
+            flash('error', 'Το στοιχείο ' . ($clue['title'] !== '' ? '«' . $clue['title'] . '»' : ($idx + 1)) . ' χρειάζεται σύνδεσμο Europeana.');
             redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
         }
     }
