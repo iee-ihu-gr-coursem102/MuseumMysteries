@@ -110,19 +110,16 @@ require_once __DIR__ . '/../includes/header.php';
                 >
             </div>
 
-            <button type="submit" class="btn btn--primary">
-                Σύνδεση
-            </button>
-
-            <p class="auth__footer">
-                Δεν έχεις λογαριασμό;
-                <a href="<?= e(url('backend/pages/register.php')) ?>">
-                    Εγγραφή
-                </a>
-            </p>
-
+            <button type="submit" class="btn btn--primary auth__submit">Σύνδεση</button>
         </form>
+      </div>
+
+      <p class="auth__caption">Είσαι ντετέκτιβ;</p>
+      <p class="auth__footer">
+        Νέος στην ομάδα; <a href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή →</a>
+      </p>
     </div>
+  </div>
 </section>
 
 <?php
