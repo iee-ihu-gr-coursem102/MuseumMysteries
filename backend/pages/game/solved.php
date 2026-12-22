@@ -90,7 +90,8 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <footer class="newspaper__actions">
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
+    <!-- #96: ο παίκτης συνεδρίας βλέπει την κατάταξη της ομάδας του -->
+    <a class="btn btn--secondary" href="<?= url($result['session'] ? 'backend/pages/session-ranking.php' : 'backend/pages/leaderboard.php?id=' . $case['id']) ?>"><?= $result['session'] ? 'Κατάταξη συνεδρίας' : 'Leaderboard' ?></a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
   </footer>
 </article>

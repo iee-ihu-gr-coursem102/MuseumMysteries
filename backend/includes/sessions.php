@@ -155,7 +155,7 @@ function session_csrf_ok(): bool
 
 /**
  * Οι στήλες του πίνακα «Πρόοδος ομάδας» (mockup 23): ένα στοιχείο ανά στήλη, με τη σειρά του παιχνιδιού,
- * και στο μυστήριο φόνου στο τέλος η «Κατηγορία». Η ίδια η πρόοδος ανά παίκτη έρχεται με το #96.
+ * και στο μυστήριο φόνου στο τέλος η «Κατηγορία». Η πρόοδος ανά παίκτη: session_progress() (#96).
  */
 function session_columns(int $scenarioId, string $type): array
 {
@@ -269,22 +269,277 @@ function current_guest(): ?array
     return $guest;
 }
 
-/** Η ανοιχτή προσπάθεια του παίκτη της συνεδρίας, αλλιώς νέα (ίδια λογική με το game-start για λογαριασμούς) */
+/**
+ * Η προσπάθεια του παίκτη της συνεδρίας: η υπάρχουσα (ανοιχτή ή κλεισμένη), αλλιώς νέα.
+ * Σε συνεδρία ο παίκτης παίζει ΜΙΑ φορά (#96): αλλιώς θα ξανάπαιζε για καλύτερη θέση στην κατάταξη.
+ */
 function guest_attempt(int $scenarioId, int $participantId): int
 {
-    $stmt = db()->prepare(
-        "SELECT id FROM game_attempts
-          WHERE scenario_id = ? AND participant_id = ? AND status = 'in_progress'
-          ORDER BY id DESC LIMIT 1"
-    );
-    $stmt->execute([$scenarioId, $participantId]);
-    $id = $stmt->fetchColumn();
-    if ($id !== false) {
-        return (int) $id;
+    $existing = participant_attempt($participantId);
+    if ($existing !== null) {
+        return (int) $existing['id'];
     }
 
     $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, participant_id, resumed_at) VALUES (?, ?, NOW())');
     $stmt->execute([$scenarioId, $participantId]);
 
     return (int) db()->lastInsertId();
+}
+
+/** Η προσπάθεια (id, status) του συμμετέχοντα, ή null αν δεν έχει ξεκινήσει */
+function participant_attempt(int $participantId): ?array
+{
+    $stmt = db()->prepare('SELECT id, status FROM game_attempts WHERE participant_id = ? ORDER BY id DESC LIMIT 1');
+    $stmt->execute([$participantId]);
+
+    return $stmt->fetch() ?: null;
+}
+
+/* =========================================================
+   Ζωντανή συνεδρία (#96 · ΧΡ-57, ΧΡ-58, ΧΡ-69, ΠΑ-20 · mockups 23, 15)
+   ========================================================= */
+
+/** Η κατάσταση της συνεδρίας όπως γράφεται στη μπάρα */
+const SESSION_STATUS_LABELS = ['waiting' => 'ΑΝΑΜΟΝΗ', 'active' => 'ΖΩΝΤΑΝΑ', 'locked' => 'ΖΩΝΤΑΝΑ · ΚΛΕΙΣΤΗ ΕΙΣΟΔΟΣ', 'finished' => 'ΤΕΛΟΣ'];
+
+/**
+ * Πότε λήγει ο χρόνος (σε ms για τη JS): έναρξη + διάρκεια σεναρίου + έξτρα λεπτά. null αν δεν τρέχει.
+ * Το UNIX_TIMESTAMP το δίνει η MySQL (load_own_session), για να μη μετράει η διαφορά ζώνης ώρας PHP/MySQL.
+ */
+function session_ends_at(array $session): ?int
+{
+    if (!in_array($session['status'], ['active', 'locked'], true) || !$session['started_ts']) {
+        return null;
+    }
+    return ((int) $session['started_ts'] + ((int) $session['duration'] + (int) $session['extra_minutes']) * 60) * 1000;
+}
+
+/** Μετά από τόσα δευτερόλεπτα στον ίδιο γρίφο, ο παίκτης φαίνεται «κολλημένος» (πορτοκαλί) */
+const SESSION_STUCK_SECONDS = 180;
+
+/**
+ * Κλείδωμα / ξεκλείδωμα της εισόδου (ΧΡ-57). Κλειδωμένη: δεν μπαίνουν νέοι παίκτες,
+ * όσοι είναι ήδη μέσα συνεχίζουν κανονικά (και μπορούν ακόμα να ξεκινήσουν).
+ * Μόνο σε ζωντανή συνεδρία (active ↔ locked).
+ */
+function lock_session(int $sessionId, int $creatorId, bool $lock): bool
+{
+    [$from, $to] = $lock ? ['active', 'locked'] : ['locked', 'active'];
+    $stmt = db()->prepare('UPDATE game_sessions SET status = ? WHERE id = ? AND creator_id = ? AND status = ?');
+    $stmt->execute([$to, $sessionId, $creatorId, $from]);
+
+    return $stmt->rowCount() === 1;
+}
+
+/** Επιπλέον λεπτά σε όλους (ΧΡ-58): μετράνε στη μπάρα του Συγγραφέα και στο όριο κάθε παίκτη */
+function add_session_minutes(int $sessionId, int $creatorId, int $minutes): bool
+{
+    $stmt = db()->prepare(
+        "UPDATE game_sessions SET extra_minutes = extra_minutes + ?
+          WHERE id = ? AND creator_id = ? AND status IN ('active', 'locked')"
+    );
+    $stmt->execute([$minutes, $sessionId, $creatorId]);
+
+    return $stmt->rowCount() === 1;
+}
+
+/**
+ * Τέλος συνεδρίας (ΧΡ-69). Όσοι παίζουν ακόμα σταματούν: η προσπάθειά τους κλείνει ως «Ανεξιχνίαστη»,
+ * με τον χρόνο που έπαιξαν και 0 πόντους (όπως όταν τελειώνει ο χρόνος, 7-pontoi.md).
+ */
+function end_session(int $sessionId, int $creatorId): bool
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+
+    $stmt = $pdo->prepare(
+        "UPDATE game_sessions SET status = 'finished', ended_at = NOW()
+          WHERE id = ? AND creator_id = ? AND status IN ('active', 'locked')"
+    );
+    $stmt->execute([$sessionId, $creatorId]);
+    if ($stmt->rowCount() !== 1) {
+        $pdo->rollBack();
+        return false;
+    }
+
+    $stmt = $pdo->prepare(
+        "UPDATE game_attempts ga
+           JOIN participants p ON p.id = ga.participant_id
+            SET ga.elapsed_seconds = ga.elapsed_seconds + COALESCE(TIMESTAMPDIFF(SECOND, ga.resumed_at, NOW()), 0),
+                ga.resumed_at = NULL, ga.status = 'failed', ga.ended_at = NOW(), ga.score = 0
+          WHERE p.session_id = ? AND ga.status = 'in_progress'"
+    );
+    $stmt->execute([$sessionId]);
+
+    $pdo->commit();
+    return true;
+}
+
+/**
+ * Η πρόοδος κάθε παίκτη για τον πίνακα «Πρόοδος ομάδας» (mockup 23).
+ * Για κάθε συμμετέχοντα: ένα κελί ανά στοιχείο (+ «Κατηγορία» στο μυστήριο) και η κατάσταση στο τέλος.
+ *   κελί:  'done' ✓ · 'current' ο γρίφος που λύνει τώρα · 'stuck' ίδιος, πάνω από 3' · 'wrong' ✕ · 'todo'
+ *   state: ['label' => 'ΛΥΘΗΚΕ', 'tone' => 'solved'] κ.λπ.
+ */
+function session_progress(array $session): array
+{
+    $scenarioId = (int) $session['scenario_id'];
+    $mystery    = $session['scenario_type'] !== 'escape_room';
+
+    // Ο γρίφος κάθε στοιχείου, με τη σειρά του παιχνιδιού (όπως στο load_case)
+    $stmt = db()->prepare(
+        'SELECT e.id, pu.puzzle_id
+           FROM evidence e
+           JOIN puzzle_unlocks pu ON pu.evidence_id = e.id
+          WHERE e.scenario_id = ?
+          ORDER BY e.position ASC, e.id ASC'
+    );
+    $stmt->execute([$scenarioId]);
+    $puzzles = array_map('intval', array_column($stmt->fetchAll(), 'puzzle_id'));
+
+    // Μία γραμμή ανά συμμετέχοντα, με την προσπάθειά του (αν ξεκίνησε) και τον τελευταίο λυμένο γρίφο
+    $stmt = db()->prepare(
+        "SELECT p.id, p.nickname, ga.id AS attempt_id, ga.status,
+                TIMESTAMPDIFF(SECOND,
+                    COALESCE((SELECT MAX(pp.solved_at) FROM puzzle_progress pp
+                               WHERE pp.attempt_id = ga.id AND pp.status = 'solved'), ga.started_at),
+                    NOW()) AS idle_seconds,
+                (SELECT ac.is_correct FROM accusations ac WHERE ac.attempt_id = ga.id
+                  ORDER BY ac.id DESC LIMIT 1) AS last_accusation
+           FROM participants p
+           LEFT JOIN game_attempts ga ON ga.id = (SELECT MAX(g2.id) FROM game_attempts g2 WHERE g2.participant_id = p.id)
+          WHERE p.session_id = ?
+          ORDER BY p.joined_at ASC, p.id ASC"
+    );
+    $stmt->execute([(int) $session['id']]);
+    $players = $stmt->fetchAll();
+
+    // Οι λυμένοι γρίφοι όλων, με ένα ερώτημα: [attempt_id => [puzzle_id, …]]
+    $solved = [];
+    $stmt = db()->prepare(
+        "SELECT pp.attempt_id, pp.puzzle_id
+           FROM puzzle_progress pp
+           JOIN game_attempts ga ON ga.id = pp.attempt_id
+           JOIN participants p   ON p.id = ga.participant_id
+          WHERE p.session_id = ? AND pp.status = 'solved'"
+    );
+    $stmt->execute([(int) $session['id']]);
+    foreach ($stmt->fetchAll() as $r) {
+        $solved[(int) $r['attempt_id']][] = (int) $r['puzzle_id'];
+    }
+
+    $rows = [];
+    foreach ($players as $pl) {
+        $attemptId = $pl['attempt_id'] !== null ? (int) $pl['attempt_id'] : null;
+        $done      = $solved[$attemptId] ?? [];
+        $playing   = $pl['status'] === 'in_progress';
+        $stuck     = $playing && (int) $pl['idle_seconds'] >= SESSION_STUCK_SECONDS;
+
+        $cells   = [];
+        $current = true;                                   // ο πρώτος άλυτος είναι αυτός που λύνει τώρα
+        foreach ($puzzles as $puzzleId) {
+            if (in_array($puzzleId, $done, true)) {
+                $cells[] = 'done';
+            } elseif ($playing && $current) {
+                $cells[] = $stuck ? 'stuck' : 'current';
+                $current = false;
+            } else {
+                $cells[] = 'todo';
+                $current = false;
+            }
+        }
+        if ($mystery) {
+            if ($pl['status'] === 'completed') {
+                $cells[] = 'done';                         // σωστή κατηγορία
+            } elseif ($pl['last_accusation'] !== null && !(int) $pl['last_accusation']) {
+                $cells[] = 'wrong';                        // η τελευταία κατηγορία ήταν λάθος
+            } elseif ($playing && $current) {
+                $cells[] = $stuck ? 'stuck' : 'current';   // έλυσε όλους τους γρίφους: διαλέγει δράστη
+            } else {
+                $cells[] = 'todo';
+            }
+        }
+
+        // Η κατάσταση στο τέλος της γραμμής
+        if ($attemptId === null) {
+            $state = ['label' => 'δεν ξεκίνησε', 'tone' => 'idle'];
+        } elseif ($pl['status'] === 'completed') {
+            $state = ['label' => $mystery ? 'ΛΥΘΗΚΕ' : 'ΑΠΕΔΡΑΣΕ', 'tone' => 'solved'];
+        } elseif (!$playing) {
+            $state = ['label' => 'ΑΝΕΞΙΧΝ.', 'tone' => 'failed'];
+        } elseif ($mystery && in_array('wrong', $cells, true)) {
+            $state = ['label' => 'ΛΑΘΟΣ', 'tone' => 'failed'];
+        } elseif ($stuck) {
+            $state = ['label' => 'κολλημένος ' . intdiv((int) $pl['idle_seconds'], 60) . "'", 'tone' => 'stuck'];
+        } else {
+            $state = ['label' => '', 'tone' => ''];
+        }
+
+        $rows[] = [
+            'id'       => (int) $pl['id'],
+            'nickname' => $pl['nickname'],
+            'cells'    => $cells,
+            'state'    => $state,
+        ];
+    }
+    return $rows;
+}
+
+/**
+ * Η κατάταξη της συνεδρίας (ΠΑ-20 · mockup 15, «Αυτή η συνεδρία»).
+ * Πρώτα όσοι έλυσαν (πόντοι ↓, χρόνος ↑), μετά όσοι δεν έλυσαν (πόσους γρίφους έλυσαν ↓, χρόνος ↑),
+ * μετά όσοι παίζουν ή δεν ξεκίνησαν.
+ * 'rank' μόνο για όσους έλυσαν· οι άλλοι δεν έχουν θέση.
+ */
+function session_ranking(int $sessionId): array
+{
+    $stmt = db()->prepare(
+        "SELECT p.id, p.nickname, ga.status, ga.score,
+                ga.elapsed_seconds + COALESCE(TIMESTAMPDIFF(SECOND, ga.resumed_at, NOW()), 0) AS seconds,
+                (SELECT COUNT(*) FROM puzzle_progress pp WHERE pp.attempt_id = ga.id AND pp.status = 'solved') AS solved
+           FROM participants p
+           LEFT JOIN game_attempts ga ON ga.id = (SELECT MAX(g2.id) FROM game_attempts g2 WHERE g2.participant_id = p.id)
+          WHERE p.session_id = ?
+          ORDER BY CASE ga.status WHEN 'completed' THEN 0 WHEN 'failed' THEN 1 WHEN 'abandoned' THEN 1
+                                  WHEN 'in_progress' THEN 2 ELSE 3 END,
+                   ga.score DESC, solved DESC, seconds ASC, p.joined_at ASC"
+    );
+    $stmt->execute([$sessionId]);
+
+    $rows = [];
+    $rank = 0;
+    foreach ($stmt->fetchAll() as $r) {
+        $solved = $r['status'] === 'completed';
+        $rows[] = [
+            'participant_id' => (int) $r['id'],
+            'nickname'       => $r['nickname'],
+            'status'         => $r['status'],                  // null: δεν ξεκίνησε
+            'rank'           => $solved ? ++$rank : null,
+            'score'          => $solved ? (int) $r['score'] : null,
+            'seconds'        => $r['status'] !== null && $r['status'] !== 'in_progress' ? (int) $r['seconds'] : null,
+        ];
+    }
+    return $rows;
+}
+
+/** Χρόνος ΜΜ:ΔΔ, π.χ. 527 → 08:47 */
+function format_seconds(int $seconds): string
+{
+    $seconds = max(0, $seconds);
+    return sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
+}
+
+/** Η συνεδρία ενός παίκτη (για την οθόνη κατάταξης): id, όνομα, κωδικός, κατάσταση, σενάριο */
+function load_session_for_ranking(int $sessionId): ?array
+{
+    $stmt = db()->prepare(
+        'SELECT gs.id, gs.name, gs.join_code, gs.status, gs.scenario_id, gs.creator_id,
+                s.title AS scenario_title, s.type AS scenario_type
+           FROM game_sessions gs
+           JOIN scenarios s ON s.id = gs.scenario_id
+          WHERE gs.id = ?'
+    );
+    $stmt->execute([$sessionId]);
+
+    return $stmt->fetch() ?: null;
 }

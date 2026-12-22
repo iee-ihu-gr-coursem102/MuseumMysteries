@@ -57,7 +57,12 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
         <p class="escaped-card__rank">Η πόρτα του αρχείου έμεινε κλειστή. Οι κωδικοί που έλειπαν σε περιμένουν στη λύση.</p>
         <a class="btn btn--primary escaped-card__cta" href="<?= url('backend/pages/game/learned.php?id=' . $case['id'] . '#solution') ?>">Δες τους κωδικούς →</a>
-        <a class="btn btn--secondary escaped-card__cta" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπροσπάθησε</a>
+        <?php if ($result['session']): ?>
+          <!-- #96: σε συνεδρία ο παίκτης παίζει μία φορά -->
+          <a class="btn btn--secondary escaped-card__cta" href="<?= url('backend/pages/session-ranking.php') ?>">Κατάταξη συνεδρίας</a>
+        <?php else: ?>
+          <a class="btn btn--secondary escaped-card__cta" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπροσπάθησε</a>
+        <?php endif; ?>
       <?php else: ?>
         <div class="escaped-stat">
           <span class="escaped-stat__label">Πόντοι</span>
@@ -73,7 +78,7 @@ require APP_ROOT . '/backend/includes/header.php';
           <?php if ($result['rank'] !== null): ?>από <?= $result['players'] ?><?php endif; ?>
         </p>
         <a class="btn btn--primary escaped-card__cta" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
-        <a class="btn btn--ghost escaped-card__cta escaped-card__cta--ghost" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
+        <a class="btn btn--ghost escaped-card__cta escaped-card__cta--ghost" href="<?= url($result['session'] ? 'backend/pages/session-ranking.php' : 'backend/pages/leaderboard.php?id=' . $case['id']) ?>"><?= $result['session'] ? 'Κατάταξη συνεδρίας' : 'Leaderboard' ?></a>
       <?php endif; ?>
     </section>
 
