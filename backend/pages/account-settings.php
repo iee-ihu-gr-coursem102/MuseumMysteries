@@ -176,7 +176,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="acct-settings__grid">
             <!-- ΧΡ-19: Ψευδώνυμο αντί ονοματεπωνύμου -->
             <section class="acct-panel" aria-labelledby="sec-nickname">
-                <h2 id="sec-nickname">Όνομα εμφάνισης <code>ΧΡ-19</code></h2>
+                <h2 id="sec-nickname">Όνομα εμφάνισης</h2>
                 <p class="acct-panel__desc">
                     Αφήστε το κενό για να εμφανίζεται το ονοματεπώνυμο (<?= e((string) $dbUser['full_name']) ?>).
                 </p>
