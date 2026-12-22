@@ -400,7 +400,6 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           <input id="clue-europeana-url" type="url" class="input input--sm" placeholder="https://www.europeana.eu/...">
         </div>
 
-        <p class="clues-archive__drag-note">Σύρε ένα αντικείμενο σε μια θέση →</p>
       </aside>
 
       <!-- Δεξιά κύρια περιοχή: Στοιχεία υπόθεσης & φόρμα γρίφου -->
