@@ -244,7 +244,6 @@ require_once __DIR__ . '/../includes/header.php';
                     <small>Φτιάχνω μυστήρια για άλλους</small>
                 </label>
             </fieldset>
-            </div>
             <button type="submit" class="btn btn--primary auth__submit">Εγγραφή</button>
         </form>
       </div>
