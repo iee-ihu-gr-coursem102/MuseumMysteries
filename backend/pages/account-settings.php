@@ -154,15 +154,10 @@ $avatarSrc = avatar_url($activeUser);
 $flashes   = flash_messages();
 $csrf      = csrf_token();
 ?>
-<!DOCTYPE html>
-<html lang="el">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ρυθμίσεις λογαριασμού</title>
-    <?= css_links() ?>
-</head>
-<body>
+<?php
+$pageTitle = 'Ρυθμίσεις λογαριασμού';
+require APP_ROOT . '/backend/includes/header.php';
+?>
     <main class="acct-settings">
         <div class="acct-settings__head">
             <div>
