@@ -254,19 +254,16 @@ require_once __DIR__ . '/../includes/header.php';
                     </option>
                 </select>
             </div>
-
-            <button type="submit" class="btn btn--primary">
-                Εγγραφή
-            </button>
-
-            <p class="auth__footer">
-                Έχεις ήδη λογαριασμό;
-                <a href="<?= e(url('backend/pages/login.php')) ?>">
-                    Σύνδεση
-                </a>
-            </p>
+            <button type="submit" class="btn btn--primary auth__submit">Εγγραφή</button>
         </form>
+      </div>
+
+      <p class="auth__caption">Νέος στην ομάδα;</p>
+      <p class="auth__footer">
+        Έχεις ήδη λογαριασμό; <a href="<?= e(url('backend/pages/login.php')) ?>">Σύνδεση →</a>
+      </p>
     </div>
+  </div>
 </section>
 
 <?php
