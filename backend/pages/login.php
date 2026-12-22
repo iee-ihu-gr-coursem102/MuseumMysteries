@@ -76,7 +76,11 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <section class="auth">
-    <div class="auth__card">
+  <div class="auth__wrap">
+    <?= paperclip() ?>
+    <div class="auth__polaroid polaroid paper paper--white">
+      <div class="auth__screen">
+        <a class="auth__close" href="<?= e(url('index.php')) ?>" aria-label="Κλείσιμο">✕</a>
         <h1 class="auth__title">Σύνδεση</h1>
 
         <?php if ($error !== ''): ?>
@@ -85,7 +89,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="" class="auth__form">
+        <form method="POST" action="" class="auth__form" novalidate>
 
             <div class="field">
                 <label for="email">Email</label>
@@ -114,19 +118,16 @@ require_once __DIR__ . '/../includes/header.php';
                 >
             </div>
 
-            <button type="submit" class="btn btn--primary">
-                Σύνδεση
-            </button>
-
-            <p class="auth__footer">
-                Δεν έχεις λογαριασμό;
-                <a href="<?= e(url('backend/pages/register.php')) ?>">
-                    Εγγραφή
-                </a>
-            </p>
-
+            <button type="submit" class="btn btn--primary auth__submit">Σύνδεση</button>
         </form>
+      </div>
+
+      <p class="auth__caption">Είσαι ντετέκτιβ;</p>
+      <p class="auth__footer">
+        Νέος στην ομάδα; <a href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή →</a>
+      </p>
     </div>
+  </div>
 </section>
 
 <?php
