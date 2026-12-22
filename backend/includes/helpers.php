@@ -232,7 +232,6 @@ function require_role(string $role): void
  * Σταματά την εκτέλεση αν ο χρήστης δεν έχει τον ρόλο ή δεν βρίσκεται
  * στη συγκεκριμένη ενεργή λειτουργία (ΧΡ-62), π.χ. require_mode('creator').
  */
-function require_mode(string $mode, bool $json = false): void
 {
     $allowed = current_user() !== null
         && has_role($mode)
