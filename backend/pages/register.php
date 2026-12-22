@@ -150,8 +150,12 @@ require_once __DIR__ . '/../includes/header.php';
 ?>
 
 <section class="auth">
-    <div class="auth__card">
-        <h1 class="auth__title">Δημιουργία λογαριασμού</h1>
+  <div class="auth__wrap">
+    <?= paperclip() ?>
+    <div class="auth__polaroid polaroid paper paper--white">
+      <div class="auth__screen">
+        <a class="auth__close" href="<?= e(url('index.php')) ?>" aria-label="Κλείσιμο">✕</a>
+        <h1 class="auth__title">Εγγραφή</h1>
 
         <?php if ($error !== ''): ?>
             <div class="flash flash--error" role="alert">
