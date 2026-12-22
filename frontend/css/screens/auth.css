@@ -1,102 +1,108 @@
-/* frontend/css/screens/auth.css — Σύνδεση & Εγγραφή (Mockups 04 & 05) */
+/* auth.css — Σύνδεση & Εγγραφή (mockups 04, 05).
+   Πολαρόιντ με μαύρη «οθόνη» πάνω από την αρχική, που φαίνεται σκοτεινιασμένη από πίσω. */
 
+/* Η αρχική από πίσω (backend/includes/landing-board.php): σκοτεινή, δεν πατιέται */
+.auth__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  overflow: hidden;
+  background: var(--tex-wood) center / cover, var(--wood);   /* το γραφείο της αρχικής… */
+  filter: brightness(.35) saturate(.8);                       /* …σκοτεινιασμένο μαζί με τον φάκελο */
+  pointer-events: none;
+}
+.auth__backdrop .landing__dossier { width: min(100%, 1100px); }
+
+/* Η πολαρόιντ στο κέντρο, πάνω από το φόντο */
 .auth {
-  min-height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 32px 16px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 40px 16px;
 }
-
-.auth__card {
+.auth__wrap { position: relative; width: min(100%, 440px); }
+.auth__wrap .paperclip {                     /* ο συνδετήρας πάνω αριστερά, όπως στο mockup */
+  position: absolute;
+  top: -26px;
+  left: 44px;
+  z-index: 2;
+  rotate: -8deg;
+}
+.auth__polaroid {
   width: 100%;
-  max-width: 460px;
-  padding: 32px 24px;
-  background: var(--paper);
-  color: var(--dark);
-  border: 1px solid rgb(28 25 23 / 0.18);
-  border-radius: 8px;
-  box-shadow: 0 12px 28px rgb(0 0 0 / 0.22);
+  padding: 18px 18px 22px;
+  rotate: -1deg;
+  box-shadow: 0 24px 48px rgb(0 0 0 / .55);
 }
 
-.auth__title {
-  margin: 0 0 24px;
-  font: 700 28px/1.2 var(--font-title);
-  color: var(--red);
+/* Η μαύρη «οθόνη» της πολαρόιντ με τη φόρμα */
+.auth__screen {
+  position: relative;
+  padding: 30px 28px 28px;
+  background: #141211;
+  color: #f5efe6;
+}
+.auth__close {
+  position: absolute;
+  top: -10px;
+  right: -6px;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+  translate: 0 -100%;                        /* πάνω από την οθόνη, στο λευκό πλαίσιο */
+}
+.auth__polaroid .auth__title {
+  margin: 0 0 22px;
+  font: 700 26px/1.2 var(--font-ui);
+  color: #f5efe6;
   text-align: center;
 }
 
-.auth__form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  font-family: var(--font-ui);
+.auth__form { display: flex; flex-direction: column; gap: 14px; }
+.auth__form .field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.auth__form label,
+.auth__form legend { color: #f5efe6; font-size: 14px; }
+.auth__form .input {
+  background: #2a2624;
+  border: 1px solid #6b625b;
+  color: #f5efe6;
 }
+.auth__form .input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 2px rgb(217 164 65 / .35); }
+.auth__form small { color: rgb(245 239 230 / .6); font-size: 12px; }
+.auth__form .flash,
+.auth__screen > .flash { margin: 0 0 14px; }
+.auth__submit { align-self: center; min-width: 180px; margin-top: 8px; }
 
-.auth__row {
-  display: flex;
+/* Εγγραφή: «Θέλω να γίνω» με δύο επιλογές, η καθεμία με μικρή περιγραφή */
+.auth__roles { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; border: 0; }
+.auth__roles legend { margin-bottom: 8px; padding: 0; }
+.auth__role {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.auth__remember {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--dark);
   cursor: pointer;
 }
+.auth__role input { grid-row: span 2; accent-color: var(--red); width: 18px; height: 18px; }
+.auth__role strong { color: #f5efe6; font-size: 15px; }
+.auth__role small { grid-column: 2; }
 
-.auth__roles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
+/* Κάτω από την οθόνη, στο λευκό πλαίσιο: χειρόγραφη λεζάντα και σύνδεσμος */
+.auth__caption { margin: 16px 0 4px; font: italic 24px var(--font-title); color: var(--ink); text-align: center; }
+.auth__footer { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+.auth__footer a { color: var(--red); font-weight: 700; text-decoration: none; }
+.auth__footer a:hover { text-decoration: underline; }
 
-.auth__error {
-  margin-top: 4px;
-  font-family: var(--font-type);
-  font-size: 13px;
-  color: var(--red);
-}
-
-.auth__form .btn,
-.auth__form button[type="submit"] {
-  width: 100%;
-  margin-top: 8px;
-  font-family: var(--font-ui);
-}
-
-.auth__footer {
-  margin-top: 24px;
-  padding-top: 16px;
-  border-top: 1px solid rgb(28 25 23 / 0.16);
-  text-align: center;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.auth__footer a {
-  color: var(--red);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.auth__footer a:hover {
-  color: var(--gold);
-}
-
-@media (max-width: 480px) {
-  .auth__card {
-    padding: 24px 16px;
-  }
-
-  .auth__roles {
-    grid-template-columns: 1fr;
-  }
+/* Κινητό: μόνο η πολαρόιντ, χωρίς το φόντο */
+@media (max-width: 600px) {
+  .auth__backdrop { display: none; }
+  .auth { padding: 32px 12px; }
+  .auth__screen { padding: 24px 18px 22px; }
+  .auth__polaroid { padding: 12px 12px 18px; rotate: none; }
 }
