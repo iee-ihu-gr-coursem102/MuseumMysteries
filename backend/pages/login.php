@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Αρχική λειτουργία χρήστη
                 $_SESSION['mode'] = $roles[0];
 
-                // Ανακατεύθυνση μετά τη σύνδεση (επιβεβαίωσε το path ανάλογα με τη redirect())
+                // Αρχική της λειτουργίας του χρήστη (πρώτο στοιχείο του μενού του, όπως στο switch-mode)
                 $menu = (require APP_ROOT . '/backend/includes/nav.php')[$roles[0]] ?? [];
                 redirect($menu ? reset($menu)[1] : 'backend/pages/catalog.php');
             }
