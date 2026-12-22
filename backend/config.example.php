@@ -17,8 +17,6 @@ return [
         'user'    => 'root',
         'pass'    => '',
         'charset' => 'utf8mb4',
-        // users.iee.ihu.gr: η διαδρομή του socket από το ~/.my.cnf (π.χ. '/home/.../mysql/run/mysqld.sock'). Τοπικά: κενό
-        'socket'  => '',
     ],
 
     // Europeana API key: https://pro.europeana.eu/page/get-api

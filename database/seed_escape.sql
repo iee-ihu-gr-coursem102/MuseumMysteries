@@ -56,10 +56,8 @@ SET @escape_id = LAST_INSERT_ID();
 -- ============================================
 -- 2. Αντικείμενα Europeana (artifacts)
 -- ============================================
--- Τα ίδια αντικείμενα υπάρχουν ήδη στο seed.sql (#151), με πλήρη στοιχεία:
--- το IGNORE τα κρατά όπως είναι και προσθέτει μόνο όσα λείπουν.
 
-INSERT IGNORE INTO artifacts (
+INSERT INTO artifacts (
     europeana_id,
     title,
     source_url,

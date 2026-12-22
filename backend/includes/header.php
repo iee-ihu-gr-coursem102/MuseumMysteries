@@ -37,11 +37,13 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
 <?php
   $menu  = (require APP_ROOT . '/backend/includes/nav.php')[current_mode()] ?? [];
 
-  // Εναλλαγή λειτουργίας στη μπάρα: Ντετέκτιβ / Συγγραφέας, όσες έχει ο χρήστης ως ρόλο.
-  // Η Διαχείριση δεν μπαίνει στη μπάρα: μπαίνεις και βγαίνεις από το μενού του avatar.
-  $modes = ['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέας'];
+  // Εναλλαγή λειτουργίας: μόνο όσες έχει ο χρήστης ως ρόλο.
+  // Η «Διαχείριση» φαίνεται στη μπάρα μόνο όταν είσαι ήδη σε αυτήν· αλλιώς μπαίνεις από το avatar.
+  $modes = ['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέας', 'admin' => 'Διαχείριση'];
   $modes = array_filter($modes, fn($mode) => has_role($mode), ARRAY_FILTER_USE_KEY);
-  $inAdmin = current_mode() === 'admin';
+  if (current_mode() !== 'admin') {
+      unset($modes['admin']);
+  }
 ?>
 <header class="navbar">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -91,7 +93,7 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
       </nav>
     <?php endif; ?>
 
-    <?php if (!$inAdmin && count($modes) > 1): ?>   <!-- στη Διαχείριση η μπάρα δείχνει μόνο το μενού του admin -->
+    <?php if (count($modes) > 1): ?>
       <form class="mode-switch" action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
         <?php foreach ($modes as $mode => $label): ?>
           <button class="chip" name="mode" value="<?= e($mode) ?>"
@@ -117,16 +119,9 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
         <div class="account__menu paper">
           <p class="account__name"><?= e($user['name']) ?></p>
           <a class="account__item" href="<?= url('backend/pages/profile.php') ?>">Προφίλ</a>
-          <?php if (has_role('admin') && !$inAdmin): ?>
+          <?php if (has_role('admin') && current_mode() !== 'admin'): ?>
             <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
               <button class="account__item" name="mode" value="admin">Διαχείριση</button>
-            </form>
-          <?php elseif ($inAdmin): ?>
-            <?php /* Από τη Διαχείριση: επιστροφή στις άλλες λειτουργίες του χρήστη */ ?>
-            <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
-              <?php foreach ($modes as $mode => $label): ?>
-                <button class="account__item" name="mode" value="<?= e($mode) ?>">Επιστροφή σε <?= e(['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέα'][$mode]) ?></button>
-              <?php endforeach; ?>
             </form>
           <?php endif; ?>
           <form action="<?= url('backend/actions/logout.php') ?>" method="post">

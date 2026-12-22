@@ -1,6 +1,5 @@
 <?php
 
-require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/client.php';
 
 header('Content-Type: application/json; charset=utf-8');

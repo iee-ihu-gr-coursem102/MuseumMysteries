@@ -15,8 +15,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <p>Αναζήτηση αντικειμένων πολιτιστικής κληρονομιάς στη Europeana.</p>
 
     <form id="archive-search-form"
-        data-endpoint="<?= e(url('backend/europeana/search.php')) ?>"
-        data-record-endpoint="<?= e(url('backend/europeana/record.php')) ?>">
+          data-endpoint="<?= e(url('backend/europeana/search.php')) ?>">
 
         <div class="archive-search-row">
             <input
@@ -103,83 +102,8 @@ require APP_ROOT . '/backend/includes/header.php';
     <nav id="archive-pagination"
          aria-label="Σελιδοποίηση αποτελεσμάτων"></nav>
 
-    <!-- Φάκελος αντικειμένου - Mockup 20 -->
-    <dialog id="artifact-dialog"
-            class="artifact-dialog"
-            aria-labelledby="artifact-dialog-title">
-
-        <div class="artifact-dialog-header">
-            <h2 id="artifact-dialog-title">Φάκελος Αντικειμένου</h2>
-
-            <button type="button" id="artifact-close"
-                    aria-label="Κλείσιμο">×</button>
-        </div>
-
-        <p id="artifact-message" role="status"></p>
-
-        <div id="artifact-content" class="artifact-content" hidden>
-
-            <div class="artifact-visual">
-
-                <div id="artifact-viewer" class="artifact-viewer">
-                    <img id="artifact-image" alt="Εικόνα εκθέματος">
-                </div>
-
-                <div class="artifact-zoom-controls">
-                    <button type="button" id="artifact-zoom-in"
-                            aria-label="Μεγέθυνση">+</button>
-
-                    <button type="button" id="artifact-zoom-out"
-                            aria-label="Σμίκρυνση">−</button>
-
-                    <button type="button" id="artifact-fullscreen">
-                        Πλήρης οθόνη
-                    </button>
-                </div>
-
-                <p id="artifact-image-status" role="status"></p>
-
-            </div>
-
-            <div class="artifact-details">
-
-                <h3 id="artifact-title"></h3>
-
-                <dl>
-                    <dt>Δημιουργός</dt>
-                    <dd id="artifact-creator"></dd>
-
-                    <dt>Χρονολογία</dt>
-                    <dd id="artifact-date"></dd>
-
-                    <dt>Μουσείο / Φορέας</dt>
-                    <dd id="artifact-museum"></dd>
-
-                    <dt>Τόπος</dt>
-                    <dd id="artifact-place"></dd>
-
-                    <dt>Τύπος αντικειμένου</dt>
-                    <dd id="artifact-type"></dd>
-                </dl>
-
-                <h4>Περιγραφή</h4>
-                <p id="artifact-description"></p>
-
-                <h4>Πηγή</h4>
-                <p id="artifact-source"></p>
-
-                <h4>Δικαιώματα χρήσης</h4>
-                <p id="artifact-rights"></p>
-
-            </div>
-
-        </div>
-
-    </dialog>
-
 </section>
 
-<script src="<?= e(url('frontend/js/vendor/openseadragon.min.js')) ?>" defer></script>
 <script src="<?= url('frontend/js/archive.js') ?>" defer></script>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
