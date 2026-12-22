@@ -1,9 +1,10 @@
 <?php
-
 /**
- * Εμφάνιση των mockups 04/05 για την περιοχή πίσω από την πολαρόιντ και το σημείωμα .
- *  */
- <div class="landing__dossier paper paper--kraft folder">
+ * Ο φάκελος της αρχικής (πολαρόιντ + σημείωμα με τον κωδικό). Τον δείχνουν η αρχική
+ * και, σκοτεινιασμένο από πίσω, η Σύνδεση και η Εγγραφή (mockups 04/05).
+ */
+?>
+<div class="landing__dossier paper paper--kraft folder">
     <span class="landing__tab-label paper paper--white">Museum Mysteries</span>
 
     <div class="landing__board">
@@ -35,5 +36,4 @@
         <span class="stamp landing__stamp">TOP SECRET</span>
       </form>
     </div>
- </div>
   <?php require APP_ROOT . '/backend/includes/landing-board.php'; ?>

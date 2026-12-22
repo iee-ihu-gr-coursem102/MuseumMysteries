@@ -167,7 +167,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="" class="auth__form"> novalidate>
+        <form method="POST" action="" class="auth__form" novalidate>
             <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
             <div class="field">
@@ -244,7 +244,6 @@ require_once __DIR__ . '/../includes/header.php';
                     <small>Φτιάχνω μυστήρια για άλλους</small>
                 </label>
             </fieldset>
-            </div>
             <button type="submit" class="btn btn--primary auth__submit">Εγγραφή</button>
         </form>
       </div>
