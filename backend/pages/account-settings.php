@@ -14,10 +14,8 @@ $userId = (int) $user['id'];
 $pdo = db();
 
 // Φρέσκα δεδομένα χρήστη από τη βάση
-$stmt = $pdo->prepare(
-    'SELECT id, full_name, nickname, email, password_hash, avatar_path, roles
+    'SELECT id, username, email, password_hash
      FROM users WHERE id = :id LIMIT 1'
-);
 $stmt->execute([':id' => $userId]);
 $dbUser = $stmt->fetch();
 
