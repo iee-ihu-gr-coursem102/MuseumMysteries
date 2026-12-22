@@ -452,6 +452,83 @@ function resume_attempt(int $attemptId): void
     $stmt->execute([$attemptId]);
 }
 
+/**
+ * Ξαναπαίξιμο (ΠΑ-18 · #102): τι έχει κάνει ο χρήστης σε αυτή την υπόθεση.
+ * 'played': πόσες προσπάθειες έκλεισαν · 'best': η καλύτερη λυμένη (score, seconds) ή null.
+ * Στην κατάταξη μετράει μόνο η καλύτερη (load_scenario_leaders, leaderboard.php), άρα το ξαναπαίξιμο δεν τη «γεμίζει».
+ */
+function case_history(int $scenarioId, int $userId): array
+{
+    $stmt = db()->prepare(
+        "SELECT COUNT(*) AS played,
+                MAX(status = 'completed') AS solved
+           FROM game_attempts
+          WHERE scenario_id = ? AND user_id = ? AND status <> 'in_progress'"
+    );
+    $stmt->execute([$scenarioId, $userId]);
+    $row = $stmt->fetch();
+
+    $best = null;
+    if ((int) $row['solved'] === 1) {
+        $stmt = db()->prepare(
+            "SELECT score, elapsed_seconds AS seconds
+               FROM game_attempts
+              WHERE scenario_id = ? AND user_id = ? AND status = 'completed'
+              ORDER BY score DESC, elapsed_seconds ASC
+              LIMIT 1"
+        );
+        $stmt->execute([$scenarioId, $userId]);
+        $b    = $stmt->fetch();
+        $best = ['score' => (int) $b['score'], 'seconds' => (int) $b['seconds']];
+    }
+    return ['played' => (int) $row['played'], 'best' => $best];
+}
+
+/**
+ * «Ξεκίνα από την αρχή» (ΠΑ-18): η ανοιχτή προσπάθεια κλείνει ως εγκαταλειμμένη ('abandoned'),
+ * με όσο χρόνο έπαιξε. Δεν μετράει πουθενά (ούτε στην κατάταξη ούτε ως «ανεξιχνίαστη»).
+ */
+function abandon_attempt(int $attemptId): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET elapsed_seconds = elapsed_seconds + COALESCE(TIMESTAMPDIFF(SECOND, resumed_at, NOW()), 0),
+                resumed_at = NULL, status = 'abandoned', ended_at = NOW()
+          WHERE id = ? AND status = 'in_progress'"
+    );
+    $stmt->execute([$attemptId]);
+}
+
+/* ---------- Σημειωματάριο (ΠΑ-21 · #102): μία σελίδα σημειώσεων ανά προσπάθεια ---------- */
+
+/** Πόσοι χαρακτήρες χωράνε στο σημειωματάριο */
+const NOTES_MAX = 5000;
+
+/** Οι σημειώσεις της προσπάθειας ('' αν δεν έγραψε ακόμα) */
+function load_notes(int $attemptId): string
+{
+    $stmt = db()->prepare('SELECT note_text FROM player_notes WHERE attempt_id = ? ORDER BY id DESC LIMIT 1');
+    $stmt->execute([$attemptId]);
+    return (string) ($stmt->fetchColumn() ?: '');
+}
+
+/** Αποθήκευση: ενημερώνει τη σελίδα της προσπάθειας, ή τη φτιάχνει την πρώτη φορά */
+function save_notes(int $attemptId, string $text): void
+{
+    $text = mb_substr($text, 0, NOTES_MAX);
+    $stmt = db()->prepare('UPDATE player_notes SET note_text = ? WHERE attempt_id = ?');
+    $stmt->execute([$text, $attemptId]);
+    if ($stmt->rowCount() === 0) {
+        // 0 γραμμές: ή δεν υπάρχει ακόμα, ή το κείμενο είναι ίδιο (η MySQL δεν μετράει «αλλαγή» χωρίς διαφορά)
+        $exists = db()->prepare('SELECT 1 FROM player_notes WHERE attempt_id = ?');
+        $exists->execute([$attemptId]);
+        if (!$exists->fetchColumn()) {
+            $stmt = db()->prepare('INSERT INTO player_notes (attempt_id, note_text) VALUES (?, ?)');
+            $stmt->execute([$attemptId, $text]);
+        }
+    }
+}
+
 /** Η ανοιχτή (in_progress) προσπάθεια του χρήστη για την υπόθεση, ή null (ΠΑ-05) */
 function find_open_attempt(int $scenarioId, int $userId): ?int
 {

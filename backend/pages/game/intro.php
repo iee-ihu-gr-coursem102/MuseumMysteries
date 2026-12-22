@@ -9,6 +9,8 @@ $case = require_case();
 
 // Υπάρχει ανοιχτή προσπάθεια; Τότε το κουμπί γράφει «Συνέχισε» (ΠΑ-05)
 $openAttempt = current_user() ? find_open_attempt($case['id'], (int) current_user()['id']) : null;
+// ΠΑ-18 (#102): την έχει ξαναπαίξει; Τότε «Ξαναπαίξε» και η καλύτερη προσπάθειά του
+$history = current_user() ? case_history($case['id'], (int) current_user()['id']) : ['played' => 0, 'best' => null];
 
 // Δυσκολία: από αριθμό (1–3) σε λέξη
 $difficultyLabels = [1 => 'Εύκολη', 2 => 'Μέτρια', 3 => 'Δύσκολη'];
@@ -122,16 +124,36 @@ require APP_ROOT . '/backend/includes/header.php';
           </li>
         <?php endforeach; ?>
       </ol>
-      <p class="leaderboard__me">Εσύ: δεν το έχεις παίξει ακόμα</p>
+      <p class="leaderboard__me">
+        <?php if ($history['best']): ?>
+          Εσύ: <?= $history['best']['score'] ?> πόντοι · <?= $formatTime($history['best']['seconds']) ?>
+        <?php elseif ($history['played']): ?>
+          Εσύ: δεν το έχεις λύσει ακόμα
+        <?php else: ?>
+          Εσύ: δεν το έχεις παίξει ακόμα
+        <?php endif; ?>
+      </p>
     </details>
 
     <div class="case-file__start">
       <!-- στην οθόνη παιχνιδιού, με το id της υπόθεσης στο URL -->
       <form method="post" action="<?= url('backend/actions/game-start.php') ?>">
         <input type="hidden" name="id" value="<?= (int) $case['id'] ?>">
-        <button class="btn btn--primary btn--block" type="submit"><?= $openAttempt ? 'Συνέχισε την υπόθεση' : 'Άνοιξε την υπόθεση' ?></button>
+        <button class="btn btn--primary btn--block" type="submit">
+          <?= $openAttempt ? 'Συνέχισε την υπόθεση' : ($history['played'] ? 'Ξαναπαίξε την υπόθεση' : 'Άνοιξε την υπόθεση') ?>
+        </button>
       </form>
-      <p class="case-file__note"><?= $openAttempt ? 'ο χρόνος συνεχίζει από εκεί που έμεινε' : 'ο χρόνος ξεκινά μόλις πατήσεις' ?></p>
+      <p class="case-file__note">
+        <?php if ($openAttempt): ?>
+          ο χρόνος συνεχίζει από εκεί που έμεινε ·
+          <!-- ΠΑ-18: νέα προσπάθεια από την αρχή (το #restart-case ρωτά πρώτα) -->
+          <button class="case-file__restart" type="button" data-open="restart-case">ξεκίνα από την αρχή</button>
+        <?php elseif ($history['played']): ?>
+          νέα προσπάθεια από την αρχή · στην κατάταξη μετράει η καλύτερη
+        <?php else: ?>
+          ο χρόνος ξεκινά μόλις πατήσεις
+        <?php endif; ?>
+      </p>
 
       <?php if (has_role('creator')): ?>
         <!-- #85: ο Συγγραφέας ανοίγει συνεδρία με αυτό το σενάριο για την ομάδα του (η σελίδα ελέγχει αν επιτρέπεται) -->
@@ -140,4 +162,18 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   </div>
 </section>
+
+<?php if ($openAttempt): ?>
+  <!-- ΠΑ-18: «Ξεκίνα από την αρχή» · το modal του styleguide αντί για το confirm() του browser -->
+  <dialog class="modal paper paper--aged" id="restart-case" aria-labelledby="restart-title">
+    <h2 id="restart-title">Από την αρχή;</h2>
+    <p>Η προσπάθεια που έχεις ανοιχτή θα κλείσει: τα στοιχεία που βρήκες, τα hints και οι σημειώσεις της δεν θα μεταφερθούν. Ο χρόνος ξεκινά ξανά από το μηδέν.</p>
+    <form method="post" action="<?= url('backend/actions/game-start.php') ?>" class="modal__actions">
+      <input type="hidden" name="id" value="<?= (int) $case['id'] ?>">
+      <input type="hidden" name="restart" value="1">
+      <button class="btn btn--secondary" type="submit" formmethod="dialog" formnovalidate autofocus>Ακύρωση</button>
+      <button class="btn btn--primary" type="submit">Ξεκίνα από την αρχή</button>
+    </form>
+  </dialog>
+<?php endif; ?>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

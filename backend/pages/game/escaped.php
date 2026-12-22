@@ -79,6 +79,10 @@ require APP_ROOT . '/backend/includes/header.php';
         </p>
         <a class="btn btn--primary escaped-card__cta" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
         <a class="btn btn--ghost escaped-card__cta escaped-card__cta--ghost" href="<?= url($result['session'] ? 'backend/pages/session-ranking.php' : 'backend/pages/leaderboard.php?id=' . $case['id']) ?>"><?= $result['session'] ? 'Κατάταξη συνεδρίας' : 'Leaderboard' ?></a>
+        <?php if (!$result['session']): ?>
+          <!-- ΠΑ-18: ξανά από την αρχή -->
+          <a class="btn btn--ghost escaped-card__cta escaped-card__cta--ghost" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
+        <?php endif; ?>
       <?php endif; ?>
     </section>
 

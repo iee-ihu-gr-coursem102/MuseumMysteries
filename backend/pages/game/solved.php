@@ -92,6 +92,10 @@ require APP_ROOT . '/backend/includes/header.php';
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
     <!-- #96: ο παίκτης συνεδρίας βλέπει την κατάταξη της ομάδας του -->
     <a class="btn btn--secondary" href="<?= url($result['session'] ? 'backend/pages/session-ranking.php' : 'backend/pages/leaderboard.php?id=' . $case['id']) ?>"><?= $result['session'] ? 'Κατάταξη συνεδρίας' : 'Leaderboard' ?></a>
+    <?php if (!$result['session']): ?>
+      <!-- ΠΑ-18: ξανά από τον φάκελο (στην κατάταξη μετράει η καλύτερη προσπάθεια) -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
+    <?php endif; ?>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
   </footer>
 </article>
