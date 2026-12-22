@@ -113,7 +113,7 @@ $metaParts[] = $diffLabel;
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-
+<section class="scenario-editor">
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
