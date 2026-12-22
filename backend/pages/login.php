@@ -81,7 +81,7 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
         <?php endif; ?>
 
-        <form method="POST" action="" class="auth__form">
+        <form method="POST" action="" class="auth__form" novalidate>
 
             <div class="field">
                 <label for="email">Email</label>
