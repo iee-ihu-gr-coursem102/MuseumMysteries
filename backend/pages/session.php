@@ -264,7 +264,8 @@ tick();
 const liveUrl = <?= json_encode(url('backend/api/session-live.php?id=' . $sessionId)) ?>;
 const startStatus = <?= json_encode($status) ?>;
 async function refresh() {
-  if (document.querySelector('dialog[open]')) return;  // μην αλλάζεις τη σελίδα κάτω από ανοιχτό παράθυρο
+  // μην αλλάζεις τη σελίδα όσο είναι ανοιχτή μια επιβεβαίωση (αφαίρεση, τέλος)· το μεγάλο QR δεν σταματά την ενημέρωση
+  if (document.querySelector('#remove-participant[open], #end-session[open]')) return;
   try {
     const response = await fetch(liveUrl, { headers: { 'X-Requested-With': 'fetch' } });
     if (!response.ok) return;

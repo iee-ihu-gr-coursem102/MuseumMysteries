@@ -51,9 +51,13 @@ function render_session_rows(array $progress, array $columns): string
     <?php endif; ?>
   </th>
   <?php foreach ($row['cells'] as $i => $cell): ?>
-    <?php $label = $columns[$i] ?? ''; ?>
+    <?php
+      $label = $columns[$i] ?? '';
+      $miss  = $row['misses'][$i] ?? 0;               // λάθος απαντήσεις στον γρίφο που λύνει τώρα
+      $text  = $label . ': ' . $words[$cell] . ($miss ? ', ' . $miss . ($miss === 1 ? ' λάθος απάντηση' : ' λάθος απαντήσεις') : '');
+    ?>
     <td data-label="<?= e(mb_strimwidth($label, 0, 10, '…')) ?>">
-      <span class="session__dot session__dot--<?= e($cell) ?>" role="img" aria-label="<?= e($label . ': ' . $words[$cell]) ?>"></span>
+      <span class="session__dot session__dot--<?= e($cell) ?>" role="img" aria-label="<?= e($text) ?>" title="<?= e($text) ?>"><?php if ($miss): ?><span class="session__miss" aria-hidden="true"><?= $miss > 9 ? '9+' : $miss ?></span><?php endif; ?></span>
     </td>
   <?php endforeach; ?>
   <td class="session__state session__state--<?= e($row['state']['tone']) ?>"><?= e($row['state']['label']) ?></td>

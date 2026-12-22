@@ -379,6 +379,7 @@ function end_session(int $sessionId, int $creatorId): bool
  * Η πρόοδος κάθε παίκτη για τον πίνακα «Πρόοδος ομάδας» (mockup 23).
  * Για κάθε συμμετέχοντα: ένα κελί ανά στοιχείο (+ «Κατηγορία» στο μυστήριο) και η κατάσταση στο τέλος.
  *   κελί:  'done' ✓ · 'current' ο γρίφος που λύνει τώρα · 'stuck' ίδιος, πάνω από 3' · 'wrong' ✕ · 'todo'
+ *   misses: [θέση στήλης => λάθος απαντήσεις] για τον γρίφο που λύνει τώρα (ο εκπαιδευτικός βλέπει ποιος δυσκολεύεται)
  *   state: ['label' => 'ΛΥΘΗΚΕ', 'tone' => 'solved'] κ.λπ.
  */
 function session_progress(array $session): array
@@ -428,6 +429,21 @@ function session_progress(array $session): array
         $solved[(int) $r['attempt_id']][] = (int) $r['puzzle_id'];
     }
 
+    // Οι λάθος απαντήσεις ανά γρίφο: [attempt_id => [puzzle_id => πόσες]] (για το κόκκινο ② στον κύκλο)
+    $misses = [];
+    $stmt = db()->prepare(
+        "SELECT pa.attempt_id, pa.puzzle_id, COUNT(*) AS wrong
+           FROM player_answers pa
+           JOIN game_attempts ga ON ga.id = pa.attempt_id
+           JOIN participants p   ON p.id = ga.participant_id
+          WHERE p.session_id = ? AND pa.is_correct = 0
+          GROUP BY pa.attempt_id, pa.puzzle_id"
+    );
+    $stmt->execute([(int) $session['id']]);
+    foreach ($stmt->fetchAll() as $r) {
+        $misses[(int) $r['attempt_id']][(int) $r['puzzle_id']] = (int) $r['wrong'];
+    }
+
     $rows = [];
     foreach ($players as $pl) {
         $attemptId = $pl['attempt_id'] !== null ? (int) $pl['attempt_id'] : null;
@@ -436,12 +452,14 @@ function session_progress(array $session): array
         $stuck     = $playing && (int) $pl['idle_seconds'] >= SESSION_STUCK_SECONDS;
 
         $cells   = [];
+        $wrong   = [];                                     // θέση στήλης => λάθος απαντήσεις στον γρίφο που λύνει τώρα
         $current = true;                                   // ο πρώτος άλυτος είναι αυτός που λύνει τώρα
         foreach ($puzzles as $puzzleId) {
             if (in_array($puzzleId, $done, true)) {
                 $cells[] = 'done';
             } elseif ($playing && $current) {
                 $cells[] = $stuck ? 'stuck' : 'current';
+                $wrong[count($cells) - 1] = $misses[$attemptId][$puzzleId] ?? 0;
                 $current = false;
             } else {
                 $cells[] = 'todo';
@@ -479,6 +497,7 @@ function session_progress(array $session): array
             'id'       => (int) $pl['id'],
             'nickname' => $pl['nickname'],
             'cells'    => $cells,
+            'misses'   => $wrong,
             'state'    => $state,
         ];
     }

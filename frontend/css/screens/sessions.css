@@ -383,6 +383,25 @@
 .session__dot--stuck   { border-color: var(--amber); }
 .session__dot--todo    { border-color: rgb(42 33 27 / .14); }
 
+/* Λάθος απαντήσεις στον γρίφο που λύνει τώρα: μικρός κόκκινος αριθμός πάνω δεξιά στον κύκλο */
+.session__dot { position: relative; }
+.session__miss {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  box-shadow: 0 0 0 2px rgb(239 226 196);     /* λεπτό «περίγραμμα» στο χρώμα του χαρτιού */
+}
+
 /* Η κατάσταση στο τέλος της γραμμής */
 .session__state { font-size: 14px; letter-spacing: .04em; white-space: nowrap; }
 .session__state--solved { color: var(--green); }
