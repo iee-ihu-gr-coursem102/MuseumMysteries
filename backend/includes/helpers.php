@@ -41,7 +41,11 @@ const CSS_FILES = [
 <<<<<<< HEAD
     'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', "screen/become_a creator"
 =======
+<<<<<<< Updated upstream
     'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth', 'screens/admin-scenarios',
+=======
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth',
+>>>>>>> Stashed changes
 >>>>>>> main
 ];
 
