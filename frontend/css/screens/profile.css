@@ -477,6 +477,12 @@
         grid-template-columns: 48px minmax(0, 1fr);
     }
 
+    /* Κατάσταση, χρόνος, πόντοι: μία γραμμή κάτω από τον τίτλο, σε όλο το πλάτος */
+    .recent-games__meta {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
+
     .scenario-chart__meta {
         white-space: normal;
     }
