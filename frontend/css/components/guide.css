@@ -1,0 +1,68 @@
+/* guide.css — Οδηγός οθόνης (ΕΜ-24, ΕΜ-25) και κουμπί «?». Η λογική: frontend/js/guide.js */
+
+/* Κουμπί «?» στη μπάρα */
+.help-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgb(245 239 230 / .55);
+  border-radius: 50%;
+  background: transparent;
+  color: #f5efe6;
+  font: 700 17px/1 var(--font-title);
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.help-btn:hover,
+.help-btn:focus-visible { background: rgb(245 239 230 / .12); border-color: #f5efe6; }
+.help-btn--game { width: 32px; height: 32px; margin-right: 8px; }
+
+/* Ο οδηγός: σκοτεινό φόντο με «τρύπα» πάνω στο στοιχείο που εξηγεί */
+.guide { position: fixed; inset: 0; z-index: 1000; }
+.guide[hidden],
+.guide [hidden] { display: none !important; }       /* και το «Πίσω» στο πρώτο βήμα (το .btn έχει δικό του display) */
+.guide__spot {
+  position: fixed;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px var(--gold), 0 0 0 100vmax rgb(12 10 9 / .7);   /* χρυσό περίγραμμα + σκοτάδι γύρω */
+  transition: top .25s ease, left .25s ease, width .25s ease, height .25s ease;
+  pointer-events: none;
+}
+
+/* Το σημείωμα: χαρτί με ταινία, όπως οι σημειώσεις του ντετέκτιβ */
+.guide__card {
+  position: fixed;
+  width: min(340px, calc(100vw - 24px));
+  padding: 22px 20px 16px;
+  color: var(--ink);
+  box-shadow: 0 18px 40px rgb(0 0 0 / .45);
+  transition: top .25s ease, left .25s ease;
+  outline: none;
+}
+.guide__tape { position: absolute; top: -12px; left: 50%; translate: -50% 0; rotate: -3deg; }
+.guide__count { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+.guide__title { margin: 0 0 6px; font: 700 19px/1.25 var(--font-title); color: var(--ink); }
+.guide__text { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
+.guide__actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.guide__nav { display: flex; gap: 8px; }
+.guide__skip {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Κινητό: το σημείωμα σταθερά στο κάτω μέρος, σε όλο το πλάτος */
+@media (max-width: 600px) {
+  .guide__card { inset: auto 12px 12px; width: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide__spot, .guide__card { transition: none; }
+}

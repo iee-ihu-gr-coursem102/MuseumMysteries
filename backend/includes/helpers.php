@@ -36,7 +36,7 @@ const CSS_FILES = [
     'layout/navbar', 'layout/game-header', 'layout/footer',
     // Κοινά στοιχεία
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
-    'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
+    'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash', 'components/guide',
     // Οθόνες
     'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth', 'screens/admin-scenarios',
 ];
@@ -241,4 +241,29 @@ function flash_messages(): array
     $messages = $_SESSION['flash'] ?? [];       // αν δεν υπάρχουν: άδεια λίστα
     unset($_SESSION['flash']);                  // σβήσε τα από το session
     return $messages;
+}
+
+/**
+ * Ο οδηγός της τρέχουσας οθόνης (ΕΜ-24, ΕΜ-25), από το backend/includes/guides.php, ή null αν δεν έχει.
+ * Το κλειδί είναι η διαδρομή της σελίδας από τη ρίζα, π.χ. 'backend/pages/catalog.php'.
+ * Επιστρέφει ['key' => …, 'steps' => [['sel' => …, 'title' => …, 'text' => …], …]] για το guide.js.
+ */
+function current_guide(): ?array
+{
+    static $guide = false;                                  // μία φορά ανά σελίδα (το ζητούν η μπάρα και το footer)
+    if ($guide === false) {
+        $root   = str_replace('\\', '/', (string) realpath(APP_ROOT));
+        $script = str_replace('\\', '/', (string) realpath($_SERVER['SCRIPT_FILENAME'] ?? ''));
+        $key    = ltrim(substr($script, strlen($root)), '/');
+        $all    = require APP_ROOT . '/backend/includes/guides.php';
+
+        $guide = isset($all[$key]) ? [
+            'key'   => $key,
+            'steps' => array_map(
+                static fn(array $s): array => ['sel' => $s[0], 'title' => $s[1], 'text' => $s[2]],
+                $all[$key]
+            ),
+        ] : null;
+    }
+    return $guide;
 }

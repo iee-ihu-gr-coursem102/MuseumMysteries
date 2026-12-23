@@ -11,5 +11,10 @@
   <p class="site-footer__meta">© <?= date('Y') ?> Museum Mysteries · Εργασία ΜΒ101 · ΔΙΠΑΕ</p>
 </footer>
 <?php endif; ?>
+<?php if ($guide = current_guide()): ?>
+<!-- Οδηγός της οθόνης (ΕΜ-24, ΕΜ-25): τα βήματα από το guides.php, για το guide.js -->
+<script type="application/json" id="guide-data"><?= json_encode($guide, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<script src="<?= url('frontend/js/guide.js?v=' . filemtime(APP_ROOT . '/frontend/js/guide.js')) ?>" defer></script>
+<?php endif; ?>
 </body>
 </html>

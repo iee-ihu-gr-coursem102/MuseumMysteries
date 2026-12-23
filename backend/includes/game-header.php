@@ -76,6 +76,10 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
   </div>
 
   <!-- Η Παύση ανοίγει το #pause-modal (Συνέχεια / Έξοδος): game-timer.js -->
+  <?php if (current_guide()): ?>
+    <!-- ΕΜ-25: ο οδηγός της οθόνης ξανά (guide.js) -->
+    <button class="help-btn help-btn--game" type="button" data-guide-open aria-label="Οδηγός αυτής της οθόνης" title="Οδηγός αυτής της οθόνης">?</button>
+  <?php endif; ?>
   <button class="btn btn--on-dark game__pause" type="button">
     <span aria-hidden="true">❚❚</span>
     <span class="game__pause-label">Παύση</span>

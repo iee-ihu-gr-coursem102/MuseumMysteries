@@ -104,6 +104,10 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
   </div>
 
   <div class="navbar__actions">
+    <?php if (current_guide()): ?>
+      <!-- ΕΜ-25: ξανανοίγει τον οδηγό αυτής της οθόνης (guide.js) -->
+      <button class="help-btn" type="button" data-guide-open aria-label="Οδηγός αυτής της οθόνης" title="Οδηγός αυτής της οθόνης">?</button>
+    <?php endif; ?>
     <?php if (current_mode() === 'visitor'): ?>
       <a class="link-flicker" href="<?= url('backend/pages/login.php') ?>">Σύνδεση</a>
       <a class="btn btn--candle" href="<?= url('backend/pages/register.php') ?>">Γίνε ντετέκτιβ</a>
