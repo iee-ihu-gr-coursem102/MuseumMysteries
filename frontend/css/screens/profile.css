@@ -64,6 +64,8 @@
     position: absolute;
     top: 6px;
     right: 0;
+    z-index: 2;
+    pointer-events: none;
     padding: 2px 8px;
     font-size: 0.72rem;
     font-weight: 800;
@@ -73,6 +75,11 @@
     border: 2px solid #1f6f3b;
     border-radius: 4px;
     transform: rotate(-10deg);
+}
+
+.profile-avatar-meta {
+    min-width: 0;
+    padding-right: 78px;
 }
 
 .profile-username {
