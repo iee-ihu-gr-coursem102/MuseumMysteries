@@ -20,9 +20,12 @@ function detective_ranks(): array
 {
     return [
         ['min_points' => 0,     'title' => 'Δόκιμος Ντετέκτιβ'],
-        ['min_points' => 1000,  'title' => 'Ερευνητής'],
-        ['min_points' => 5000,  'title' => 'Επιθεωρητής / Επιθεωρήτρια'],
-        ['min_points' => 12000, 'title' => 'Αρχιεπιθεωρητής / Αρχιεπιθεωρήτρια'],
+        ['min_points' => 500,   'title' => 'Βοηθός Ντετέκτιβ'],
+        ['min_points' => 1500,  'title' => 'Ερευνητής'],
+        ['min_points' => 3000,  'title' => 'Ντετέκτιβ'],
+        ['min_points' => 5000,  'title' => 'Επιθεωρητής'],
+        ['min_points' => 12000, 'title' => 'Αρχιεπιθεωρητής'],
+        ['min_points' => 20000, 'title' => 'Θρύλος του Μουσείου'],
     ];
 }
 
@@ -141,11 +144,19 @@ function get_user_profile_stats(PDO $pdo, int $userId): array
  */
 function sync_user_achievements(PDO $pdo, int $userId): void
 {
+    if ($userId <= 0) {
+        return;
+    }
+
+    $earnedCodes = [];
+
     // 1. Έλεγχος ολοκληρωμένων προσπαθειών & χρήσης hints
     $stmt = $pdo->prepare("
         SELECT
             ga.id,
+            ga.scenario_id,
             ga.elapsed_seconds,
+            ga.mistake_count,
             s.type AS scenario_type,
             COUNT(uh.attempt_id) AS hints_used
         FROM game_attempts ga
@@ -153,40 +164,189 @@ function sync_user_achievements(PDO $pdo, int $userId): void
         LEFT JOIN used_hints uh ON uh.attempt_id = ga.id
         WHERE ga.user_id = :user_id
           AND ga.status = 'completed'
-        GROUP BY ga.id, ga.elapsed_seconds, s.type
+        GROUP BY ga.id, ga.scenario_id, ga.elapsed_seconds, ga.mistake_count, s.type
     ");
     $stmt->execute([':user_id' => $userId]);
     $completedAttempts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    if ($completedAttempts === []) {
+    if ($completedAttempts !== []) {
+        $earnedCodes['first_case'] = true; // «Πρώτη υπόθεση»
+
+        foreach ($completedAttempts as $attempt) {
+            if ((int) ($attempt['hints_used'] ?? 0) === 0) {
+                $earnedCodes['no_hints'] = true; // «Χωρίς hints»
+            }
+            $elapsed = (int) ($attempt['elapsed_seconds'] ?? 0);
+            if ($elapsed > 0 && $elapsed < 420) {
+                $earnedCodes['lightning'] = true; // «Αστραπή < 7 λεπτά»
+            }
+            if (($attempt['scenario_type'] ?? '') === 'escape_room') {
+                $earnedCodes['great_escape'] = true; // «Μεγάλη απόδραση»
+            }
+        }
+    }
+
+    // 2. Επίμονος: έλυσες υπόθεση που είχες χάσει πριν (failed -> completed)
+    $stmtPersistent = $pdo->prepare("
+        SELECT 1
+        FROM game_attempts ga_win
+        WHERE ga_win.user_id = :user_id
+          AND ga_win.status = 'completed'
+          AND EXISTS (
+              SELECT 1
+              FROM game_attempts ga_fail
+              WHERE ga_fail.user_id = ga_win.user_id
+                AND ga_fail.scenario_id = ga_win.scenario_id
+                AND ga_fail.status = 'failed'
+          )
+        LIMIT 1
+    ");
+    $stmtPersistent->execute([':user_id' => $userId]);
+    if ($stmtPersistent->fetchColumn()) {
+        $earnedCodes['persistent'] = true;
+    }
+
+    // 3. Με την πρώτη: λύση με 0 λάθη / πρώτη κατηγορία (με ασφαλές fallback αν δεν υπάρχει accusations)
+    try {
+        $stmtFirstTry = $pdo->prepare("
+            SELECT 1
+            FROM accusations a
+            INNER JOIN game_attempts ga ON ga.id = a.attempt_id
+            WHERE ga.user_id = :user_id
+              AND ga.status = 'completed'
+            GROUP BY ga.id
+            HAVING COUNT(*) = 1
+               AND SUM(CASE WHEN a.is_correct = 1 THEN 1 ELSE 0 END) = 1
+            LIMIT 1
+        ");
+        $stmtFirstTry->execute([':user_id' => $userId]);
+        if ($stmtFirstTry->fetchColumn()) {
+            $earnedCodes['first_try'] = true;
+        }
+    } catch (Throwable $e) {
+        foreach ($completedAttempts as $attempt) {
+            if ((int) ($attempt['mistake_count'] ?? 0) === 0) {
+                $earnedCodes['first_try'] = true;
+                break;
+            }
+        }
+    }
+
+    // 4. Ταξιδιώτης στον χρόνο: λύσεις σε >= 3 διαφορετικές εποχές (scenarios.era)
+    $stmtEras = $pdo->prepare("
+        SELECT COUNT(DISTINCT TRIM(s.era))
+        FROM game_attempts ga
+        INNER JOIN scenarios s ON s.id = ga.scenario_id
+        WHERE ga.user_id = :user_id
+          AND ga.status = 'completed'
+          AND s.era IS NOT NULL
+          AND TRIM(s.era) <> ''
+    ");
+    $stmtEras->execute([':user_id' => $userId]);
+    if ((int) $stmtEras->fetchColumn() >= 3) {
+        $earnedCodes['time_traveler'] = true;
+    }
+
+    // 5. Κοσμοπολίτης: λύσεις σε >= 3 διαφορετικές πόλεις (scenarios.place)
+    $stmtPlaces = $pdo->prepare("
+        SELECT COUNT(DISTINCT TRIM(s.place))
+        FROM game_attempts ga
+        INNER JOIN scenarios s ON s.id = ga.scenario_id
+        WHERE ga.user_id = :user_id
+          AND ga.status = 'completed'
+          AND s.place IS NOT NULL
+          AND TRIM(s.place) <> ''
+    ");
+    $stmtPlaces->execute([':user_id' => $userId]);
+    if ((int) $stmtPlaces->fetchColumn() >= 3) {
+        $earnedCodes['globetrotter'] = true;
+    }
+
+    // 6. Πρώτη θέση: 1ος στο leaderboard σεναρίου (εξαιρώντας τον δημιουργό, ΚΟ-05)
+    $stmtTopSpot = $pdo->prepare("
+        SELECT 1
+        FROM game_attempts ga_me
+        INNER JOIN scenarios s ON s.id = ga_me.scenario_id
+        WHERE ga_me.user_id = :user_id
+          AND ga_me.status = 'completed'
+          AND (s.creator_id IS NULL OR ga_me.user_id <> s.creator_id)
+          AND NOT EXISTS (
+              SELECT 1
+              FROM game_attempts ga_other
+              WHERE ga_other.scenario_id = ga_me.scenario_id
+                AND ga_other.status = 'completed'
+                AND (s.creator_id IS NULL OR ga_other.user_id <> s.creator_id)
+                AND (
+                    ga_other.score > ga_me.score
+                    OR (ga_other.score = ga_me.score AND ga_other.elapsed_seconds < ga_me.elapsed_seconds)
+                )
+          )
+        LIMIT 1
+    ");
+    $stmtTopSpot->execute([':user_id' => $userId]);
+    if ($stmtTopSpot->fetchColumn()) {
+        $earnedCodes['top_spot'] = true;
+    }
+
+    // 7. Θρύλος: συνολικοί πόντοι >= 20000 (βαθμός «Θρύλος του Μουσείου»)
+    $stmtPoints = $pdo->prepare("
+        SELECT COALESCE(SUM(score), 0)
+        FROM game_attempts
+        WHERE user_id = :user_id
+          AND status = 'completed'
+    ");
+    $stmtPoints->execute([':user_id' => $userId]);
+    if ((int) $stmtPoints->fetchColumn() >= 20000) {
+        $earnedCodes['legend'] = true;
+    }
+
+    // 8. Κριτικός: αξιολόγησες >= 3 υποθέσεις (μετά το #171)
+    try {
+        $stmtCritic = $pdo->prepare("
+            SELECT COUNT(DISTINCT scenario_id)
+            FROM ratings
+            WHERE user_id = :user_id
+        ");
+        $stmtCritic->execute([':user_id' => $userId]);
+        if ((int) $stmtCritic->fetchColumn() >= 3) {
+            $earnedCodes['critic'] = true;
+        }
+    } catch (Throwable $e) {
+        // Αγνοείται με ασφάλεια αν δεν υπάρχει ακόμη το σχετικό σχήμα
+    }
+
+    // 9. Ομαδικός παίκτης: συμμετοχή σε συνεδρία τάξης (μετά το #96)
+    try {
+        $stmtTeam = $pdo->prepare("
+            SELECT 1
+            FROM participants
+            WHERE user_id = :user_id
+            LIMIT 1
+        ");
+        $stmtTeam->execute([':user_id' => $userId]);
+        if ($stmtTeam->fetchColumn()) {
+            $earnedCodes['team_player'] = true;
+        }
+    } catch (Throwable $e) {
+        // Αγνοείται με ασφάλεια αν ο πίνακας συνεδριών δεν υπάρχει ακόμη τοπικά
+    }
+
+    if ($earnedCodes === []) {
         return;
     }
 
-    $earnedCodes = ['first_case' => true]; // «Πρώτη υπόθεση»
-
-    foreach ($completedAttempts as $attempt) {
-        if ((int) $attempt['hints_used'] === 0) {
-            $earnedCodes['no_hints'] = true; // «Χωρίς hints»
-        }
-        if ((int) $attempt['elapsed_seconds'] > 0 && (int) $attempt['elapsed_seconds'] < 420) {
-            $earnedCodes['lightning'] = true; // «Αστραπή < 7 λεπτά»
-        }
-        if (($attempt['scenario_type'] ?? '') === 'escape_room') {
-            $earnedCodes['great_escape'] = true; // «Μεγάλη απόδραση»
-        }
-    }
-
-    // 2. Εύρεση IDs από achievements μόνο για όσους κωδικούς υπάρχουν πράγματι στη βάση
-    $placeholders = implode(',', array_fill(0, count($earnedCodes), '?'));
+    // 10. Εύρεση IDs από achievements μόνο για όσους κωδικούς υπάρχουν πράγματι στη βάση
+    $codes = array_keys($earnedCodes);
+    $placeholders = implode(',', array_fill(0, count($codes), '?'));
     $stmtAch = $pdo->prepare("SELECT id FROM achievements WHERE code IN ($placeholders)");
-    $stmtAch->execute(array_keys($earnedCodes));
+    $stmtAch->execute($codes);
     $achievementIds = $stmtAch->fetchAll(PDO::FETCH_COLUMN);
 
     if ($achievementIds === []) {
         return;
     }
 
-    // 3. INSERT IGNORE ώστε να μην προκύψει duplicate key στο composite PK (user_id, achievement_id)
+    // 11. INSERT IGNORE ώστε να μην προκύψει duplicate key στο composite PK (user_id, achievement_id)
     $stmtInsert = $pdo->prepare("
         INSERT IGNORE INTO user_achievements (user_id, achievement_id)
         VALUES (:user_id, :achievement_id)
