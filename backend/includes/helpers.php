@@ -38,15 +38,7 @@ const CSS_FILES = [
     'components/case-card', 'components/stats', 'components/tabs', 'components/modal', 'components/table',
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
-<<<<<<< HEAD
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', "screen/become_a creator"
-=======
-<<<<<<< Updated upstream
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth', 'screens/admin-scenarios',
-=======
-    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth',
->>>>>>> Stashed changes
->>>>>>> main
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth', 'screens/admin-scenarios', 'screens/become_a_creator',
 ];
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
