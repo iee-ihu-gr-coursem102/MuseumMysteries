@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Ντετέκτιβ">
+  <rect width="120" height="120" fill="#2c2623" />
+  <circle cx="60" cy="44" r="20" fill="#8b7d6b" />
+  <path d="M22 112c4-22 20-34 38-34s34 12 38 34" fill="#8b7d6b" />
+  <rect x="28" y="24" width="64" height="8" rx="4" fill="#181311" />
+</svg>
