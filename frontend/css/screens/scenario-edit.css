@@ -27,6 +27,15 @@
 }
 .scenario-editor__name { font: 400 15px var(--font-ui); color: var(--paper); }
 .scenario-editor__saved { margin: 0; font: 13px var(--font-ui); color: #8fcf94; }
+.scenario-editor__reviews {                     /* κουμπί προς τις κριτικές παικτών */
+  padding: 5px 12px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  font: 600 12px var(--font-ui);
+  text-decoration: none;
+}
+.scenario-editor__reviews:hover { background: var(--gold); color: var(--ink); }
 .scenario-editor__mode {
   padding: 5px 12px;
   border-radius: 999px;
@@ -205,3 +214,14 @@
 .scenario-editor nav,
 .scenario-editor .tabs { margin: 0; }
 .scenario-form.tabs-panel { margin-top: 0; }
+
+/* Σχόλια παικτών (ΚΟ-09): κάτω από τον editor, σε χαρτί */
+.scenario-comments { max-width: 1100px; margin: 24px auto 40px; padding: 24px 28px; }
+.scenario-comments__title { margin: 0 0 14px; font: 700 22px var(--font-title); color: var(--ink); }
+.scenario-comments__title span { color: var(--muted); font-weight: 400; }
+.scenario-comments__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.scenario-comments__item { padding: 12px 14px; border-left: 3px solid var(--gold); background: rgb(42 33 27 / .04); }
+.scenario-comments__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 4px; }
+.scenario-comments__stars { color: var(--gold); letter-spacing: 1px; }
+.scenario-comments__meta time { margin-left: auto; font-size: 13px; color: var(--muted); }
+.scenario-comments__item p { margin: 0; }
