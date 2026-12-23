@@ -52,10 +52,9 @@ $statusLabels = [
 $pageTitle = 'Φάκελος Ντετέκτιβ';
 require_once __DIR__ . '/../includes/header.php';
 ?>
-<link rel="stylesheet" href="<?= htmlspecialchars(url('frontend/css/screens/profile.css'), ENT_QUOTES, 'UTF-8') ?>">
-
 <div class="profile-page">
-    <section class="profile-dossier">
+    <section class="profile-dossier paper paper--kraft folder folder--labeled" aria-label="Φάκελος ντετέκτιβ">
+        <p class="folder__tab">Φάκελος ντετέκτιβ</p>
         <div class="profile-layout">
             <!-- Αριστερή στήλη: Ταυτότητα Ντετέκτιβ με φωτογραφία -->
             <aside class="profile-identity">
