@@ -92,10 +92,7 @@ try {
     }
 
     $pdo->commit();
-    flash('success', $comment !== ''
-        ? 'Η βαθμολογία και το σχόλιό σας αποθηκεύτηκαν.'
-        : 'Η βαθμολογία σας αποθηκεύτηκε.'
-    );
+    flash('success', 'Ευχαριστούμε! Η αξιολόγησή σου αποθηκεύτηκε.');
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
