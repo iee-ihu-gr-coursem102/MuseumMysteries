@@ -376,58 +376,5 @@ require APP_ROOT . '/backend/includes/header.php';
 
 <script src="<?= url('frontend/js/scenario-edit.js') ?>" defer></script>
 
-<?php
-// Φορτώνουμε τα σχόλια των παικτών μόνο για υπαρκτό σενάριο του συνδεδεμένου δημιουργού (ΚΟ-09)
-$scenarioComments = [];
-if ($scenarioId > 0) {
-    $stmtComments = db()->prepare(
-        "SELECT c.id,
-                c.body,
-                c.created_at,
-                u.username
-           FROM comments AS c
-           INNER JOIN users AS u ON u.id = c.user_id
-           INNER JOIN scenarios AS s ON s.id = c.scenario_id
-          WHERE c.scenario_id = :scenario_id
-            AND s.creator_id = :creator_id
-          ORDER BY c.created_at DESC, c.id DESC"
-    );
-    $stmtComments->execute([
-        ':scenario_id' => $scenarioId,
-        ':creator_id'  => $authorId,
-    ]);
-    $scenarioComments = $stmtComments->fetchAll();
-}
-?>
-
-<?php if ($scenarioId > 0): ?>
-  <!-- Ενότητα σχολίων παικτών ορατή μόνο στον δημιουργό του σεναρίου -->
-  <section class="scenario-comments" aria-labelledby="creator-comments-title">
-    <h2 id="creator-comments-title">
-      Σχόλια παικτών (<?= e((string) count($scenarioComments)) ?>)
-    </h2>
-
-    <?php if (empty($scenarioComments)): ?>
-      <!-- Καθαρή ένδειξη όταν δεν υπάρχουν ακόμη σχόλια -->
-      <p>Δεν υπάρχουν ακόμη σχόλια για αυτό το σενάριο.</p>
-    <?php else: ?>
-      <ul class="scenario-comments__list">
-        <?php foreach ($scenarioComments as $commentRow): ?>
-          <li class="scenario-comments__item">
-            <header class="scenario-comments__meta">
-              <strong><?= e((string) $commentRow['username']) ?></strong>
-              <time datetime="<?= e((string) $commentRow['created_at']) ?>">
-                <?= e((string) $commentRow['created_at']) ?>
-              </time>
-            </header>
-            <!-- Εμφάνιση σχολίου με escaping κατά XSS -->
-            <p><?= nl2br(e((string) $commentRow['body'])) ?></p>
-          </li>
-        <?php endforeach; ?>
-      </ul>
-    <?php endif; ?>
-  </section>
-<?php endif; ?>
-
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
