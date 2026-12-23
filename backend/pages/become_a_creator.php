@@ -53,7 +53,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   <?php endforeach; ?>
 
-  <section class="folder creator-upgrade__card" aria-label="Στοιχεία δημιουργού">
+  <section class="paper paper--kraft folder creator-upgrade__card" aria-label="Στοιχεία δημιουργού">
     <div class="creator-upgrade__meta">
       <span><strong>Λογαριασμός:</strong> <?= e((string) ($user['name'] ?? $user['username'] ?? '')) ?></span>
       <span><strong>Ενεργή λειτουργία:</strong> <?= e($activeMode === 'creator' ? 'Συγγραφέας' : 'Ντετέκτιβ') ?></span>
