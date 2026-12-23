@@ -31,7 +31,7 @@ const CSS_FILES = [
     'materials/paper', 'materials/board',
     // Κοινά στοιχεία
     'components/folder', 'components/polaroid', 'components/stamps', 'components/buttons',
-    'components/forms', 'components/chips',
+    'components/forms', 'components/chips', 'components/rating',
     // Διάταξη σελίδας
     'layout/navbar', 'layout/game-header', 'layout/footer',
     // Κοινά στοιχεία

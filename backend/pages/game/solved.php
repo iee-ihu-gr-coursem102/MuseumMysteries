@@ -6,6 +6,7 @@
  * Τα αποτελέσματα: game.php (load_result, #67). Η αξιολόγηση: #89.
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/rating.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 
 $case   = require_case();
@@ -74,9 +75,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div><dt>Hints</dt><dd><?= $result['hints'] ?></dd></div>
         <div><dt>Θέση</dt><dd><?= $result['rank'] !== null ? $result['rank'] . 'η <small>από ' . $result['players'] . '</small>' : '—' ?></dd></div>
       </dl>
-            <!-- 5 radio = 5 αστέρια. Γράφονται ΑΝΑΠΟΔΑ (5→1) και το CSS τα γυρίζει (row-reverse):
-           έτσι το «~» του CSS βρίσκει όσα είναι ΑΡΙΣΤΕΡΑ από αυτό που πάτησες. Την αποθήκευση την κάνει το #89 -->
-      <fieldset class="rating">
+        <?= render_rating($case, 'solved') ?>
         <legend class="newspaper__rate">Αξιολόγησε την υπόθεση</legend>
         <div class="rating__stars">
           <?php for ($s = 5; $s >= 1; $s--): ?>

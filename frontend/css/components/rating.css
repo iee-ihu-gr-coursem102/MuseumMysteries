@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Κοινή αξιολόγηση σεναρίου (ΚΟ-06, ΚΟ-07) — frontend/css/components/rating.css
+   Χρησιμοποιείται στην εφημερίδα (solved.php, unsolved.php) και στο «Τι έμαθες» (learned.php).
+   ========================================================================== */
+
+/* Κοντέινερ αστεριών */
+.rating {
+    margin: 12px 0 0;
+    padding: 0;
+    border: 0;
+    text-align: center;
+}
+
+/* Στο HTML τα radio/labels είναι 5→1· το row-reverse τα εμφανίζει οπτικά 1→5 */
+.rating__stars {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+}
+
+.rating__stars label {
+    color: var(--gold);
+    opacity: 0.3; /* Ανενεργό / μη επιλεγμένο αστέρι */
+    font-size: 26px;
+    cursor: pointer;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+/* Ενεργά αστέρια: επιλεγμένο ή hover, καθώς και όσα προηγούνται στο DOM (αριστερά στην οθόνη) */
+.rating__stars input:checked ~ label,
+.rating__stars label:hover,
+.rating__stars label:hover ~ label {
+    opacity: 1;
+}
+
+.rating__stars label:hover {
+    transform: scale(1.2);
+}
+
+/* Εστίαση πληκτρολογίου στο αντίστοιχο label */
+.rating__stars input:focus-visible + label {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Γενικό πλαίσιο ενότητας αξιολόγησης */
+.review {
+    margin-top: 14px;
+    text-align: center;
+}
+
+.review__title {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.review .rating {
+    margin: 0;
+}
+
+.review__note,
+.review__saved,
+.review__more {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.review__saved {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.review__more a {
+    color: var(--red);
+}
+
+/* Πλήρης προβολή στο «Τι έμαθες» (χαρτί, μεγαλύτερα αστέρια και πεδίο σχολίου) */
+.review--full {
+    max-width: 640px;
+    margin: 28px auto 0;
+    padding: 24px 28px;
+    text-align: left;
+}
+
+.review--full .review__title {
+    font: 700 22px var(--font-title);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+    text-align: center;
+}
+
+.review--full .rating,
+.review--full .review__saved {
+    text-align: center;
+}
+
+.review--full .rating__stars label {
+    font-size: 40px;
+}
+
+.review__label {
+    display: block;
+    margin: 18px 0 6px;
+    font-weight: 600;
+}
+
+.review__label small {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.review__comment {
+    width: 100%;
+    resize: vertical;
+    font: inherit;
+}
+
+.review__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
