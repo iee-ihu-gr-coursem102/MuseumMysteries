@@ -78,17 +78,15 @@ try {
         ':rating'      => $rating,
     ]);
 
-    // Αποθήκευση σχολίου μόνο αν συμπληρώθηκε
-    if ($comment !== '') {
-        $stmtComment = $pdo->prepare(
-            "INSERT INTO comments (user_id, scenario_id, body)
-             VALUES (:user_id, :scenario_id, :body)"
-        );
-        $stmtComment->execute([
-            ':user_id'     => $userId,
-            ':scenario_id' => $scenarioId,
-            ':body'        => $comment,
-        ]);
+    // Σχόλιο: μόνο από το «Τι έμαθες» (η εφημερίδα στέλνει μόνο αστέρια, και δεν πρέπει να σβήσει το σχόλιο).
+    // Ένα ανά παίκτη και σενάριο: η «Ενημέρωση» το αντικαθιστά, ή το σβήνει αν αδειάσει
+    if (array_key_exists('comment', $_POST)) {
+        $pdo->prepare('DELETE FROM comments WHERE user_id = :user_id AND scenario_id = :scenario_id')
+            ->execute([':user_id' => $userId, ':scenario_id' => $scenarioId]);
+        if ($comment !== '') {
+            $pdo->prepare('INSERT INTO comments (user_id, scenario_id, body) VALUES (:user_id, :scenario_id, :body)')
+                ->execute([':user_id' => $userId, ':scenario_id' => $scenarioId, ':body' => $comment]);
+        }
     }
 
     $pdo->commit();
