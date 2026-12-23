@@ -22,9 +22,11 @@ $scenarioId = filter_input(INPUT_POST, 'scenario_id', FILTER_VALIDATE_INT);
 $rating     = filter_input(INPUT_POST, 'rating', FILTER_VALIDATE_INT);
 $comment    = trim((string) ($_POST['comment'] ?? ''));
 
-// Επιστροφή πίσω στο learned.php αν έχουμε έγκυρο scenario_id
+// Επιστροφή στην οθόνη από την οποία ήρθε (εφημερίδα ή «Τι έμαθες»), μόνο από αυτές τις τρεις
+$pages     = ['solved' => 'solved.php', 'unsolved' => 'unsolved.php', 'learned' => 'learned.php'];
+$page      = $pages[$_POST['return'] ?? ''] ?? 'learned.php';
 $returnUrl = $scenarioId
-    ? 'backend/pages/game/learned.php?id=' . $scenarioId . '#review-form'
+    ? 'backend/pages/game/' . $page . '?id=' . $scenarioId . '#review'
     : 'backend/pages/catalog.php';
 
 if (!$scenarioId || $scenarioId <= 0) {
