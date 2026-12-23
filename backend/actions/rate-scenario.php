@@ -50,7 +50,7 @@ $stmtAttempt = $pdo->prepare(
        FROM game_attempts
       WHERE scenario_id = :scenario_id
         AND user_id = :user_id
-        AND status = 'completed'
+        AND status IN ('completed', 'failed')
       LIMIT 1"
 );
 $stmtAttempt->execute([
