@@ -45,29 +45,6 @@ require APP_ROOT . '/backend/includes/header.php';
       </p>
     </div>
 
-    <?php if ($isCreator): ?>
-      <form class="mode-switcher" action="<?= e(url('backend/switch_mode.php')) ?>" method="post" aria-label="Εναλλαγή ρόλου">
-        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-        <button
-          type="submit"
-          name="mode"
-          value="player"
-          class="btn mode-switcher__btn"
-          aria-pressed="<?= $activeMode === 'player' ? 'true' : 'false' ?>"
-        >
-          Ντετέκτιβ
-        </button>
-        <button
-          type="submit"
-          name="mode"
-          value="creator"
-          class="btn mode-switcher__btn"
-          aria-pressed="<?= $activeMode === 'creator' ? 'true' : 'false' ?>"
-        >
-          Συγγραφέας
-        </button>
-      </form>
-    <?php endif; ?>
   </header>
 
   <?php foreach (flash_messages() as $message): ?>
