@@ -199,6 +199,17 @@ $isEscape         = $scenario['type'] === 'escape_room';
 $lens = fn(string $class = ''): string =>
     '<svg class="' . $class . '" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
 
+// Για το κουμπί «Κριτικές»: μέσος όρος, πόσες αξιολογήσεις, πόσα σχόλια
+if ($scenarioId > 0) {
+    $stmt = db()->prepare(
+        'SELECT (SELECT AVG(rating) FROM ratings WHERE scenario_id = :id)  AS average,
+                (SELECT COUNT(*) FROM ratings WHERE scenario_id = :id2)    AS total,
+                (SELECT COUNT(*) FROM comments WHERE scenario_id = :id3)   AS comments'
+    );
+    $stmt->execute([':id' => $scenarioId, ':id2' => $scenarioId, ':id3' => $scenarioId]);
+    $reviewSummary = $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
