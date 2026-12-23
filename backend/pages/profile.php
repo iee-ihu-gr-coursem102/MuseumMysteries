@@ -216,7 +216,7 @@ require_once __DIR__ . '/../includes/header.php';
                             $medalIcons = [
                                 'first_case'   => '🔍',
                                 'no_hints'     => '🚫',
-                                'speedrun'     => '⏱',
+                                'lightning'    => '⚡',
                                 'great_escape' => '🚪',
                                 'lightning' => '⚡',
                             ];
