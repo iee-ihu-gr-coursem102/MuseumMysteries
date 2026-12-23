@@ -35,7 +35,6 @@ $pageTitle = 'Γίνε Συγγραφέας';
 $activeNav = 'profile';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
-<link rel="stylesheet" href="<?= e(url('frontend/css/screens/become-a-creator.css')) ?>">
 
 <section class="creator-upgrade">
   <header class="creator-upgrade__header">
@@ -46,29 +45,6 @@ require APP_ROOT . '/backend/includes/header.php';
       </p>
     </div>
 
-    <?php if ($isCreator): ?>
-      <form class="mode-switcher" action="<?= e(url('backend/switch_mode.php')) ?>" method="post" aria-label="Εναλλαγή ρόλου">
-        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-        <button
-          type="submit"
-          name="mode"
-          value="player"
-          class="btn mode-switcher__btn"
-          aria-pressed="<?= $activeMode === 'player' ? 'true' : 'false' ?>"
-        >
-          Ντετέκτιβ
-        </button>
-        <button
-          type="submit"
-          name="mode"
-          value="creator"
-          class="btn mode-switcher__btn"
-          aria-pressed="<?= $activeMode === 'creator' ? 'true' : 'false' ?>"
-        >
-          Συγγραφέας
-        </button>
-      </form>
-    <?php endif; ?>
   </header>
 
   <?php foreach (flash_messages() as $message): ?>
@@ -77,7 +53,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
   <?php endforeach; ?>
 
-  <section class="folder creator-upgrade__card" aria-label="Στοιχεία δημιουργού">
+  <section class="paper paper--kraft folder creator-upgrade__card" aria-label="Στοιχεία δημιουργού">
     <div class="creator-upgrade__meta">
       <span><strong>Λογαριασμός:</strong> <?= e((string) ($user['name'] ?? $user['username'] ?? '')) ?></span>
       <span><strong>Ενεργή λειτουργία:</strong> <?= e($activeMode === 'creator' ? 'Συγγραφέας' : 'Ντετέκτιβ') ?></span>
