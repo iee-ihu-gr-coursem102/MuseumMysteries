@@ -104,7 +104,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <div class="profile-identity__actions">
                         <a class="profile-btn profile-btn--ghost" href="<?= htmlspecialchars(url('backend/pages/catalog.php'), ENT_QUOTES, 'UTF-8') ?>">Κατάλογος</a>
-                        <a class="profile-btn profile-btn--danger" href="<?= htmlspecialchars(url('backend/pages/archive.php'), ENT_QUOTES, 'UTF-8') ?>">Ιστορικό</a>
+                        <a class="profile-btn profile-btn--danger" href="<?= e(url('backend/pages/my-cases.php')) ?>">Ιστορικό</a>
                     </div>
                 </div>
             </aside>
