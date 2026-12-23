@@ -35,7 +35,6 @@ $pageTitle = 'Γίνε Συγγραφέας';
 $activeNav = 'profile';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
-<link rel="stylesheet" href="<?= e(url('frontend/css/screens/become-a-creator.css')) ?>">
 
 <section class="creator-upgrade">
   <header class="creator-upgrade__header">
