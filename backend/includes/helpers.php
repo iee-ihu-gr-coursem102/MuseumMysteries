@@ -228,31 +228,6 @@ function require_role(string $role): void
         exit;                                             // και ΔΕΝ συνεχίζει στο υπόλοιπο της σελίδας
     }
 }
-/**
- * Σταματά την εκτέλεση αν ο χρήστης δεν έχει τον ρόλο ή δεν βρίσκεται
- * στη συγκεκριμένη ενεργή λειτουργία (ΧΡ-62), π.χ. require_mode('creator').
- */
-{
-    $allowed = current_user() !== null
-        && has_role($mode)
-        && current_mode() === $mode;
-
-    if ($allowed) {
-        return;
-    }
-
-    if ($json) {
-        json_response([
-            'ok'            => false,
-            'error'         => 'Η ενέργεια επιτρέπεται μόνο με ενεργό ρόλο.',
-            'required_mode' => $mode,
-            'current_mode'  => current_mode(),
-        ], 403);
-    }
-
-    require APP_ROOT . '/backend/pages/403.php';
-    exit;
-}
 /** Μήνυμα για την επόμενη σελίδα. $type: 'success', 'error' ή 'info' */
 function flash(string $type, string $msg): void
 {
