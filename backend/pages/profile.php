@@ -218,6 +218,7 @@ require_once __DIR__ . '/../includes/header.php';
                                 'no_hints'     => '🚫',
                                 'speedrun'     => '⏱',
                                 'great_escape' => '🚪',
+                                'lightning' => '⚡',
                             ];
 
                             foreach ($achievements as $ach):
