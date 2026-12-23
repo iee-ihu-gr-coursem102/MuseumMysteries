@@ -48,6 +48,35 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php endforeach; ?>
   </ol>
 
+  <section class="learned__report" aria-label="Αναφορά προβλήματος">
+    <form method="post" action="<?= e(url('backend/actions/report-scenario.php')) ?>" class="report-form">
+      <?php if (function_exists('csrf_field')): ?>
+        <?= csrf_field() ?>
+      <?php elseif (!empty($_SESSION['csrf_token'])): ?>
+        <input type="hidden" name="csrf_token" value="<?= e((string) $_SESSION['csrf_token']) ?>">
+      <?php endif; ?>
+
+      <input type="hidden" name="scenario_id" value="<?= (int) $case['id'] ?>">
+      <input type="hidden" name="return_to" value="backend/pages/game/learned.php?id=<?= (int) $case['id'] ?>">
+
+      <div class="report-form__field">
+        <label for="report-reason" class="report-form__label">Αναφορά προβλήματος στο σενάριο</label>
+        <textarea id="report-reason"
+                  name="reason"
+                  rows="3"
+                  required
+                  minlength="5"
+                  maxlength="1000"
+                  class="report-form__textarea"
+                  placeholder="Π.χ. λάθος απάντηση ή αναντιστοιχία στοιχείου..."></textarea>
+      </div>
+
+      <div class="report-form__actions">
+        <button type="submit" class="btn btn--secondary btn--sm">Υποβολή αναφοράς</button>
+      </div>
+    </form>
+  </section>
+
   <footer class="learned__foot">
     <aside class="hint-note learned__fact">
       <p class="hint-note__label">Ήξερες ότι;</p>

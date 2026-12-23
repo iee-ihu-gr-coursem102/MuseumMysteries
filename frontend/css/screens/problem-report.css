@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Αναφορά προβλήματος σε σενάριο (Issue #99 · ΚΟ-08, ΚΟ-14 · Mockup 34)
+   Στυλ για τη φόρμα αναφοράς κάτω από τη λίστα στοιχείων στο learned.php.
+   ========================================================================== */
+
+/* Εξωτερικό πλαίσιο ενότητας: σπάει τυχόν float/flex ροή από τις κάρτες */
+.learned__report {
+  clear: both;
+  width: 100%;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 250, 240, 0.88);
+  border: 1px solid rgba(90, 68, 45, 0.25);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Κάθετη στοίχιση στοιχείων φόρμας με σταθερή απόσταση */
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Περιwrapper πεδίου (label + textarea) */
+.report-form__field {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ετικέτα περιγραφής προβλήματος */
+.report-form__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: inherit;
+}
+
+/* Πεδίο κειμένου πλήρους πλάτους με δυνατότητα κάθετης αλλαγής μεγέθους */
+.report-form__textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(90, 68, 45, 0.35);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+/* Στοίχιση κουμπιού υποβολής δεξιά */
+.report-form__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Πλαίσιο σελίδας διαχείρισης αναφορών (ανοιχτό κρεμ όπως στο Mockup 34) */
+.admin-reports {
+  max-width: 1120px;
+  margin: 24px auto 48px;
+  padding: 20px 24px;
+  background: #f3eee2;
+  border: 1px solid rgba(58, 45, 34, 0.25);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+  color: #231d18;
+}
+
+.admin-reports__title {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1812;
+}
+
+.admin-reports__tabs,
+.admin-reports__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.admin-reports__hint {
+  font-size: 0.875rem;
+  color: #5a4c3f;
+}
+
+/* Κάρτες αναφορών παικτών */
+.admin-reports .report-card,
+.admin-reports ul > li {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  background: #fbf8f1;
+  color: #231d18;
+  border: 1px solid rgba(58, 45, 34, 0.18);
+  border-left: 4px solid #b83227;
+  border-radius: 4px;
+}
+
+.admin-reports .report-status,
+.admin-reports [class*="status"],
+.admin-reports [class*="badge"] {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #eadbc0;
+  color: #231d18;
+  border: 1px solid rgba(58, 45, 34, 0.25);
+}
+
+.admin-reports .report-card__reason,
+.admin-reports li p {
+  width: 100%;
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  color: #1c1713;
+}
+
+.admin-reports .report-card__actions,
+.admin-reports li form {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
