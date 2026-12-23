@@ -78,7 +78,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <div class="profile-avatar-meta">
                             <span class="profile-meta-label">Ψευδώνυμο</span>
                             <p class="profile-username">
-                                <?= htmlspecialchars((string) ($user['username'] ?? $user['email'] ?? 'user'), ENT_QUOTES, 'UTF-8') ?>
+                                <?= e((string) ($user['name'] ?? '')) ?>
                             </p>
 
                             <span class="profile-meta-label">Βαθμός</span>
