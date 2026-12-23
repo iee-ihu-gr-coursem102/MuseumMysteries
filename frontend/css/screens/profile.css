@@ -2,36 +2,14 @@
    Φάκελος Ντετέκτιβ — Screen Stylesheet (Mockup 07 · ΚΟ-19, ΚΟ-20)
    ========================================================================== */
 
-/* Αποτρέπει το ξεχείλισμα του layout όταν συνδυάζονται padding/border με 100% πλάτος */
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-/* Περιορίζει τα εξωτερικά κουτιά του φακέλου στο διαθέσιμο πλάτος της οθόνης */
-.profile-page,
-.profile-dossier {
-    max-width: 100%;
-}
-
+/* Ο φάκελος (paper paper--kraft folder folder--labeled): ίδιο πλάτος με τον φάκελο υπόθεσης,
+   με «αέρα» από το ξύλο δεξιά-αριστερά και μέσα στον φάκελο */
 .profile-page {
-    margin: 28px auto 40px;
-    padding: 0 16px;
+    width: min(100% - 48px, 1280px);
+    margin: 32px auto 48px;
 }
 
-/* Ενιαίος φάκελος με αυτί ("ΦΑΚΕΛΟΣ ΝΤΕΤΕΚΤΙΒ") */
-.profile-page .profile-dossier {
-    background: var(--folder-bg, #D6BE96);
-    border-color: rgba(58, 38, 22, 0.45);
-    color: var(--ink, #2A211B);
-}
-
-.profile-page .profile-dossier::before {
-    background: var(--folder-bg, #D6BE96);
-    color: var(--ink, #2A211B);
-    border-color: rgba(58, 38, 22, 0.45);
-}
+.profile-dossier { padding: 32px; }
 
 /* Εσωτερική διάταξη: αριστερή ταυτότητα + δεξιά ενότητες */
 .profile-layout {
