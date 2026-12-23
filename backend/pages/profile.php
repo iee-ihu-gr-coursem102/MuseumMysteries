@@ -43,10 +43,10 @@ $totalAchievements = count($achievements);
 
 // Χάρτης ελληνικών ετικετών για κατάσταση προσπάθειας
 $statusLabels = [
-    'completed'   => 'ΟΛΟΚΛΗΡΩΘΗΚΕ',
+    'completed'   => 'ΛΥΘΗΚΕ',
     'in_progress' => 'ΣΕ ΕΞΕΛΙΞΗ',
     'abandoned'   => 'ΕΓΚΑΤΑΛΕΙΦΘΗΚΕ',
-    'failed'      => 'ΑΠΕΤΥΧΕ',
+    'failed'      => 'ΑΝΕΞΙΧΝ.',
 ];
 
 $pageTitle = 'Φάκελος Ντετέκτιβ';
