@@ -11,10 +11,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     redirect('backend/pages/catalog.php');
 }
 
+// Η εφημερίδα στέλνει τα αστέρια με fetch (frontend/js/rating.js) και περιμένει JSON,
+// για να μη φορτώσει ξανά η σελίδα. Το «Τι έμαθες» στέλνει κανονική φόρμα (flash + redirect).
+$wantsJson = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
+
+function rating_reply(bool $ok, string $message, string $to, bool $json): void
+{
+    if ($json) {
+        http_response_code($ok ? 200 : 422);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    flash($ok ? 'success' : 'error', $message);
+    redirect($to);
+}
+
 $user = current_user();
 if ($user === null) {
-    flash('error', 'Πρέπει να συνδεθείτε για να αξιολογήσετε ένα σενάριο.');
-    redirect('backend/pages/login.php');
+    rating_reply(false, 'Πρέπει να συνδεθείτε για να αξιολογήσετε ένα σενάριο.', 'backend/pages/login.php', $wantsJson);
 }
 
 $userId     = (int) $user['id'];
