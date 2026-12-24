@@ -37,109 +37,71 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="creator-upgrade">
-  <header class="creator-upgrade__header">
-    <div>
+  <!-- Αίτηση σε χαρτί πάνω στο γραφείο: τίτλος, στοιχεία λογαριασμού και φόρμα στο ίδιο φύλλο -->
+  <div class="creator-upgrade__sheet paper paper--white">
+    <span class="tape creator-upgrade__tape" aria-hidden="true"></span>
+    <span class="stamp creator-upgrade__stamp" aria-hidden="true">Αίτηση</span>
+
+    <header class="creator-upgrade__header">
       <h1 class="creator-upgrade__title"><?= e($pageTitle) ?></h1>
       <p class="creator-upgrade__subtitle">
-        Απόκτησε πρόσβαση στη δημιουργία και διαχείριση σεναρίων ή συνεδριών από τον ίδιο λογαριασμό, χωρίς νέο λογαριασμό.
+        Γράψε τα δικά σου μυστήρια για άλλους, από τον ίδιο λογαριασμό. Μπορείς να γυρνάς σε Ντετέκτιβ όποτε θέλεις, από το avatar.
       </p>
-    </div>
+    </header>
 
-  </header>
-
-  <?php foreach (flash_messages() as $message): ?>
-    <div class="flash flash--<?= e((string) ($message['type'] ?? 'info')) ?>" role="status">
-      <?= e((string) ($message['msg'] ?? '')) ?>
-    </div>
-  <?php endforeach; ?>
-
-  <section class="paper paper--kraft folder creator-upgrade__card" aria-label="Στοιχεία δημιουργού">
-    <div class="creator-upgrade__meta">
-      <span><strong>Λογαριασμός:</strong> <?= e((string) ($user['name'] ?? $user['username'] ?? '')) ?></span>
-      <span><strong>Ενεργή λειτουργία:</strong> <?= e($activeMode === 'creator' ? 'Συγγραφέας' : 'Ντετέκτιβ') ?></span>
-      <span><strong>Κατάσταση ρόλου:</strong> <?= $isCreator ? 'Ενεργός δημιουργός' : 'Μόνο παίκτης' ?></span>
-    </div>
-
-    <?php if ($isCreator && ($professionValue !== '' || $organizationValue !== '' || $bioValue !== '')): ?>
-      <div class="creator-upgrade__status-box">
-        <p>Ο λογαριασμός σου διαθέτει ήδη τον ρόλο του <strong>Συγγραφέα</strong>.</p>
-        <?php if ($professionValue !== ''): ?>
-          <p><strong>Ιδιότητα:</strong> <?= e($professionValue) ?></p>
-        <?php endif; ?>
-        <?php if ($organizationValue !== ''): ?>
-          <p><strong>Φορέας:</strong> <?= e($organizationValue) ?></p>
-        <?php endif; ?>
-        <?php if ($bioValue !== ''): ?>
-          <p><strong>Σύντομο βιογραφικό:</strong> <?= e($bioValue) ?></p>
-        <?php endif; ?>
+    <?php foreach (flash_messages() as $message): ?>
+      <div class="flash flash--<?= e((string) ($message['type'] ?? 'info')) ?>" role="status">
+        <?= e((string) ($message['msg'] ?? '')) ?>
       </div>
+    <?php endforeach; ?>
+
+    <dl class="creator-upgrade__meta">
+      <div><dt>Λογαριασμός</dt><dd><?= e((string) ($user['name'] ?? $user['username'] ?? '')) ?></dd></div>
+      <div><dt>Ρόλος</dt><dd><?= $isCreator ? 'Ντετέκτιβ & Συγγραφέας' : 'Ντετέκτιβ' ?></dd></div>
+    </dl>
+
+    <?php if ($isCreator): ?>
+      <p class="creator-upgrade__status">✓ Είσαι ήδη Συγγραφέας. Εδώ μπορείς να αλλάξεις τα στοιχεία σου.</p>
     <?php endif; ?>
 
-    <form
-      class="creator-upgrade__form"
-      action="<?= e(url('backend/actions/become-creator.php')) ?>"
-      method="post"
-      novalidate
-    >
+    <form class="creator-upgrade__form" action="<?= e(url('backend/actions/become-creator.php')) ?>" method="post" novalidate>
       <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
 
-      <div class="creator-upgrade__field">
-        <label for="profession">Ιδιότητα <span aria-hidden="true">*</span></label>
-        <input
-          id="profession"
-          name="profession"
-          type="text"
-          maxlength="100"
-          required
-          value="<?= e($professionValue) ?>"
-          placeholder="π.χ. Επιμελήτρια, Εκπαιδευτικός, Ιστορικός"
-        >
-        <span class="creator-upgrade__hint">Έως 100 χαρακτήρες.</span>
+      <div class="field">
+        <label for="profession">Ιδιότητα <span class="creator-upgrade__req" aria-hidden="true">*</span></label>
+        <input class="input" id="profession" name="profession" type="text" maxlength="100" required
+               value="<?= e($professionValue) ?>" placeholder="π.χ. Επιμελήτρια, Εκπαιδευτικός, Ιστορικός">
         <?php if (!empty($errors['profession'])): ?>
           <span class="creator-upgrade__error"><?= e($errors['profession']) ?></span>
         <?php endif; ?>
       </div>
 
-      <div class="creator-upgrade__field">
-        <label for="organization">Φορέας <span aria-hidden="true">*</span></label>
-        <input
-          id="organization"
-          name="organization"
-          type="text"
-          maxlength="150"
-          required
-          value="<?= e($organizationValue) ?>"
-          placeholder="π.χ. Αρχαιολογικό Μουσείο Θεσσαλονίκης"
-        >
-        <span class="creator-upgrade__hint">Έως 150 χαρακτήρες.</span>
+      <div class="field">
+        <label for="organization">Φορέας <span class="creator-upgrade__req" aria-hidden="true">*</span></label>
+        <input class="input" id="organization" name="organization" type="text" maxlength="150" required
+               value="<?= e($organizationValue) ?>" placeholder="π.χ. Αρχαιολογικό Μουσείο Θεσσαλονίκης">
         <?php if (!empty($errors['organization'])): ?>
           <span class="creator-upgrade__error"><?= e($errors['organization']) ?></span>
         <?php endif; ?>
       </div>
 
-      <div class="creator-upgrade__field">
-        <label for="bio">Σύντομο βιογραφικό</label>
-        <textarea
-          id="bio"
-          name="bio"
-          rows="4"
-          maxlength="2000"
-          placeholder="Λίγα λόγια για το έργο ή τα ενδιαφέροντά σου..."
-        ><?= e($bioValue) ?></textarea>
-        <span class="creator-upgrade__hint">Προαιρετικό, έως 2000 χαρακτήρες.</span>
+      <div class="field creator-upgrade__wide">
+        <label for="bio">Σύντομο βιογραφικό <small>(προαιρετικό)</small></label>
+        <textarea class="input" id="bio" name="bio" rows="4" maxlength="2000"
+                  placeholder="Λίγα λόγια για το έργο ή τα ενδιαφέροντά σου…"><?= e($bioValue) ?></textarea>
         <?php if (!empty($errors['bio'])): ?>
           <span class="creator-upgrade__error"><?= e($errors['bio']) ?></span>
         <?php endif; ?>
       </div>
 
-      <div class="creator-upgrade__actions">
-        <a class="btn" href="<?= e(url('backend/pages/catalog.php')) ?>">Ακύρωση</a>
+      <div class="creator-upgrade__actions creator-upgrade__wide">
+        <a class="btn btn--secondary" href="<?= e(url('backend/pages/catalog.php')) ?>">Ακύρωση</a>
         <button type="submit" class="btn btn--primary">
-          <?= $isCreator ? 'Αποθήκευση στοιχείων Συγγραφέα' : 'Γίνε Συγγραφέας' ?>
+          <?= $isCreator ? 'Αποθήκευση' : 'Γίνε Συγγραφέας' ?>
         </button>
       </div>
     </form>
-  </section>
+  </div>
 </section>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
