@@ -47,8 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Έλεγχος CSRF token αν υπάρχει ο αντίστοιχος helper στο repository
 if (function_exists('verify_csrf')) {
     if (!verify_csrf($_POST['csrf_token'] ?? '')) {
-        flash('error', 'Μη έγκυρο αίτημα ασφαλείας (CSRF).');
-        redirect('backend/pages/catalog.php');
+        report_reply(false, 'Μη έγκυρο αίτημα ασφαλείας (CSRF).', 'backend/pages/catalog.php', $wantsJson);
     }
 }
 
