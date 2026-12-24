@@ -85,8 +85,8 @@ function save_collection_artifact(
                 ? mb_substr($artifact['date_text'], 0, 100)
                 : null,
             $artifact['description'] ?? null,
-            ($artifact['thumbnail_url'] ?? null)
-            ?: ($artifact['image_url'] ?? null),
+            ($artifact['image_url'] ?? null)
+            ?: ($artifact['thumbnail_url'] ?? null),
             $artifact['iiif_url'] ?? null,
             $artifact['source_url'] ?? null,
             $artifact['rights'] ?? null,
