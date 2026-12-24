@@ -15,7 +15,8 @@ if ($user === null || empty($user['id'])) {
     redirect('backend/pages/login.php');
 }
 
-$csrfToken = (string) ($_SESSION['csrf_token'] ?? '');
+$_SESSION['csrf_token'] ??= bin2hex(random_bytes(32));
+$csrfToken = $_SESSION['csrf_token'];
 $messages  = flash_messages();
 
 $pageTitle = 'Διαγραφή λογαριασμού';
