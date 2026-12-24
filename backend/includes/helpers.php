@@ -241,3 +241,19 @@ function flash_messages(): array
     unset($_SESSION['flash']);                  // σβήσε τα από το session
     return $messages;
 }
+
+/**
+ * «Πότε αποθηκεύτηκε» για τους editors: 24ωρη ώρα, με ημέρα μόνο όταν δεν είναι σήμερα.
+ *   σήμερα → 12:28 · χθες → χθες 18:40 · φέτος → 21/12 18:40 · άλλη χρονιά → 21/12/2025 18:40
+ */
+function saved_time(int $ts): string
+{
+    $day = date('Y-m-d', $ts);
+    if ($day === date('Y-m-d')) {
+        return date('H:i', $ts);
+    }
+    if ($day === date('Y-m-d', strtotime('-1 day'))) {
+        return 'χθες ' . date('H:i', $ts);
+    }
+    return date(date('Y', $ts) === date('Y') ? 'd/m H:i' : 'd/m/Y H:i', $ts);
+}
