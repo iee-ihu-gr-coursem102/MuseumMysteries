@@ -79,6 +79,36 @@
     dialog.querySelectorAll('[data-close-report-modal]').forEach((btn) => {
       btn.addEventListener('click', () => dialog.close());
     });
+
+    // Αποστολή με fetch: η σελίδα δεν ξαναφορτώνει (η εφημερίδα δεν ξαναπέφτει) και ο παίκτης μένει εκεί που ήταν
+    const form = dialog.querySelector('form');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      try {
+        const res  = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message);
+        form.reset();
+        dialog.close();
+        showToast(data.message, 'success');
+      } catch (err) {
+        showToast(err.message || 'Η αναφορά δεν στάλθηκε. Δοκίμασε ξανά.', 'error');
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    // Μικρό μήνυμα κάτω δεξιά, με τα χρώματα των flash
+    function showToast(text, type) {
+      const toast = document.createElement('p');
+      toast.className = `flash flash--${type} report-toast`;
+      toast.setAttribute('role', 'status');
+      toast.textContent = text;
+      document.body.append(toast);
+      setTimeout(() => toast.remove(), 4000);
+    }
   })();
 </script>
 </footer>
