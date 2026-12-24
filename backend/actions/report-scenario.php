@@ -31,9 +31,10 @@ function report_reply(bool $ok, string $message, string $to, bool $json): void
 
 // Έλεγχος σύνδεσης χρήστη με τα helpers του repository
 $currentUser = current_user();
+$isGuest     = !empty($_SESSION['is_guest']) || (($currentUser['role'] ?? '') === 'guest');
 $userId      = (int) ($currentUser['id'] ?? ($_SESSION['user_id'] ?? 0));
 
-if ($userId <= 0) {
+if ($userId <= 0 || $isGuest) {
     flash('error', 'Πρέπει να είσαι συνδεδεμένος για να υποβάλεις αναφορά προβλήματος.');
     redirect('backend/pages/login.php');
 }
@@ -71,8 +72,17 @@ $fallbackRedirect = ($scenarioId && $scenarioId > 0)
 
 // Επιτρέπουμε επιστροφή μόνο σε σχετική διαδρομή μέσα στο backend/pages/ (αποφυγή open redirect)
 $safeRedirect = $fallbackRedirect;
-if ($returnTo !== '' && str_starts_with($returnTo, 'backend/pages/') && !str_contains($returnTo, '://')) {
-    $safeRedirect = $returnTo;
+if ($returnTo !== '' && !str_contains($returnTo, '://') && !str_contains($returnTo, '..')) {
+    $normalizedPath = parse_url($returnTo, PHP_URL_PATH) ?? '';
+    $normalizedPath = ltrim($normalizedPath, '/');
+
+    // Αν υπάρχει base folder (π.χ. MuseumMysteries/backend/pages/...), κράτα από backend/pages/ και μετά
+    $pos = strpos($normalizedPath, 'backend/pages/');
+    if ($pos !== false) {
+        $candidate = substr($normalizedPath, $pos);
+        $query     = parse_url($returnTo, PHP_URL_QUERY);
+        $safeRedirect = $candidate . ($query ? '?' . $query : '');
+    }
 }
 
 // Έλεγχος εγκυρότητας ID σεναρίου

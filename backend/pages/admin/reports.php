@@ -3,19 +3,19 @@
 declare(strict_types=1);
 
 /**
- * Σελίδα Διαχειριστή: Αναφορές & Διορθώσεις (Issue #99 · ΚΟ-08, ΚΟ-14 · Mockup 34).
+ * Σελίδα Διαχειριστή: Αναφορές & Διορθώσεις (ΚΟ-08, ΚΟ-14 · Mockup 34).
  * Διαδρομή: backend/pages/admin/reports.php
  * Λειτουργίες:
- * - Έλεγχος ρόλου 'admin' (#44) και συγχρονισμός λειτουργίας διαχείρισης στο session.
- * - Κοινή διάταξη tabs για Αναφορές παικτών (#99) και Διορθώσεις δεδομένων (#100).
+ * - Έλεγχος ρόλου 'admin' και συγχρονισμός λειτουργίας διαχείρισης στο session.
+ * - Κοινή διάταξη tabs για Αναφορές παικτών και Διορθώσεις δεδομένων.
  * - Προβολή, φιλτράρισμα, επίλυση/απόρριψη αναφορών και απόσυρση σεναρίου (PRG)
- *   με καταγραφή στο admin_action_log (#101).
+ *   με καταγραφή στο admin_action_log.
  */
 
 // Αρχικοποίηση εφαρμογής και helpers
 require_once __DIR__ . '/../../includes/bootstrap.php';
 
-// Έλεγχος ρόλου διαχειριστή (#44): κόβει με 403 όποιον δεν είναι admin
+// Έλεγχος ρόλου διαχειριστή: κόβει με 403 όποιον δεν είναι admin
 require_role('admin');
 
 // Συγχρονισμός λειτουργίας στο session ώστε το header/nav να δείχνει το μενού admin
@@ -33,7 +33,7 @@ if (!in_array($statusFilter, $allowedStatuses, true)) {
     $statusFilter = 'pending';
 }
 
-// Ενεργό tab κοινής σελίδας admin: 'reports' (#99) ή 'corrections' (#100)
+// Ενεργό tab κοινής σελίδας admin: 'reports' ή 'corrections'
 $activeTab = (string) ($_GET['tab'] ?? 'reports');
 if (!in_array($activeTab, ['reports', 'corrections'], true)) {
     $activeTab = 'reports';
@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $redirectUrl = 'backend/pages/admin/reports.php?' . http_build_query($redirectParams);
 
-    // Αλλαγή: έλεγχος CSRF token αν υπάρχει helper στο repository
+    // Έλεγχος CSRF token αν υπάρχει helper στο repository
     if (function_exists('verify_csrf') && !verify_csrf($_POST['csrf_token'] ?? '')) {
         flash('error', 'Μη έγκυρο αίτημα ασφαλείας (CSRF).');
         redirect($redirectUrl);
@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $reportId = filter_input(INPUT_POST, 'report_id', FILTER_VALIDATE_INT);
     $action   = (string) ($_POST['action'] ?? '');
 
-    // Αλλαγή: υποστηρίζουμε και 'unpublish' (απόσυρση σεναρίου -> 'resolved' στην αναφορά)
+    // Υποστηρίζουμε και 'unpublish' (απόσυρση σεναρίου -> 'resolved' στην αναφορά)
     $newStatus = match ($action) {
         'resolve'   => 'resolved',
         'dismiss'   => 'dismissed',
@@ -73,10 +73,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     try {
-        // Συναλλαγή ώστε η ενημέρωση αναφοράς/σεναρίου και το audit log (#101) να μένουν συνεπή
+        // Συναλλαγή ώστε η ενημέρωση αναφοράς/σεναρίου και το audit log να μένουν συνεπή
         $pdo->beginTransaction();
 
-        // Αλλαγή: προσθήκη FOR UPDATE και ανάκτηση reason για το admin_feedback στην απόσυρση
+        // Κλείδωμα αναφοράς και ανάκτηση reason για το admin_feedback στην απόσυρση
         $fetchStmt = $pdo->prepare(
             'SELECT id, user_id, scenario_id, reason, status
              FROM reports
@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $adminId = (int) (current_user()['id'] ?? 0);
 
-        // Αλλαγή: κλάδος απόσυρσης δημοσιευμένου σεναρίου (χωρίς αλλαγή στη βάση)
+        // Κλάδος απόσυρσης δημοσιευμένου σεναρίου
         if ($action === 'unpublish') {
             $scenarioId = (int) $report['scenario_id'];
 
@@ -171,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':id'     => $reportId,
         ]);
 
-        // Καταγραφή ενέργειας διαχειριστή στο admin_action_log (#101)
+        // Καταγραφή ενέργειας διαχειριστή στο admin_action_log
         $logAction = $newStatus === 'resolved' ? 'report_resolved' : 'report_dismissed';
         $details = json_encode([
             'report_id'   => (int) $report['id'],
@@ -218,7 +218,7 @@ foreach ($countStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
     }
 }
 
-// Αλλαγή: φέρνουμε cover_image και publication_status σεναρίου για το polaroid & την απόσυρση
+// Φέρνουμε cover_image και publication_status σεναρίου για το polaroid & την απόσυρση
 $sql = 'SELECT r.id, r.user_id, r.scenario_id, r.reason, r.status, r.created_at,
                s.title AS scenario_title,
                s.cover_image,
@@ -243,8 +243,7 @@ $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 <div class="admin-reports">
-  
-  <!-- Tabs κοινής σελίδας διαχείρισης (#99 αναφορές, #100 διορθώσεις δεδομένων) -->
+  <!-- Tabs κοινής σελίδας διαχείρισης -->
   <nav class="admin-tabs" aria-label="Ενότητες διαχείρισης">
     <a class="btn <?= $activeTab === 'reports' ? 'btn--primary' : 'btn--secondary' ?>"
        href="<?= e(url('backend/pages/admin/reports.php?tab=reports&status=' . urlencode($statusFilter))) ?>">
@@ -256,12 +255,15 @@ require_once __DIR__ . '/../../includes/header.php';
     </a>
   </nav>
 
+<<<<<<< HEAD
   <!-- Εφάπαξ μηνύματα flash μετά από ενέργεια POST -->
 
+=======
+>>>>>>> d6c3e87 (Address review feedback on problem reports flow)
   <?php if ($activeTab === 'corrections'): ?>
-    <!-- Placeholder ενότητας που θα συμπληρωθεί στο Issue #100 -->
+    <!-- Placeholder ενότητας διορθώσεων μεταδεδομένων -->
     <section class="admin-section">
-      <p>Η ενότητα διορθώσεων μεταδεδομένων ανήκει στο Issue #100 και θα προστεθεί εδώ.</p>
+      <p>Η ενότητα διορθώσεων μεταδεδομένων θα προστεθεί σε μελλοντική έκδοση.</p>
     </section>
   <?php else: ?>
     <!-- Φίλτρα κατάστασης αναφορών -->
@@ -283,11 +285,11 @@ require_once __DIR__ . '/../../includes/header.php';
       <?php endforeach; ?>
     </nav>
 
-      <?php if ($reports === []): ?>
-        <p class="admin-reports__empty">Δεν υπάρχουν αναφορές σε αυτή την κατάσταση.</p>
-      <?php else: ?>
-        <!-- Λίστα αναφορών με polaroid thumbnail, escaping και ενέργειες POST (PRG) -->
-        <ul class="admin-reports__list">
+    <?php if ($reports === []): ?>
+      <p class="admin-reports__empty">Δεν υπάρχουν αναφορές σε αυτή την κατάσταση.</p>
+    <?php else: ?>
+      <!-- Λίστα αναφορών με polaroid thumbnail, escaping και ενέργειες POST (PRG) -->
+      <ul class="admin-reports__list">
         <?php foreach ($reports as $report): ?>
           <?php
             // Ασφαλής εικόνα σεναρίου με fallback σε υπαρκτό asset του repo
@@ -300,7 +302,17 @@ require_once __DIR__ . '/../../includes/header.php';
             // Στοιχεία μεταδεδομένων αναφοράς
             $scenarioTitle = (string) ($report['scenario_title'] ?? ('Σενάριο #' . (int) ($report['scenario_id'] ?? 0)));
             $reporterName  = (string) ($report['reporter_username'] ?? ('Χρήστης #' . (int) ($report['user_id'] ?? 0)));
-            $createdAt     = (string) ($report['created_at'] ?? '');
+            $rawCreatedAt  = trim((string) ($report['created_at'] ?? ''));
+            $createdAt     = '';
+            if ($rawCreatedAt !== '') {
+                try {
+                    $createdAt = (new DateTimeImmutable($rawCreatedAt))->format('d/m/Y H:i');
+                } catch (Throwable) {
+                    $ts = strtotime($rawCreatedAt);
+                    $createdAt = $ts !== false ? date('d/m/Y H:i', $ts) : $rawCreatedAt;
+                }
+            }
+
             $statusKey     = strtolower((string) ($report['status'] ?? 'pending'));
             $scenarioPub   = (string) ($report['scenario_status'] ?? '');
             $statusLabels  = [
@@ -351,9 +363,17 @@ require_once __DIR__ . '/../../includes/header.php';
                 </form>
 
                 <?php if ($scenarioPub === 'published'): ?>
+<<<<<<< HEAD
                   <!-- Αλλαγή: κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
                   <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form"
                         onsubmit="return confirm('Απόσυρση σεναρίου; Θα φύγει από τον κατάλογο μέχρι να το διορθώσει και να το ξαναϋποβάλει ο Συγγραφέας.')">
+=======
+                  <!-- Κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
+                  <form method="post"
+                        action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>"
+                        class="inline-form"
+                        onsubmit="return confirm('Είστε σίγουροι ότι θέλετε να αποσύρετε αυτό το σενάριο;');">
+>>>>>>> d6c3e87 (Address review feedback on problem reports flow)
                     <?php if (function_exists('csrf_field')): ?>
                       <?= csrf_field() ?>
                     <?php endif; ?>
