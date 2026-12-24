@@ -358,4 +358,6 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-edit.js') ?>" defer></script>
+
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

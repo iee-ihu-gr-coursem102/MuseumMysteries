@@ -1,0 +1,364 @@
+/* ==========================================================================
+   Αναφορά προβλήματος σε σενάριο (Issue #99 · ΚΟ-08, ΚΟ-14 · Mockup 34)
+   Στυλ για τη φόρμα στο learned.php, το κοινό modal και το admin/reports.php.
+   ========================================================================== */
+
+/* Εξωτερικό πλαίσιο ενότητας στο learned.php */
+.learned__report {
+  clear: both;
+  width: 100%;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: rgba(255, 250, 240, 0.88);
+  border: 1px solid rgba(90, 68, 45, 0.25);
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Κάθετη στοίχιση στοιχείων φόρμας */
+.report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.report-form__field {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-form__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  color: inherit;
+}
+
+.report-form__textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid rgba(90, 68, 45, 0.35);
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.report-form__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Πλαίσιο σελίδας διαχείρισης αναφορών: φάκελος με αυτάκι
+   ========================================================================== */
+.admin-reports {
+  position: relative;
+  max-width: 1120px;
+  margin: 44px auto 48px;
+  padding: 22px 24px 26px;
+  background: var(--folder-bg-back, var(--kraft, #d6be96));
+  border: 1px solid rgba(58, 45, 34, 0.35);
+  border-radius: 0 10px 10px 10px;
+  box-shadow: var(--shadow-lift, 0 10px 24px rgba(0, 0, 0, 0.28));
+  color: var(--ink, #231d18);
+}
+
+.admin-reports::before {
+  content: "ΑΝΑΦΟΡΕΣ & ΔΙΟΡΘΩΣΕΙΣ";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: -1px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 16px;
+  background: var(--folder-bg-back, var(--kraft, #d6be96));
+  color: var(--paper, #f5efe6);
+  font-family: var(--font-ui, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  border: 1px solid rgba(58, 45, 34, 0.35);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.admin-reports__title {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1f1812;
+}
+
+.admin-reports__hint {
+  font-size: 0.875rem;
+  color: #5a4c3f;
+}
+
+/* Tabs & φίλτρα κατάστασης (ενιαίος ορισμός) */
+.admin-reports .admin-tabs,
+.admin-reports__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin: 6px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.22);
+}
+
+.admin-reports .admin-filters,
+.admin-reports__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.14);
+}
+
+.admin-reports .admin-tabs .btn,
+.admin-reports .admin-filters .btn {
+  margin: 0;
+}
+
+/* Ενότητες & κενή κατάσταση (empty state / corrections placeholder) */
+.admin-reports .admin-section,
+.admin-reports > p,
+.admin-reports .admin-reports__empty {
+  margin: 18px 0 6px;
+  padding: 16px 18px;
+  background: #fbf8f1;
+  color: #231d18;
+  border: 1px solid rgba(58, 45, 34, 0.25);
+  border-radius: 6px;
+  opacity: 1;
+}
+
+.admin-reports .admin-reports__empty {
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* Λίστα & κάρτες αναφορών */
+.admin-reports__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-reports .report-card,
+.admin-reports ul > li {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  background: #fbf8f1;
+  color: #231d18;
+  border: 1px solid rgba(58, 45, 34, 0.18);
+  border-left: 4px solid #b83227;
+  border-radius: 4px;
+}
+
+.admin-reports .report-card__body {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.admin-reports .report-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--muted, #5a4c3f);
+}
+
+.admin-reports .report-status,
+.admin-reports [class*="status"],
+.admin-reports [class*="badge"] {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: #eadbc0;
+  color: #231d18;
+  border: 1px solid rgba(58, 45, 34, 0.25);
+}
+
+.admin-reports .report-card__reason,
+.admin-reports li p {
+  width: 100%;
+  margin: 6px 0 0;
+  white-space: pre-wrap;
+  color: #1c1713;
+}
+
+.admin-reports .report-card__actions,
+.admin-reports li form {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.admin-reports .report-card__thumb {
+  margin: 0;
+  flex: 0 0 96px;
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  padding: 4px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: var(--shadow-rest, 0 2px 6px rgba(0, 0, 0, 0.2));
+  overflow: hidden;
+}
+
+.admin-reports .report-card__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-reports .inline-form {
+  display: inline-flex;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Κοινό modal αναφοράς προβλήματος (#report-modal στο footer.php)
+   ========================================================================== */
+#report-modal {
+  padding: 0;
+  border: 1px solid rgba(58, 45, 34, 0.35);
+  border-radius: 10px;
+  background: var(--paper, #f5efe6);
+  color: var(--ink, #2a211b);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  max-width: min(520px, calc(100% - 32px));
+  width: 100%;
+}
+
+#report-modal::backdrop {
+  background: rgba(20, 15, 11, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+#report-modal .report-form {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+}
+
+#report-modal .modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.2);
+}
+
+#report-modal .modal__head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+#report-modal .report-form__field {
+  display: grid;
+  gap: 6px;
+}
+
+#report-modal .report-form__label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink, #2a211b);
+}
+
+#report-modal .report-form__select,
+#report-modal .report-form__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid rgba(58, 45, 34, 0.35);
+  border-radius: 6px;
+  background: #fffdf9;
+  color: var(--ink, #2a211b);
+  font: inherit;
+}
+
+#report-modal .report-form__textarea {
+  min-height: 104px;
+  resize: vertical;
+}
+
+#report-modal .report-form__select:focus-visible,
+#report-modal .report-form__textarea:focus-visible {
+  outline: 2px solid var(--amber, #c9741f);
+  outline-offset: 2px;
+}
+
+#report-modal .report-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+#report-modal .report-form__actions .btn {
+  min-height: 40px;
+}
+
+@media (max-width: 520px) {
+  #report-modal .report-form__actions {
+    flex-direction: column-reverse;
+  }
+
+  #report-modal .report-form__actions .btn {
+    width: 100%;
+  }
+}
+
+/* Μήνυμα μετά την αποστολή (footer.php · showToast) */
+.report-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  max-width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+}
+
+/* «⚑ Ανέφερε πρόβλημα» στο «Τι έμαθες»: σύνδεσμος, όχι γκρι κουμπί του browser */
+.learned__report-trigger {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.report-modal-trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: 600 14px var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
