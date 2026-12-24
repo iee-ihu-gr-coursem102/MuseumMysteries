@@ -42,19 +42,7 @@
     box-sizing: border-box;
 }
 
-.collection-card::before {
-    content: "";
-    position: absolute;
-    top: -7px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #a83226;
-    box-shadow: 2px 3px 4px #0005;
-    z-index: 1;
-}
+/* Η πινέζα: το κοινό .pin (materials/board.css), βλ. collection.php */
 
 .collection-card .polaroid__photo {
     height: 200px;
