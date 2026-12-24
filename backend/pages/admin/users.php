@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 
 // ΧΡ-39, ΧΡ-45, ΧΡ-66: Μόνο διαχειριστές έχουν πρόσβαση στη διαχείριση χρηστών.
 require_role('admin');
+$_SESSION['mode'] = 'admin';
 
 /**
  * Επιστρέφει ενεργό PDO connection ανεξάρτητα από το όνομα του helper στο έργο.
@@ -496,23 +497,6 @@ require APP_ROOT . '/backend/includes/header.php';
     </table>
   </div>
 </div>
-
-<script>
-// Κλείνει αυτόματα οποιοδήποτε άλλο ανοιχτό μενού ρόλων (<details>) όταν ο χρήστης
-// ανοίξει ένα νέο, ώστε να μην επικαλύπτονται πολλαπλά popovers στον πίνακα.
-document.addEventListener('toggle', function (event) {
-  const target = event.target;
-  if (!(target instanceof HTMLDetailsElement)) return;
-  if (!target.classList.contains('admin-roles-popover')) return;
-  if (!target.open) return;
-
-  document.querySelectorAll('details.admin-roles-popover[open]').forEach(function (other) {
-    if (other !== target) {
-      other.open = false;
-    }
-  });
-}, true);
-</script>
 
 <script>
 // Κλείνει αυτόματα οποιοδήποτε άλλο ανοιχτό μενού ρόλων (<details>) όταν ο χρήστης

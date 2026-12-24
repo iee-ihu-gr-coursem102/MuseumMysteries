@@ -7,7 +7,74 @@ const archivePagination =
 
 let archiveSearchParams = null;
 
+const savedArtifactIds = new Set();
+function markSaveButtons(europeanaId, state) {
+    document.querySelectorAll('.archive-save-button').forEach(function (button) {
+        if (button.dataset.europeanaId !== europeanaId) {
+            return;
+        }
+
+        button.disabled = state !== 'idle';
+        button.classList.toggle('is-saved', state === 'saved');
+        button.textContent = {
+            idle: '+ Στη συλλογή μου',
+            saving: 'Αποθήκευση...',
+            saved: '✓ Στη συλλογή μου'
+        }[state];
+    });
+}
+
+async function saveToCollection(europeanaId) {
+    markSaveButtons(europeanaId, 'saving');
+
+    try {
+        const response = await fetch(
+            archiveForm.dataset.collectionEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': archiveForm.dataset.collectionToken
+                },
+                body: JSON.stringify({ europeana_id: europeanaId })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Αποτυχία αποθήκευσης.');
+        }
+
+        savedArtifactIds.add(europeanaId);
+        markSaveButtons(europeanaId, 'saved');
+
+    } catch (error) {
+        markSaveButtons(europeanaId, 'idle');
+
+        const message = error.message || 'Αποτυχία, δοκίμασε ξανά.';
+        archiveMessage.textContent = message;
+
+        if (artifactDialog.open) {
+            artifactMessage.textContent = message;
+        }
+    }
+}
 async function searchArchive(page = 1) {
+    try {
+        const collectionResponse = await fetch(
+            archiveForm.dataset.collectionEndpoint,
+            { cache: 'no-store' }
+        );
+        const collectionData = await collectionResponse.json();
+
+        if (collectionResponse.ok && collectionData.success) {
+            for (const artifact of collectionData.items) {
+                savedArtifactIds.add(artifact.europeana_id);
+            }
+        }
+    } catch (error) {
+        console.error('Αποτυχία ανάκτησης συλλογής:', error);
+    }
 
     if (archiveSearchParams === null) {
         archiveSearchParams =
@@ -143,6 +210,27 @@ async function searchArchive(page = 1) {
 
             card.append(photo, caption, metadata);
 
+            const saveButton = document.createElement('button');
+            saveButton.type = 'button';
+            saveButton.className = 'archive-save-button';
+            saveButton.textContent = '+ Στη συλλογή μου';
+            if (savedArtifactIds.has(item.europeana_id)) {
+                saveButton.disabled = true;
+                saveButton.textContent = '✓ Στη συλλογή μου';
+                saveButton.classList.add('is-saved');
+            }
+            saveButton.addEventListener('keydown', function (event) {
+                event.stopPropagation();
+            });
+
+saveButton.dataset.europeanaId = item.europeana_id;
+
+saveButton.addEventListener('click', function (event) {
+    event.stopPropagation();
+    saveToCollection(item.europeana_id);
+});
+
+            card.appendChild(saveButton);
             // Άνοιγμα φακέλου αντικειμένου - Mockup 20.
             card.tabIndex = 0;
             card.setAttribute('role', 'button');
@@ -229,6 +317,21 @@ artifactDialog.addEventListener('close', function () {
 
 // Ανάκτηση λεπτομερειών από το Record API.
 async function openArtifactDetails(recordId) {
+        const artifactSave = document.getElementById('artifact-save');
+
+    if (artifactSave) {
+        artifactSave.dataset.europeanaId = recordId;
+
+        artifactSave.onclick = function () {
+            saveToCollection(recordId);
+        };
+
+        markSaveButtons(
+            recordId,
+            savedArtifactIds.has(recordId) ? 'saved' : 'idle'
+        );
+        }
+
     if (artifactRequest) {
         artifactRequest.abort();
     }
@@ -308,7 +411,6 @@ function renderArtifactDetails(artifact) {
         artifact.rights,
         formatArtifactRights(artifact.rights)
     );
-
     loadArtifactImage(artifact);
 }
 

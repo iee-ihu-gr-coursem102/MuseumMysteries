@@ -72,7 +72,7 @@ if ($scenarioId > 0) {
     if (!empty($row['updated_at'])) {
         $ts = strtotime((string) $row['updated_at']);
         if ($ts !== false) {
-            $savedAt = date('H:i', $ts);
+            $savedAt = saved_time($ts);
         }
     }
 }
@@ -358,4 +358,6 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-edit.js') ?>" defer></script>
+
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

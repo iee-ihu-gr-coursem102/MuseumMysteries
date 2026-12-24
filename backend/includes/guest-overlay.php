@@ -112,6 +112,12 @@ $difficultyLabels = [1 => 'Εύκολη', 2 => 'Μέτρια', 3 => 'Δύσκο�
 <script>
 // Το παράθυρο ανοίγει μόλις φορτώσει η αρχική (showModal: σκοτεινό φόντο, Esc το κλείνει)
 document.getElementById('guest-dialog')?.showModal();
+<?php if ($overlay === 'entry' && !$session && $error !== ''): ?>
+// Λάθος κωδικός: μένει επιλεγμένος. Αν γράψει από την αρχή σβήνει, αλλιώς διορθώνει ένα γράμμα
+const codeInput = document.getElementById('guest-code');
+codeInput?.focus();
+codeInput?.select();
+<?php endif; ?>
 <?php if ($overlay === 'intro' && $guest['status'] === 'waiting'): ?>
 // Όσο η συνεδρία περιμένει: ανανέωση κάθε 5", για να ανοίξει το κουμπί μόλις ξεκινήσει ο Συγγραφέας
 setTimeout(() => { if (document.getElementById('guest-dialog')?.open) location.reload(); }, 5000);
