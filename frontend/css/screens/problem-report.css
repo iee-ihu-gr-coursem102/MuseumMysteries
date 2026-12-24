@@ -334,3 +334,14 @@
     width: 100%;
   }
 }
+
+/* Μήνυμα μετά την αποστολή (footer.php · showToast) */
+.report-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  max-width: min(360px, calc(100vw - 32px));
+  margin: 0;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+}
