@@ -52,7 +52,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
 <section class="reviews" aria-labelledby="reviews-title">
   <header class="reviews__head">
-    <a class="reviews__back" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">← Στο σενάριο</a>
+    <a class="reviews__back" href="<?= e(url('backend/pages/scenarios.php')) ?>">← Τα σενάριά μου</a>
     <h1 class="reviews__title" id="reviews-title">Κριτικές παικτών <span>· <?= e($scenario['title']) ?></span></h1>
   </header>
 
