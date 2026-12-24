@@ -262,7 +262,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <section class="profile-section">
                     <div class="profile-section__header">
                         <h2>Πρόσφατες υποθέσεις</h2>
-                        <a class="profile-archive-link" href="<?= htmlspecialchars(url('backend/pages/archive.php'), ENT_QUOTES, 'UTF-8') ?>">Δες όλο το ιστορικό →</a>
+                        <a class="profile-archive-link" href="<?= e(url('backend/pages/my-cases.php')) ?>">Δες όλο το ιστορικό →</a>
                     </div>
 
                     <?php if ($recentGames === []): ?>
