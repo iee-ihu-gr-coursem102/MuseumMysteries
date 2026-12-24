@@ -8,6 +8,7 @@
  */
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/rating.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 $case = require_case();
 
@@ -50,7 +51,7 @@ require APP_ROOT . '/backend/includes/header.php';
       </li>
     <?php endforeach; ?>
   </ol>
-
+  <?= render_rating($case, 'learned') ?>
 
   <!-- Σύνδεσμος αναφοράς προβλήματος κάτω από τα αστέρια (ανοίγει το modal χωρίς διπλή φόρμα) -->
   <p class="learned__report-trigger">
@@ -61,7 +62,7 @@ require APP_ROOT . '/backend/includes/header.php';
       ⚑ Ανέφερε πρόβλημα
     </button>
   </p>
-
+  
   <footer class="learned__foot">
     <aside class="hint-note learned__fact">
       <p class="hint-note__label">Ήξερες ότι;</p>
