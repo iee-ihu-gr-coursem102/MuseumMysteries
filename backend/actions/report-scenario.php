@@ -124,11 +124,10 @@ try {
         ':status'      => 'pending',
     ]);
 
-    flash('success', 'Η αναφορά προβλήματος καταχωρίθηκε και θα ελεγχθεί από διαχειριστή.');
 } catch (Throwable $e) {
     // Καταγραφή σφάλματος στο server log χωρίς έκθεση τεχνικών λεπτομερειών στον χρήστη
     error_log('Report scenario error: ' . $e->getMessage());
-    flash('error', 'Παρουσιάστηκε σφάλμα κατά την αποστολή της αναφοράς.');
+    report_reply(false, 'Παρουσιάστηκε σφάλμα κατά την αποστολή της αναφοράς.', $safeRedirect, $wantsJson);
 }
 
-redirect($safeRedirect);
+report_reply(true, 'Ευχαριστούμε! Η αναφορά στάλθηκε στον διαχειριστή.', $safeRedirect, $wantsJson);
