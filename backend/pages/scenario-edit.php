@@ -11,6 +11,7 @@ require_role('creator');                         // μόνο Συγγραφεί�
 $authorId = (int) current_user()['id'];
 
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$savedAt = null;
 
 $scenario = [
     'id'                 => 0,
@@ -203,23 +204,24 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <!-- Πάνω μπάρα: τίτλος, πότε αποθηκεύτηκε, λειτουργία (mockup 25) -->  
-  <header class="scenario-editor__bar">
-    <h1 class="scenario-editor__title">
-      <?= $isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου' ?>
-      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
-    </h1>
-    <?php if (isset($savedAt)): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-    <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-  </header>
-
+<?php $sid = (int) $scenario['id']; ?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
-      <li><span class="tabs__tab">2 Ιστορία</span></li>
-      <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
+      <li>
+        <?php if ($sid > 0): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">2 Ιστορία</a>
+        <?php else: ?>
+          <span class="tabs__tab">2 Ιστορία</span>
+        <?php endif; ?>
+      </li>
+      <li>
+        <?php if ($sid > 0): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">3 Στοιχεία &amp; γρίφοι</a>
+        <?php else: ?>
+          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
+        <?php endif; ?>
+      </li>
       <li>
         <span id="step-4-tab" class="tabs__tab">
           <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?>
@@ -330,7 +332,13 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Προεπισκόπηση: η κάρτα όπως θα φαίνεται στον κατάλογο, ενημερώνεται καθώς γράφεις -->
     <aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
-      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+  <div class="scenario-preview__head">
+    <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+  </div>
+      
       <article class="case-card paper paper--kraft folder">
         <?= paperclip() ?>
         <figure class="case-card__photo polaroid paper paper--white">

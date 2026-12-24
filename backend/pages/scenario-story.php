@@ -100,7 +100,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $pageTitle        = 'Επεξεργασία σεναρίου · Βήμα 2';
 $activeNav        = 'scenarios';
-$isEscape         = $scenario['type'] === 'escape_room';
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
 $typeLabelUpper   = $isEscape ? 'ESCAPE ROOM' : 'ΦΟΝΟΣ';
 $diffLabel        = $difficultyLabels[$scenario['difficulty']] ?? 'Μέτρια';
@@ -115,22 +114,17 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <header class="scenario-editor__bar">
-    <h1 class="scenario-editor__title">
-      Επεξεργασία σεναρίου
-      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
-    </h1>
-    <?php if ($savedAt !== null): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-    <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-  </header>
-
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
       <li><span class="tabs__tab" aria-current="step">2 Ιστορία</span></li>
-      <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
+      <li>
+        <?php if (is_file(APP_ROOT . '/backend/pages/scenario-clues.php')): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenario['id'])) ?>">3 Στοιχεία &amp; γρίφοι</a>
+        <?php else: ?>
+          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
+        <?php endif; ?>
+      </li>
       <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
       <li><span class="tabs__tab">5 Δημοσίευση</span></li>
     </ol>
@@ -190,7 +184,12 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Δεξιά: Προεπισκόπηση αναφοράς αστυνομίας -->
     <aside class="scenario-preview" aria-label="Προεπισκόπηση αναφοράς">
-      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+      <div class="scenario-preview__head">
+        <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+        <?php if ($savedAt !== null): ?>
+          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+        <?php endif; ?>
+      </div>
 
       <article class="police-brief">
         <h3 class="police-brief__title"><?= e($scenario['title'] !== '' ? $scenario['title'] : 'Τίτλος σεναρίου') ?></h3>

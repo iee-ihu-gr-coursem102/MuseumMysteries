@@ -1,0 +1,233 @@
+// scenario-clues.js — Βήμα 3 οδηγού σεναρίου: εναλλαγή θέσεων, προσθήκη (έως 6), drag/click & αναζήτηση
+(() => {
+  const slotsContainer = document.getElementById('clues-slots');
+  const editorsContainer = document.getElementById('clue-editors');
+  const addBtn = document.getElementById('add-clue-btn');
+  const countLabel = document.getElementById('clues-count-label');
+  const searchInput = document.getElementById('archive-search');
+  const urlInput = document.getElementById('clue-europeana-url');
+  const presets = document.querySelectorAll('#archive-presets .archive-card');
+
+  if (!slotsContainer || !editorsContainer) return;
+
+  let activeIndex = 0;
+
+  const getClueCount = () => editorsContainer.querySelectorAll('[data-clue-panel]').length;
+
+  const updateCountLabel = () => {
+    if (countLabel) {
+      countLabel.textContent = `${getClueCount()} από 3–6`;
+    }
+    if (addBtn) {
+      addBtn.disabled = getClueCount() >= 6;
+    }
+  };
+  
+  const syncUrlBox = () => {
+    if (!urlInput) return;
+    const panelUrl = editorsContainer.querySelector(`#clue-url-${activeIndex}`);
+    urlInput.value = panelUrl ? panelUrl.value : '';
+  };
+
+  const selectClue = (index) => {
+    const total = getClueCount();
+    if (index < 0 || index >= total) return;
+    activeIndex = index;
+
+    slotsContainer.querySelectorAll('[data-clue-index]').forEach((btn) => {
+      const idx = Number(btn.dataset.clueIndex);
+      const isAct = idx === activeIndex;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+    });
+
+    editorsContainer.querySelectorAll('[data-clue-panel]').forEach((panel) => {
+      const idx = Number(panel.dataset.cluePanel);
+      panel.classList.toggle('is-hidden', idx !== activeIndex);
+    });
+
+    syncUrlBox();
+  };
+
+  const applyPresetToClue = (targetIdx, titleText) => {
+    const panelTitle = editorsContainer.querySelector(`#clue-title-${targetIdx}`);
+    if (panelTitle) {
+      panelTitle.value = titleText;
+      panelTitle.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    selectClue(targetIdx);
+  };
+
+  slotsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    selectClue(Number(btn.dataset.clueIndex));
+  });
+
+  slotsContainer.addEventListener('dragover', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    e.preventDefault();
+    btn.classList.add('is-drag-over');
+  });
+
+  slotsContainer.addEventListener('dragleave', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    btn.classList.remove('is-drag-over');
+  });
+
+  slotsContainer.addEventListener('drop', (e) => {
+    const btn = e.target.closest('[data-clue-index]');
+    if (!btn) return;
+    e.preventDefault();
+    btn.classList.remove('is-drag-over');
+    const droppedTitle = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
+    if (droppedTitle) {
+      applyPresetToClue(Number(btn.dataset.clueIndex), droppedTitle);
+    }
+  });
+
+  editorsContainer.addEventListener('input', (e) => {
+    const input = e.target;
+    if (input.classList.contains('clue-title-input')) {
+      const idx = Number(input.dataset.clueIdx);
+      const val = input.value.trim() || `Στοιχείο ${idx + 1}`;
+      const slotName = slotsContainer.querySelector(`[data-slot-wrap="${idx}"] .clue-slot__name`);
+      const headingName = editorsContainer.querySelector(`[data-clue-heading-title="${idx}"]`);
+      if (slotName) slotName.textContent = val;
+      if (headingName) headingName.textContent = val;
+    }
+    if (input.classList.contains('clue-url-input') && Number(input.dataset.clueIdx) === activeIndex) {
+      syncUrlBox();
+    }
+  });
+
+  if (urlInput) {
+    urlInput.addEventListener('input', () => {
+      const panelUrl = editorsContainer.querySelector(`#clue-url-${activeIndex}`);
+      if (panelUrl) panelUrl.value = urlInput.value;
+    });
+  }
+
+  presets.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const presetTitle = btn.dataset.presetTitle || '';
+      if (presetTitle) {
+        applyPresetToClue(activeIndex, presetTitle);
+      }
+    });
+
+    btn.addEventListener('dragstart', (e) => {
+      const presetTitle = btn.dataset.presetTitle || '';
+      if (e.dataTransfer && presetTitle) {
+        e.dataTransfer.setData('text/plain', presetTitle);
+      }
+    });
+  });
+
+  if (searchInput) {
+    const filterPresets = () => {
+      const q = searchInput.value.trim().toLowerCase();
+      presets.forEach((btn) => {
+        const text = `${btn.textContent || ''} ${btn.dataset.presetTitle || ''}`.toLowerCase();
+        btn.classList.toggle('is-hidden', q !== '' && !text.includes(q));
+      });
+    };
+    searchInput.addEventListener('input', filterPresets);
+  }
+
+  if (addBtn) {
+    addBtn.addEventListener('click', () => {
+      const currentTotal = getClueCount();
+      if (currentTotal >= 6) return;
+
+      const idx = currentTotal;
+      const defaultTitle = `Στοιχείο ${idx + 1}`;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'clue-slot-item';
+      wrap.dataset.slotWrap = String(idx);
+      wrap.innerHTML = `
+        <button type="button"
+                class="clue-slot"
+                data-clue-index="${idx}"
+                role="tab"
+                aria-selected="false">
+          <span class="clue-slot__box" aria-hidden="true"></span>
+        </button>
+        <span class="clue-slot__label">
+          <span class="clue-slot__num">${idx + 1}.</span>
+          <span class="clue-slot__name">${defaultTitle}</span>
+        </span>
+      `;
+      slotsContainer.appendChild(wrap);
+      
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'clue-editor paper paper--white is-hidden';
+      fieldset.dataset.cluePanel = String(idx);
+      fieldset.innerHTML = `
+        <legend class="clue-editor__legend">
+          Στοιχείο ${idx + 1} · <span data-clue-heading-title="${idx}">${defaultTitle}</span>
+        </legend>
+        <div class="clue-year-banner">
+          <span class="clue-year-banner__text">
+            <span aria-hidden="true">⚠</span> Το αντικείμενο δεν έχει χρονιά στο Europeana. Συμπλήρωσέ τη:
+          </span>
+          <input id="clue-year-${idx}" name="clues[${idx}][year]" type="text"
+                 class="input input--sm clue-year-input" value="" placeholder="1889">
+        </div>
+        <div class="scenario-form__grid">
+          <div class="field">
+            <label for="clue-title-${idx}">Τίτλος αντικειμένου</label>
+            <input id="clue-title-${idx}" name="clues[${idx}][title]" type="text"
+                   class="input clue-title-input" data-clue-idx="${idx}"
+                   value="${defaultTitle}" placeholder="π.χ. Χάρτης του Παρισιού">
+          </div>
+          <div class="field">
+            <label for="clue-url-${idx}">Σύνδεσμος Europeana</label>
+            <input id="clue-url-${idx}" name="clues[${idx}][europeana_url]" type="text"
+                   class="input clue-url-input" data-clue-idx="${idx}"
+                   value="" placeholder="https://www.europeana.eu/...">
+          </div>
+          <div class="field scenario-form__full">
+            <label for="clue-riddle-${idx}">Γρίφος (ερώτηση)</label>
+            <input id="clue-riddle-${idx}" name="clues[${idx}][riddle]" type="text"
+                   class="input" value="" placeholder="Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;">
+          </div>
+          <div class="field">
+            <label for="clue-answer-${idx}">Σωστή απάντηση</label>
+            <input id="clue-answer-${idx}" name="clues[${idx}][answer]" type="text"
+                   class="input" value="" placeholder="Μονμάρτρη">
+          </div>
+          <div class="field scenario-form__wide">
+            <label for="clue-variants-${idx}">Δεκτές και παραλλαγές</label>
+            <input id="clue-variants-${idx}" name="clues[${idx}][variants]" type="text"
+                   class="input" value="" placeholder="montmartre, μονμαρτη">
+          </div>
+          <div class="field scenario-form__full">
+            <span class="field__label">Hints (έως 3)</span>
+            <div class="clues-hints">
+              <input name="clues[${idx}][hints][0]" type="text" class="input" value="" placeholder="Hint 1">
+              <input name="clues[${idx}][hints][1]" type="text" class="input" value="" placeholder="Hint 2">
+              <input name="clues[${idx}][hints][2]" type="text" class="input" value="" placeholder="+ hint">
+            </div>
+          </div>
+          <div class="field scenario-form__full">
+            <label for="clue-mystery-${idx}">Στο μυστήριο (τι αποδεικνύει το στοιχείο)</label>
+            <textarea id="clue-mystery-${idx}" name="clues[${idx}][in_mystery]"
+                      class="input" rows="2" placeholder="Τι αποδεικνύει αυτό το στοιχείο στην υπόθεση..."></textarea>
+          </div>
+        </div>
+      `;
+      editorsContainer.appendChild(fieldset);
+
+      updateCountLabel();
+      selectClue(idx);
+    });
+  }
+
+  updateCountLabel();
+  syncUrlBox();
+
+  })();
