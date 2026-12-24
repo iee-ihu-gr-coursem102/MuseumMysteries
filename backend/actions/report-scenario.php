@@ -40,7 +40,14 @@ if (function_exists('verify_csrf')) {
 $scenarioId = filter_input(INPUT_POST, 'scenario_id', FILTER_VALIDATE_INT);
 $reason     = trim((string) ($_POST['reason'] ?? ''));
 $returnTo   = (string) ($_POST['return_to'] ?? '');
-$userId     = (int) (current_user()['id'] ?? 0);
+$categoryMap = [
+    'puzzle_answer'  => 'Λάθος απάντηση σε γρίφο',
+    'evidence_image' => 'Λάθος στοιχείο ή εικόνα',
+    'solution'       => 'Λάθος στη λύση',
+    'other'          => 'Άλλο',
+];
+$categoryKey   = (string) ($_POST['category'] ?? '');
+$categoryLabel = $categoryMap[$categoryKey] ?? '';
 
 // Ασφαλής προεπιλεγμένη διαδρομή επιστροφής (PRG)
 $fallbackRedirect = ($scenarioId && $scenarioId > 0)
@@ -57,6 +64,12 @@ if ($returnTo !== '' && str_starts_with($returnTo, 'backend/pages/') && !str_con
 if (!$scenarioId || $scenarioId <= 0) {
     flash('error', 'Μη έγκυρο σενάριο.');
     redirect($safeRedirect);
+}
+
+if ($categoryLabel !== '' && !preg_match('/^\[[^\]]+\]\s*/u', $reason)) {
+    $prefix = '[' . $categoryLabel . '] ';
+    $maxBodyLen = max(0, 1000 - mb_strlen($prefix));
+    $reason = $prefix . mb_substr($reason, 0, $maxBodyLen);
 }
 
 // Έλεγχος μήκους περιγραφής προβλήματος (5 έως 1.000 χαρακτήρες)

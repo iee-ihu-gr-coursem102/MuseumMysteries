@@ -8,7 +8,8 @@ declare(strict_types=1);
  * Λειτουργίες:
  * - Έλεγχος ρόλου 'admin' (#44) και συγχρονισμός λειτουργίας διαχείρισης στο session.
  * - Κοινή διάταξη tabs για Αναφορές παικτών (#99) και Διορθώσεις δεδομένων (#100).
- * - Προβολή, φιλτράρισμα και επίλυση/απόρριψη αναφορών (PRG) με καταγραφή στο admin_action_log (#101).
+ * - Προβολή, φιλτράρισμα, επίλυση/απόρριψη αναφορών και απόσυρση σεναρίου (PRG)
+ *   με καταγραφή στο admin_action_log (#101).
  */
 
 // Αρχικοποίηση εφαρμογής και helpers
@@ -40,18 +41,8 @@ if (!in_array($activeTab, ['reports', 'corrections'], true)) {
 
 $pdo = db();
 
-// Χειρισμός ενεργειών POST (επίλυση / απόρριψη αναφοράς) με μοτίβο PRG
+// Χειρισμός ενεργειών POST (επίλυση / απόρριψη / απόσυρση σεναρίου) με μοτίβο PRG
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $reportId = filter_input(INPUT_POST, 'report_id', FILTER_VALIDATE_INT);
-    $action   = (string) ($_POST['action'] ?? '');
-
-    // Αντιστοίχιση ενέργειας φόρμας σε επιτρεπτή τιμή enum του πίνακα reports
-    $newStatus = match ($action) {
-        'resolve' => 'resolved',
-        'dismiss' => 'dismissed',
-        default   => null,
-    };
-
     // Διατήρηση του ενεργού tab και φίλτρου μετά την ανακατεύθυνση
     $redirectParams = ['tab' => 'reports'];
     if ($statusFilter !== 'pending') {
@@ -59,21 +50,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $redirectUrl = 'backend/pages/admin/reports.php?' . http_build_query($redirectParams);
 
+    // Αλλαγή: έλεγχος CSRF token αν υπάρχει helper στο repository
+    if (function_exists('verify_csrf') && !verify_csrf($_POST['csrf_token'] ?? '')) {
+        flash('error', 'Μη έγκυρο αίτημα ασφαλείας (CSRF).');
+        redirect($redirectUrl);
+    }
+
+    $reportId = filter_input(INPUT_POST, 'report_id', FILTER_VALIDATE_INT);
+    $action   = (string) ($_POST['action'] ?? '');
+
+    // Αλλαγή: υποστηρίζουμε και 'unpublish' (απόσυρση σεναρίου -> 'resolved' στην αναφορά)
+    $newStatus = match ($action) {
+        'resolve'   => 'resolved',
+        'dismiss'   => 'dismissed',
+        'unpublish' => 'resolved',
+        default     => null,
+    };
+
     if (!$reportId || $reportId <= 0 || $newStatus === null) {
         flash('error', 'Μη έγκυρη ενέργεια αναφοράς.');
         redirect($redirectUrl);
     }
 
     try {
-        // Συναλλαγή ώστε η ενημέρωση αναφοράς και το audit log (#101) να μένουν συνεπή
+        // Συναλλαγή ώστε η ενημέρωση αναφοράς/σεναρίου και το audit log (#101) να μένουν συνεπή
         $pdo->beginTransaction();
 
-        // Ανάκτηση αναφοράς για επιβεβαίωση ύπαρξης και στοιχείων log
+        // Αλλαγή: προσθήκη FOR UPDATE και ανάκτηση reason για το admin_feedback στην απόσυρση
         $fetchStmt = $pdo->prepare(
-            'SELECT id, user_id, scenario_id, status
+            'SELECT id, user_id, scenario_id, reason, status
              FROM reports
              WHERE id = :id
-             LIMIT 1'
+             LIMIT 1
+             FOR UPDATE'
         );
         $fetchStmt->execute([':id' => $reportId]);
         $report = $fetchStmt->fetch(PDO::FETCH_ASSOC);
@@ -84,7 +93,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             redirect($redirectUrl);
         }
 
-        // Ενημέρωση κατάστασης αναφοράς
+        $adminId = (int) (current_user()['id'] ?? 0);
+
+        // Αλλαγή: κλάδος απόσυρσης δημοσιευμένου σεναρίου (χωρίς αλλαγή στη βάση)
+        if ($action === 'unpublish') {
+            $scenarioId = (int) $report['scenario_id'];
+
+            // Κλείδωμα σεναρίου ώστε να ελέγξουμε ύπαρξη και δημιουργό
+            $scenStmt = $pdo->prepare(
+                'SELECT id, creator_id, title, publication_status
+                 FROM scenarios
+                 WHERE id = :id
+                 LIMIT 1
+                 FOR UPDATE'
+            );
+            $scenStmt->execute([':id' => $scenarioId]);
+            $scenario = $scenStmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$scenario) {
+                $pdo->rollBack();
+                flash('error', 'Το σενάριο δεν βρέθηκε.');
+                redirect($redirectUrl);
+            }
+
+            // Επιστροφή στον συγγραφέα με το κείμενο της αναφοράς στο admin_feedback
+            $feedback = (string) $report['reason'];
+            $updScen = $pdo->prepare(
+                'UPDATE scenarios
+                 SET publication_status = :status,
+                     admin_feedback = :feedback,
+                     reviewed_by = :reviewed_by
+                 WHERE id = :id'
+            );
+            $updScen->execute([
+                ':status'      => 'returned',
+                ':feedback'    => $feedback,
+                ':reviewed_by' => $adminId > 0 ? $adminId : null,
+                ':id'          => $scenarioId,
+            ]);
+
+            // Η αναφορά σημειώνεται ως επιλυμένη
+            $updReport = $pdo->prepare(
+                "UPDATE reports SET status = 'resolved' WHERE id = :id"
+            );
+            $updReport->execute([':id' => $reportId]);
+
+            // Καταγραφή απόσυρσης στο admin_action_log με action scenario_unpublished
+            $details = json_encode([
+                'report_id'   => (int) $report['id'],
+                'scenario_id' => $scenarioId,
+                'title'       => (string) $scenario['title'],
+                'feedback'    => $feedback,
+            ], JSON_UNESCAPED_UNICODE);
+
+            $logStmt = $pdo->prepare(
+                'INSERT INTO admin_action_log (admin_id, target_user_id, action, details)
+                 VALUES (:admin_id, :target_user_id, :action, :details)'
+            );
+            $logStmt->execute([
+                ':admin_id'       => $adminId,
+                ':target_user_id' => $scenario['creator_id'] !== null ? (int) $scenario['creator_id'] : null,
+                ':action'         => 'scenario_unpublished',
+                ':details'        => $details,
+            ]);
+
+            $pdo->commit();
+            flash('success', 'Το σενάριο αποσύρθηκε (returned) και η αναφορά σημειώθηκε ως επιλυμένη.');
+            redirect($redirectUrl);
+        }
+
+        // Ενημέρωση κατάστασης αναφοράς (resolve / dismiss)
         $updStmt = $pdo->prepare(
             'UPDATE reports SET status = :status WHERE id = :id'
         );
@@ -94,7 +172,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
 
         // Καταγραφή ενέργειας διαχειριστή στο admin_action_log (#101)
-        $adminId = (int) (current_user()['id'] ?? 0);
         $logAction = $newStatus === 'resolved' ? 'report_resolved' : 'report_dismissed';
         $details = json_encode([
             'report_id'   => (int) $report['id'],
@@ -141,9 +218,11 @@ foreach ($countStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
     }
 }
 
-// Ανάκτηση αναφορών με στοιχεία σεναρίου και χρήστη (εκκρεμείς πρώτες)
+// Αλλαγή: φέρνουμε cover_image και publication_status σεναρίου για το polaroid & την απόσυρση
 $sql = 'SELECT r.id, r.user_id, r.scenario_id, r.reason, r.status, r.created_at,
                s.title AS scenario_title,
+               s.cover_image,
+               s.publication_status AS scenario_status,
                u.username AS reporter_username
         FROM reports r
         INNER JOIN scenarios s ON s.id = r.scenario_id
@@ -164,8 +243,7 @@ $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
 require_once __DIR__ . '/../../includes/header.php';
 ?>
 <div class="admin-reports">
-  <h1>Αναφορές &amp; Διορθώσεις</h1>
-
+  
   <!-- Tabs κοινής σελίδας διαχείρισης (#99 αναφορές, #100 διορθώσεις δεδομένων) -->
   <nav class="admin-tabs" aria-label="Ενότητες διαχείρισης">
     <a class="btn <?= $activeTab === 'reports' ? 'btn--primary' : 'btn--secondary' ?>"
@@ -213,32 +291,82 @@ require_once __DIR__ . '/../../includes/header.php';
     <?php if ($reports === []): ?>
       <p>Δεν υπάρχουν αναφορές σε αυτή την κατάσταση.</p>
     <?php else: ?>
-      <!-- Λίστα αναφορών με escaping και ενέργειες επίλυσης/απόρριψης -->
+      <!-- Λίστα αναφορών με polaroid thumbnail, escaping και ενέργειες POST (PRG) -->
       <ul class="admin-reports__list">
         <?php foreach ($reports as $report): ?>
-          <li class="admin-report-card">
-            <div class="admin-report-card__meta">
-              <strong><?= e((string) $report['scenario_title']) ?></strong>
-              <span> · από <?= e((string) $report['reporter_username']) ?></span>
-              <span> · <?= e((string) $report['created_at']) ?></span>
-              <span class="badge badge--<?= e((string) $report['status']) ?>">
-                <?= e((string) $report['status']) ?>
-              </span>
+          <?php
+            // Ασφαλής εικόνα σεναρίου με fallback σε υπαρκτό asset του repo
+            $rawCover    = trim((string) ($report['cover_image'] ?? ''));
+            $fallbackUrl = url('frontend/img/sample.jpg');
+            $coverUrl    = $rawCover !== ''
+                ? (preg_match('#^(https?://|/)#i', $rawCover) ? $rawCover : url($rawCover))
+                : $fallbackUrl;
+
+            // Στοιχεία μεταδεδομένων αναφοράς
+            $scenarioTitle = (string) ($report['scenario_title'] ?? ('Σενάριο #' . (int) ($report['scenario_id'] ?? 0)));
+            $reporterName  = (string) ($report['reporter_username'] ?? ('Χρήστης #' . (int) ($report['user_id'] ?? 0)));
+            $createdAt     = (string) ($report['created_at'] ?? '');
+            $statusKey     = strtolower((string) ($report['status'] ?? 'pending'));
+            $scenarioPub   = (string) ($report['scenario_status'] ?? '');
+            $statusLabels  = [
+                'pending'   => 'ΕΚΚΡΕΜΗΣ',
+                'resolved'  => 'ΕΠΙΛΥΘΗΚΕ',
+                'dismissed' => 'ΑΠΟΡΡΙΦΘΗΚΕ',
+            ];
+            $statusText = $statusLabels[$statusKey] ?? strtoupper($statusKey);
+          ?>
+          <li class="report-card">
+            <figure class="report-card__thumb" aria-hidden="true">
+              <img src="<?= e($coverUrl) ?>"
+                   alt=""
+                   loading="lazy"
+                   onerror="this.onerror=null;this.src='<?= e($fallbackUrl) ?>';">
+            </figure>
+
+            <div class="report-card__body">
+              <div class="report-card__meta">
+                <strong><?= e($scenarioTitle) ?></strong>
+                <span>· από <?= e($reporterName) ?></span>
+                <?php if ($createdAt !== ''): ?>
+                  <span>· <?= e($createdAt) ?></span>
+                <?php endif; ?>
+                <span class="badge"><?= e($statusText) ?></span>
+              </div>
+              <p class="report-card__reason"><?= nl2br(e((string) ($report['reason'] ?? ''))) ?></p>
             </div>
-            <p class="admin-report-card__reason"><?= nl2br(e((string) $report['reason'])) ?></p>
-            <div class="admin-report-card__actions">
-              <?php
-              $actionUrl = 'backend/pages/admin/reports.php?tab=reports&status=' . urlencode($statusFilter);
-              ?>
-              <form method="post" action="<?= e(url($actionUrl)) ?>" class="inline-form">
-                <input type="hidden" name="report_id" value="<?= (int) $report['id'] ?>">
-                <button type="submit" name="action" value="resolve" class="btn btn--primary btn--sm">
-                  ✓ Επίλυση
-                </button>
-                <button type="submit" name="action" value="dismiss" class="btn btn--secondary btn--sm">
-                  Απόρριψη
-                </button>
-              </form>
+
+            <div class="report-card__actions">
+              <?php if ($statusKey === 'pending'): ?>
+                <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form">
+                  <?php if (function_exists('csrf_field')): ?>
+                    <?= csrf_field() ?>
+                  <?php endif; ?>
+                  <input type="hidden" name="report_id" value="<?= (int) ($report['id'] ?? 0) ?>">
+                  <input type="hidden" name="action" value="resolve">
+                  <button type="submit" class="btn btn--primary btn--sm">✓ Επίλυση</button>
+                </form>
+
+                <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form">
+                  <?php if (function_exists('csrf_field')): ?>
+                    <?= csrf_field() ?>
+                  <?php endif; ?>
+                  <input type="hidden" name="report_id" value="<?= (int) ($report['id'] ?? 0) ?>">
+                  <input type="hidden" name="action" value="dismiss">
+                  <button type="submit" class="btn btn--secondary btn--sm">Απόρριψη</button>
+                </form>
+
+                <?php if ($scenarioPub === 'published'): ?>
+                  <!-- Αλλαγή: κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
+                  <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form">
+                    <?php if (function_exists('csrf_field')): ?>
+                      <?= csrf_field() ?>
+                    <?php endif; ?>
+                    <input type="hidden" name="report_id" value="<?= (int) ($report['id'] ?? 0) ?>">
+                    <input type="hidden" name="action" value="unpublish">
+                    <button type="submit" class="btn btn--outline-red btn--sm">Απόσυρση σεναρίου</button>
+                  </form>
+                <?php endif; ?>
+              <?php endif; ?>
             </div>
           </li>
         <?php endforeach; ?>

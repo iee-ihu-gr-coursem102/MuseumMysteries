@@ -21,3 +21,4 @@ return [
         'reports'       => ['Αναφορές', 'backend/pages/admin/reports.php'],
     ],
 ];
+
