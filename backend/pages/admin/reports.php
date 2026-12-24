@@ -257,11 +257,6 @@ require_once __DIR__ . '/../../includes/header.php';
   </nav>
 
   <!-- Εφάπαξ μηνύματα flash μετά από ενέργεια POST -->
-  <?php foreach (flash_messages() as $msg): ?>
-    <div class="flash flash--<?= e((string) $msg['type']) ?>">
-      <?= e((string) $msg['message']) ?>
-    </div>
-  <?php endforeach; ?>
 
   <?php if ($activeTab === 'corrections'): ?>
     <!-- Placeholder ενότητας που θα συμπληρωθεί στο Issue #100 -->
