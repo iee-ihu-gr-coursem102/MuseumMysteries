@@ -151,6 +151,11 @@ require APP_ROOT . '/backend/includes/header.php';
 
                 <h3 id="artifact-title"></h3>
 
+  <button type="button" id="artifact-save"
+        class="archive-save-button artifact-save-button">
+    + Στη συλλογή μου
+  </button>
+
                 <dl>
                     <dt>Δημιουργός</dt>
                     <dd id="artifact-creator"></dd>
