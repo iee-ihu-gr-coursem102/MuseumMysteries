@@ -125,7 +125,8 @@ function render_rating(array $case, string $page): string
         <?php elseif (!$state['can']): ?>
             <p class="review__note">Η αξιολόγηση ανοίγει όταν φτάσεις στο τέλος της υπόθεσης.</p>
         <?php else: ?>
-            <form class="review__form" method="post" action="<?= e(url('backend/actions/rate-scenario.php')) ?>">
+            <!-- Εφημερίδα: data-autosave → τα αστέρια σώζονται με fetch (frontend/js/rating.js), χωρίς να ξαναφορτώσει η σελίδα -->
+            <form class="review__form" method="post" action="<?= e(url('backend/actions/rate-scenario.php')) ?>"<?= $full ? '' : ' data-autosave' ?>>
                 <input type="hidden" name="scenario_id" value="<?= $scenarioId ?>">
                 <input type="hidden" name="return" value="<?= e($page) ?>">
 
