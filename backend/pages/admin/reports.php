@@ -323,7 +323,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <strong><?= e($scenarioTitle) ?></strong>
                 <span>· από <?= e($reporterName) ?></span>
                 <?php if ($createdAt !== ''): ?>
-                  <span>· <?= e($createdAt) ?></span>
+                  <span>· <?= e(date('d/m/Y H:i', strtotime($createdAt))) ?></span>
                 <?php endif; ?>
                 <span class="badge"><?= e($statusText) ?></span>
               </div>
