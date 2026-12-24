@@ -95,6 +95,10 @@ require APP_ROOT . '/backend/includes/header.php';
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id'] . '#solution') ?>">Δες τη λύση →</a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <!-- Άνοιγμα κοινού modal αναφοράς προβλήματος (Issue #99) με το ID της υπόθεσης -->
+    <button class="btn btn--secondary" type="button" data-open="report-modal" data-scenario-id="<?= (int) $case['id'] ?>">
+      ⚑ Ανέφερε πρόβλημα
+    </button>
   </footer>
 </article>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

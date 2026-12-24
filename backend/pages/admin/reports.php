@@ -288,11 +288,11 @@ require_once __DIR__ . '/../../includes/header.php';
       <?php endforeach; ?>
     </nav>
 
-    <?php if ($reports === []): ?>
-      <p>Δεν υπάρχουν αναφορές σε αυτή την κατάσταση.</p>
-    <?php else: ?>
-      <!-- Λίστα αναφορών με polaroid thumbnail, escaping και ενέργειες POST (PRG) -->
-      <ul class="admin-reports__list">
+      <?php if ($reports === []): ?>
+        <p class="admin-reports__empty">Δεν υπάρχουν αναφορές σε αυτή την κατάσταση.</p>
+      <?php else: ?>
+        <!-- Λίστα αναφορών με polaroid thumbnail, escaping και ενέργειες POST (PRG) -->
+        <ul class="admin-reports__list">
         <?php foreach ($reports as $report): ?>
           <?php
             // Ασφαλής εικόνα σεναρίου με fallback σε υπαρκτό asset του repo
