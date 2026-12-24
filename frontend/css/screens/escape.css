@@ -923,7 +923,9 @@
   .escape-room__wall {
     grid-template-columns: 1fr;
   }
-  .escape-door-zone { display: none; }
+  /* Η πόρτα με τα λουκέτα φαίνεται και εδώ, στο μισό μέγεθος (zoom: ίδιο σχέδιο, σε κλίμακα), πάνω από τον γρίφο */
+  .escape-door-zone { order: 0; justify-self: center; align-self: start; }
+  .escape-door { zoom: .5; }
   .escape-room__floor {
     grid-template-columns: 1fr;
   }
@@ -987,14 +989,17 @@
 /* Κινητό οριζόντια (το παιχνίδι ζητά οριζόντια θέση): δύο στήλες, γρίφος και εκθέματα αριστερά,
    πληκτρολόγιο δεξιά, πιο «πυκνό» για να χωρά στο χαμηλό ύψος */
 @media (orientation: landscape) and (max-height: 500px) {
+  /* Τρεις στήλες, όπως στον υπολογιστή: γρίφος και εκθέματα · πόρτα · πληκτρολόγιο */
   .escape-room__wall {
-    grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
+    grid-template-columns: minmax(0, 1fr) auto minmax(250px, 290px);
     gap: 12px;
     padding: 10px;
   }
+  .escape-door-zone { grid-column: 2; grid-row: 1 / span 3; }
+  .escape-door { zoom: .55; }
   .escape-room__gallery { display: block; }
   .escape-clue-pill { margin-bottom: 10px; }
-  .escape-keypad { grid-column: 2; grid-row: 1 / span 3; max-width: none; padding: 10px 12px; }
+  .escape-keypad { grid-column: 3; grid-row: 1 / span 3; max-width: none; padding: 10px 12px; }
   .escape-keypad__title { margin-bottom: 6px; font-size: 15px; }
   .escape-keypad .code-cell { width: 36px; height: 40px; font-size: 18px; }
   .escape-keypad .code-cells__note { font-size: 11px; }
