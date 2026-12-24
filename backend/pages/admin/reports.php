@@ -252,7 +252,7 @@ require_once __DIR__ . '/../../includes/header.php';
     </a>
     <a class="btn <?= $activeTab === 'corrections' ? 'btn--primary' : 'btn--secondary' ?>"
        href="<?= e(url('backend/pages/admin/reports.php?tab=corrections')) ?>">
-      Διορθώσεις δεδομένων (#100)
+      Διορθώσεις δεδομένων
     </a>
   </nav>
 
