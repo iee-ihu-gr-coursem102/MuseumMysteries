@@ -8,7 +8,7 @@ declare(strict_types=1);
  * Λειτουργίες:
  * - Έλεγχος σύνδεσης χρήστη, μεθόδου POST και CSRF (όπου υπάρχει).
  * - Επικύρωση scenario_id, ύπαρξης σεναρίου και μήκους περιγραφής (5–1.000 χαρακτήρες).
- * - Καταχώριση νέας αναφοράς σε κατάσταση 'pending' στον πίνακα reports με PRG.
+ * - Καταχώριση νέας αναφοράς σε κατάσταση 'pending' στον πίνακα reports με PRG / JSON.
  */
 
 // Φόρτωση αρχικοποίησης, helpers (require_login, db, flash, redirect, url) και session
@@ -35,13 +35,12 @@ $isGuest     = !empty($_SESSION['is_guest']) || (($currentUser['role'] ?? '') ==
 $userId      = (int) ($currentUser['id'] ?? ($_SESSION['user_id'] ?? 0));
 
 if ($userId <= 0 || $isGuest) {
-    flash('error', 'Πρέπει να είσαι συνδεδεμένος για να υποβάλεις αναφορά προβλήματος.');
-    redirect('backend/pages/login.php');
+    report_reply(false, 'Πρέπει να είσαι συνδεδεμένος για να υποβάλεις αναφορά προβλήματος.', 'backend/pages/login.php', $wantsJson);
 }
 
 // Το endpoint δέχεται αποκλειστικά αιτήματα POST (όχι απευθείας GET)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    redirect('backend/pages/catalog.php');
+    report_reply(false, 'Μη έγκυρη μέθοδος αιτήματος.', 'backend/pages/catalog.php', $wantsJson);
 }
 
 // Έλεγχος CSRF token αν υπάρχει ο αντίστοιχος helper στο repository
@@ -86,8 +85,7 @@ if ($returnTo !== '' && !str_contains($returnTo, '://') && !str_contains($return
 
 // Έλεγχος εγκυρότητας ID σεναρίου
 if (!$scenarioId || $scenarioId <= 0) {
-    flash('error', 'Μη έγκυρο σενάριο.');
-    redirect($safeRedirect);
+    report_reply(false, 'Μη έγκυρο σενάριο.', $safeRedirect, $wantsJson);
 }
 
 if ($categoryLabel !== '' && !preg_match('/^\[[^\]]+\]\s*/u', $reason)) {
@@ -108,8 +106,7 @@ try {
     $checkStmt = $pdo->prepare('SELECT id FROM scenarios WHERE id = :id LIMIT 1');
     $checkStmt->execute([':id' => $scenarioId]);
     if (!$checkStmt->fetchColumn()) {
-        flash('error', 'Το σενάριο δεν βρέθηκε.');
-        redirect('backend/pages/catalog.php');
+        report_reply(false, 'Το σενάριο δεν βρέθηκε.', 'backend/pages/catalog.php', $wantsJson);
     }
 
     // Καταχώριση νέας αναφοράς σε κατάσταση 'pending' με prepared statement
@@ -123,7 +120,6 @@ try {
         ':reason'      => $reason,
         ':status'      => 'pending',
     ]);
-
 } catch (Throwable $e) {
     // Καταγραφή σφάλματος στο server log χωρίς έκθεση τεχνικών λεπτομερειών στον χρήστη
     error_log('Report scenario error: ' . $e->getMessage());
