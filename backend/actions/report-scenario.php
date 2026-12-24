@@ -14,6 +14,21 @@ declare(strict_types=1);
 // Φόρτωση αρχικοποίησης, helpers (require_login, db, flash, redirect, url) και session
 require_once __DIR__ . '/../includes/bootstrap.php';
 
+// Το παράθυρο στέλνει με fetch και περιμένει JSON (η σελίδα δεν ξαναφορτώνει). Χωρίς JavaScript: flash + redirect.
+$wantsJson = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
+
+function report_reply(bool $ok, string $message, string $to, bool $json): void
+{
+    if ($json) {
+        http_response_code($ok ? 200 : 422);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => $ok, 'message' => $message], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+    flash($ok ? 'success' : 'error', $message);
+    redirect($to);
+}
+
 // Έλεγχος σύνδεσης χρήστη με τα helpers του repository
 $currentUser = current_user();
 $userId      = (int) ($currentUser['id'] ?? ($_SESSION['user_id'] ?? 0));
