@@ -147,7 +147,6 @@ function render_rating(array $case, string $page): string
                                 value="<?= $s ?>"
                                 <?= $state['rating'] === $s ? 'checked' : '' ?>
                                 required
-                                <?= $full ? '' : 'onchange="this.form.submit()"' ?>
                             >
                             <label
                                 for="<?= e($inputId) ?>"
