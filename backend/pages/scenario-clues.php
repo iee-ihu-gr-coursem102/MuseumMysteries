@@ -439,7 +439,8 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           <?php foreach ($clues as $idx => $clue): ?>
             <fieldset class="clue-editor paper paper--white<?= $idx !== 0 ? ' is-hidden' : '' ?>" data-clue-panel="<?= $idx ?>">
               <legend class="clue-editor__legend">
-                Στοιχείο <?= ($idx + 1) ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span>
+                Στοιχείο <?= ($idx + 1) ?><?php if ($clue['title'] !== 'Στοιχείο ' . ($idx + 1)): ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span><?php endif; ?>
+                <button type="button" class="clue-editor__remove" data-remove-clue="<?= $idx ?>" aria-label="Διαγραφή στοιχείου <?= ($idx + 1) ?>">✕</button>
               </legend>
 
               <?php $hasMissingMeta = !empty($clue['missing_year']) || !empty($clue['missing_place']) || !empty($clue['missing_creator']); ?>
