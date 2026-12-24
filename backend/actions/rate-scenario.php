@@ -74,8 +74,7 @@ $stmtAttempt->execute([
 ]);
 
 if (!$stmtAttempt->fetchColumn()) {
-    flash('error', 'Μπορείτε να αξιολογήσετε μόνο σενάρια που έχετε ολοκληρώσει.');
-    redirect($returnUrl);
+    rating_reply(false, 'Μπορείτε να αξιολογήσετε μόνο σενάρια που έχετε ολοκληρώσει.', $returnUrl, $wantsJson);
 }
 
 try {
