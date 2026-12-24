@@ -157,11 +157,12 @@ function render_rating(array $case, string $page): string
                     </div>
                 </fieldset>
 
-                <?php if ($state['rating'] !== null): ?>
-                    <p class="review__saved">
+                <!-- Πάντα στη σελίδα (κρυφό αν δεν έχει βαθμολογήσει), για να το γεμίζει το rating.js -->
+                <p class="review__saved" aria-live="polite"<?= $state['rating'] === null ? ' hidden' : '' ?>>
+                    <?php if ($state['rating'] !== null): ?>
                         Έδωσες <?= (int) $state['rating'] ?> από 5 · <?= e($words[$state['rating']]) ?>
-                    </p>
-                <?php endif; ?>
+                    <?php endif; ?>
+                </p>
 
                 <?php if ($full): ?>
                     <!-- Στο «Τι έμαθες» εμφανίζεται και το σχόλιο (προσυμπληρωμένο αν υπάρχει) -->
