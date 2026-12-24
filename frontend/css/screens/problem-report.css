@@ -56,16 +56,37 @@
   justify-content: flex-end;
 }
 
-/* Πλαίσιο σελίδας διαχείρισης αναφορών (ανοιχτό κρεμ όπως στο Mockup 34) */
+/* Πλαίσιο σελίδας διαχείρισης αναφορών: φάκελος με αυτάκι */
 .admin-reports {
+  position: relative;
   max-width: 1120px;
-  margin: 24px auto 48px;
-  padding: 20px 24px;
-  background: #f3eee2;
-  border: 1px solid rgba(58, 45, 34, 0.25);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
-  color: #231d18;
+  margin: 44px auto 48px;
+  padding: 22px 24px 26px;
+  background: var(--folder-bg-back, var(--kraft, #d6be96));
+  border: 1px solid rgba(58, 45, 34, 0.35);
+  border-radius: 0 10px 10px 10px;
+  box-shadow: var(--shadow-lift, 0 10px 24px rgba(0, 0, 0, 0.28));
+  color: var(--ink, #231d18);
+}
+
+.admin-reports::before {
+  content: "ΑΝΑΦΟΡΕΣ & ΔΙΟΡΘΩΣΕΙΣ";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: -1px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 16px;
+  background: var(--folder-bg-back, var(--kraft, #d6be96));
+  color: var(--paper, #f5efe6);
+  font-family: var(--font-ui, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  border: 1px solid rgba(58, 45, 34, 0.35);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
 }
 
 .admin-reports__title {
@@ -137,4 +158,84 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-left: auto;
+}
+/* Λίστα καρτών & μικρογραφίες (χωρίς σύγκρουση με .btn) */
+.admin-reports__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.admin-reports .report-card__body {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.admin-reports .report-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--muted, #5a4c3f);
+}
+
+.admin-reports .report-card__thumb {
+  margin: 0;
+  flex: 0 0 96px;
+  width: 96px;
+  aspect-ratio: 4 / 3;
+  padding: 4px;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: var(--shadow-rest, 0 2px 6px rgba(0, 0, 0, 0.2));
+  overflow: hidden;
+}
+
+.admin-reports .report-card__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-reports .inline-form {
+  display: inline-flex;
+  margin: 0;
+}
+/* Κενά & στοίχιση κουμπιών κάτω από την κεφαλίδα στο reports.php */
+.admin-reports .admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+  margin: 6px 0 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.22);
+}
+
+.admin-reports .admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin: 0 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.14);
+}
+
+.admin-reports .admin-tabs .btn,
+.admin-reports .admin-filters .btn {
+  margin: 0;
+}
+
+.admin-reports .admin-section,
+.admin-reports > p {
+  margin: 18px 0 6px;
+  padding: 16px 18px;
+  background: rgba(251, 248, 241, 0.78);
+  border: 1px solid rgba(58, 45, 34, 0.16);
+  border-radius: 6px;
 }

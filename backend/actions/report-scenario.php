@@ -20,7 +20,7 @@ $userId      = (int) ($currentUser['id'] ?? ($_SESSION['user_id'] ?? 0));
 
 if ($userId <= 0) {
     flash('error', 'Πρέπει να είσαι συνδεδεμένος για να υποβάλεις αναφορά προβλήματος.');
-    redirect('backend/pages/auth/login.php');
+    redirect('backend/pages/login.php');
 }
 
 // Το endpoint δέχεται αποκλειστικά αιτήματα POST (όχι απευθείας GET)

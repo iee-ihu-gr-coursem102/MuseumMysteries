@@ -56,7 +56,7 @@ require APP_ROOT . '/backend/includes/header.php';
   <p class="learned__report-trigger">
     <button type="button"
             class="link-button report-modal-trigger"
-            data-open-report-modal
+            data-open="report-modal"
             data-scenario-id="<?= (int) $case['id'] ?>">
       ⚑ Ανέφερε πρόβλημα
     </button>

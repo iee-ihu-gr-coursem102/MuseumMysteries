@@ -9,6 +9,76 @@
     <a href="<?= e(url('backend/pages/api-docs.php')) ?>">API</a>
   </nav>
   <p class="site-footer__meta">© <?= date('Y') ?> Museum Mysteries · Εργασία ΜΒ101 · ΔΙΠΑΕ</p>
+
+
+<!-- Κοινό modal αναφοράς προβλήματος (συμβατό με το data-open="report-modal" του main.js) -->
+<dialog id="report-modal" class="modal" aria-labelledby="report-modal-title">
+  <form method="post" action="<?= e(url('backend/actions/report-scenario.php')) ?>" class="report-form modal__body">
+    <div class="modal__head">
+      <h2 id="report-modal-title">Αναφορά προβλήματος</h2>
+      <button type="button" class="link-button" data-close-report-modal aria-label="Κλείσιμο">✕</button>
+    </div>
+
+    <?php if (function_exists('csrf_field')): ?>
+      <?= csrf_field() ?>
+    <?php elseif (!empty($_SESSION['csrf_token'])): ?>
+      <input type="hidden" name="csrf_token" value="<?= e((string) $_SESSION['csrf_token']) ?>">
+    <?php endif; ?>
+
+    <!-- Ενημερώνεται από το data-scenario-id του κουμπιού που άνοιξε το modal -->
+    <input type="hidden" name="scenario_id" id="report-modal-scenario-id" value="">
+    <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? '') ?>">
+
+    <div class="report-form__field">
+      <label for="report-category" class="report-form__label">Είδος προβλήματος</label>
+      <select id="report-category" name="category" class="report-form__select">
+        <option value="">— Επιλογή (προαιρετικό) —</option>
+        <option value="puzzle_answer">Λάθος απάντηση σε γρίφο</option>
+        <option value="evidence_image">Λάθος στοιχείο ή εικόνα</option>
+        <option value="solution">Λάθος στη λύση</option>
+        <option value="other">Άλλο</option>
+      </select>
+    </div>
+
+    <div class="report-form__field">
+      <label for="report-reason" class="report-form__label">Περιγραφή προβλήματος</label>
+      <textarea id="report-reason"
+                name="reason"
+                rows="3"
+                required
+                minlength="5"
+                maxlength="1000"
+                class="report-form__textarea"
+                placeholder="Π.χ. λάθος απάντηση ή αναντιστοιχία στοιχείου..."></textarea>
+    </div>
+
+    <div class="report-form__actions">
+      <button type="button" class="btn btn--secondary btn--sm" data-close-report-modal>Ακύρωση</button>
+      <button type="submit" class="btn btn--primary btn--sm">Υποβολή αναφοράς</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (() => {
+    const dialog = document.getElementById('report-modal');
+    if (!dialog) return;
+    const scenarioInput = document.getElementById('report-modal-scenario-id');
+
+    // Συγχρονίζουμε το scenario_id όταν πατιέται κουμπί με data-open="report-modal"
+    document.querySelectorAll('[data-open="report-modal"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (scenarioInput && btn.dataset.scenarioId) {
+          scenarioInput.value = btn.dataset.scenarioId;
+        }
+      });
+    });
+
+    dialog.querySelectorAll('[data-close-report-modal]').forEach((btn) => {
+      btn.addEventListener('click', () => dialog.close());
+    });
+  })();
+</script>
 </footer>
 <?php endif; ?>
 </body>
