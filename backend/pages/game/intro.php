@@ -132,6 +132,11 @@ require APP_ROOT . '/backend/includes/header.php';
         <button class="btn btn--primary btn--block" type="submit"><?= $openAttempt ? 'Συνέχισε την υπόθεση' : 'Άνοιξε την υπόθεση' ?></button>
       </form>
       <p class="case-file__note"><?= $openAttempt ? 'ο χρόνος συνεχίζει από εκεί που έμεινε' : 'ο χρόνος ξεκινά μόλις πατήσεις' ?></p>
+
+      <?php if (has_role('creator')): ?>
+        <!-- #85: ο Συγγραφέας ανοίγει συνεδρία με αυτό το σενάριο για την ομάδα του (η σελίδα ελέγχει αν επιτρέπεται) -->
+        <a class="btn btn--secondary btn--block case-file__session" href="<?= url('backend/pages/sessions.php?scenario=' . (int) $case['id']) ?>">Νέα συνεδρία με αυτή την υπόθεση</a>
+      <?php endif; ?>
     </div>
   </div>
 </section>
