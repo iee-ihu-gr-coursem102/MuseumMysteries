@@ -345,3 +345,20 @@
   margin: 0;
   box-shadow: 0 8px 24px rgb(0 0 0 / .35);
 }
+
+/* «⚑ Ανέφερε πρόβλημα» στο «Τι έμαθες»: σύνδεσμος, όχι γκρι κουμπί του browser */
+.learned__report-trigger {
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+.report-modal-trigger {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: 600 14px var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
