@@ -170,14 +170,19 @@ require APP_ROOT . '/backend/includes/header.php';
                             <?php
                             $imageUrl = $artifact['image_url'] ?? '';
                             $scheme = parse_url($imageUrl, PHP_URL_SCHEME);
+                            // Στη συλλογή η μικρογραφία της Europeana (υπολογίζεται από τη μεγάλη εικόνα).
+                            // Στη βάση μένει η μεγάλη, που τη θέλει το παιχνίδι (κορνίζες, μεγέθυνση).
+                            $thumbUrl = 'https://api.europeana.eu/thumbnail/v3/400/' . md5($imageUrl);
                             ?>
 
                             <?php if (in_array($scheme, ['http', 'https'], true)): ?>
 
                                 <img
-                                    src="<?= e($imageUrl) ?>"
+                                    src="<?= e($thumbUrl) ?>"
+                                    data-full="<?= e($imageUrl) ?>"
                                     alt="<?= e($artifact['title']) ?>"
                                     loading="lazy"
+                                    onerror="this.onerror = null; this.src = this.dataset.full;"
                                 >
 
                             <?php else: ?>
