@@ -6,6 +6,7 @@
  * Τα αποτελέσματα: game.php (load_result, #67). Η αξιολόγηση: #89.
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/rating.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 
 $case   = require_case();
@@ -77,17 +78,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div><dt>Προσπάθειες</dt><dd><?= $result['accusations'] ?>/<?= $case['attempts'] ?></dd></div>
         <div><dt>Hints</dt><dd><?= $result['hints'] ?></dd></div>
       </dl>
-      <!-- 5 radio = 5 αστέρια. Γράφονται ΑΝΑΠΟΔΑ (5→1) και το CSS τα γυρίζει (row-reverse):
-           έτσι το «~» του CSS βρίσκει όσα είναι ΑΡΙΣΤΕΡΑ από αυτό που πάτησες. Την αποθήκευση την κάνει το #89 -->
-      <fieldset class="rating">
-        <legend class="newspaper__rate">Αξιολόγησε την υπόθεση</legend>
-        <div class="rating__stars">
-          <?php for ($s = 5; $s >= 1; $s--): ?>
-            <input class="visually-hidden" type="radio" name="rating" id="star-<?= $s ?>" value="<?= $s ?>">
-            <label for="star-<?= $s ?>" title="<?= $s ?> από 5" style="--i: <?= 5 - $s ?>">★</label>
-          <?php endfor; ?>
-        </div>
-      </fieldset>
+        <?= render_rating($case, 'unsolved') ?>
     </aside>
   </div>
 
@@ -97,4 +88,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
   </footer>
 </article>
+
+<script src="<?= e(url('frontend/js/rating.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/rating.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

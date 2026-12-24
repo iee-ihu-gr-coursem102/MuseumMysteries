@@ -6,6 +6,7 @@
  * Εδώ καταλήγουν και το «Τι έμαθες» της solved.php και το «Δες τη λύση» της unsolved.php (#solution).
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/rating.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 $case = require_case();
 
@@ -47,6 +48,8 @@ require APP_ROOT . '/backend/includes/header.php';
       </li>
     <?php endforeach; ?>
   </ol>
+
+  <?= render_rating($case, 'learned') ?>
 
   <footer class="learned__foot">
     <aside class="hint-note learned__fact">
