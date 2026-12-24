@@ -1,0 +1,496 @@
+/* ==========================================================================
+   Φάκελος Ντετέκτιβ — Screen Stylesheet (Mockup 07 · ΚΟ-19, ΚΟ-20)
+   ========================================================================== */
+
+/* Ο φάκελος (paper paper--kraft folder folder--labeled): ίδιο πλάτος με τον φάκελο υπόθεσης,
+   με «αέρα» από το ξύλο δεξιά-αριστερά και μέσα στον φάκελο */
+.profile-page {
+    width: min(100% - 48px, 1280px);
+    margin: 32px auto 48px;
+}
+
+.profile-dossier { padding: 32px; }
+
+/* Εσωτερική διάταξη: αριστερή ταυτότητα + δεξιά ενότητες */
+.profile-layout {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    min-width: 0;
+}
+
+/* Αριστερή στήλη ταυτότητας */
+.profile-identity {
+    background: #ece5d8;
+    border: 1px solid #b9a788;
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(34, 22, 12, 0.14);
+}
+
+.profile-identity__banner {
+    background: #1d1714;
+    color: #f6efe2;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 10px 12px;
+}
+
+.profile-identity__body {
+    padding: 16px;
+}
+
+.profile-avatar-row {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.profile-avatar {
+    width: 112px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    background: #2f2f2f;
+    border: 2px solid #c9b99c;
+    flex: 0 0 auto;
+}
+
+/* Σφραγίδα "ΕΝΕΡΓΗ" */
+.stamp-active {
+    position: absolute;
+    top: 6px;
+    right: 0;
+    z-index: 2;
+    pointer-events: none;
+    padding: 2px 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #1f6f3b;
+    background: rgba(235, 250, 240, 0.92);
+    border: 2px solid #1f6f3b;
+    border-radius: 4px;
+    transform: rotate(-10deg);
+}
+
+.profile-avatar-meta {
+    min-width: 0;
+    padding-right: 78px;
+}
+
+.profile-username {
+    margin: 2px 0 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1f1714;
+}
+
+.profile-meta-label {
+    display: block;
+    font-size: 0.75rem;
+    color: #6b5b4b;
+    margin-top: 8px;
+}
+
+.profile-rank-title {
+    margin: 2px 0 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #b92b27;
+    line-height: 1.15;
+}
+
+/* Μπάρα προόδου βαθμού */
+.profile-next-rank {
+    margin: 14px 0 6px;
+    font-size: 0.85rem;
+    color: #3a2a1d;
+}
+
+.profile-progress {
+    width: 100%;
+    height: 9px;
+    background: #d4c7b0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.profile-progress__bar {
+    height: 100%;
+    background: #c8372d;
+    transition: width 0.25s ease;
+}
+
+.profile-progress__caption {
+    margin: 6px 0 0;
+    font-size: 0.78rem;
+    color: #5e4e3f;
+}
+
+/* Pills ομάδων */
+.profile-teams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.team-pill {
+    font-size: 0.76rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #dfd1b8;
+    border: 1px solid #bca886;
+    color: #3a2819;
+}
+
+/* Κουμπιά κάτω από την ταυτότητα */
+.profile-identity__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.profile-btn {
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profile-btn--ghost {
+    background: #f6f1e7;
+    border: 1px solid #b5a384;
+    color: #261a11;
+}
+
+.profile-btn--danger {
+    background: #fbf3f2;
+    border: 1.5px solid #c8372d;
+    color: #b92b27;
+}
+
+/* Δεξιά στήλη & ενότητες (min-width: 0 αποτρέπει το σπάσιμο του grid track) */
+.profile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.profile-section {
+    min-width: 0;
+}
+
+.profile-section h2 {
+    margin: 0 0 12px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #2b1d12;
+}
+
+.profile-section__header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.profile-section__header h2 {
+    margin: 0;
+}
+
+.profile-counter {
+    font-size: 0.85rem;
+    color: #6b5845;
+}
+
+/* Στατιστικά (4 λευκές κάρτες) */
+.profile-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stat-card {
+    background: #f9f5ec;
+    border: 1px solid rgba(72, 50, 30, 0.16);
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(34, 22, 12, 0.06);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.stat-card__value {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #1f1714;
+    line-height: 1.1;
+}
+
+.stat-card__value--accent {
+    color: #c8372d;
+}
+
+.stat-card__label {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.82rem;
+    color: #665544;
+}
+
+/* Διακρίσεις: κυκλικά μετάλλια */
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.badge-medal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.badge-medal__circle {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--red, #c8372d);
+    color: #fff8ee;
+    border: 3px solid var(--gold, #d9a441);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+    font-size: 1.4rem;
+}
+
+.badge-medal.is-locked .badge-medal__circle {
+    background: #6f6a64;
+    border-color: #8c857b;
+    color: #e6b84c;
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
+}
+
+.badge-medal__title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2b1d12;
+    line-height: 1.25;
+}
+
+.badge-medal.is-locked .badge-medal__title {
+    color: #7b6c5c;
+}
+
+/* Ημερομηνία απονομής κάτω από τον τίτλο του μεταλλίου */
+.badge-medal__date {
+    margin-top: 2px;
+    font-size: 0.68rem;
+    color: #6b563e;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+}
+
+/* Πρόσφατες υποθέσεις */
+.recent-games {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.recent-games__item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    background: #f9f5ec;
+    border: 1px solid rgba(72, 50, 30, 0.16);
+    border-radius: 8px;
+    padding: 10px 16px;
+}
+
+.recent-games__thumb {
+    width: 56px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #3a322c;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.recent-games__title {
+    display: block;
+    font-weight: 700;
+    color: #1f1714;
+}
+
+.recent-games__type {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: #756453;
+    text-transform: uppercase;
+}
+
+.recent-games__meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    white-space: nowrap;
+}
+
+.badge-status {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 4px;
+    border: 1.5px solid currentColor;
+}
+
+.badge-status--solved {
+    color: #1f7a46;
+    background: #eefaf2;
+}
+
+.badge-status--failed {
+    color: #c8372d;
+    background: #fdf1f0;
+}
+
+.recent-games__score {
+    min-width: 64px;
+    text-align: right;
+    font-weight: 800;
+    color: #1f1714;
+}
+
+.profile-archive-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #c8372d;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile-archive-link:hover {
+    text-decoration: underline;
+}
+
+/* Ραβδόγραμμα επίδοσης ανά σενάριο */
+.scenario-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.scenario-chart__row {
+    min-width: 0;
+}
+
+.scenario-chart__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+    min-width: 0;
+}
+
+.scenario-chart__title {
+    font-weight: 700;
+    color: #3a2b1d;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.scenario-chart__meta {
+    color: #6b563e;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+.scenario-chart__track {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(62, 46, 30, 0.16);
+    overflow: hidden;
+}
+
+.scenario-chart__fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #9f2d24, #d4a64a);
+    transition: width 0.25s ease;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .achievements-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .recent-games__meta {
+        flex-wrap: wrap;
+        white-space: normal;
+        gap: 10px;
+    }
+}
+
+@media (max-width: 640px) {
+    .profile-page { width: calc(100% - 24px); margin-top: 24px; }
+    .profile-dossier { padding: 20px 14px; }
+
+    .profile-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recent-games__item {
+        grid-template-columns: 48px minmax(0, 1fr);
+    }
+
+    /* Κατάσταση, χρόνος, πόντοι: μία γραμμή κάτω από τον τίτλο, σε όλο το πλάτος */
+    .recent-games__meta {
+        grid-column: 1 / -1;
+        justify-content: space-between;
+    }
+
+    .scenario-chart__meta {
+        white-space: normal;
+    }
+}

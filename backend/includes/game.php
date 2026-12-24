@@ -226,12 +226,19 @@ function start_attempt(int $scenarioId, int $userId): int
 }
 
 /**
- * Απάντηση σε «καθαρή» μορφή: μικρά, χωρίς τόνους, ένα κενό ανάμεσα στις λέξεις.
- * « Ποτήρι  ΑΨΕΝΤΙΟΥ » → «ποτηρι αψεντιου»
+ * Απάντηση σε «καθαρή» μορφή: μικρά, χωρίς τόνους (ελληνικά και λατινικά),
+ * χωρίς σημεία στίξης, ένα κενό ανάμεσα στις λέξεις.
+ * « Ποτήρι  ΑΨΕΝΤΙΟΥ! » → «ποτηρι αψεντιου» · «Café» → «cafe» · «Toulouse-Lautrec» → «toulouse lautrec»
  */
 function normalize_answer(string $text): string
 {
-    $text = mb_strtolower(trim($text), 'UTF-8');           // κενά στις άκρες έξω, μετά μικρά
+    $text = mb_strtolower($text, 'UTF-8');                 // μικρά
+
+    // Τόνοι σε οποιοδήποτε αλφάβητο (é → e, ü → u, ά → α): χωρίζουμε γράμμα και τόνο και πετάμε τον τόνο.
+    // Θέλει την επέκταση intl· αν λείπει, μένει ο ελληνικός πίνακας από κάτω.
+    if (class_exists('Normalizer')) {
+        $text = preg_replace('/\p{Mn}+/u', '', Normalizer::normalize($text, Normalizer::FORM_D));
+    }
 
     $text = strtr($text, [
         'ά' => 'α', 'έ' => 'ε', 'ή' => 'η', 'ί' => 'ι', 'ϊ' => 'ι', 'ΐ' => 'ι',
@@ -239,7 +246,9 @@ function normalize_answer(string $text): string
         'ς' => 'σ',                                     // τελικό σίγμα = σίγμα
     ]);
 
-    return preg_replace('/\s+/u', ' ', $text);          // πολλά κενά → ένα
+    $text = preg_replace('/\p{P}+/u', ' ', $text);       // σημεία στίξης (. , ! ? - ' « ») → κενό
+
+    return trim(preg_replace('/\s+/u', ' ', $text));   // πολλά κενά → ένα, και έξω από τις άκρες
 }
 
 /** Είναι σωστή η απάντηση για αυτό το στοιχείο; (κύρια απάντηση ή κάποια παραλλαγή) */
