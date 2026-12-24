@@ -255,11 +255,8 @@ require_once __DIR__ . '/../../includes/header.php';
     </a>
   </nav>
 
-<<<<<<< HEAD
   <!-- Εφάπαξ μηνύματα flash μετά από ενέργεια POST -->
 
-=======
->>>>>>> d6c3e87 (Address review feedback on problem reports flow)
   <?php if ($activeTab === 'corrections'): ?>
     <!-- Placeholder ενότητας διορθώσεων μεταδεδομένων -->
     <section class="admin-section">
@@ -335,7 +332,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <strong><?= e($scenarioTitle) ?></strong>
                 <span>· από <?= e($reporterName) ?></span>
                 <?php if ($createdAt !== ''): ?>
-                  <span>· <?= e(date('d/m/Y H:i', strtotime($createdAt))) ?></span>
+                  <span>· <?= e($createdAt) ?></span>
                 <?php endif; ?>
                 <span class="badge"><?= e($statusText) ?></span>
               </div>
@@ -363,17 +360,11 @@ require_once __DIR__ . '/../../includes/header.php';
                 </form>
 
                 <?php if ($scenarioPub === 'published'): ?>
-<<<<<<< HEAD
-                  <!-- Αλλαγή: κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
-                  <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form"
-                        onsubmit="return confirm('Απόσυρση σεναρίου; Θα φύγει από τον κατάλογο μέχρι να το διορθώσει και να το ξαναϋποβάλει ο Συγγραφέας.')">
-=======
                   <!-- Κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
                   <form method="post"
                         action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>"
                         class="inline-form"
                         onsubmit="return confirm('Είστε σίγουροι ότι θέλετε να αποσύρετε αυτό το σενάριο;');">
->>>>>>> d6c3e87 (Address review feedback on problem reports flow)
                     <?php if (function_exists('csrf_field')): ?>
                       <?= csrf_field() ?>
                     <?php endif; ?>
