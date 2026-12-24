@@ -19,6 +19,7 @@ return [
         'dashboard' => ['Πίνακας ελέγχου', 'backend/pages/dashboard.php'],
         'review' => ['Έλεγχος σεναρίων', 'backend/pages/admin/scenarios.php'],
         'users'         => ['Χρήστες', 'backend/pages/admin/users.php'],
-        'reports'       => ['Αναφορές', 'backend/pages/reports.php']
+        'reports'       => ['Αναφορές', 'backend/pages/admin/reports.php'],
     ],
 ];
+
