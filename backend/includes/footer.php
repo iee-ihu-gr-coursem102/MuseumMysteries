@@ -27,7 +27,9 @@
 
     <!-- Ενημερώνεται από το data-scenario-id του κουμπιού που άνοιξε το modal -->
     <input type="hidden" name="scenario_id" id="report-modal-scenario-id" value="">
-    <input type="hidden" name="return_to" value="<?= e($_SERVER['REQUEST_URI'] ?? '') ?>">
+    <!-- Η σελίδα που ήμασταν, χωρίς τον φάκελο της εφαρμογής (π.χ. backend/pages/game/solved.php?id=1) -->
+    <?php $basePath = rtrim((string) parse_url(url(''), PHP_URL_PATH), '/'); ?>
+    <input type="hidden" name="return_to" value="<?= e(ltrim(substr($_SERVER['REQUEST_URI'] ?? '', strlen($basePath)), '/')) ?>">
 
     <div class="report-form__field">
       <label for="report-category" class="report-form__label">Είδος προβλήματος</label>
