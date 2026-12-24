@@ -98,8 +98,7 @@ if ($categoryLabel !== '' && !preg_match('/^\[[^\]]+\]\s*/u', $reason)) {
 
 // Έλεγχος μήκους περιγραφής προβλήματος (5 έως 1.000 χαρακτήρες)
 if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
-    flash('error', 'Γράψε περιγραφή προβλήματος (5 έως 1.000 χαρακτήρες).');
-    redirect($safeRedirect);
+    report_reply(false, 'Γράψε περιγραφή προβλήματος (5 έως 1.000 χαρακτήρες).', $safeRedirect, $wantsJson);
 }
 
 try {
