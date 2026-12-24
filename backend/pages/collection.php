@@ -163,10 +163,10 @@ require APP_ROOT . '/backend/includes/header.php';
                     );
                     ?>
 
-                    <figure class="paper paper--white polaroid collection-card">
+                   <figure class="paper paper--white polaroid collection-card">
+                      <span class="pin" aria-hidden="true"></span>
 
-                        <div class="polaroid__photo collection-photo">
-
+                       <div class="polaroid__photo collection-photo">
                             <?php
                             $imageUrl = $artifact['image_url'] ?? '';
                             $scheme = parse_url($imageUrl, PHP_URL_SCHEME);
