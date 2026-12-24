@@ -27,15 +27,6 @@
 }
 .scenario-editor__name { font: 400 15px var(--font-ui); color: var(--paper); }
 .scenario-editor__saved { margin: 0; font: 13px var(--font-ui); color: #8fcf94; }
-.scenario-editor__reviews {                     /* κουμπί προς τις κριτικές παικτών */
-  padding: 5px 12px;
-  border: 1px solid var(--gold);
-  border-radius: 999px;
-  color: var(--gold);
-  font: 600 12px var(--font-ui);
-  text-decoration: none;
-}
-.scenario-editor__reviews:hover { background: var(--gold); color: var(--ink); }
 .scenario-editor__mode {
   padding: 5px 12px;
   border-radius: 999px;
