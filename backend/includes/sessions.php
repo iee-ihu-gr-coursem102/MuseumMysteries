@@ -186,3 +186,105 @@ function start_session(int $sessionId, int $creatorId): bool
 
     return $stmt->rowCount() === 1;
 }
+
+/* =========================================================
+   Είσοδος επισκέπτη με κωδικό (#87 · ΧΡ-53 – ΧΡ-55 · mockups 02, 03)
+   ========================================================= */
+
+/** Ο κωδικός όπως τον γράφει ο παίκτης («k7m 42q», «K7M-42Q») → όπως είναι στη βάση («K7M42Q») */
+function normalize_join_code(string $code): string
+{
+    return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $code));
+}
+
+/** Η συνεδρία με αυτόν τον κωδικό, μαζί με το σενάριο, ή null */
+function find_session_by_code(string $code): ?array
+{
+    $code = normalize_join_code($code);
+    if ($code === '') {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT gs.id, gs.name, gs.join_code, gs.status, gs.scenario_id,
+                s.title AS scenario_title,
+                (SELECT COUNT(*) FROM participants p WHERE p.session_id = gs.id) AS participants
+           FROM game_sessions gs
+           JOIN scenarios s ON s.id = gs.scenario_id
+          WHERE gs.join_code = ?'
+    );
+    $stmt->execute([$code]);
+
+    return $stmt->fetch() ?: null;
+}
+
+/** Δέχεται ακόμα παίκτες; Όχι όταν ο Συγγραφέας κλείδωσε την είσοδο ή τελείωσε (#96) */
+function session_is_open(array $session): bool
+{
+    return in_array($session['status'], ['waiting', 'active'], true);
+}
+
+/**
+ * Ο παίκτης μπαίνει στη συνεδρία με ψευδώνυμο (ΧΡ-53, ΧΡ-54). Επιστρέφει το id του συμμετέχοντα.
+ * Αν το ψευδώνυμο υπάρχει ήδη στη συνεδρία, InvalidArgumentException (το UNIQUE(session_id, nickname) της βάσης).
+ */
+function join_session(int $sessionId, string $nickname, ?int $userId): int
+{
+    try {
+        $stmt = db()->prepare('INSERT INTO participants (session_id, user_id, nickname) VALUES (?, ?, ?)');
+        $stmt->execute([$sessionId, $userId, $nickname]);
+    } catch (PDOException $e) {
+        if ($e->getCode() === '23000') {                    // διπλή εγγραφή: το ψευδώνυμο είναι πιασμένο
+            throw new InvalidArgumentException('nickname_taken');
+        }
+        throw $e;
+    }
+    return (int) db()->lastInsertId();
+}
+
+/**
+ * Ο παίκτης που μπήκε με κωδικό σε αυτό το session του browser, ή null.
+ * Ξαναδιαβάζεται από τη βάση: αν ο Συγγραφέας τον αφαίρεσε (ΧΡ-29), δεν υπάρχει πια.
+ */
+function current_guest(): ?array
+{
+    $participantId = (int) ($_SESSION['guest']['participant_id'] ?? 0);
+    if ($participantId === 0) {
+        return null;
+    }
+    $stmt = db()->prepare(
+        'SELECT p.id AS participant_id, p.nickname, gs.id AS session_id, gs.name AS session_name,
+                gs.status, gs.scenario_id,
+                (SELECT COUNT(*) FROM participants p2 WHERE p2.session_id = gs.id) AS participants
+           FROM participants p
+           JOIN game_sessions gs ON gs.id = p.session_id
+          WHERE p.id = ?'
+    );
+    $stmt->execute([$participantId]);
+    $guest = $stmt->fetch();
+
+    if (!$guest) {
+        unset($_SESSION['guest']);
+        return null;
+    }
+    return $guest;
+}
+
+/** Η ανοιχτή προσπάθεια του παίκτη της συνεδρίας, αλλιώς νέα (ίδια λογική με το game-start για λογαριασμούς) */
+function guest_attempt(int $scenarioId, int $participantId): int
+{
+    $stmt = db()->prepare(
+        "SELECT id FROM game_attempts
+          WHERE scenario_id = ? AND participant_id = ? AND status = 'in_progress'
+          ORDER BY id DESC LIMIT 1"
+    );
+    $stmt->execute([$scenarioId, $participantId]);
+    $id = $stmt->fetchColumn();
+    if ($id !== false) {
+        return (int) $id;
+    }
+
+    $stmt = db()->prepare('INSERT INTO game_attempts (scenario_id, participant_id, resumed_at) VALUES (?, ?, NOW())');
+    $stmt->execute([$scenarioId, $participantId]);
+
+    return (int) db()->lastInsertId();
+}
