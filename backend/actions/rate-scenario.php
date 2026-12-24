@@ -50,8 +50,7 @@ if (!$scenarioId || $scenarioId <= 0) {
 }
 
 if (!$rating || $rating < 1 || $rating > 5) {
-    flash('error', 'Επιλέξτε βαθμολογία από 1 έως 5 αστέρια.');
-    redirect($returnUrl);
+    rating_reply(false, 'Επιλέξτε βαθμολογία από 1 έως 5 αστέρια.', $returnUrl, $wantsJson);
 }
 
 if (mb_strlen($comment) > 1000) {
