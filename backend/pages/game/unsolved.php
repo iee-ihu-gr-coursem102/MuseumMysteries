@@ -88,4 +88,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
   </footer>
 </article>
+
+<script src="<?= e(url('frontend/js/rating.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/rating.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

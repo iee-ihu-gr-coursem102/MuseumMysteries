@@ -6,6 +6,7 @@
  * Εδώ καταλήγουν και το «Τι έμαθες» της solved.php και το «Δες τη λύση» της unsolved.php (#solution).
  */
 require_once __DIR__ . '/../../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/rating.php';
 require_once APP_ROOT . '/backend/includes/game.php';
 $case = require_case();
 
