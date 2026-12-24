@@ -352,7 +352,8 @@ require_once __DIR__ . '/../../includes/header.php';
 
                 <?php if ($scenarioPub === 'published'): ?>
                   <!-- Αλλαγή: κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
-                  <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form">
+                  <form method="post" action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>" class="inline-form"
+                        onsubmit="return confirm('Απόσυρση σεναρίου; Θα φύγει από τον κατάλογο μέχρι να το διορθώσει και να το ξαναϋποβάλει ο Συγγραφέας.')">
                     <?php if (function_exists('csrf_field')): ?>
                       <?= csrf_field() ?>
                     <?php endif; ?>
