@@ -223,12 +223,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php if (isset($savedAt)): ?>
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
-    <?php if ($scenarioId > 0): ?>
-      <!-- Κριτικές παικτών: σε δική τους σελίδα (ΚΟ-09) -->
-      <a class="scenario-editor__reviews" href="<?= e(url('backend/pages/scenario-reviews.php?id=' . $scenarioId)) ?>">
-        <?= $reviewSummary['total'] ? '★ ' . number_format((float) $reviewSummary['average'], 1, ',', '') . ' · ' : '' ?>Κριτικές (<?= (int) $reviewSummary['comments'] ?>)
-      </a>
-    <?php endif; ?>
     <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
   </header>
 
