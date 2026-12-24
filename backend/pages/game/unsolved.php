@@ -79,14 +79,6 @@ require APP_ROOT . '/backend/includes/header.php';
         <div><dt>Hints</dt><dd><?= $result['hints'] ?></dd></div>
       </dl>
         <?= render_rating($case, 'unsolved') ?>
-        <legend class="newspaper__rate">Αξιολόγησε την υπόθεση</legend>
-        <div class="rating__stars">
-          <?php for ($s = 5; $s >= 1; $s--): ?>
-            <input class="visually-hidden" type="radio" name="rating" id="star-<?= $s ?>" value="<?= $s ?>">
-            <label for="star-<?= $s ?>" title="<?= $s ?> από 5" style="--i: <?= 5 - $s ?>">★</label>
-          <?php endfor; ?>
-        </div>
-      </fieldset>
     </aside>
   </div>
 
