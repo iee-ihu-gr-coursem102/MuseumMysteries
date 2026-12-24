@@ -18,8 +18,8 @@ require APP_ROOT . '/backend/includes/header.php';
     <h1>Αρχείο Μουσείου</h1>
     <p>Αναζήτηση αντικειμένων πολιτιστικής κληρονομιάς στη Europeana.</p>
 
-    <form id="archive-search-form"
-	    data-collection-endpoint="<?= e(url('backend/api/save-collection.php')) ?>"
+        <form id="archive-search-form"
+        data-collection-endpoint="<?= e(url('backend/api/save-collection.php')) ?>"
         data-collection-token="<?= e($_SESSION['collection_csrf_token']) ?>"
         data-endpoint="<?= e(url('backend/europeana/search.php')) ?>"
         data-record-endpoint="<?= e(url('backend/europeana/record.php')) ?>">

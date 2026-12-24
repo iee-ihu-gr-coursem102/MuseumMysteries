@@ -143,53 +143,53 @@ async function searchArchive(page = 1) {
 
             card.append(photo, caption, metadata);
 
-const saveButton = document.createElement('button');
-saveButton.type = 'button';
-saveButton.className = 'archive-save-button';
-saveButton.textContent = '+ Στη συλλογή μου';
+            const saveButton = document.createElement('button');
+            saveButton.type = 'button';
+            saveButton.className = 'archive-save-button';
+            saveButton.textContent = '+ Στη συλλογή μου';
 
-saveButton.addEventListener('keydown', function (event) {
-    event.stopPropagation();
-});
+            saveButton.addEventListener('keydown', function (event) {
+                event.stopPropagation();
+            });
 
-saveButton.addEventListener('click', async function (event) {
-    event.stopPropagation();
+            saveButton.addEventListener('click', async function (event) {
+                event.stopPropagation();
 
-    const form = document.getElementById('archive-search-form');
+                saveButton.disabled = true;
+                saveButton.textContent = 'Αποθήκευση...';
 
-    saveButton.disabled = true;
-    saveButton.textContent = 'Αποθήκευση...';
+                try {
+                    const response = await fetch(
+                        archiveForm.dataset.collectionEndpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-Token': archiveForm.dataset.collectionToken
+                            },
+                            body: JSON.stringify({
+                                europeana_id: item.europeana_id
+                            })
+                        }
+                    );
 
-    try {
-        const response = await fetch(form.dataset.collectionEndpoint, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-Token': form.dataset.collectionToken
-            },
-            body: JSON.stringify({
-                europeana_id: item.europeana_id
-            })
-        });
+                    const data = await response.json();
 
-        const data = await response.json();
+                    if (!response.ok || !data.success) {
+                        throw new Error(data.message || 'Αποτυχία αποθήκευσης.');
+                    }
 
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || 'Αποτυχία αποθήκευσης.');
-        }
+                    saveButton.textContent = '✓ Στη συλλογή μου';
+                    saveButton.classList.add('is-saved');
 
-        saveButton.textContent = '✓ Στη συλλογή μου';
-        saveButton.classList.add('is-saved');
+                } catch (error) {
+                    saveButton.disabled = false;
+                    saveButton.textContent = '+ Στη συλλογή μου';
+                    archiveMessage.textContent =
+                        error.message || 'Αποτυχία, δοκίμασε ξανά.';
+                }
+            });
 
-    } catch (error) {
-        saveButton.disabled = false;
-        saveButton.textContent = '+ Στη συλλογή μου';
-        alert(error.message);
-    }
-});
-
-card.appendChild(saveButton);
-
+            card.appendChild(saveButton);
             // Άνοιγμα φακέλου αντικειμένου - Mockup 20.
             card.tabIndex = 0;
             card.setAttribute('role', 'button');
@@ -351,10 +351,10 @@ function renderArtifactDetails(artifact) {
     );
 
     renderArtifactLink(
-    'artifact-rights',
-    artifact.rights,
-    formatArtifactRights(artifact.rights)
-);
+        'artifact-rights',
+        artifact.rights,
+        formatArtifactRights(artifact.rights)
+    );
     loadArtifactImage(artifact);
 }
 
