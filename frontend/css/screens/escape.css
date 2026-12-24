@@ -1002,6 +1002,10 @@
   .escape-numpad__key { height: 32px; font-size: 15px; }
   .escape-frame { flex-basis: 120px; }
   .escape-clue-pill__sub svg { width: 28px; height: 28px; }   /* μικρότερο λουκέτο δίπλα στην οδηγία */
+  /* Ο κανόνας του φελλού (play.css) δεν αφορά το δωμάτιο: μία κύλιση, όλη η σελίδα */
+  .play.escape-room { height: auto; min-height: calc(100dvh - 48px); padding: 0; gap: 0; overflow-x: clip; overflow-y: visible; }
+  /* Το πληκτρολόγιο δεν γίνεται grid δύο στηλών όπως ο γρίφος του φόνου */
+  .escape-keypad.puzzle { display: block; padding: 10px 12px; }
 }
 
 /* =========================================================

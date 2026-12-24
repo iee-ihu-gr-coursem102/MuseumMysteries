@@ -13,6 +13,7 @@ return [
         'archive'     => ['Αρχείο μουσείου', 'backend/pages/archive.php'],
         'collection'  => ['Η συλλογή μου', 'backend/pages/collection.php'],
         'scenarios'   => ['Τα σενάριά μου', 'backend/pages/scenarios.php'],
+        'sessions'    => ['Οι συνεδρίες μου', 'backend/pages/sessions.php'],
     ],
     'admin' => [
         'dashboard' => ['Πίνακας ελέγχου', 'backend/pages/dashboard.php'],
