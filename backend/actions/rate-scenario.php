@@ -105,12 +105,11 @@ try {
     }
 
     $pdo->commit();
-    flash('success', 'Ευχαριστούμε! Η αξιολόγησή σου αποθηκεύτηκε.');
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    flash('error', 'Παρουσιάστηκε σφάλμα κατά την αποθήκευση της αξιολόγησης.');
+    rating_reply(false, 'Παρουσιάστηκε σφάλμα κατά την αποθήκευση της αξιολόγησης.', $returnUrl, $wantsJson);
 }
 
-redirect($returnUrl);
+rating_reply(true, 'Ευχαριστούμε! Η αξιολόγησή σου αποθηκεύτηκε.', $returnUrl, $wantsJson);
