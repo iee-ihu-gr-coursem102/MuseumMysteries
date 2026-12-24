@@ -76,6 +76,14 @@
     font-weight: 600;
 }
 
+.review__saved[hidden] {
+    display: none;
+}
+
+.review__saved--error {             /* το rating.js όταν δεν σώθηκε */
+    color: var(--red);
+}
+
 .review__more a {
     color: var(--red);
 }
