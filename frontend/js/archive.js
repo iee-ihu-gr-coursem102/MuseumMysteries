@@ -8,6 +8,23 @@ const archivePagination =
 let archiveSearchParams = null;
 
 async function searchArchive(page = 1) {
+        const savedArtifactIds = new Set();
+
+    try {
+        const collectionResponse = await fetch(
+            archiveForm.dataset.collectionEndpoint,
+            { cache: 'no-store' }
+        );
+        const collectionData = await collectionResponse.json();
+
+        if (collectionResponse.ok && collectionData.success) {
+            for (const artifact of collectionData.items) {
+                savedArtifactIds.add(artifact.europeana_id);
+            }
+        }
+    } catch (error) {
+        console.error('Αποτυχία ανάκτησης συλλογής:', error);
+    }
 
     if (archiveSearchParams === null) {
         archiveSearchParams =
@@ -147,7 +164,11 @@ async function searchArchive(page = 1) {
             saveButton.type = 'button';
             saveButton.className = 'archive-save-button';
             saveButton.textContent = '+ Στη συλλογή μου';
-
+            if (savedArtifactIds.has(item.europeana_id)) {
+                saveButton.disabled = true;
+                saveButton.textContent = '✓ Στη συλλογή μου';
+                saveButton.classList.add('is-saved');
+            }
             saveButton.addEventListener('keydown', function (event) {
                 event.stopPropagation();
             });
