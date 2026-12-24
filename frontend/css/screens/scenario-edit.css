@@ -204,4 +204,15 @@
   align-items: center;
   min-height: 38px;
   box-sizing: border-box;
+  white-space: nowrap;                    /* «3 Στοιχεία & γρίφοι» σε μία γραμμή */
+}
+
+@media (max-width: 768px) {
+  .scenario-editor .tabs {
+    overflow-y: hidden;                   /* μόνο οριζόντια κύλιση, όχι πάνω-κάτω */
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
+            mask-image: linear-gradient(to right, #000 85%, transparent);   /* σβήνει δεξιά: «υπάρχουν κι άλλες» */
+  }
+  .scenario-editor .tabs > li { flex: none; scroll-snap-align: start; }
 }
