@@ -50,7 +50,7 @@ $savedAt = null;
 if (!empty($row['updated_at'])) {
     $ts = strtotime((string) $row['updated_at']);
     if ($ts !== false) {
-        $savedAt = date('H:i', $ts);
+        $savedAt = saved_time($ts);
     }
 }
 

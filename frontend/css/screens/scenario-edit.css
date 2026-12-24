@@ -184,35 +184,13 @@
 .scenario-editor .tabs { margin: 0; }
 .scenario-form.tabs-panel { margin-top: 0; }
 
-/* Ενιαίο ύψος εκκίνησης & ευθυγράμμιση φακέλου στα Βήματα 1–3 */
-.scenario-editor {
-  padding: 24px 20px 48px;
-}
-
-.scenario-editor > nav {
-  margin: 0;
-}
-
-.scenario-editor > .tabs-panel,
-.scenario-editor > form.tabs-panel {
-  margin-top: 0;
-}
-
-/* Ισοστάθμιση ύψους tabs είτε είναι <a> είτε <span> */
-.scenario-editor .tabs__tab {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  box-sizing: border-box;
-  white-space: nowrap;                    /* «3 Στοιχεία & γρίφοι» σε μία γραμμή */
-}
-
-@media (max-width: 768px) {
-  .scenario-editor .tabs {
-    overflow-y: hidden;                   /* μόνο οριζόντια κύλιση, όχι πάνω-κάτω */
-    scroll-snap-type: x proximity;
-    -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-            mask-image: linear-gradient(to right, #000 85%, transparent);   /* σβήνει δεξιά: «υπάρχουν κι άλλες» */
-  }
-  .scenario-editor .tabs > li { flex: none; scroll-snap-align: start; }
-}
+/* Σχόλια παικτών (ΚΟ-09): κάτω από τον editor, σε χαρτί */
+.scenario-comments { max-width: 1100px; margin: 24px auto 40px; padding: 24px 28px; }
+.scenario-comments__title { margin: 0 0 14px; font: 700 22px var(--font-title); color: var(--ink); }
+.scenario-comments__title span { color: var(--muted); font-weight: 400; }
+.scenario-comments__list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.scenario-comments__item { padding: 12px 14px; border-left: 3px solid var(--gold); background: rgb(42 33 27 / .04); }
+.scenario-comments__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 4px; }
+.scenario-comments__stars { color: var(--gold); letter-spacing: 1px; }
+.scenario-comments__meta time { margin-left: auto; font-size: 13px; color: var(--muted); }
+.scenario-comments__item p { margin: 0; }
