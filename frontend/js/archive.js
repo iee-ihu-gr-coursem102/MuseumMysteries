@@ -7,9 +7,59 @@ const archivePagination =
 
 let archiveSearchParams = null;
 
-async function searchArchive(page = 1) {
-        const savedArtifactIds = new Set();
+const savedArtifactIds = new Set();
+function markSaveButtons(europeanaId, state) {
+    document.querySelectorAll('.archive-save-button').forEach(function (button) {
+        if (button.dataset.europeanaId !== europeanaId) {
+            return;
+        }
 
+        button.disabled = state !== 'idle';
+        button.classList.toggle('is-saved', state === 'saved');
+        button.textContent = {
+            idle: '+ Στη συλλογή μου',
+            saving: 'Αποθήκευση...',
+            saved: '✓ Στη συλλογή μου'
+        }[state];
+    });
+}
+
+async function saveToCollection(europeanaId) {
+    markSaveButtons(europeanaId, 'saving');
+
+    try {
+        const response = await fetch(
+            archiveForm.dataset.collectionEndpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': archiveForm.dataset.collectionToken
+                },
+                body: JSON.stringify({ europeana_id: europeanaId })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || 'Αποτυχία αποθήκευσης.');
+        }
+
+        savedArtifactIds.add(europeanaId);
+        markSaveButtons(europeanaId, 'saved');
+
+    } catch (error) {
+        markSaveButtons(europeanaId, 'idle');
+
+        const message = error.message || 'Αποτυχία, δοκίμασε ξανά.';
+        archiveMessage.textContent = message;
+
+        if (artifactDialog.open) {
+            artifactMessage.textContent = message;
+        }
+    }
+}
+async function searchArchive(page = 1) {
     try {
         const collectionResponse = await fetch(
             archiveForm.dataset.collectionEndpoint,
@@ -173,42 +223,12 @@ async function searchArchive(page = 1) {
                 event.stopPropagation();
             });
 
-            saveButton.addEventListener('click', async function (event) {
-                event.stopPropagation();
+saveButton.dataset.europeanaId = item.europeana_id;
 
-                saveButton.disabled = true;
-                saveButton.textContent = 'Αποθήκευση...';
-
-                try {
-                    const response = await fetch(
-                        archiveForm.dataset.collectionEndpoint, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-Token': archiveForm.dataset.collectionToken
-                            },
-                            body: JSON.stringify({
-                                europeana_id: item.europeana_id
-                            })
-                        }
-                    );
-
-                    const data = await response.json();
-
-                    if (!response.ok || !data.success) {
-                        throw new Error(data.message || 'Αποτυχία αποθήκευσης.');
-                    }
-
-                    saveButton.textContent = '✓ Στη συλλογή μου';
-                    saveButton.classList.add('is-saved');
-
-                } catch (error) {
-                    saveButton.disabled = false;
-                    saveButton.textContent = '+ Στη συλλογή μου';
-                    archiveMessage.textContent =
-                        error.message || 'Αποτυχία, δοκίμασε ξανά.';
-                }
-            });
+saveButton.addEventListener('click', function (event) {
+    event.stopPropagation();
+    saveToCollection(item.europeana_id);
+});
 
             card.appendChild(saveButton);
             // Άνοιγμα φακέλου αντικειμένου - Mockup 20.
@@ -297,6 +317,21 @@ artifactDialog.addEventListener('close', function () {
 
 // Ανάκτηση λεπτομερειών από το Record API.
 async function openArtifactDetails(recordId) {
+        const artifactSave = document.getElementById('artifact-save');
+
+    if (artifactSave) {
+        artifactSave.dataset.europeanaId = recordId;
+
+        artifactSave.onclick = function () {
+            saveToCollection(recordId);
+        };
+
+        markSaveButtons(
+            recordId,
+            savedArtifactIds.has(recordId) ? 'saved' : 'idle'
+        );
+        }
+
     if (artifactRequest) {
         artifactRequest.abort();
     }
