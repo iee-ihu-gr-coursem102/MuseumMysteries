@@ -54,8 +54,7 @@ if (!$rating || $rating < 1 || $rating > 5) {
 }
 
 if (mb_strlen($comment) > 1000) {
-    flash('error', 'Το σχόλιο δεν μπορεί να ξεπερνά τους 1.000 χαρακτήρες.');
-    redirect($returnUrl);
+    rating_reply(false, 'Το σχόλιο δεν μπορεί να ξεπερνά τους 1.000 χαρακτήρες.', $returnUrl, $wantsJson);
 }
 
 $pdo = db();
