@@ -281,7 +281,7 @@ require_once __DIR__ . '/../includes/header.php';
                                     $rawCover = trim((string) ($game['cover_image'] ?? ''));
                                     $coverUrl = $rawCover !== ''
                                         ? (preg_match('#^(https?://|/)#i', $rawCover) ? $rawCover : url($rawCover))
-                                        : url('frontend/img/detective-placeholder.svg');
+                                        : url('frontend/img/sample.jpg');
                                     $safeCoverCss = htmlspecialchars(
                                         str_replace(["'", '(', ')'], ['%27', '%28', '%29'], $coverUrl),
                                         ENT_QUOTES,
