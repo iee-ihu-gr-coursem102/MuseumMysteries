@@ -4,17 +4,18 @@ declare(strict_types=1);
 /**
  * Κοινός μηχανισμός αξιολόγησης σεναρίου (ΚΟ-06, ΚΟ-07).
  *
- * Εξασφαλίζει ότι η εφημερίδα (solved.php, unsolved.php) και το «Τι έμαθες»
- * (learned.php) διαβάζουν και αποθηκεύουν την ίδια βαθμολογία (1–5 αστέρια)
- * μέσω μιας ενιαίας φόρμας.
+ * Χρησιμοποιείται στις ίδιες τρεις οθόνες ώστε να διαβάζουν και να γράφουν
+ * την ίδια βαθμολογία (1–5 αστέρια) χωρίς διπλότυπες φόρμες:
+ * - solved / unsolved (εφημερίδα): μόνο αστέρια με αυτόματο submit στο κλικ
+ * - learned («Τι έμαθες»): μεγάλα αστέρια + πεδίο σχολίου + κουμπί αποθήκευσης/ενημέρωσης
  */
 
 /**
- * Επιστρέφει την τρέχουσα κατάσταση αξιολόγησης του χρήστη για ένα σενάριο:
- * - logged: αν υπάρχει ενεργή σύνδεση
- * - can: αν έχει φτάσει στο τέλος της υπόθεσης ('completed' ή 'failed')
+ * Επιστρέφει την κατάσταση αξιολόγησης του τρέχοντος χρήστη για ένα σενάριο:
+ * - logged: αν είναι συνδεδεμένος
+ * - can: αν έχει φτάσει στο τέλος της υπόθεσης (status IN ('completed', 'failed'))
  * - rating: υπάρχουσα βαθμολογία 1–5 ή null
- * - comment: τελευταίο αποθηκευμένο σχόλιο ή κενό string
+ * - comment: τελευταίο αποθηκευμένο σχόλιο του χρήστη ή κενό string
  */
 function rating_state(int $scenarioId): array
 {
@@ -26,6 +27,7 @@ function rating_state(int $scenarioId): array
         'comment' => '',
     ];
 
+    // Αν δεν υπάρχει ενεργή συνεδρία, δεν εκτελούμε ερωτήματα στη βάση
     if ($user === null) {
         return $state;
     }
@@ -33,7 +35,7 @@ function rating_state(int $scenarioId): array
     $userId = (int) $user['id'];
     $pdo = db();
 
-    // Επιτρέπεται σε όποιον έφτασε στο τέλος της υπόθεσης (είτε τη λύσε είτε απέτυχε)
+    // Επιτρέπουμε αξιολόγηση σε όποιον έφτασε στο τέλος (είτε έλυσε την υπόθεση είτε απέτυχε)
     $stmtAttempt = $pdo->prepare(
         "SELECT 1
          FROM game_attempts
@@ -52,7 +54,7 @@ function rating_state(int $scenarioId): array
         return $state;
     }
 
-    // Φόρτωση τυχόν υπάρχουσας βαθμολογίας (λόγω UNIQUE user_id, scenario_id)
+    // Ανάκτηση τυχόν προηγούμενης βαθμολογίας του χρήστη για το σενάριο
     $stmtRating = $pdo->prepare(
         'SELECT rating
          FROM ratings
@@ -67,7 +69,7 @@ function rating_state(int $scenarioId): array
     $rating = $stmtRating->fetchColumn();
     $state['rating'] = $rating !== false ? (int) $rating : null;
 
-    // Προσυμπλήρωση του πιο πρόσφατου σχολίου για ενημέρωση στο «Τι έμαθες»
+    // Παίρνουμε το πιο πρόσφατο σχόλιο ώστε να προσυμπληρώνεται στο «Τι έμαθες»
     $stmtComment = $pdo->prepare(
         'SELECT body
          FROM comments
@@ -86,13 +88,14 @@ function rating_state(int $scenarioId): array
 }
 
 /**
- * Αποδίδει την κοινή φόρμα αξιολόγησης.
+ * Αποδίδει το HTML της κοινής φόρμας αξιολόγησης.
  *
- * @param array  $case Πληροφορίες σεναρίου (αναμένεται το 'id')
- * @param string $page 'solved', 'unsolved' (auto-submit στα αστέρια) ή 'learned' (+ σχόλιο)
+ * @param array  $case Πληροφορίες σεναρίου (αναμένεται τουλάχιστον το 'id')
+ * @param string $page 'solved', 'unsolved' ή 'learned'
  */
 function render_rating(array $case, string $page): string
 {
+    // Περιορίζουμε το $page σε επιτρεπόμενες τιμές για ασφαλές return URL και IDs
     $allowedPages = ['solved', 'unsolved', 'learned'];
     if (!in_array($page, $allowedPages, true)) {
         $page = 'learned';
@@ -102,7 +105,7 @@ function render_rating(array $case, string $page): string
     $state = rating_state($scenarioId);
     $full = ($page === 'learned');
 
-    // Λεκτικές ετικέτες βαθμολογίας για tooltip και ένδειξη αποθηκευμένης τιμής
+    // Λεκτικές ετικέτες για tooltip και ανακεφαλαίωση βαθμολογίας
     $words = [
         1 => 'Δεν μου άρεσε',
         2 => 'Μέτριο',
@@ -130,7 +133,7 @@ function render_rating(array $case, string $page): string
                 <input type="hidden" name="scenario_id" value="<?= $scenarioId ?>">
                 <input type="hidden" name="return" value="<?= e($page) ?>">
 
-                <!-- 5→1 στο DOM ώστε το CSS row-reverse να εμφανίζει 1→5 και να βάφει τα αστέρια -->
+                <!-- Στο HTML δηλώνουμε 5→1 ώστε το CSS row-reverse να εμφανίζει 1→5 και να βάφει σωστά τα αστέρια -->
                 <fieldset class="rating review__rating">
                     <legend class="visually-hidden">Βαθμολογία από 1 έως 5</legend>
                     <div class="rating__stars">
@@ -162,7 +165,7 @@ function render_rating(array $case, string $page): string
                 <?php endif; ?>
 
                 <?php if ($full): ?>
-                    <!-- Στο «Τι έμαθες» εμφανίζεται και το πεδίο σχολίου (έως 1.000 χαρακτήρες) -->
+                    <!-- Στο «Τι έμαθες» εμφανίζεται και το σχόλιο (προσυμπληρωμένο αν υπάρχει) -->
                     <label class="review__label" for="review-comment">
                         Σχόλιο για τον Συγγραφέα <small>(προαιρετικό)</small>
                     </label>
@@ -181,7 +184,7 @@ function render_rating(array $case, string $page): string
                         </button>
                     </div>
                 <?php elseif ($state['comment'] === ''): ?>
-                    <!-- Στην εφημερίδα δίνουμε σύνδεσμο προς το «Τι έμαθες» αν δεν έχει γραφτεί σχόλιο -->
+                    <!-- Στην εφημερίδα δίνουμε γρήγορο σύνδεσμο προς το «Τι έμαθες» αν δεν έχει γραφτεί σχόλιο -->
                     <p class="review__more">
                         <a href="<?= e(url('backend/pages/game/learned.php?id=' . $scenarioId . '#review')) ?>">
                             Θες να γράψεις και σχόλιο;
