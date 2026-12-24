@@ -1,0 +1,63 @@
+/* become-creator.css — «Γίνε Συγγραφέας» (ΧΡ-60 έως ΧΡ-63).
+   Μια αίτηση σε λευκό χαρτί πάνω στο γραφείο, με ταινία και σφραγίδα, όπως τα υπόλοιπα «έγγραφα» της εφαρμογής. */
+
+.creator-upgrade {
+  display: grid;
+  place-items: start center;
+  padding: 48px 16px 72px;
+}
+
+.creator-upgrade__sheet {
+  position: relative;
+  width: min(100%, 680px);
+  padding: 40px 44px 36px;
+  rotate: -.4deg;
+  box-shadow: 0 18px 40px rgb(0 0 0 / .45);
+}
+.creator-upgrade__tape { position: absolute; top: -14px; left: 50%; translate: -50% 0; rotate: 2deg; }
+.creator-upgrade__stamp { position: absolute; top: 28px; right: 32px; rotate: 8deg; }
+
+.creator-upgrade__header { margin: 0 0 20px; padding-right: 120px; }   /* χώρος για τη σφραγίδα */
+.creator-upgrade__title { margin: 0 0 8px; font: 700 clamp(28px, 4vw, 36px)/1.15 var(--font-title); color: var(--ink); }
+.creator-upgrade__subtitle { margin: 0; color: var(--muted); line-height: 1.5; }
+
+/* Στοιχεία λογαριασμού: δύο μικρά «πεδία» σαν έντυπο */
+.creator-upgrade__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0 0 22px;
+  padding: 12px 0;
+  border-block: 1px dashed rgb(42 33 27 / .25);
+}
+.creator-upgrade__meta div { display: flex; gap: 8px; align-items: baseline; }
+.creator-upgrade__meta dt { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.creator-upgrade__meta dd { margin: 0; font-weight: 600; }
+
+.creator-upgrade__status {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--green);
+  background: rgb(46 125 50 / .08);
+}
+
+/* Φόρμα: δύο στήλες (Ιδιότητα | Φορέας), το βιογραφικό και τα κουμπιά σε όλο το πλάτος */
+.creator-upgrade__form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; }
+.creator-upgrade__form .field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.creator-upgrade__wide { grid-column: 1 / -1; }
+.creator-upgrade__form textarea.input { resize: vertical; min-height: 110px; }
+.creator-upgrade__form small { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.creator-upgrade__req { color: var(--red); }
+.creator-upgrade__error { font-size: 13px; color: var(--red); }
+
+.creator-upgrade__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 6px; }
+
+@media (max-width: 600px) {
+  .creator-upgrade { padding: 28px 10px 48px; }
+  .creator-upgrade__sheet { padding: 32px 20px 24px; rotate: none; }
+  .creator-upgrade__header { padding-right: 0; }
+  .creator-upgrade__stamp { top: 14px; right: 14px; scale: .8; }
+  .creator-upgrade__form { grid-template-columns: 1fr; }
+  .creator-upgrade__actions { flex-direction: column-reverse; }
+  .creator-upgrade__actions .btn { width: 100%; }
+}
