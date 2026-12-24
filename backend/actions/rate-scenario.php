@@ -45,8 +45,7 @@ $returnUrl = $scenarioId
     : 'backend/pages/catalog.php';
 
 if (!$scenarioId || $scenarioId <= 0) {
-    flash('error', 'Μη έγκυρο σενάριο.');
-    redirect('backend/pages/catalog.php');
+    rating_reply(false, 'Μη έγκυρο σενάριο.', 'backend/pages/catalog.php', $wantsJson);
 }
 
 if (!$rating || $rating < 1 || $rating > 5) {
