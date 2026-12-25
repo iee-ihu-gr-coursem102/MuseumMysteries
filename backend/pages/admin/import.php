@@ -8,9 +8,6 @@ require_role('admin');
 
 $_SESSION['mode'] = 'admin';
 
-$pageTitle = 'Εισαγωγή σεναρίου';
-$activeNav = 'import';
-
 if (empty($_SESSION['scenario_import_token'])) {
     $_SESSION['scenario_import_token'] = bin2hex(random_bytes(32));
 }
@@ -82,8 +79,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $scenarioId = import_scenario_data($data, $creatorId);
 
-        $_SESSION['scenario_json_imported_id'] = $scenarioId;
-
         flash(
             'success',
             'Το σενάριο εισήχθη και μπήκε στην ουρά ελέγχου.'
@@ -109,64 +104,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('backend/pages/admin/scenarios.php' . (isset($scenarioId) ? '?id=' . $scenarioId : ''));
 }
 
-$importedId = (int) ($_SESSION['scenario_json_imported_id'] ?? 0);
-unset($_SESSION['scenario_json_imported_id']);
-
-require APP_ROOT . '/backend/includes/header.php';
-?>
-
-<section class="paper paper--white motion-drop"
-         style="max-width: 720px; margin: 30px auto; padding: 32px;">
-
-    <h1 class="motion-rise">Εισαγωγή σεναρίου από JSON</h1>
-
-    <p>
-        Επίλεξε ένα αρχείο JSON για να δημιουργήσεις
-        ένα νέο πρόχειρο σενάριο.
-    </p>
-
-    <?php if ($importedId > 0): ?>
-
-        <p>
-            <a href="<?= e(url(
-                'backend/pages/admin/scenarios.php#scenario-'
-                . $importedId
-            )) ?>">
-                Προβολή εισαγόμενου σεναρίου #<?= $importedId ?>
-            </a>
-        </p>
-
-    <?php endif; ?>
-
-    <form method="post" enctype="multipart/form-data">
-
-        <input type="hidden"
-               name="csrf_token"
-               value="<?= e($_SESSION['scenario_import_token']) ?>">
-
-        <div class="field">
-            <label for="scenario-file">Αρχείο JSON</label>
-
-            <input type="file"
-                   id="scenario-file"
-                   name="scenario_file"
-                   accept=".json,application/json"
-                   required>
-
-            <p>Μέγιστο μέγεθος: 2 MB.</p>
-        </div>
-
-        <button type="submit" class="btn btn--candle">
-            Εισαγωγή
-        </button>
-
-        <a class="btn"
-           href="<?= e(url('backend/pages/admin/scenarios.php')) ?>">
-            Επιστροφή στα σενάρια
-        </a>
-
-    </form>
-
-</section>
-
-<?php require APP_ROOT . '/backend/includes/footer.php'; ?>
+redirect('backend/pages/admin/scenarios.php');
