@@ -496,3 +496,29 @@
     margin-bottom: 0.75rem;
   }
 }
+.admin-export {
+  max-width: 1600px;
+  margin: 24px auto;
+  padding: 16px 24px;
+}
+
+.admin-export summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.admin-export__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.admin-export__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
