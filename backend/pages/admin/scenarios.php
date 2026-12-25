@@ -286,7 +286,26 @@ require_once __DIR__ . '/../../includes/header.php';
         Εκκρεμή σενάρια σε έλεγχο: <strong><?= e((string) count($queue)) ?></strong>
       </p>
     </div>
+      <button type="button" class="btn btn--secondary btn--sm" data-open="import-dialog">Εισαγωγή JSON</button>
   </header>
+
+  <?php $_SESSION['scenario_import_token'] ??= bin2hex(random_bytes(32)); ?>
+
+  <dialog class="modal paper paper--white" id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Εισαγωγή σεναρίου από JSON</h2>
+
+    <form method="post" action="<?= e(url('backend/pages/admin/import.php')) ?>" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['scenario_import_token']) ?>">
+
+      <div class="field">
+        <label for="scenario-file">Αρχείο JSON (έως 2 MB)</label>
+        <input type="file" id="scenario-file" name="scenario_file" accept=".json,application/json" required>
+      </div>
+
+      <button type="submit" class="btn btn--primary">Εισαγωγή</button>
+      <button type="submit" formmethod="dialog" formnovalidate class="btn btn--secondary">Άκυρο</button>
+    </form>
+  </dialog>
 
   <?php foreach ($errors as $err): ?>
     <div class="flash flash--error" role="alert"><?= e($err) ?></div>
