@@ -298,9 +298,21 @@ require_once __DIR__ . '/../../includes/header.php';
       <input type="hidden" name="csrf_token" value="<?= e($_SESSION['scenario_import_token']) ?>">
 
       <div class="field">
-        <label for="scenario-file">Αρχείο JSON (έως 2 MB)</label>
-        <input type="file" id="scenario-file" name="scenario_file" accept=".json,application/json" required>
+        <input type="file" id="scenario-file" name="scenario_file" accept=".json,application/json" required class="visually-hidden import-file__input">
+        <label for="scenario-file" class="import-file">
+          <span class="import-file__icon" aria-hidden="true">📎</span>
+          <span class="import-file__name" data-file-name>Διάλεξε αρχείο .json</span>
+          <span class="import-file__hint">έως 2 MB</span>
+        </label>
       </div>
+      <script>
+        document.getElementById('scenario-file')?.addEventListener('change', (event) => {
+          const file  = event.target.files[0];
+          const label = event.target.nextElementSibling;
+          label.querySelector('[data-file-name]').textContent = file ? file.name : 'Διάλεξε αρχείο .json';
+          label.classList.toggle('is-chosen', Boolean(file));
+        });
+      </script>
 
       <button type="submit" class="btn btn--primary">Εισαγωγή</button>
       <button type="submit" formmethod="dialog" formnovalidate class="btn btn--secondary">Άκυρο</button>
