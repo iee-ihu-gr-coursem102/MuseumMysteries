@@ -286,7 +286,7 @@ require_once __DIR__ . '/../../includes/header.php';
         Εκκρεμή σενάρια σε έλεγχο: <strong><?= e((string) count($queue)) ?></strong>
       </p>
     </div>
-      <button type="button" class="btn btn--secondary btn--sm" data-open="import-dialog">Εισαγωγή JSON</button>
+    <button type="button" class="btn btn--secondary btn--sm" data-open="import-dialog">Εισαγωγή JSON</button>
   </header>
 
   <?php $_SESSION['scenario_import_token'] ??= bin2hex(random_bytes(32)); ?>
