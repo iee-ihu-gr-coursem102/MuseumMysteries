@@ -1,0 +1,439 @@
+{
+    "title": "Θάνατος στο ατελιέ",
+    "type": "mystery",
+    "language": "el",
+    "era": "1890",
+    "place": "Παρίσι, Γαλλία",
+    "age_min": 15,
+    "age_max": null,
+    "difficulty": 2,
+    "duration": 30,
+    "attempts": 2,
+    "cover": "https://sammlungenonline.albertina.at/internal/media/dispatcher/97443",
+    "summary": "Ο διάσημος ζωγράφος Ζακ Μπερνάρ βρίσκεται νεκρός στο ατελιέ του στη Μονμάρτρη, λίγο πριν τα εγκαίνια της μεγάλης του έκθεσης.",
+    "story": [
+        "Παρίσι, φθινόπωρο του 1890. Ο καταξιωμένος ζωγράφος Ζακ Μπερνάρ εντοπίζεται νεκρός το πρωί της Πέμπτης στο ατελιέ του, δίπλα σε έναν μισοτελειωμένο καμβά. Ο ιατροδικαστής διαπιστώνει δηλητηρίαση από άγνωστη ουσία στο αψέντι του, ενώ ένα πολύτιμο προσχέδιο του νέου του πίνακα λείπει από το καβαλέτο. Τρία άτομα είχαν επισκεφθεί το ατελιέ το προηγούμενο βράδυ, ενώ ο ιδιοκτήτης του εστιατορίου απέναντι από το ατελιέ αναφέρει δεν είδε δυστυχώς τίποτα καθώς είχε κλείσει το μαγαζί νωρίς το απόγευμα της Τετάρτης."
+    ],
+    "question": null,
+    "solution": "Δράστης είναι ο Ανρί Ντιμπουά, ο έμπορος τέχνης του Ζακ Μπερνάρ. Ο Μπερνάρ είχε ανακαλύψει ότι ο Ντιμπουά πουλούσε πλαστά αντίγραφα των έργων του σε πλούσιους συλλέκτες και σκόπευε να τον καταγγείλει δημόσια στα εγκαίνια της έκθεσης. Ο Ντιμπουά έριξε αρσενικό (την πράσινη χρωστική που βρέθηκε ατελιέ) στο αψέντι του ζωγράφου στις 21:00 και πήρε το προσχέδιο για να εξαφανίσει τις σημειώσεις του.",
+    "did_you_know": "Τον 19ο αιώνα, η χρωστική «Πράσινο του Παρισιού» (Paris Green), ένα έντονο σμαραγδί χρώμα με βάση τον χαλκό και το αρσενικό, ήταν εξαιρετικά δημοφιλής στους ιμπρεσιονιστές ζωγράφους, όπως ο Βαν Γκογκ και ο Μονέ, παρά το γεγονός ότι ήταν θανατηφόρα τοξική.",
+    "visibility": "public",
+    "escape": false,
+    "evidence": [
+        {
+            "id": 1,
+            "artifact_id": 1,
+            "position": 1,
+            "puzzle_id": 2,
+            "title": "Αφίσα Absinthe Robette",
+            "object": "ABSINTHE ROBETTE",
+            "image": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsammlungenonline.albertina.at%2Finternal%2Fmedia%2Fdispatcher%2F97443&type=IMAGE",
+            "europeana_id": "/15508/https___id_kulturpool_at_c3a9980a_1d32_4b15_b0d3_f062a31046cc_cho",
+            "europeana": "https://sammlungenonline.albertina.at/objects/153947",
+            "puzzle": "Στο τραπέζι δίπλα στο καβαλέτο υπάρχει ένα μισοάδειο ποτήρι με θολό πράσινο υγρό και ένα κουταλάκι με ίχνη λευκής σκόνης που δεν είναι ζάχαρη. Ποιο χημικό στοιχείο, βασικό συστατικό των πράσινων χρωστικών της εποχής, εντοπίζεται στο ποτήρι;",
+            "answer": "Αρσενικό",
+            "variants": [
+                "arsenic",
+                "As"
+            ],
+            "hints": [
+                "Παρατήρησε τη χημική σύσταση της βαφής «Πράσινο του Παρισιού» που χρησιμοποιούσαν οι ζωγράφοι τον 19ο αιώνα.",
+                "Πρόκειται για γνωστό δηλητήριο που χρησιμοποιούνταν συχνά σε μυθιστορήματα μυστηρίου της Belle Époque.",
+                "Το χημικό του σύμβολο ξεκινάει από A."
+            ],
+            "hint_costs": [
+                10,
+                10,
+                10
+            ],
+            "points": 100,
+            "meaning": "Η αφίσα του 1896 παρουσιάζει την κουλτούρα του αψεντιού στα τέλη του 19ου αιώνα. Η πράσινη «νεράιδα» των αφισών της εποχής συμβολίζει εδώ το ποτό που έκρυβε το δηλητήριο, χωρίς να αποκαλύπτει τον δράστη.",
+            "rebuttal": null
+        },
+        {
+            "id": 2,
+            "artifact_id": 2,
+            "position": 2,
+            "puzzle_id": 3,
+            "title": "Επιβεβαιώνει ότι υπήρχε προγραμματισμένη επίσκεψη στο ατελιέ το βράδυ του εγκλήματος και δείχνει ότι ο αποστολέας είχε καλλιτεχνικό υπόβαθρο, αλλά δεν αποκαλύπτει τον αποστολέα.",
+            "object": "Letter",
+            "image": "https://repository.dri.ie/images/j386cs754:j673dp590/full/full/0/default.jpg",
+            "europeana_id": "/615/_j386cs754",
+            "europeana": "https://doi.org/10.7486/DRI.j386cs754",
+            "puzzle": "Κάτω από τον καμβά στο τραπέζι βρίσκεται μια μισοσκισμένη επιστολή με ημερομηνία του 1890 και αναφορά σε μυστική συνάντηση στο ατελιέ εκείνο το βράδυ. Στο τέλος ξεχωρίζει μια περίτεχνη καλλιγραφική υπογραφή. Τι είδους υπόβαθρο δείχνει αυτή η υπογραφή για τον αποστολέα;",
+            "answer": "Καλλιτεχνικό",
+            "variants": [
+                "καλλιτεχνικό υπόβαθρο",
+                "artistic"
+            ],
+            "hints": [
+                "Παρατήρησε τις καμπύλες και την επιμέλεια στις γραμμές της υπογραφής.",
+                "Σκέψου ποιος χώρος ταιριάζει με περίτεχνη καλλιγραφία στο ατελιέ."
+            ],
+            "hint_costs": [
+                10,
+                10
+            ],
+            "points": 100,
+            "meaning": "Επιβεβαιώνει ότι υπήρχε προγραμματισμένη επίσκεψη στο ατελιέ το βράδυ του εγκλήματος και δείχνει ότι ο αποστολέας είχε καλλιτεχνικό υπόβαθρο, αλλά δεν αποκαλύπτει τον αποστολέα.",
+            "rebuttal": null
+        },
+        {
+            "id": 3,
+            "artifact_id": 3,
+            "position": 3,
+            "puzzle_id": 4,
+            "title": "Ορίζει τη χρονική στιγμή του θανάτου, την οποία ο παίκτης μπορεί να συγκρίνει με τα άλλοθι των υπόπτων.",
+            "object": "zakhorloge",
+            "image": "http://balat.kikirpa.be/image/thumbnail/M145384.jpg",
+            "europeana_id": "/2048001/AP_10146493",
+            "europeana": "http://balat.kikirpa.be/object/148334",
+            "puzzle": "Το ρολόι τσέπης του Μπερνάρ έπεσε στο πάτωμα κατά την πτώση του και οι δείκτες του σταμάτησαν. Ο μικρός δείκτης βρίσκεται στο 9 και ο μεγάλος στο 12. Τι ώρα σταμάτησε το ρολόι;",
+            "answer": "21:00",
+            "variants": [
+                "9:00",
+                "21.00",
+                "9 μμ",
+                "9 μ.μ."
+            ],
+            "hints": [
+                "Δες σε ποιον αριθμό έχει σταματήσει ο ωροδείκτης και πού ο λεπτοδείκτης.",
+                "Πρόκειται για ώρα το βράδυ, όχι το πρωί."
+            ],
+            "hint_costs": [
+                10,
+                10
+            ],
+            "points": 100,
+            "meaning": "Ορίζει τη χρονική στιγμή του θανάτου, την οποία ο παίκτης μπορεί να συγκρίνει με τα άλλοθι των υπόπτων.",
+            "rebuttal": null
+        },
+        {
+            "id": 4,
+            "artifact_id": 4,
+            "position": 4,
+            "puzzle_id": 5,
+            "title": "Αποκαλύπτει το κίνητρο της πλαστογραφίας και δείχνει τον Ντιμπουά ως τον μοναδικό ύποπτο με αυτόν τον ρόλο.",
+            "object": "Le Sacré Coeur, Montmartre",
+            "image": "https://app.coeli.cat/coeli/MNAC/HeritageObject/H702254/portraitMedia",
+            "europeana_id": "/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0",
+            "europeana": "https://www.museunacional.cat/en/permalink/H702254",
+            "puzzle": "Πίσω από το καβαλέτο βρέθηκε ένα τσαλακωμένο προσχέδιο πίνακα με την αφιέρωση «Για την έκθεση» και μια σημείωση του ζωγράφου: «Ο έμπορός μου πουλάει αντίγραφα χωρίς άδεια». Ποια συνοικία του Παρισιού φαίνεται στον πίνακα;",
+            "answer": "Μονμάρτρη",
+            "variants": [
+                "Μονμάρτης",
+                "Montmartre"
+            ],
+            "hints": [
+                "Είναι η γνωστή καλλιτεχνική συνοικία του Παρισιού.",
+                "Βρίσκεται στο βόρειο τμήμα του Παρισιού και η απάντηση ξεκινάει από «Μ»."
+            ],
+            "hint_costs": [
+                10,
+                10
+            ],
+            "points": 100,
+            "meaning": "Αποκαλύπτει το κίνητρο της πλαστογραφίας και δείχνει τον Ντιμπουά ως τον μοναδικό ύποπτο με αυτόν τον ρόλο.",
+            "rebuttal": null
+        }
+    ],
+    "suspects": [
+        {
+            "name": "Μαρί Λεγκράν",
+            "role": "Μοντέλο και μούσα του ζωγράφου",
+            "portrait": "suspect-02",
+            "height": null,
+            "statement": "Ισχυρίζεται ότι έφυγε νωρίς το απόγευμα μετά από λογομαχία για την αμοιβή της και πήγε κατευθείαν στο θέατρο.",
+            "alibi": "Στο θέατρο",
+            "guilty": false
+        },
+        {
+            "name": "Ανρί Ντιμπουά",
+            "role": "Έμπορος τέχνης",
+            "portrait": "suspect-08",
+            "height": null,
+            "statement": "Ισχυρίζεται ότι στις 9 μ.μ. βρισκόταν στο απέναντι εστιατόριο.",
+            "alibi": "Στο απέναντι εστιατόριο",
+            "guilty": true
+        },
+        {
+            "name": "Λουί Μορό",
+            "role": "Μαθητευόμενος ζωγράφος",
+            "portrait": "suspect-05",
+            "height": null,
+            "statement": "Δηλώνει ότι καθάρισε τα πινέλα νωρίς και πέρασε το βράδυ στο σπίτι του με την οικογένειά του.",
+            "alibi": "Στο σπίτι του με την οικογένειά του",
+            "guilty": false
+        }
+    ],
+    "proof": [
+        2,
+        3
+    ],
+    "artifacts": [
+        {
+            "id": 1,
+            "europeana_id": "/15508/https___id_kulturpool_at_c3a9980a_1d32_4b15_b0d3_f062a31046cc_cho",
+            "title": "ABSINTHE ROBETTE",
+            "creator": "PrivatLivemont",
+            "museum": "The Albertina Museum",
+            "date_text": "1896",
+            "description": null,
+            "image_url": "https://api.europeana.eu/thumbnail/v2/url.json?uri=https%3A%2F%2Fsammlungenonline.albertina.at%2Finternal%2Fmedia%2Fdispatcher%2F97443&type=IMAGE",
+            "iiif_url": "https://sammlungenonline.albertina.at/apis/iiif/presentation/v2/1-objects-153947/manifest",
+            "source_url": "https://sammlungenonline.albertina.at/objects/153947",
+            "rights": "http://creativecommons.org/publicdomain/mark/1.0/",
+            "place": null,
+            "object_type": "prints (visual works)",
+            "cached_at": "2026-12-20 14:45:29",
+            "in_mystery": "Η αφίσα του 1896 παρουσιάζει την κουλτούρα του αψεντιού στα τέλη του 19ου αιώνα. Η πράσινη «νεράιδα» των αφισών της εποχής συμβολίζει εδώ το ποτό που έκρυβε το δηλητήριο, χωρίς να αποκαλύπτει τον δράστη.",
+            "in_scenario": 1
+        },
+        {
+            "id": 2,
+            "europeana_id": "/615/_j386cs754",
+            "title": "Letter",
+            "creator": "Wide Street Commission",
+            "museum": "Dublin City Library and Archive",
+            "date_text": "name=1820-1825; start=1820-01-01; end=1825-12-31; scheme=W3C-DTF;",
+            "description": "A letter which accompanies the other items from 423 which are maps of Crown Alley, Cope Street, Ardill’s Row, Temple Bar, Aston’s Quay and Wellington Quay",
+            "image_url": "https://repository.dri.ie/images/j386cs754:j673dp590/full/full/0/default.jpg",
+            "iiif_url": "https://repository.dri.ie/iiif/j386cs754/manifest.json",
+            "source_url": "https://doi.org/10.7486/DRI.j386cs754",
+            "rights": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+            "place": "Crown Alley",
+            "object_type": "Image",
+            "cached_at": "2026-12-18 19:21:46",
+            "in_mystery": "Επιβεβαιώνει ότι υπήρχε προγραμματισμένη επίσκεψη στο ατελιέ το βράδυ του εγκλήματος και δείχνει ότι ο αποστολέας είχε καλλιτεχνικό υπόβαθρο, αλλά δεν αποκαλύπτει τον αποστολέα.",
+            "in_scenario": 1
+        },
+        {
+            "id": 3,
+            "europeana_id": "/2048001/AP_10146493",
+            "title": "zakhorloge",
+            "creator": "onbekend",
+            "museum": "Royal Institute for Cultural Heritage",
+            "date_text": " 1876/1900",
+            "description": null,
+            "image_url": "http://balat.kikirpa.be/image/thumbnail/M145384.jpg",
+            "iiif_url": "https://iiif.europeana.eu/presentation/2048001/AP_10146493/manifest",
+            "source_url": "http://balat.kikirpa.be/object/148334",
+            "rights": "http://creativecommons.org/licenses/by-nc-sa/3.0/",
+            "place": "Brussels",
+            "object_type": "zakhorloge",
+            "cached_at": "2026-12-18 19:21:46",
+            "in_mystery": "Ορίζει τη χρονική στιγμή του θανάτου, την οποία ο παίκτης μπορεί να συγκρίνει με τα άλλοθι των υπόπτων.",
+            "in_scenario": 1
+        },
+        {
+            "id": 4,
+            "europeana_id": "/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0",
+            "title": "Le Sacré Coeur, Montmartre",
+            "creator": "Ramon Casas",
+            "museum": "National Museum of Art of Catalonia",
+            "date_text": "c. 1900",
+            "description": null,
+            "image_url": "https://app.coeli.cat/coeli/MNAC/HeritageObject/H702254/portraitMedia",
+            "iiif_url": "https://iiif.europeana.eu/presentation/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0/manifest",
+            "source_url": "https://www.museunacional.cat/en/permalink/H702254",
+            "rights": "http://creativecommons.org/licenses/by-nc/4.0/",
+            "place": null,
+            "object_type": "painting (visual work)",
+            "cached_at": "2026-12-18 19:21:46",
+            "in_mystery": "Αποκαλύπτει το κίνητρο της πλαστογραφίας και δείχνει τον Ντιμπουά ως τον μοναδικό ύποπτο με αυτόν τον ρόλο.",
+            "in_scenario": 1
+        }
+    ],
+    "puzzles": [
+        {
+            "id": 2,
+            "scenario_id": 3,
+            "type": "text",
+            "prompt": "Στο τραπέζι δίπλα στο καβαλέτο υπάρχει ένα μισοάδειο ποτήρι με θολό πράσινο υγρό και ένα κουταλάκι με ίχνη λευκής σκόνης που δεν είναι ζάχαρη. Ποιο χημικό στοιχείο, βασικό συστατικό των πράσινων χρωστικών της εποχής, εντοπίζεται στο ποτήρι;",
+            "position": 1,
+            "max_attempts": null,
+            "points": 100,
+            "answers": [
+                {
+                    "answer_value": "Αρσενικό",
+                    "is_primary": 1
+                },
+                {
+                    "answer_value": "arsenic",
+                    "is_primary": 0
+                },
+                {
+                    "answer_value": "As",
+                    "is_primary": 0
+                }
+            ],
+            "hints": [
+                {
+                    "hint_text": "Παρατήρησε τη χημική σύσταση της βαφής «Πράσινο του Παρισιού» που χρησιμοποιούσαν οι ζωγράφοι τον 19ο αιώνα.",
+                    "point_cost": 10,
+                    "position": 1
+                },
+                {
+                    "hint_text": "Πρόκειται για γνωστό δηλητήριο που χρησιμοποιούνταν συχνά σε μυθιστορήματα μυστηρίου της Belle Époque.",
+                    "point_cost": 10,
+                    "position": 2
+                },
+                {
+                    "hint_text": "Το χημικό του σύμβολο ξεκινάει από A.",
+                    "point_cost": 10,
+                    "position": 3
+                }
+            ],
+            "unlocks": [
+                1
+            ],
+            "artifact_order": [
+                {
+                    "artifact_id": 1,
+                    "correct_position": null
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "scenario_id": 3,
+            "type": "text",
+            "prompt": "Κάτω από τον καμβά στο τραπέζι βρίσκεται μια μισοσκισμένη επιστολή με ημερομηνία του 1890 και αναφορά σε μυστική συνάντηση στο ατελιέ εκείνο το βράδυ. Στο τέλος ξεχωρίζει μια περίτεχνη καλλιγραφική υπογραφή. Τι είδους υπόβαθρο δείχνει αυτή η υπογραφή για τον αποστολέα;",
+            "position": 2,
+            "max_attempts": null,
+            "points": 100,
+            "answers": [
+                {
+                    "answer_value": "Καλλιτεχνικό",
+                    "is_primary": 1
+                },
+                {
+                    "answer_value": "καλλιτεχνικό υπόβαθρο",
+                    "is_primary": 0
+                },
+                {
+                    "answer_value": "artistic",
+                    "is_primary": 0
+                }
+            ],
+            "hints": [
+                {
+                    "hint_text": "Παρατήρησε τις καμπύλες και την επιμέλεια στις γραμμές της υπογραφής.",
+                    "point_cost": 10,
+                    "position": 1
+                },
+                {
+                    "hint_text": "Σκέψου ποιος χώρος ταιριάζει με περίτεχνη καλλιγραφία στο ατελιέ.",
+                    "point_cost": 10,
+                    "position": 2
+                }
+            ],
+            "unlocks": [
+                2
+            ],
+            "artifact_order": [
+                {
+                    "artifact_id": 2,
+                    "correct_position": null
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "scenario_id": 3,
+            "type": "text",
+            "prompt": "Το ρολόι τσέπης του Μπερνάρ έπεσε στο πάτωμα κατά την πτώση του και οι δείκτες του σταμάτησαν. Ο μικρός δείκτης βρίσκεται στο 9 και ο μεγάλος στο 12. Τι ώρα σταμάτησε το ρολόι;",
+            "position": 3,
+            "max_attempts": null,
+            "points": 100,
+            "answers": [
+                {
+                    "answer_value": "21:00",
+                    "is_primary": 1
+                },
+                {
+                    "answer_value": "9:00",
+                    "is_primary": 0
+                },
+                {
+                    "answer_value": "21.00",
+                    "is_primary": 0
+                },
+                {
+                    "answer_value": "9 μμ",
+                    "is_primary": 0
+                },
+                {
+                    "answer_value": "9 μ.μ.",
+                    "is_primary": 0
+                }
+            ],
+            "hints": [
+                {
+                    "hint_text": "Δες σε ποιον αριθμό έχει σταματήσει ο ωροδείκτης και πού ο λεπτοδείκτης.",
+                    "point_cost": 10,
+                    "position": 1
+                },
+                {
+                    "hint_text": "Πρόκειται για ώρα το βράδυ, όχι το πρωί.",
+                    "point_cost": 10,
+                    "position": 2
+                }
+            ],
+            "unlocks": [
+                3
+            ],
+            "artifact_order": [
+                {
+                    "artifact_id": 3,
+                    "correct_position": null
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "scenario_id": 3,
+            "type": "text",
+            "prompt": "Πίσω από το καβαλέτο βρέθηκε ένα τσαλακωμένο προσχέδιο πίνακα με την αφιέρωση «Για την έκθεση» και μια σημείωση του ζωγράφου: «Ο έμπορός μου πουλάει αντίγραφα χωρίς άδεια». Ποια συνοικία του Παρισιού φαίνεται στον πίνακα;",
+            "position": 4,
+            "max_attempts": null,
+            "points": 100,
+            "answers": [
+                {
+                    "answer_value": "Μονμάρτρη",
+                    "is_primary": 1
+                },
+                {
+                    "answer_value": "Μονμάρτης",
+                    "is_primary": 0
+                },
+                {
+                    "answer_value": "Montmartre",
+                    "is_primary": 0
+                }
+            ],
+            "hints": [
+                {
+                    "hint_text": "Είναι η γνωστή καλλιτεχνική συνοικία του Παρισιού.",
+                    "point_cost": 10,
+                    "position": 1
+                },
+                {
+                    "hint_text": "Βρίσκεται στο βόρειο τμήμα του Παρισιού και η απάντηση ξεκινάει από «Μ».",
+                    "point_cost": 10,
+                    "position": 2
+                }
+            ],
+            "unlocks": [
+                4
+            ],
+            "artifact_order": [
+                {
+                    "artifact_id": 4,
+                    "correct_position": null
+                }
+            ]
+        }
+    ],
+    "locks": []
+}
