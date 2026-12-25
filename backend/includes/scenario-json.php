@@ -733,7 +733,7 @@ function import_scenario_data(array $data, int $creatorId): int
             'solution' => $data['solution'],
             'did_you_know' => $data['did_you_know'] ?? null,
             'visibility' => $data['visibility'] ?? 'public',
-            'publication_status' => 'draft'
+            'publication_status' => 'in_review'
         ]);
 
         $artifactMap = [];
