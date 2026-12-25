@@ -522,3 +522,29 @@
   padding: 10px 0;
   border-top: 1px solid rgba(0, 0, 0, .1);
 }
+
+/* Επιλογή αρχείου JSON: πλαίσιο με διακεκομμένο περίγραμμα αντί για το «Choose File» του browser */
+.field .import-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 2px dashed var(--muted);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .5);
+  color: var(--ink);
+  font-family: var(--font-type);
+  font-size: 15px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+  transition: border-color var(--motion-fast), background var(--motion-fast);
+}
+.field .import-file:hover,
+.field .import-file__input:focus-visible + .import-file { border-color: var(--red); background: #fff; }
+.field .import-file.is-chosen { border-style: solid; border-color: var(--green); }
+.import-file__icon { font-size: 22px; }
+.import-file__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.import-file__hint { font-size: 13px; color: var(--muted); }
