@@ -84,7 +84,12 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <footer class="newspaper__actions">
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id'] . '#solution') ?>">Δες τη λύση →</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
+    <?php if ($result['session']): ?>
+      <!-- #96: σε συνεδρία ο παίκτης παίζει μία φορά· βλέπει την κατάταξη της ομάδας του -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/session-ranking.php') ?>">Κατάταξη συνεδρίας</a>
+    <?php else: ?>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
+    <?php endif; ?>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
     <?php if (current_user()): ?>
       <!-- Άνοιγμα κοινού modal αναφοράς προβλήματος (Issue #99) με το ID της υπόθεσης -->

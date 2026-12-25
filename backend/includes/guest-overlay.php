@@ -69,7 +69,11 @@ $difficultyLabels = [1 => 'Εύκολη', 2 => 'Μέτρια', 3 => 'Δύσκο�
 <?php else: ?>
 <?php
   $waiting = $guest['status'] === 'waiting';
-  $closed  = in_array($guest['status'], ['locked', 'finished'], true) && empty($_SESSION['attempts'][$case['id']]);
+  // #96: έπαιξε ήδη (μία φορά ανά συνεδρία) ή ο Συγγραφέας τερμάτισε → η κατάταξη αντί για «Ξεκίνα».
+  // Με κλειδωμένη είσοδο όσοι είναι ήδη μέσα ξεκινούν κανονικά
+  $attempt = participant_attempt((int) $guest['participant_id']);
+  $played  = $attempt !== null && $attempt['status'] !== 'in_progress';
+  $closed  = $played || $guest['status'] === 'finished';
 ?>
   <article class="guest__card paper paper--white">
     <form method="dialog"><button class="guest__close guest__close--card" aria-label="Κλείσιμο">✕</button></form>
@@ -91,7 +95,8 @@ $difficultyLabels = [1 => 'Εύκολη', 2 => 'Μέτρια', 3 => 'Δύσκο�
     </ul>
 
     <?php if ($closed): ?>
-      <p class="guest__notice">Η υπόθεση έκλεισε από τον Συγγραφέα.</p>
+      <a class="btn btn--primary btn--block" href="<?= url('backend/pages/session-ranking.php') ?>">Κατάταξη συνεδρίας</a>
+      <p class="guest__notice"><?= $played ? 'Έπαιξες ήδη σε αυτή τη συνεδρία.' : 'Η υπόθεση έκλεισε από τον Συγγραφέα.' ?></p>
     <?php elseif ($waiting): ?>
       <button class="btn btn--primary btn--block" type="button" disabled>Περίμενε να ξεκινήσει…</button>
       <p class="guest__notice" data-waiting>Ο Συγγραφέας θα ξεκινήσει την υπόθεση σε λίγο. Η σελίδα ανανεώνεται μόνη της.</p>

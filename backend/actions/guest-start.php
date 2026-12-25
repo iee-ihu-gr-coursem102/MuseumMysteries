@@ -16,17 +16,27 @@ if (!$guest) {
     redirect('index.php');
 }
 
-// Ξεκινά μόνο όταν η συνεδρία είναι ζωντανή (ο Συγγραφέας πάτησε «Ξεκίνα την υπόθεση»)
-if ($guest['status'] !== 'active') {
-    redirect('index.php');
-}
-
 $scenarioId = (int) $guest['scenario_id'];
-if (load_case($scenarioId) === null) {
+$case       = load_case($scenarioId);
+if ($case === null) {
     redirect('index.php');
 }
 
-// Μία ενεργή προσπάθεια ανά υπόθεση, όπως στο game-start: attempts[id υπόθεσης] = id προσπάθειας
+// Έπαιξε ήδη σε αυτή τη συνεδρία (#96: μία φορά ανά παίκτη) → στο αποτέλεσμά του
+$attempt = participant_attempt((int) $guest['participant_id']);
+if ($attempt !== null && $attempt['status'] !== 'in_progress') {
+    $_SESSION['last_attempt'][$scenarioId] = (int) $attempt['id'];
+    $page = $attempt['status'] === 'completed' ? ($case['escape'] ? 'escaped' : 'solved') : 'unsolved';
+    redirect('backend/pages/game/' . $page . '.php?id=' . $scenarioId);
+}
+
+// Ξεκινά μόνο όταν η συνεδρία είναι ζωντανή (ο Συγγραφέας πάτησε «Ξεκίνα την υπόθεση»).
+// Με κλειδωμένη είσοδο (#96) δεν μπαίνουν νέοι, αλλά όσοι είναι ήδη μέσα ξεκινούν κανονικά
+if (!in_array($guest['status'], ['active', 'locked'], true)) {
+    redirect('index.php');
+}
+
+// Μία προσπάθεια ανά παίκτη, όπως στο game-start: attempts[id υπόθεσης] = id προσπάθειας
 $_SESSION['attempts'][$scenarioId] = guest_attempt($scenarioId, (int) $guest['participant_id']);
 
 redirect('backend/pages/game/play.php?id=' . $scenarioId);

@@ -24,11 +24,11 @@ if ($code !== '') {
 
     if (!$session) {
         $error = $error ?: 'Δεν βρέθηκε υπόθεση με αυτόν τον κωδικό. Έλεγξέ τον και δοκίμασε ξανά.';
+    } elseif ($guest && (int) $guest['session_id'] === (int) $session['id']) {
+        $overlay = null;                             // ήδη μέσα σε αυτή τη συνεδρία: δείξε την εισαγωγή (και αν κλείδωσε, #96)
     } elseif (!session_is_open($session)) {
         $error   = 'Η είσοδος σε αυτή την υπόθεση έχει κλείσει.';
         $session = null;
-    } elseif ($guest && (int) $guest['session_id'] === (int) $session['id']) {
-        $overlay = null;                             // ήδη μέσα σε αυτή τη συνεδρία: δείξε την εισαγωγή
     }
 }
 if ($overlay === null && $guest) {

@@ -9,10 +9,10 @@ const timer = document.getElementById('game-timer');
 let interval = null;
 
 function startTimer(seconds) {
-  const limit   = Number(timer.dataset.limit);
   const started = Date.now() - seconds * 1000;          // «πότε θα είχε ξεκινήσει»
 
   const tick = () => {
+    const limit = Number(timer.dataset.limit);          // διαβάζεται κάθε φορά: στη συνεδρία μπορεί να μεγαλώσει (#96)
     const now   = Math.floor((Date.now() - started) / 1000);
     const shown = Math.min(now, limit);
     timer.textContent = `${String(Math.floor(shown / 60)).padStart(2, '0')}:${String(shown % 60).padStart(2, '0')}`;
@@ -64,4 +64,24 @@ if (timer) {
     body.append('page', timer.dataset.page);
     navigator.sendBeacon(location.href, body);
   });
+}
+
+/**
+ * Παίκτης συνεδρίας (#96): κάθε 10" ρωτά τη συνεδρία.
+ * «+2 λεπτά σε όλους» → μεγαλώνει το όριο του ρολογιού · «Τέλος» → ξαναφόρτωση (το play.php δείχνει το αποτέλεσμα).
+ */
+if (timer?.dataset.session) {
+  setInterval(async () => {
+    try {
+      const response = await fetch(timer.dataset.session, { headers: { 'X-Requested-With': 'fetch' } });
+      const data = await response.json();
+      if (data.finished) {
+        location.reload();
+      } else if (data.limit) {
+        timer.dataset.limit = data.limit;
+      }
+    } catch {
+      // χωρίς σύνδεση για λίγο: ξαναδοκιμάζει στον επόμενο γύρο
+    }
+  }, 10000);
 }
