@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         flash(
             'success',
-            'Το σενάριο εισήχθη επιτυχώς ως πρόχειρο.'
+            'Το σενάριο εισήχθη και μπήκε στην ουρά ελέγχου.'
         );
 
     } catch (JsonException $e) {
