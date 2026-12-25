@@ -18,6 +18,7 @@ return [
     'admin' => [
         'dashboard' => ['Πίνακας ελέγχου', 'backend/pages/dashboard.php'],
         'review' => ['Έλεγχος σεναρίων', 'backend/pages/admin/scenarios.php'],
+		'import' => ['Εισαγωγή JSON', 'backend/pages/admin/import.php'],
         'users'         => ['Χρήστες', 'backend/pages/admin/users.php'],
         'reports'       => ['Αναφορές', 'backend/pages/admin/reports.php'],
     ],
