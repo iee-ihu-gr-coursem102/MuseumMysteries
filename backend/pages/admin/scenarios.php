@@ -502,6 +502,7 @@ require_once __DIR__ . '/../../includes/header.php';
               <button type="submit" name="decision" value="approve" class="btn btn--success">Έγκριση</button>
               <button type="submit" name="decision" value="return" class="btn btn--outline-red">Επιστροφή</button>
               <button type="submit" name="decision" value="reject" class="btn btn--secondary">Απόρριψη</button>
+              <a class="btn btn--secondary" href="<?= e(url('backend/actions/scenario-export.php?id=' . (int) $sid)) ?>">Λήψη JSON</a>
             </div>
           </form>
         </div>
