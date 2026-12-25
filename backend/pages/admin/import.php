@@ -106,7 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
     }
 
-    redirect('backend/pages/admin/import.php');
+    redirect('backend/pages/admin/scenarios.php' . (isset($scenarioId) ? '?id=' . $scenarioId : ''));
 }
 
 $importedId = (int) ($_SESSION['scenario_json_imported_id'] ?? 0);
