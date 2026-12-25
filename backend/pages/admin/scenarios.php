@@ -547,9 +547,9 @@ $exportLoadError = false;
 
 try {
     $exportScenarios = db()->query(
-        'SELECT id, title, type, publication_status
-         FROM scenarios
-         ORDER BY id DESC'
+        'SELECT id, title, type FROM scenarios
+         WHERE publication_status = \'published\'
+         ORDER BY title'
     )->fetchAll();
 
 } catch (Throwable $e) {
@@ -558,86 +558,29 @@ try {
 }
 ?>
 
-<section class="paper paper--white motion-rise"
-         style="padding: 24px; margin: 24px auto; max-width: 1600px; width: calc(100% - 32px);">
+<?php if ($exportLoadError): ?>
+  <p class="flash flash--error" role="alert">
+    Δεν ήταν δυνατή η φόρτωση των σεναρίων.
+  </p>
+<?php elseif ($exportScenarios): ?>
+  <details class="paper paper--white admin-export">
+    <summary>Εξαγωγή δημοσιευμένων (<?= count($exportScenarios) ?>)</summary>
 
-    <h2>Εισαγωγή και εξαγωγή σεναρίων</h2>
+    <ul class="admin-export__list">
+      <?php foreach ($exportScenarios as $item): ?>
+        <li class="admin-export__item">
+          <span>
+            <?= e($item['title']) ?> · <?= $item['type'] === 'escape_room' ? 'Escape room' : 'Μυστήριο' ?>
+          </span>
+          <a class="btn btn--secondary btn--sm"
+             href="<?= e(url('backend/actions/scenario-export.php?id=' . (int) $item['id'])) ?>">
+            Λήψη JSON
+          </a>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </details>
+<?php endif; ?>
 
-    <a class="btn btn--candle"
-       href="<?= e(url('backend/pages/admin/import.php')) ?>">
-        Εισαγωγή από JSON
-    </a>
-
-    <?php if ($exportLoadError): ?>
-
-        <p role="alert">
-            Δεν ήταν δυνατή η φόρτωση των σεναρίων.
-        </p>
-
-    <?php elseif (!$exportScenarios): ?>
-
-        <p>Δεν υπάρχουν διαθέσιμα σενάρια.</p>
-
-    <?php else: ?>
-
-        <div style="overflow-x: auto; margin-top: 20px;">
-
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Τίτλος</th>
-                        <th>Τύπος</th>
-                        <th>Κατάσταση</th>
-                        <th>Εξαγωγή</th>
-                    </tr>
-                </thead>
-
-                <tbody class="motion-stagger">
-
-                    <?php foreach ($exportScenarios as $item): ?>
-
-                        <tr id="scenario-<?= (int) $item['id'] ?>">
-
-                            <td><?= e($item['title']) ?></td>
-
-                            <td>
-                                <?= $item['type'] === 'mystery'
-                                    ? 'Μυστήριο'
-                                    : 'Escape room' ?>
-                            </td>
-
-                            <td>
-                                <?= e([
-                                    'draft' => 'Πρόχειρο',
-                                    'in_review' => 'Υπό έλεγχο',
-                                    'published' => 'Δημοσιευμένο',
-                                    'rejected' => 'Απορρίφθηκε',
-                                    'returned' => 'Επιστράφηκε'
-                                ][$item['publication_status']]
-                                    ?? $item['publication_status']) ?>
-                            </td>
-
-                            <td>
-                                <a class="btn"
-                                   href="<?= e(url(
-                                       'backend/actions/scenario-export.php?id='
-                                       . (int) $item['id']
-                                   )) ?>">
-                                    Λήψη JSON
-                                </a>
-                            </td>
-
-                        </tr>
-
-                    <?php endforeach; ?>
-
-                </tbody>
-            </table>
-
-        </div>
-
-    <?php endif; ?>
-
-</section>
 <?php
 require_once __DIR__ . '/../../includes/footer.php';
