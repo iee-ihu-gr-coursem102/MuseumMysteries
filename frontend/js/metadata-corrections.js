@@ -111,7 +111,6 @@
             }
 
             showMessage(data.message, 'success');
-            value.value = '';
 
         } catch (error) {
             if (requestGeneration === generation) {
