@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/client.php';
+require_once __DIR__ . '/../includes/metadata-corrections.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -17,6 +18,26 @@ try {
 
     // 2. Ανάκτηση αντικειμένου μέσω του κοινού client.
     $result = europeana_record($recordId);
+	    // Εμφάνιση εγκεκριμένων διορθώσεων μεταδεδομένων.
+    $stmt = db()->prepare(
+        "SELECT a.*, mc.field_name AS corrected_field
+         FROM artifacts a
+         JOIN metadata_corrections mc ON mc.artifact_id = a.id
+         WHERE a.europeana_id = ?
+           AND mc.status = 'approved'"
+    );
+
+    $stmt->execute([$recordId]);
+
+    $allowedFields = metadata_correction_fields();
+
+    while ($row = $stmt->fetch()) {
+        $field = $row['corrected_field'];
+
+        if (isset($allowedFields[$field])) {
+            $result['artifact'][$field] = $row[$field];
+        }
+    }
 
     // 3. Επιστροφή αποτελέσματος JSON.
     echo json_encode(

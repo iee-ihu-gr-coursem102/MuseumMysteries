@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../europeana/client.php';
+require_once __DIR__ . '/metadata-corrections.php';
 
 // Καταγραφή ενεργειών αποθήκευσης αντικειμένων.
 function collection_cache_log(
@@ -41,6 +42,24 @@ function save_collection_artifact(
         $artifact = $result['artifact'];
 
         $pdo->beginTransaction();
+		// Διατήρηση εγκεκριμένων διορθώσεων μεταδεδομένων.
+        $stmt = $pdo->prepare(
+            'SELECT * FROM artifacts WHERE europeana_id = ? FOR UPDATE'
+        );
+
+        $stmt->execute([$europeanaId]);
+        $cachedArtifact = $stmt->fetch();
+
+        if ($cachedArtifact) {
+            $approvedFields = metadata_approved_fields(
+                $pdo,
+                (int) $cachedArtifact['id']
+            );
+
+            foreach ($approvedFields as $field) {
+                $artifact[$field] = $cachedArtifact[$field];
+            }
+        }
 
         // Αποθήκευση ή ενημέρωση υπάρχοντος αντικειμένου.
         $stmt = $pdo->prepare(

@@ -17,6 +17,11 @@ require_once __DIR__ . '/../../includes/bootstrap.php';
 
 // Έλεγχος ρόλου διαχειριστή: κόβει με 403 όποιον δεν είναι admin
 require_role('admin');
+require_once __DIR__ . '/../../includes/metadata-corrections.php';
+
+if (empty($_SESSION['metadata_review_token'])) {
+    $_SESSION['metadata_review_token'] = bin2hex(random_bytes(32));
+}
 
 // Συγχρονισμός λειτουργίας στο session ώστε το header/nav να δείχνει το μενού admin
 if (session_status() === PHP_SESSION_ACTIVE) {
@@ -239,6 +244,56 @@ $sql .= " ORDER BY (r.status = 'pending') DESC, r.created_at DESC, r.id DESC";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $reports = $stmt->fetchAll(PDO::FETCH_ASSOC);
+// Μετρητές και φίλτρα διορθώσεων μεταδεδομένων.
+$correctionCounts = [
+    'pending' => 0,
+    'approved' => 0,
+    'rejected' => 0,
+];
+
+$countStmt = $pdo->query(
+    'SELECT status, COUNT(*) AS cnt
+     FROM metadata_corrections
+     GROUP BY status'
+);
+
+foreach ($countStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+    $correctionCounts[$row['status']] = (int) $row['cnt'];
+}
+
+$correctionFilter = $_GET['correction_status'] ?? 'pending';
+
+if (!in_array($correctionFilter, ['pending', 'approved', 'rejected', 'all'], true)) {
+    $correctionFilter = 'pending';
+}
+
+$corrections = [];
+$correctionFields = metadata_correction_fields();
+
+if ($activeTab === 'corrections') {
+    $sql = 'SELECT mc.*, a.title, a.creator, a.museum,
+                   a.date_text, a.description, a.place,
+                   a.object_type, a.image_url, a.source_url,
+                   a.europeana_id,
+                   u.username AS proposer_username
+            FROM metadata_corrections mc
+            JOIN artifacts a ON a.id = mc.artifact_id
+            JOIN users u ON u.id = mc.proposed_by';
+
+    $params = [];
+
+    if ($correctionFilter !== 'all') {
+        $sql .= ' WHERE mc.status = ?';
+        $params[] = $correctionFilter;
+    }
+
+    $sql .= " ORDER BY (mc.status = 'pending') DESC,
+                       mc.created_at DESC, mc.id DESC";
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $corrections = $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
 require_once __DIR__ . '/../../includes/header.php';
 ?>
@@ -251,17 +306,110 @@ require_once __DIR__ . '/../../includes/header.php';
     </a>
     <a class="btn <?= $activeTab === 'corrections' ? 'btn--primary' : 'btn--secondary' ?>"
        href="<?= e(url('backend/pages/admin/reports.php?tab=corrections')) ?>">
-      Διορθώσεις δεδομένων
+      Διορθώσεις δεδομένων (<?= e((string) $correctionCounts['pending']) ?>)
     </a>
   </nav>
 
   <!-- Εφάπαξ μηνύματα flash μετά από ενέργεια POST -->
 
   <?php if ($activeTab === 'corrections'): ?>
-    <!-- Placeholder ενότητας διορθώσεων μεταδεδομένων -->
-    <section class="admin-section">
-      <p>Η ενότητα διορθώσεων μεταδεδομένων θα προστεθεί σε μελλοντική έκδοση.</p>
-    </section>
+        <nav class="admin-filters" aria-label="Φίλτρο διορθώσεων">
+      <?php
+      $correctionLabels = [
+          'pending' => 'Εκκρεμείς',
+          'approved' => 'Εγκεκριμένες',
+          'rejected' => 'Απορριφθείσες',
+          'all' => 'Όλες',
+      ];
+
+      foreach ($correctionLabels as $key => $label):
+          $href = 'backend/pages/admin/reports.php?tab=corrections&correction_status=' . $key;
+      ?>
+        <a class="btn btn--sm <?= $correctionFilter === $key ? 'btn--primary' : 'btn--secondary' ?>"
+           href="<?= e(url($href)) ?>">
+          <?= e($label) ?>
+          (<?= $key === 'all' ? array_sum($correctionCounts) : $correctionCounts[$key] ?>)
+        </a>
+      <?php endforeach; ?>
+    </nav>
+
+    <p>Οι εγκεκριμένες διορθώσεις αποθηκεύονται στην τοπική βάση και εφαρμόζονται στα αντικείμενα των σεναρίων.</p>
+
+    <?php if ($corrections === []): ?>
+      <p class="admin-reports__empty">Δεν υπάρχουν διορθώσεις σε αυτή την κατάσταση.</p>
+    <?php else: ?>
+      <ul class="admin-reports__list">
+        <?php foreach ($corrections as $correction): ?>
+          <?php
+          $field = $correction['field_name'];
+          $fieldLabel = $correctionFields[$field]['label'] ?? $field;
+          $currentValue = $correction[$field] ?? '';
+          $imageUrl = (string) ($correction['image_url'] ?? '');
+          $sourceUrl = (string) ($correction['source_url'] ?? '');
+
+          if (!preg_match('~^https?://~i', $imageUrl)) {
+              $imageUrl = url('frontend/img/sample.jpg');
+          }
+          ?>
+
+          <li class="report-card metadata-correction-card">
+            <figure class="report-card__thumb">
+              <?php
+              $thumbUrl = preg_match('~^https?://~i', $imageUrl)
+                  ? 'https://api.europeana.eu/thumbnail/v3/400/' . md5($imageUrl)
+                  : $imageUrl;
+              ?>
+
+              <img src="<?= e($thumbUrl) ?>"
+                   data-full="<?= e($imageUrl) ?>"
+                   alt="" loading="lazy"
+                   onerror="if (this.dataset.full) { this.src = this.dataset.full; delete this.dataset.full; } else { this.nextElementSibling.hidden = false; this.remove(); }">
+              <span hidden>Χωρίς εικόνα</span>
+            </figure>
+
+            <div class="report-card__body">
+              <div class="report-card__meta">
+                <strong><?= e($correction['title']) ?></strong>
+                <span>· από <?= e($correction['proposer_username']) ?></span>
+                <span>· <?= e($correction['created_at']) ?></span>
+                <span class="badge">
+                  <?= e($correctionLabels[$correction['status']]) ?>
+                </span>
+              </div>
+
+              <?php if (preg_match('~^https?://~i', $sourceUrl)): ?>
+                <p><a href="<?= e($sourceUrl) ?>" target="_blank" rel="noopener noreferrer">Πηγή αντικειμένου</a></p>
+              <?php endif; ?>
+
+              <p><strong>Πεδίο:</strong> <?= e($fieldLabel) ?></p>
+
+              <p><strong>Τρέχουσα τιμή:</strong> <?= e($currentValue !== '' ? $currentValue : 'Δεν υπάρχει') ?></p>
+
+              <p><strong>Προτεινόμενη τιμή:</strong> <?= e($correction['proposed_value']) ?></p>
+            </div>
+
+            <?php if ($correction['status'] === 'pending'): ?>
+              <form method="post"
+                    class="report-card__actions"
+                    action="<?= e(url('backend/actions/metadata-review.php')) ?>">
+
+                <input type="hidden" name="csrf_token"
+                       value="<?= e($_SESSION['metadata_review_token']) ?>">
+
+                <input type="hidden" name="correction_id"
+                       value="<?= (int) $correction['id'] ?>">
+
+                <button type="submit" name="decision" value="approve"
+                        class="btn btn--success btn--sm">Έγκριση</button>
+
+                <button type="submit" name="decision" value="reject"
+                        class="btn btn--outline-red btn--sm">Απόρριψη</button>
+              </form>
+            <?php endif; ?>
+          </li>
+        <?php endforeach; ?>
+      </ul>
+    <?php endif; ?>
   <?php else: ?>
     <!-- Φίλτρα κατάστασης αναφορών -->
     <nav class="admin-filters" aria-label="Φίλτρο αναφορών">

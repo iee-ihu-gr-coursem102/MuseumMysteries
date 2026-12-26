@@ -370,6 +370,9 @@ async function openArtifactDetails(recordId) {
         }
 
         renderArtifactDetails(data.artifact);
+		artifactDialog.dispatchEvent(new CustomEvent('metadata:artifact', {
+            detail: data.artifact
+        }));
 
         artifactMessage.textContent = '';
         artifactContent.hidden = false;

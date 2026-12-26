@@ -362,3 +362,24 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+
+/* Κάρτες διορθώσεων μεταδεδομένων */
+.admin-reports .metadata-correction-card {
+    border-left-color: #9c7842;
+}
+
+.metadata-correction-card .report-card__body {
+    overflow-wrap: anywhere;
+}
+
+.metadata-correction-card .report-card__body a {
+    color: #9c3022;
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .admin-reports .metadata-correction-card .report-card__actions {
+        width: 100%;
+        margin-left: 0;
+    }
+}
