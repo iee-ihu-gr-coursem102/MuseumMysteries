@@ -596,3 +596,46 @@
         padding: 14px;
     }
 }
+
+/* Διορθώσεις μεταδεδομένων */
+.artifact-correction {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #d8cfc0;
+    border-radius: 5px;
+    background: #f7f2e8;
+}
+
+.artifact-correction summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: #493b2c;
+}
+
+.artifact-correction form {
+    display: grid;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.artifact-correction select,
+.artifact-correction textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.artifact-correction textarea {
+    resize: vertical;
+}
+
+#artifact-correction-message:empty {
+    display: none;
+}
+
+#artifact-correction-message[data-state="success"] {
+    color: #276738;
+}
+
+#artifact-correction-message[data-state="error"] {
+    color: #9c3022;
+}
