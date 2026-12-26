@@ -40,6 +40,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $participants = session_participants($sessionId);
 $columns      = session_columns((int) $session['scenario_id'], $session['scenario_type']);
 $code         = format_join_code($session['join_code']);
+// #103: ο σύνδεσμος του QR, πλήρης διεύθυνση (το κινητό δεν ξέρει το «/MuseumMysteries/…» μόνο του).
+// Ανοίγει την αρχική με τον κωδικό συμπληρωμένο: ο παίκτης γράφει μόνο το ψευδώνυμο (#87)
+$scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$joinUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . url('index.php?code=' . $session['join_code']);
 $live         = $session['status'] === 'active';
 // Ο χρόνος λήξης (σε ms για τη JS): έναρξη + διάρκεια σεναρίου + έξτρα λεπτά.
 // Το UNIX_TIMESTAMP το δίνει η MySQL, για να μη μετράει η διαφορά ζώνης ώρας PHP/MySQL.
@@ -73,7 +77,14 @@ require APP_ROOT . '/backend/includes/header.php';
 <main class="session">
   <!-- Αριστερά: ο πίνακας με τον κωδικό, για την τάξη -->
   <section class="session__board" aria-label="Κωδικός συνεδρίας">
-    <p class="session__invite">Μπείτε στο <strong>Museum Mysteries</strong> με τον κωδικό:</p>
+    <div class="session__board-top">
+      <p class="session__invite">Μπείτε στο <strong>Museum Mysteries</strong> με τον κωδικό:</p>
+      <!-- #103: QR με τον σύνδεσμο της συνεδρίας. Πάτημα → μεγάλο, για τον προβολέα -->
+      <button class="session__qr" type="button" data-open="qr-modal" aria-label="Μεγέθυνση του QR">
+        <span class="session__qr-img" data-qr="<?= e($joinUrl) ?>"></span>
+        <span class="session__qr-label">ή σκάναρε</span>
+      </button>
+    </div>
     <p class="session__code">
       <?= e($code) ?>
       <button class="session__copy" type="button" data-copy="<?= e($session['join_code']) ?>" aria-label="Αντιγραφή κωδικού">⧉</button>
@@ -165,7 +176,27 @@ require APP_ROOT . '/backend/includes/header.php';
   </form>
 </dialog>
 
+<!-- #103: το QR σε μεγάλο μέγεθος, για να το σκανάρει η τάξη από τον προβολέα -->
+<dialog class="modal paper paper--white session__qr-modal" id="qr-modal" aria-labelledby="qr-modal-title">
+  <h2 id="qr-modal-title">Σκάναρε για να μπεις</h2>
+  <span class="session__qr-big" data-qr="<?= e($joinUrl) ?>"></span>
+  <p class="session__qr-code"><?= e($code) ?></p>
+  <form method="dialog" class="modal__actions">
+    <button class="btn btn--secondary" autofocus>Κλείσιμο</button>
+  </form>
+</dialog>
+
+<!-- QR Code Generator (MIT, Kazuhiko Arase), τοπικά όπως το OpenSeadragon -->
+<script src="<?= e(url('frontend/js/vendor/qrcode.js')) ?>"></script>
 <script>
+// #103: ζωγραφίζει κάθε [data-qr] ως QR (SVG, καθαρό σε κάθε μέγεθος)
+document.querySelectorAll('[data-qr]').forEach((el) => {
+  const qr = qrcode(0, 'M');                   // 0: το μέγεθος το διαλέγει μόνο του · M: αντέχει ~15% φθορά
+  qr.addData(el.dataset.qr);
+  qr.make();
+  el.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+});
+
 // Αντιγραφή του κωδικού στο πρόχειρο, για να τον στείλει ο Συγγραφέας σε chat
 document.querySelector('.session__copy')?.addEventListener('click', async (event) => {
   const button = event.currentTarget;
