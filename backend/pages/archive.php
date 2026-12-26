@@ -199,7 +199,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="field">
             <label for="correction-field">Πεδίο διόρθωσης</label>
 
-            <select id="correction-field" name="field_name" required>
+            <select id="correction-field" name="field_name" class="input input--select" required>
                 <?php foreach (metadata_correction_fields() as $key => $field): ?>
                     <option value="<?= e($key) ?>"
                             data-max="<?= (int) $field['max'] ?>"
