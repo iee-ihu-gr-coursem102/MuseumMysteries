@@ -13,6 +13,12 @@ declare(strict_types=1);
  * - Επιβεβαίωση διαγραφής πρόχειρου με <dialog class="modal paper paper--aged"> (styleguide 11)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/sessions.php';
+// Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
+require_role('creator');
+
+// Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
+require_role('creator');
 
 // Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
 require_role('creator');
@@ -25,16 +31,7 @@ $pdo = db();
  * Αποδίδει hidden input CSRF συμβατό με τους helpers του repository.
  */
 $renderCsrfField = static function (): string {
-    if (function_exists('csrf_field')) {
-        return (string) csrf_field();
-    }
-    if (function_exists('session_csrf_token')) {
-        return '<input type="hidden" name="csrf_token" value="' . e(session_csrf_token()) . '">';
-    }
-    $token = (string) ($_SESSION['csrf_token'] ?? '');
-    return $token !== ''
-        ? '<input type="hidden" name="csrf_token" value="' . e($token) . '">'
-        : '';
+    return '<input type="hidden" name="csrf_token" value="' . e(session_csrf_token()) . '">';
 };
 
 /**
@@ -62,10 +59,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!in_array($currentFilter, $allowedFiltersPost, true)) {
         $currentFilter = 'all';
     }
-    $redirectUrl = url(
-        'backend/pages/scenarios.php'
-        . ($currentFilter !== 'all' ? '?filter=' . urlencode($currentFilter) : '')
-    );
+    $redirectUrl = 'backend/pages/scenarios.php'
+        . ($currentFilter !== 'all' ? '?filter=' . urlencode($currentFilter) : '');
 
     // Έλεγχος CSRF πριν από οποιαδήποτε μεταβολή δεδομένων
     if (!$verifyCsrfToken()) {
