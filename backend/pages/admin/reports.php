@@ -383,7 +383,9 @@ require_once __DIR__ . '/../../includes/header.php';
 
               <p><strong>Πεδίο:</strong> <?= e($fieldLabel) ?></p>
 
-              <p><strong>Τρέχουσα τιμή:</strong> <?= e($currentValue !== '' ? $currentValue : 'Δεν υπάρχει') ?></p>
+              <?php if ($correction['status'] !== 'approved'): ?>
+                <p><strong>Τρέχουσα τιμή:</strong> <?= e($currentValue !== '' ? $currentValue : 'Δεν υπάρχει') ?></p>
+              <?php endif; ?>
 
               <p><strong>Προτεινόμενη τιμή:</strong> <?= e($correction['proposed_value']) ?></p>
             </div>
