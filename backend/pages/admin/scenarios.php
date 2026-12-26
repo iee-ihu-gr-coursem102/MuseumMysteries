@@ -286,7 +286,38 @@ require_once __DIR__ . '/../../includes/header.php';
         Εκκρεμή σενάρια σε έλεγχο: <strong><?= e((string) count($queue)) ?></strong>
       </p>
     </div>
+    <button type="button" class="btn btn--secondary btn--sm" data-open="import-dialog">Εισαγωγή JSON</button>
   </header>
+
+  <?php $_SESSION['scenario_import_token'] ??= bin2hex(random_bytes(32)); ?>
+
+  <dialog class="modal paper paper--white" id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Εισαγωγή σεναρίου από JSON</h2>
+
+    <form method="post" action="<?= e(url('backend/pages/admin/import.php')) ?>" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="<?= e($_SESSION['scenario_import_token']) ?>">
+
+      <div class="field">
+        <input type="file" id="scenario-file" name="scenario_file" accept=".json,application/json" required class="visually-hidden import-file__input">
+        <label for="scenario-file" class="import-file">
+          <span class="import-file__icon" aria-hidden="true">📎</span>
+          <span class="import-file__name" data-file-name>Διάλεξε αρχείο .json</span>
+          <span class="import-file__hint">έως 2 MB</span>
+        </label>
+      </div>
+      <script>
+        document.getElementById('scenario-file')?.addEventListener('change', (event) => {
+          const file  = event.target.files[0];
+          const label = event.target.nextElementSibling;
+          label.querySelector('[data-file-name]').textContent = file ? file.name : 'Διάλεξε αρχείο .json';
+          label.classList.toggle('is-chosen', Boolean(file));
+        });
+      </script>
+
+      <button type="submit" class="btn btn--primary">Εισαγωγή</button>
+      <button type="submit" formmethod="dialog" formnovalidate class="btn btn--secondary">Άκυρο</button>
+    </form>
+  </dialog>
 
   <?php foreach ($errors as $err): ?>
     <div class="flash flash--error" role="alert"><?= e($err) ?></div>
@@ -502,6 +533,7 @@ require_once __DIR__ . '/../../includes/header.php';
               <button type="submit" name="decision" value="approve" class="btn btn--success">Έγκριση</button>
               <button type="submit" name="decision" value="return" class="btn btn--outline-red">Επιστροφή</button>
               <button type="submit" name="decision" value="reject" class="btn btn--secondary">Απόρριψη</button>
+              <a class="btn btn--secondary" href="<?= e(url('backend/actions/scenario-export.php?id=' . (int) $sid)) ?>">Λήψη JSON</a>
             </div>
           </form>
         </div>
@@ -540,6 +572,46 @@ require_once __DIR__ . '/../../includes/header.php';
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
   })();
   </script>
+<?php
+$exportScenarios = [];
+$exportLoadError = false;
+
+try {
+    $exportScenarios = db()->query(
+        'SELECT id, title, type FROM scenarios
+         WHERE publication_status = \'published\'
+         ORDER BY title'
+    )->fetchAll();
+
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    $exportLoadError = true;
+}
+?>
+
+<?php if ($exportLoadError): ?>
+  <p class="flash flash--error" role="alert">
+    Δεν ήταν δυνατή η φόρτωση των σεναρίων.
+  </p>
+<?php elseif ($exportScenarios): ?>
+  <details class="paper paper--white admin-export">
+    <summary>Εξαγωγή δημοσιευμένων (<?= count($exportScenarios) ?>)</summary>
+
+    <ul class="admin-export__list">
+      <?php foreach ($exportScenarios as $item): ?>
+        <li class="admin-export__item">
+          <span>
+            <?= e($item['title']) ?> · <?= $item['type'] === 'escape_room' ? 'Escape room' : 'Μυστήριο' ?>
+          </span>
+          <a class="btn btn--secondary btn--sm"
+             href="<?= e(url('backend/actions/scenario-export.php?id=' . (int) $item['id'])) ?>">
+            Λήψη JSON
+          </a>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </details>
+<?php endif; ?>
 
 <?php
 require_once __DIR__ . '/../../includes/footer.php';
