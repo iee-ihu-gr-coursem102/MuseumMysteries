@@ -371,7 +371,7 @@ require_once __DIR__ . '/../../includes/header.php';
               <div class="report-card__meta">
                 <strong><?= e($correction['title']) ?></strong>
                 <span>· από <?= e($correction['proposer_username']) ?></span>
-                <span>· <?= e($correction['created_at']) ?></span>
+                <span>· <?= e(date('d/m/Y H:i', strtotime($correction['created_at']))) ?></span>
                 <span class="badge">
                   <?= e($correctionLabels[$correction['status']]) ?>
                 </span>
