@@ -3,6 +3,10 @@
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_role('creator');
 
+if (empty($_SESSION['collection_csrf_token'])) {
+    $_SESSION['collection_csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $pageTitle = 'Αρχείο Μουσείου';
 $activeNav = 'archive';
 
@@ -14,7 +18,9 @@ require APP_ROOT . '/backend/includes/header.php';
     <h1>Αρχείο Μουσείου</h1>
     <p>Αναζήτηση αντικειμένων πολιτιστικής κληρονομιάς στη Europeana.</p>
 
-    <form id="archive-search-form"
+        <form id="archive-search-form"
+        data-collection-endpoint="<?= e(url('backend/api/save-collection.php')) ?>"
+        data-collection-token="<?= e($_SESSION['collection_csrf_token']) ?>"
         data-endpoint="<?= e(url('backend/europeana/search.php')) ?>"
         data-record-endpoint="<?= e(url('backend/europeana/record.php')) ?>">
 
@@ -144,6 +150,11 @@ require APP_ROOT . '/backend/includes/header.php';
             <div class="artifact-details">
 
                 <h3 id="artifact-title"></h3>
+
+  <button type="button" id="artifact-save"
+        class="archive-save-button artifact-save-button">
+    + Στη συλλογή μου
+  </button>
 
                 <dl>
                     <dt>Δημιουργός</dt>
