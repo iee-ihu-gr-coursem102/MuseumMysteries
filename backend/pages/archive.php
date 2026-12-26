@@ -215,7 +215,8 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="field">
             <label for="correction-value">Προτεινόμενη τιμή</label>
 
-            <textarea id="correction-value"
+            <textarea id="correction-value" class="input"
+                      placeholder="Γράψε τη σωστή τιμή…"
                       name="proposed_value"
                       rows="3"
                       maxlength="100"
