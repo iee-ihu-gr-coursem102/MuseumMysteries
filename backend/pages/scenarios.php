@@ -14,11 +14,6 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/sessions.php';
-// Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
-require_role('creator');
-
-// Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
-require_role('creator');
 
 // Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
 require_role('creator');
@@ -407,8 +402,14 @@ require_once __DIR__ . '/../includes/header.php';
                 <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
                   Επεξεργασία
                 </a>
-                <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-reviews.php?id=' . $id)) ?>">
-                  Κριτικές
+                <?php
+                $statsPath = 'backend/pages/scenario-stats.php';
+                $statsUrl = file_exists(APP_ROOT . '/' . $statsPath)
+                    ? url($statsPath . '?id=' . $id)
+                    : '#';
+                ?>
+                <a class="btn btn--secondary" href="<?= e($statsUrl) ?>">
+                  Στατιστικά
                 </a>
               </div>
             <?php endif; ?>
