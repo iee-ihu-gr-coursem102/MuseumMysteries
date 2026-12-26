@@ -213,10 +213,11 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
     <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-	<a class="btn btn--secondary btn--sm"
+    <a class="btn btn--secondary btn--sm"
        href="<?= e(url('backend/pages/archive.php')) ?>"
-       target="_blank" rel="noopener noreferrer">
-      Διόρθωση μεταδεδομένων (νέα καρτέλα)
+       target="_blank" rel="noopener noreferrer"
+       title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
+      Αρχείο μουσείου ↗
     </a>
   </header>
 
