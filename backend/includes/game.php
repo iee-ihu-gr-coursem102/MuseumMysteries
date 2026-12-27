@@ -301,9 +301,10 @@ function load_play(array $case, int $attemptId): array
         'current'    => $current,
         'hints_open' => $hintsOpen,                                
         'seconds'    => attempt_seconds($attemptId),
-        'limit'      => $case['duration'] * 60,          // λεπτά → δευτερόλεπτα
+        'limit'      => ($case['duration'] + attempt_extra_minutes($attemptId)) * 60,   // λεπτά → δευτερόλεπτα (+ «+2 λεπτά» της συνεδρίας, #96)
         'points'     => current_points($case, $solved, $attemptId),
         'practice'   => (int) (current_user()['id'] ?? 0) === $case['creator_id'],   // ΚΟ-05: ο δημιουργός παίζει χωρίς πόντους
+        'session'    => attempt_session($attemptId) !== null,   // παίκτης συνεδρίας (#96): η μπάρα ρωτά για «+2 λεπτά» και τέλος
     ];
 }
 
@@ -400,6 +401,33 @@ function attempt_seconds(int $attemptId): int
     return (int) $stmt->fetchColumn();
 }
 
+/**
+ * Η συνεδρία της προσπάθειας (#96), για παίκτη που μπήκε με κωδικό: status και extra_minutes. Αλλιώς null.
+ * Μία φορά ανά φόρτωση σελίδας (static), γιατί τη ζητάνε και το load_play και το enter_game.
+ */
+function attempt_session(int $attemptId): ?array
+{
+    static $cache = [];
+    if (!array_key_exists($attemptId, $cache)) {
+        $stmt = db()->prepare(
+            'SELECT gs.id, gs.status, gs.extra_minutes
+               FROM game_attempts ga
+               JOIN participants p   ON p.id = ga.participant_id
+               JOIN game_sessions gs ON gs.id = p.session_id
+              WHERE ga.id = ?'
+        );
+        $stmt->execute([$attemptId]);
+        $cache[$attemptId] = $stmt->fetch() ?: null;
+    }
+    return $cache[$attemptId];
+}
+
+/** Τα έξτρα λεπτά που έδωσε ο Συγγραφέας στη συνεδρία (0 εκτός συνεδρίας) */
+function attempt_extra_minutes(int $attemptId): int
+{
+    return (int) (attempt_session($attemptId)['extra_minutes'] ?? 0);
+}
+
 /** Τέλος χρόνου: η προσπάθεια λήγει ως «Ανεξιχνίαστη», με 0 πόντους (7-pontoi.md) */
 function fail_attempt(int $attemptId, int $seconds): void
 {
@@ -433,6 +461,83 @@ function resume_attempt(int $attemptId): void
     $stmt->execute([$attemptId]);
 }
 
+/**
+ * Ξαναπαίξιμο (ΠΑ-18 · #102): τι έχει κάνει ο χρήστης σε αυτή την υπόθεση.
+ * 'played': πόσες προσπάθειες έκλεισαν · 'best': η καλύτερη λυμένη (score, seconds) ή null.
+ * Στην κατάταξη μετράει μόνο η καλύτερη (load_scenario_leaders, leaderboard.php), άρα το ξαναπαίξιμο δεν τη «γεμίζει».
+ */
+function case_history(int $scenarioId, int $userId): array
+{
+    $stmt = db()->prepare(
+        "SELECT COUNT(*) AS played,
+                MAX(status = 'completed') AS solved
+           FROM game_attempts
+          WHERE scenario_id = ? AND user_id = ? AND status <> 'in_progress'"
+    );
+    $stmt->execute([$scenarioId, $userId]);
+    $row = $stmt->fetch();
+
+    $best = null;
+    if ((int) $row['solved'] === 1) {
+        $stmt = db()->prepare(
+            "SELECT score, elapsed_seconds AS seconds
+               FROM game_attempts
+              WHERE scenario_id = ? AND user_id = ? AND status = 'completed'
+              ORDER BY score DESC, elapsed_seconds ASC
+              LIMIT 1"
+        );
+        $stmt->execute([$scenarioId, $userId]);
+        $b    = $stmt->fetch();
+        $best = ['score' => (int) $b['score'], 'seconds' => (int) $b['seconds']];
+    }
+    return ['played' => (int) $row['played'], 'best' => $best];
+}
+
+/**
+ * «Ξεκίνα από την αρχή» (ΠΑ-18): η ανοιχτή προσπάθεια κλείνει ως εγκαταλειμμένη ('abandoned'),
+ * με όσο χρόνο έπαιξε. Δεν μετράει πουθενά (ούτε στην κατάταξη ούτε ως «ανεξιχνίαστη»).
+ */
+function abandon_attempt(int $attemptId): void
+{
+    $stmt = db()->prepare(
+        "UPDATE game_attempts
+            SET elapsed_seconds = elapsed_seconds + COALESCE(TIMESTAMPDIFF(SECOND, resumed_at, NOW()), 0),
+                resumed_at = NULL, status = 'abandoned', ended_at = NOW()
+          WHERE id = ? AND status = 'in_progress'"
+    );
+    $stmt->execute([$attemptId]);
+}
+
+/* ---------- Σημειωματάριο (ΠΑ-21 · #102): μία σελίδα σημειώσεων ανά προσπάθεια ---------- */
+
+/** Πόσοι χαρακτήρες χωράνε στο σημειωματάριο */
+const NOTES_MAX = 5000;
+
+/** Οι σημειώσεις της προσπάθειας ('' αν δεν έγραψε ακόμα) */
+function load_notes(int $attemptId): string
+{
+    $stmt = db()->prepare('SELECT note_text FROM player_notes WHERE attempt_id = ? ORDER BY id DESC LIMIT 1');
+    $stmt->execute([$attemptId]);
+    return (string) ($stmt->fetchColumn() ?: '');
+}
+
+/** Αποθήκευση: ενημερώνει τη σελίδα της προσπάθειας, ή τη φτιάχνει την πρώτη φορά */
+function save_notes(int $attemptId, string $text): void
+{
+    $text = mb_substr($text, 0, NOTES_MAX);
+    $stmt = db()->prepare('UPDATE player_notes SET note_text = ? WHERE attempt_id = ?');
+    $stmt->execute([$text, $attemptId]);
+    if ($stmt->rowCount() === 0) {
+        // 0 γραμμές: ή δεν υπάρχει ακόμα, ή το κείμενο είναι ίδιο (η MySQL δεν μετράει «αλλαγή» χωρίς διαφορά)
+        $exists = db()->prepare('SELECT 1 FROM player_notes WHERE attempt_id = ?');
+        $exists->execute([$attemptId]);
+        if (!$exists->fetchColumn()) {
+            $stmt = db()->prepare('INSERT INTO player_notes (attempt_id, note_text) VALUES (?, ?)');
+            $stmt->execute([$attemptId, $text]);
+        }
+    }
+}
+
 /** Η ανοιχτή (in_progress) προσπάθεια του χρήστη για την υπόθεση, ή null (ΠΑ-05) */
 function find_open_attempt(int $scenarioId, int $userId): ?int
 {
@@ -464,6 +569,7 @@ function game_bar(array $case): array
         'limit'      => $play['limit'],
         'points'     => $play['points'],
         'practice'   => $play['practice'],
+        'session'    => $play['session'],
         'page'       => $_SESSION['game_page'] ?? '',     // ο κωδικός αυτού του ανοίγματος σελίδας (game-timer.js)
     ];
 }
@@ -511,6 +617,14 @@ function enter_game(array &$case): int
 
     // Η κατάσταση από τη βάση
     $case['play'] = load_play($case, $attemptId);
+
+    // Ο Συγγραφέας τερμάτισε τη συνεδρία (#96): η προσπάθεια έκλεισε ήδη (end_session) → στο αποτέλεσμα
+    if ((attempt_session($attemptId)['status'] ?? '') === 'finished') {
+        fail_attempt($attemptId, min($case['play']['seconds'], $case['play']['limit']));   // αν πρόλαβε να μείνει ανοιχτή
+        unset($_SESSION['attempts'][$case['id']]);
+        $_SESSION['last_attempt'][$case['id']] = $attemptId;
+        redirect('backend/pages/game/unsolved.php?id=' . $case['id']);
+    }
 
     // Τελείωσε ο χρόνος (ΠΑ-03) → η υπόθεση μένει ανεξιχνίαστη
     if ($case['play']['seconds'] >= $case['play']['limit']) {
@@ -578,7 +692,7 @@ function final_score(array $case, int $seconds): int
     }
 
     // Μπόνους χρόνου: έως 300, όσο πιο γρήγορα τόσο περισσότερο· ποτέ αρνητικό
-    $limit   = $case['duration'] * 60;
+    $limit   = $case['play']['limit'];                 // με τα έξτρα λεπτά της συνεδρίας (#96)
     $points += max(0, (int) round(300 * (1 - $seconds / $limit)));
 
     // Δυσκολία: εύκολη ×1 · μέτρια ×1,2 · δύσκολη ×1,5 (το $case['difficulty'] είναι 1, 2 ή 3)
@@ -627,6 +741,7 @@ function load_result(array $case, int $attemptId): ?array
     $solved = (int) $stmt->fetchColumn();
 
     $practice = (int) $a['user_id'] === $case['creator_id'];
+    $guest    = $a['user_id'] === null;                   // παίκτης συνεδρίας (#87): η θέση του είναι στην κατάταξη της ομάδας (#96)
 
     // Πόσοι παίκτες έχουν λύσει την υπόθεση (χωρίς τον δημιουργό)
     $stmt = db()->prepare(
@@ -648,13 +763,30 @@ function load_result(array $case, int $attemptId): ?array
     $stmt->execute([$case['id'], $a['user_id'], $a['score'], $a['score'], $a['elapsed_seconds']]);
     $rank = (int) $stmt->fetchColumn() + 1;
 
+    // Παίκτης συνεδρίας (#96): η θέση του στην ομάδα του, μόνο αν έλυσε (πόντοι ↓, χρόνος ↑)
+    $session = $guest ? attempt_session($attemptId) : null;
+    if ($session !== null) {
+        $stmt = db()->prepare(
+            "SELECT COUNT(*) AS players,
+                    SUM(ga.id <> ? AND (ga.score > ? OR (ga.score = ? AND ga.elapsed_seconds < ?))) AS better
+               FROM game_attempts ga
+               JOIN participants p ON p.id = ga.participant_id
+              WHERE p.session_id = ? AND ga.status = 'completed'"
+        );
+        $stmt->execute([$attemptId, $a['score'], $a['score'], $a['elapsed_seconds'], $session['id']]);
+        $team    = $stmt->fetch();
+        $players = (int) $team['players'];
+        $rank    = $a['status'] === 'completed' ? (int) $team['better'] + 1 : null;
+    }
+
     return [
         'status'   => $a['status'],
         'seconds'  => (int) $a['elapsed_seconds'],
         'points'   => (int) $a['score'],
         'hints'    => $hints,
         'mistakes' => (int) $a['mistake_count'],
-        'rank'     => $practice ? null : $rank,           // ο δημιουργός δεν έχει θέση
+        'rank'     => ($practice || ($guest && $session === null)) ? null : $rank,   // ο δημιουργός δεν έχει θέση· ο παίκτης συνεδρίας έχει στην ομάδα του
+        'session'  => $session['id'] ?? null,            // #96: για το κουμπί «Κατάταξη συνεδρίας»
         'players'  => $players,
         'practice' => $practice,
         'accusations' => accusations_used($attemptId),   // πόσες κατηγορίες έκανε

@@ -228,7 +228,8 @@ require APP_ROOT . '/backend/includes/header.php';
                 <!-- Πάντα 4 κελιά (όχι όσα ο κωδικός, για να μη μαρτυρά το μήκος). Το play.js στέλνει το κρυφό #answer -->
                 <div class="code-cells">
                   <?php for ($k = 0; $k < $cellCount; $k++): ?>
-                    <input class="code-cell" maxlength="1" autocomplete="off" inputmode="text"
+                    <!-- inputmode="none": στο κινητό δεν ανοίγει το πληκτρολόγιο του τηλεφώνου, γράφεις με τα πλήκτρα από κάτω (στον υπολογιστή γράφεις κανονικά) -->
+                    <input class="code-cell" maxlength="1" autocomplete="off" inputmode="none"
                           aria-label="Χαρακτήρας <?= $k + 1 ?>" <?= $k === 0 ? 'autofocus' : '' ?>>
                   <?php endfor; ?>
                 </div>
@@ -260,6 +261,8 @@ require APP_ROOT . '/backend/includes/header.php';
               <?php else: ?>
                 <button class="puzzle__hint-btn escape-tool-btn" type="button" disabled>Τέλος τα hints</button>
               <?php endif; ?>
+              <!-- Σημειωματάριο (ΠΑ-21, mockup 16): για τα ψηφία που βρίσκεις στα εκθέματα -->
+              <button class="puzzle__hint-btn escape-tool-btn" type="button" data-notebook>Σημειωματάριο</button>
             </div>
           </form>
 
@@ -368,10 +371,16 @@ require APP_ROOT . '/backend/includes/header.php';
             <?php endforeach; ?>
           </ul>
 
-          <?php if ($allSolved): ?>
-            <a class="btn btn--primary play__accuse" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
-          <?php else: ?>
-            <button class="btn btn--primary play__accuse" type="button" disabled>Κατηγόρησε ύποπτο →</button>
+          <!-- Σημειωματάριο (ΠΑ-21, mockup 09) δίπλα στην κατηγορία -->
+          <div class="play__actions">
+            <button class="btn btn--secondary play__notebook" type="button" data-notebook>Σημειωματάριο</button>
+            <?php if ($allSolved): ?>
+              <a class="btn btn--primary play__accuse" href="<?= url('backend/pages/game/accuse.php?id=' . $case['id']) ?>">Κατηγόρησε ύποπτο →</a>
+            <?php else: ?>
+              <button class="btn btn--primary play__accuse" type="button" disabled>Κατηγόρησε ύποπτο →</button>
+            <?php endif; ?>
+          </div>
+          <?php if (!$allSolved): ?>
             <p class="play__accuse-note">Λύσε πρώτα όλους τους γρίφους.</p>
           <?php endif; ?>
         </section>
@@ -447,4 +456,5 @@ require APP_ROOT . '/backend/includes/header.php';
 <?php endif; ?>
 
 <script src="<?= url('frontend/js/play.js?v=' . filemtime(APP_ROOT . '/frontend/js/play.js')) ?>" defer></script>
+<?php require APP_ROOT . '/backend/includes/notebook.php'; /* ΠΑ-21: έξω από το .play, για να μη χάνεται στο refreshBoard */ ?>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

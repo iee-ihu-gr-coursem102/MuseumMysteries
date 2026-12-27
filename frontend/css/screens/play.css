@@ -382,3 +382,104 @@
 .play__story { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--muted); }
 .play__story summary { cursor: pointer; font-weight: 600; color: var(--red); }
 .play__story p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; }
+
+/* =========================================================
+   Σημειωματάριο (ΠΑ-21 · #102 · mockups 09, 16)
+   Μπλοκ με γραμμές που «κάθεται» κάτω αριστερά, μένει ανοιχτό όσο παίζεις και σέρνεται όπου βολεύει
+   ========================================================= */
+.play__actions { display: flex; gap: 12px; margin-top: 18px; }
+.play__actions .play__accuse { flex: 1; margin-top: 0; }
+.play__actions .play__notebook { flex: none; }
+.accuse__notebook { margin-top: 10px; }
+
+.notebook {
+  position: fixed;
+  inset: auto auto 24px 24px;              /* κάτω αριστερά: ο γρίφος (δεξιά) μένει ελεύθερος. Σέρνεται από την κορυφή */
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  width: min(360px, calc(100vw - 32px));
+  height: min(360px, calc(100dvh - 120px));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: #FFFDF6;
+  color: var(--pen);
+  box-shadow: var(--shadow-lift), 0 0 0 1px rgb(0 0 0 / .08);
+  rotate: .6deg;                           /* λίγο στραβό, σαν μπλοκ πάνω στο γραφείο */
+}
+.notebook[open] { display: flex; animation: notebook-in .18s ease-out; }
+@keyframes notebook-in { from { translate: 0 16px; opacity: 0; } }
+
+/* Η «σπιράλ» κορυφή του μπλοκ: σκούρα λωρίδα με τρύπες */
+.notebook__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 10px 16px;
+  background:
+    radial-gradient(circle at 12px 6px, var(--dark) 3px, transparent 3.5px) 0 0 / 24px 12px repeat-x,
+    var(--red);
+  color: #fff;
+  cursor: grab;                            /* από εδώ σέρνεται (notebook.js) */
+  touch-action: none;
+  user-select: none;
+}
+.notebook.is-dragging .notebook__head { cursor: grabbing; }
+.notebook__title { margin: 0; font: 700 15px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+.notebook__status { flex: 1; font-size: 12px; opacity: .85; }
+.notebook__close {
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Το χαρτί: οι γραμμές κυλάνε μαζί με το κείμενο (background-attachment: local) */
+.notebook__text {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 16px 6px 44px;
+  border: 0;
+  resize: none;
+  background:
+    linear-gradient(90deg, transparent 34px, rgb(185 56 41 / .45) 34px 35px, transparent 35px),   /* κόκκινο περιθώριο */
+    repeating-linear-gradient(transparent 0 27px, rgb(80 110 160 / .28) 27px 28px);
+  background-attachment: local;
+  color: var(--pen);
+  font: 16px/28px var(--font-hand);
+  outline: none;
+}
+.notebook__text::placeholder { color: rgb(35 34 42 / .35); }
+.notebook__foot { margin: 0; padding: 6px 16px 10px; font-size: 11px; color: var(--muted); }
+
+/* Κινητό: σαν φύλλο που ανεβαίνει από κάτω, σε όλο το πλάτος */
+@media (max-width: 600px) {
+  .notebook { inset: auto 0 0 0 !important; width: 100%; height: 55dvh; rotate: none; border-radius: 10px 10px 0 0; }
+  .notebook__head { cursor: default; }
+  .play__actions { flex-direction: column-reverse; }    /* η κατηγορία πάνω, το σημειωματάριο από κάτω */
+}
+
+/* Φάκελος υπόθεσης (intro): «ξεκίνα από την αρχή» σαν σύνδεσμος μέσα στη σημείωση */
+.case-file__restart {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Tablet / κινητό: «κολλάει» κάτω όλη η σειρά (σημειωματάριο + κατηγορία), όχι μόνο το κουμπί */
+@media (max-width: 900px) {
+  .play__actions { position: sticky; bottom: 12px; z-index: 2; }
+  .play__actions .play__accuse { position: static; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .play__actions { position: static; }
+}
