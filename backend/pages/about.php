@@ -50,7 +50,7 @@ require APP_ROOT . '/backend/includes/header.php';
           <li>Αργυρώ Παπαστεργίου</li>
           <li>Αικατερίνη Κουτούβου</li>
           <li>Δήμητρα Κριτσίμη</li>
-          <li>Ευσταθία Μάκρα</li>
+          <li>Ευσταθία Μακράκη</li>
         </ul>
       </article>
     </div>
