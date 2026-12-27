@@ -209,6 +209,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->beginTransaction();
         $pdo->prepare('DELETE FROM evidence WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
         $pdo->prepare('DELETE FROM puzzles WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
+        // Και τα εκθέματα του σεναρίου: αλλιώς ένα έκθεμα που άλλαξε μένει συνδεδεμένο με το σενάριο
+        $pdo->prepare('DELETE FROM scenario_artifacts WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
     
         $artUpsert = $pdo->prepare(
             'INSERT INTO artifacts (europeana_id, title, date_text, place, creator, source_url, image_url)
