@@ -379,7 +379,8 @@ require_once __DIR__ . '/../includes/header.php';
         <?php endif; ?>
       </section>
 
-      <!-- Ποιον κατηγόρησαν -->
+      <!-- Ποιον κατηγόρησαν: μόνο στο μυστήριο (στο escape room δεν υπάρχει κατηγορία) -->
+      <?php if ($scenario['type'] !== 'escape_room'): ?>
       <section class="panel" aria-labelledby="suspects-heading">
         <div class="panel__head">
           <h2 id="suspects-heading">Ποιον κατηγόρησαν</h2>
