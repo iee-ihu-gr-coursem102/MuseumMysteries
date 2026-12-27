@@ -32,17 +32,7 @@ $renderCsrfField = static function (): string {
 /**
  * Επαληθεύει το CSRF token του αιτήματος POST με ασφαλές fallback.
  */
-$verifyCsrfToken = static function (): bool {
-    if (function_exists('verify_csrf')) {
-        return (bool) verify_csrf($_POST['csrf_token'] ?? '');
-    }
-    if (function_exists('session_csrf_ok')) {
-        return (bool) session_csrf_ok();
-    }
-    $expected = (string) ($_SESSION['csrf_token'] ?? '');
-    $posted = (string) ($_POST['csrf_token'] ?? '');
-    return $expected !== '' && $posted !== '' && hash_equals($expected, $posted);
-};
+$verifyCsrfToken = static fn (): bool => session_csrf_ok();
 
 // =========================================================================
 // POST actions (CSRF + έλεγχος ιδιοκτησίας + Post/Redirect/Get)
