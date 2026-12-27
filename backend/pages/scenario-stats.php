@@ -276,7 +276,7 @@ require_once __DIR__ . '/../includes/header.php';
       <form method="get" class="stats-filter">
         <input type="hidden" name="id" value="<?= $scenarioId ?>">
         <label for="scope-select">Δείξε</label>
-        <select id="scope-select" name="scope" onchange="this.form.submit()">
+        <select id="scope-select" class="input input--select" name="scope" onchange="this.form.submit()">
           <option value="all" <?= $filterType === 'all' ? 'selected' : '' ?>>Όλα τα παιχνίδια</option>
           <?php if ($teams !== []): ?>
             <optgroup label="Ομάδες">
