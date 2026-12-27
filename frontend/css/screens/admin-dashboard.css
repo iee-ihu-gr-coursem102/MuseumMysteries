@@ -1,414 +1,152 @@
 /* ==========================================================================
-   Admin Dashboard (Mockup 31) — frontend/css/screens/admin-dashboard.css
+   Πίνακας ελέγχου διαχειριστή (#101 · Mockup 31) — frontend/css/screens/admin-dashboard.css
+   Ίδια γλώσσα με τις άλλες οθόνες: φύλλο από παλιό χαρτί, λευκές κάρτες χαρτιού,
+   χρώματα από τα tokens (κόκκινο, πορτοκαλί, πράσινο, μπλε, μελάνι).
    ========================================================================== */
 
 .admin-dash {
-  --ad-bg: #1e1a17;
-  --ad-kraft: #d6be96;
-  --ad-card: #f7f3ea;
-  --ad-panel: #f4eee2;
-  --ad-ink: #1f1915;
-  --ad-muted: #6c5e51;
-  --ad-border: rgba(58, 45, 34, 0.24);
-  --ad-red: #b83b2e;
-  --ad-amber: #c57a1c;
-  --ad-blue: #2f5b88;
-  --ad-green: #2c7a4b;
-
   max-width: 1180px;
-  margin: 20px auto 48px;
-  padding: 16px;
-  display: grid;
-  gap: 14px;
-  color: var(--ad-ink);
-  background:
-    linear-gradient(rgba(214, 190, 150, 0.72), rgba(214, 190, 150, 0.72)),
-    var(--tex-kraft, url("../../img/textures/kraft.jpg")) repeat 0 0 / 420px;
-  border: 1px solid var(--ad-border);
-  border-radius: 4px;
+  margin: 24px auto 48px;
+  padding: 24px 28px 28px;
+  color: var(--ink);
+  background: #EFE2C4 var(--tex-paper);
+  background-size: 400px;
+  background-blend-mode: multiply;
+  border-radius: 6px;
+  box-shadow: var(--shadow-lift);
 }
 
-/* Σκούρα μπάρα τίτλου */
-.admin-dash__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 14px;
-  padding: 13px 18px;
-  background: var(--ad-bg);
-  color: #f4efe4;
-  border-radius: 3px;
-}
+/* Επικεφαλίδα */
+.admin-dash__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 20px; }
+.admin-dash__title { margin: 0; font: 700 30px var(--font-title); color: var(--ink); }
+.admin-dash__date  { font: 400 16px var(--font-ui); color: var(--muted); }
 
-.admin-dash__title {
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.admin-dash__date {
-  font-size: 0.85rem;
-  color: #c9beae;
-}
-
-/* 4 KPI κάρτες */
-.admin-dash__kpis {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-}
-
+/* Κάρτες KPI (σύνδεσμοι στις αντίστοιχες σελίδες) */
+.admin-dash__kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
 .kpi-box,
-.kpi-box:visited {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 102px;
-  padding: 14px 18px;
-  background:
-    linear-gradient(rgba(247, 243, 234, 0.88), rgba(247, 243, 234, 0.88)),
-    var(--tex-paper, url("../../img/textures/paper.jpg")) repeat 0 0 / 320px;
-  border: 1px solid var(--ad-border);
-  border-radius: 3px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-  color: var(--ad-ink);
-  text-decoration: none;
-}
-
-.kpi-box:hover {
-  border-color: #8f7e69;
-}
-
-.kpi-box--warn {
-  border-color: var(--ad-amber);
-}
-
-.kpi-box--alert {
-  border-color: var(--ad-red);
-}
-
-.kpi-box__num {
-  font-size: 2.15rem;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-}
-
-.kpi-box--warn .kpi-box__num {
-  color: var(--ad-amber);
-}
-
-.kpi-box--alert .kpi-box__num {
-  color: var(--ad-red);
-}
-
-.kpi-box__label {
-  margin-top: 5px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: var(--ad-ink);
-}
-
-.kpi-box__meta {
-  margin-top: 2px;
-  font-size: 0.78rem;
-  color: var(--ad-muted);
-}
-
-/* Κύριο δί-στηλο grid */
-.admin-dash__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
-}
-
-.admin-dash__side {
-  display: grid;
-  gap: 14px;
-}
-
 .dash-panel {
-  min-width: 0;                 /* μέσα στο grid: ο πίνακας σκρολάρει μέσα του, όχι όλη η σελίδα στο κινητό */
-  padding: 16px 18px;
-  background:
-    linear-gradient(rgba(244, 238, 226, 0.84), rgba(244, 238, 226, 0.84)),
-    var(--tex-paper, url("../../img/textures/paper.jpg")) repeat 0 0 / 320px;
-  border: 1px solid var(--ad-border);
+  background: #fff var(--tex-paper);
+  background-size: 400px;
+  background-blend-mode: multiply;
   border-radius: 3px;
+  box-shadow: var(--shadow-rest);
 }
+.kpi-box {
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 2px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.kpi-box:hover,
+.kpi-box:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+.kpi-box__num   { font: 700 34px/1.1 var(--font-ui); color: var(--ink); }
+.kpi-box__label { font: 700 15px var(--font-ui); }
+.kpi-box__meta  { font-size: 13px; color: var(--muted); }
+.kpi-box--warn  { border-color: var(--amber); }
+.kpi-box--warn .kpi-box__num  { color: #8A4A0E; }
+.kpi-box--alert { border-color: var(--red); }
+.kpi-box--alert .kpi-box__num { color: var(--red); }
 
-.dash-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 12px;
-}
+/* Πάνελ */
+.admin-dash__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.admin-dash__side { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.dash-panel { min-width: 0; padding: 18px 20px 20px; }
+.dash-panel--attention { display: flex; flex-direction: column; }   /* όσο ψηλή η δεξιά στήλη */
+.dash-panel__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 14px; }
+.dash-panel__head h2 { margin: 0; font: 700 15px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; }
+.dash-panel__sub { font-size: 13px; color: var(--muted); }
+.dash-empty { margin: 4px 0; color: var(--muted); }
 
-.dash-panel__head h2 {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ad-ink);
+/* Τίποτα σε εκκρεμότητα: πράσινο ✓ στο κέντρο του πάνελ */
+.dash-allclear { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px 12px; text-align: center; }
+.dash-allclear__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgb(46 125 50 / .12);
+  color: var(--green);
+  font: 700 26px var(--font-ui);
 }
-
-.dash-panel__sub {
-  font-size: 0.78rem;
-  color: var(--ad-muted);
-}
-
-.dash-empty {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--ad-muted);
-}
+.dash-allclear p { margin: 0; max-width: 30ch; color: var(--muted); }
+.dash-allclear strong { display: block; margin-bottom: 2px; font: 700 18px var(--font-title); color: var(--ink); }
 
 /* Χρειάζονται προσοχή */
-.attention-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.attention-item,
-.attention-item:visited {
+.attention-list { margin: 0 -20px; padding: 0; list-style: none; }
+.attention-list li + li { border-top: 1px solid rgb(42 33 27 / .1); }
+.attention-item {
   display: grid;
-  grid-template-columns: 84px minmax(0, 1fr) 22px;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
-  padding: 12px 4px;
-  border-bottom: 1px solid rgba(58, 45, 34, 0.16);
-  color: var(--ad-ink);
+  padding: 12px 20px;
+  color: var(--ink);
   text-decoration: none;
 }
+.attention-item:hover,
+.attention-item:focus-visible { background: rgb(42 33 27 / .05); }
+.attention-item__body strong { display: block; overflow: hidden; font: 600 15px var(--font-ui); white-space: nowrap; text-overflow: ellipsis; }
+.attention-item__body small  { font-size: 13px; color: var(--muted); }
+.attention-item__arrow { color: var(--red); font-size: 18px; }
+.att-badge { justify-self: start; padding: 2px 8px; border: 1.5px solid currentColor; border-radius: 3px; font: 700 11px var(--font-ui); letter-spacing: .06em; }
+.att-badge--review { color: var(--blue); }
+.att-badge--report { color: var(--red); }
+.att-badge--fix    { color: #8A4A0E; }
 
-.attention-list li:last-child .attention-item {
-  border-bottom: 0;
-  padding-bottom: 2px;
-}
-
-.attention-item:hover {
-  background: rgba(255, 252, 245, 0.45);
-}
-
-.att-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  background: var(--ad-card);
-  border: 1px solid currentColor;
-  border-radius: 2px;
-}
-
-.att-badge--review {
-  color: var(--ad-blue);
-}
-
-.att-badge--report {
-  color: var(--ad-red);
-}
-
-.att-badge--fix {
-  color: var(--ad-amber);
-}
-
-.attention-item__body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.attention-item__body strong {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--ad-ink);
-}
-
-.attention-item__body small {
-  font-size: 0.78rem;
-  color: var(--ad-muted);
-}
-
-.attention-item__arrow {
-  justify-self: end;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ad-red);
-}
-
-/* Ραβδόγραμμα 7 ημερών */
-.week-chart {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  align-items: end;
-  height: 176px;
-  padding-top: 8px;
-}
-
-.week-chart__col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 100%;
-  gap: 6px;
-}
-
-.week-chart__val {
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--ad-ink);
-}
-
-.week-chart__track {
-  width: 100%;
-  height: 122px;
-  display: flex;
-  align-items: flex-end;
-}
-
-.week-chart__bar {
-  width: 100%;
-  background: #c57867;
-  border-radius: 1px 1px 0 0;
-}
-
-.week-chart__bar.is-today {
-  background: var(--ad-red);
-}
-
-.week-chart__lbl {
-  font-size: 0.74rem;
-  color: var(--ad-muted);
-}
+/* Παιχνίδια ανά ημέρα */
+.week-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.week-chart__col { display: grid; justify-items: center; gap: 6px; }
+.week-chart__val { font: 700 14px var(--font-ui); }
+.week-chart__track { display: flex; align-items: flex-end; width: 100%; height: 150px; border-bottom: 1.5px solid rgb(42 33 27 / .35); }
+.week-chart__bar { width: 100%; border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--red) 55%, #fff); }
+.week-chart__bar.is-today { background: var(--red); }
+.week-chart__lbl { font-size: 13px; color: var(--muted); }
 
 /* Κατάσταση συστήματος */
-.status-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 11px;
-}
+.status-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.status-list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.status-list strong { font: 600 15px var(--font-ui); }
+.status-list span:last-child { font-size: 14px; color: var(--muted); text-align: right; }
+.status-dot { width: 12px; height: 12px; border-radius: 50%; }
+.status-dot.is-ok    { background: var(--green); }
+.status-dot.is-info  { background: var(--blue); }
+.status-dot.is-warn  { background: var(--amber); }
+.status-dot.is-alert { background: var(--red); }
 
-.status-list li {
-  display: grid;
-  grid-template-columns: 14px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.86rem;
-}
-
-.status-list strong {
-  font-weight: 700;
-  color: var(--ad-ink);
-}
-
-.status-list span:last-child {
-  color: var(--ad-muted);
-  text-align: right;
-}
-
-.status-dot {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.status-dot.is-alert {
-  background: var(--ad-red);
-}
-
-.status-dot.is-ok {
-  background: var(--ad-green);
-}
-
-.status-dot.is-info {
-  background: var(--ad-blue);
-}
-
-.status-dot.is-warn {
-  background: var(--ad-amber);
-}
-
-.status-dot.is-warn {
-  background: var(--ad-amber);
-}
-
-.status-dot.is-alert {
-  background: var(--ad-red);
-}
-
-/* Πτυσσόμενο log ενεργειών */
-.admin-dash__logs summary {
-  cursor: pointer;
-  list-style: none;
-}
-
-.log-table-wrap {
-  margin-top: 10px;
-  overflow-x: auto;
-}
-
-.log-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
-  background: var(--ad-card);
-}
-
-.log-table th,
-.log-table td {
-  text-align: left;
+/* Πρόσφατες ενέργειες διαχειριστή */
+.log-table-wrap { overflow-x: auto; }
+.log-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
+.log-table th {
   padding: 8px 10px;
-  border-bottom: 1px solid rgba(58, 45, 34, 0.16);
+  border-bottom: 1.5px solid rgb(42 33 27 / .2);
+  font: 700 12px var(--font-ui);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--muted);
 }
+.log-table td { padding: 10px; border-bottom: 1px solid rgb(42 33 27 / .08); vertical-align: top; }
+.log-table tr:last-child td { border-bottom: 0; }
+.log-table td:first-child { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.log-action { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgb(214 190 150 / .45); font: 600 12px var(--font-ui); white-space: nowrap; }
 
-.log-action {
-  display: inline-block;
-  padding: 2px 7px;
-  border-radius: 2px;
-  background: #e5d5b7;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
+/* Tablet / κινητό */
 @media (max-width: 900px) {
-  .admin-dash__kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .admin-dash__grid {
-    grid-template-columns: 1fr;
-  }
+  .admin-dash__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-dash__grid { grid-template-columns: 1fr; }
 }
-
 @media (max-width: 560px) {
-  .admin-dash {
-    padding: 12px;
-  }
-
-  .admin-dash__kpis {
-    grid-template-columns: 1fr;
-  }
-
-  .attention-item,
-  .attention-item:visited {
-    grid-template-columns: 76px minmax(0, 1fr) 18px;
-    gap: 10px;
-  }
+  .admin-dash { margin-top: 12px; padding: 18px 14px 20px; }
+  .admin-dash__title { font-size: 24px; }
+  .admin-dash__kpis { gap: 10px; }
+  .kpi-box__num { font-size: 28px; }
+  .attention-list { margin: 0 -14px; }
+  .attention-item { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; }
+  .attention-item .att-badge { grid-column: 1 / -1; }
+  .week-chart { gap: 6px; }
+  .week-chart__track { height: 110px; }
 }
