@@ -291,9 +291,9 @@ require_once __DIR__ . '/../../includes/header.php';
         </div>
         <ul class="status-list">
           <li>
-            <span class="status-dot is-ok"></span>
+            <span class="status-dot <?= !$europeanaKey ? 'is-alert' : ($europeanaFailures > 0 ? 'is-warn' : 'is-ok') ?>"></span>
             <strong>Europeana API</strong>
-            <span>εντάξει</span>
+            <span><?= !$europeanaKey ? 'λείπει κλειδί API' : ($europeanaFailures > 0 ? (int) $europeanaFailures . ' αποτυχίες (24 ώρες)' : 'εντάξει') ?></span>
           </li>
           <li>
             <span class="status-dot is-ok"></span>
@@ -303,13 +303,13 @@ require_once __DIR__ . '/../../includes/header.php';
           <li>
             <span class="status-dot is-info"></span>
             <strong>Ενεργές συνεδρίες</strong>
-            <span><?= $activeSessions ?> τώρα (<?= $activePlayers ?> παίκτες)</span>
+            <span><?= (int) $activeSessions ?> τώρα (<?= (int) $activePlayers ?> παίκτες)</span>
           </li>
           <li>
             <span class="status-dot <?= $missingImages > 0 ? 'is-warn' : 'is-ok' ?>"></span>
             <strong>Εικόνες εκθεμάτων</strong>
-            <span><?= $missingImages === 0 ? 'εντάξει' : $missingImages . ' χωρίς URL' ?></span>
-         </li>
+            <span><?= $missingImages === 0 ? 'εντάξει' : (int) $missingImages . ' χωρίς URL' ?></span>
+          </li>
         </ul>
       </article>
     </div>
@@ -337,13 +337,13 @@ require_once __DIR__ . '/../../includes/header.php';
           </thead>
           <tbody>
             <?php foreach ($actionLogs as $log): ?>
-              <tr>
+             <tr>
                 <td><?= e(date('d/m H:i', strtotime((string) $log['created_at']))) ?></td>
                 <td><?= e((string) ($log['admin_username'] ?? '—')) ?></td>
                 <td><span class="log-action"><?= e($actionLabels[$log['action']] ?? (string) $log['action']) ?></span></td>
                 <td><?= e((string) ($log['target_username'] ?? '—')) ?></td>
                 <td><?= e(admin_log_summary($log['details'] ?? null)) ?></td>
-              </tr>
+            </tr>
             <?php endforeach; ?>
           </tbody>
         </table>
