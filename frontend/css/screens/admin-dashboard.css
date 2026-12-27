@@ -4,11 +4,12 @@
 
 .admin-dash {
   --ad-bg: #1e1a17;
-  --ad-surface: #e8e0cf;
-  --ad-card: #f4efe4;
+  --ad-kraft: #d6be96;
+  --ad-card: #f7f3ea;
+  --ad-panel: #f4eee2;
   --ad-ink: #1f1915;
   --ad-muted: #6c5e51;
-  --ad-border: #c9bca6;
+  --ad-border: rgba(58, 45, 34, 0.24);
   --ad-red: #b83b2e;
   --ad-amber: #c57a1c;
   --ad-blue: #2f5b88;
@@ -16,12 +17,18 @@
 
   max-width: 1180px;
   margin: 20px auto 48px;
+  padding: 16px;
   display: grid;
   gap: 14px;
   color: var(--ad-ink);
+  background:
+    linear-gradient(rgba(214, 190, 150, 0.72), rgba(214, 190, 150, 0.72)),
+    var(--tex-kraft, url("../../img/textures/kraft.jpg")) repeat 0 0 / 420px;
+  border: 1px solid var(--ad-border);
+  border-radius: 4px;
 }
 
-/* Σκούρα μπάρα τίτλου όπως στο Mockup 31 */
+/* Σκούρα μπάρα τίτλου */
 .admin-dash__head {
   display: flex;
   flex-wrap: wrap;
@@ -60,9 +67,12 @@
   justify-content: center;
   min-height: 102px;
   padding: 14px 18px;
-  background: var(--ad-card);
+  background:
+    linear-gradient(rgba(247, 243, 234, 0.88), rgba(247, 243, 234, 0.88)),
+    var(--tex-paper, url("../../img/textures/paper.jpg")) repeat 0 0 / 320px;
   border: 1px solid var(--ad-border);
   border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
   color: var(--ad-ink);
   text-decoration: none;
 }
@@ -121,10 +131,12 @@
 }
 
 .dash-panel {
-  background: var(--ad-surface);
+  padding: 16px 18px;
+  background:
+    linear-gradient(rgba(244, 238, 226, 0.84), rgba(244, 238, 226, 0.84)),
+    var(--tex-paper, url("../../img/textures/paper.jpg")) repeat 0 0 / 320px;
   border: 1px solid var(--ad-border);
   border-radius: 3px;
-  padding: 16px 18px;
 }
 
 .dash-panel__head {
@@ -292,7 +304,7 @@
 
 .status-list li {
   display: grid;
-  grid-template-columns: 12px minmax(0, 1fr) auto;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   font-size: 0.86rem;
@@ -309,9 +321,11 @@
 }
 
 .status-dot {
-  width: 9px;
-  height: 9px;
+  display: inline-block;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .status-dot.is-ok {
@@ -326,7 +340,7 @@
   background: var(--ad-amber);
 }
 
-/* Πτυσσόμενο log ενεργειών (εκτός πρώτης οθόνης του Mockup 31) */
+/* Πτυσσόμενο log ενεργειών */
 .admin-dash__logs summary {
   cursor: pointer;
   list-style: none;
@@ -371,6 +385,10 @@
 }
 
 @media (max-width: 560px) {
+  .admin-dash {
+    padding: 12px;
+  }
+
   .admin-dash__kpis {
     grid-template-columns: 1fr;
   }

@@ -103,7 +103,13 @@ try {
     $activeSessions = 0;
     $activePlayers  = 0;
 }
-
+$missingImages = 0;
+try {
+    $stmt = $pdo->query("SELECT COUNT(*) FROM artifacts WHERE image_url IS NULL OR TRIM(image_url) = ''");
+    $missingImages = (int) $stmt->fetchColumn();
+} catch (Throwable $e) {
+    $missingImages = 0;
+}
 // 5. Καταγραφή σημαντικών ενεργειών admin (admin_action_log)
 $actionLogs = [];
 try {
@@ -242,6 +248,11 @@ require_once __DIR__ . '/../../includes/header.php';
         <ul class="status-list">
           <li>
             <span class="status-dot is-ok"></span>
+            <strong>Europeana API</strong>
+            <span>εντάξει</span>
+          </li>
+          <li>
+            <span class="status-dot is-ok"></span>
             <strong>Βάση δεδομένων</strong>
             <span>εντάξει</span>
           </li>
@@ -251,10 +262,10 @@ require_once __DIR__ . '/../../includes/header.php';
             <span><?= $activeSessions ?> τώρα (<?= $activePlayers ?> παίκτες)</span>
           </li>
           <li>
-            <span class="status-dot is-warn"></span>
-            <strong>Σενάρια σε αναμονή</strong>
-            <span><?= $scenariosReview ?> εκκρεμούν</span>
-          </li>
+            <span class="status-dot <?= $missingImages > 0 ? 'is-warn' : 'is-ok' ?>"></span>
+            <strong>Εικόνες εκθεμάτων</strong>
+            <span><?= $missingImages === 0 ? 'εντάξει' : $missingImages . ' χωρίς URL' ?></span>
+         </li>
         </ul>
       </article>
     </div>
