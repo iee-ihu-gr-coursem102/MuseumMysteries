@@ -504,6 +504,8 @@
   font-weight: 700;
 }
 .escape-keypad__tools {
+  display: grid;               /* «Θέλω hint» και «Σημειωματάριο» με κενό ανάμεσα, όχι κολλητά */
+  gap: 10px;
   margin-top: 2px;
 }
 .escape-keypad__feedback {
