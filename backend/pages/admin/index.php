@@ -140,6 +140,37 @@ try {
     $actionLogs = [];
 }
 
+// Ενέργειες του admin_action_log στα ελληνικά (ό,τι δεν είναι εδώ φαίνεται όπως είναι)
+$actionLabels = [
+    'scenario_approved'    => 'Έγκριση σεναρίου',
+    'scenario_returned'    => 'Επιστροφή σεναρίου',
+    'scenario_rejected'    => 'Απόρριψη σεναρίου',
+    'scenario_unpublished' => 'Απόσυρση σεναρίου',
+    'report_resolved'      => 'Αναφορά: λύθηκε',
+    'report_dismissed'     => 'Αναφορά: απορρίφθηκε',
+    'metadata_approved'    => 'Διόρθωση: εγκρίθηκε',
+    'metadata_rejected'    => 'Διόρθωση: απορρίφθηκε',
+    'update_user_roles'    => 'Αλλαγή ρόλων',
+    'suspend_user'         => 'Αναστολή χρήστη',
+    'unsuspend_user'       => 'Άρση αναστολής',
+];
+
+/** Οι λεπτομέρειες (JSON) σε μία σύντομη φράση: σενάριο, πεδίο, ρόλοι ή αιτία */
+function admin_log_summary(?string $json): string
+{
+    $d = json_decode((string) $json, true);
+    if (!is_array($d)) {
+        return trim((string) $json) !== '' ? (string) $json : '—';
+    }
+    $fields = ['title' => 'τίτλος', 'date_text' => 'χρονολογία', 'place' => 'τόπος', 'creator' => 'δημιουργός'];
+    $parts  = [];
+    if (!empty($d['scenario_title'])) $parts[] = '«' . $d['scenario_title'] . '»';
+    if (!empty($d['field']))          $parts[] = 'πεδίο: ' . ($fields[$d['field']] ?? $d['field']);
+    if (!empty($d['new_roles']))      $parts[] = 'ρόλοι: ' . (is_array($d['new_roles']) ? implode(', ', $d['new_roles']) : $d['new_roles']);
+    if (!empty($d['reason']))         $parts[] = mb_strimwidth((string) $d['reason'], 0, 60, '…');
+    return $parts ? implode(' · ', $parts) : '—';
+}
+
 $monthsEl = [1 => 'Ιανουαρίου', 'Φεβρουαρίου', 'Μαρτίου', 'Απριλίου', 'Μαΐου', 'Ιουνίου', 'Ιουλίου', 'Αυγούστου', 'Σεπτεμβρίου', 'Οκτωβρίου', 'Νοεμβρίου', 'Δεκεμβρίου'];
 $daysEl   = ['Sunday' => 'Κυριακή', 'Monday' => 'Δευτέρα', 'Tuesday' => 'Τρίτη', 'Wednesday' => 'Τετάρτη', 'Thursday' => 'Πέμπτη', 'Friday' => 'Παρασκευή', 'Saturday' => 'Σάββατο'];
 $todayLabel = ($daysEl[date('l')] ?? '') . ' ' . date('j') . ' ' . ($monthsEl[(int) date('n')] ?? '');
