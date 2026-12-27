@@ -85,9 +85,11 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
 
     $evStmt = $pdo->prepare(
         'SELECT e.id, e.description, e.artifact_id, e.position,
-                a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url
+                a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url,
+                sa.in_mystery
          FROM evidence e
          LEFT JOIN artifacts a ON a.id = e.artifact_id
+         LEFT JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
          WHERE e.scenario_id = :sid
          ORDER BY e.position ASC, e.id ASC'
     );
