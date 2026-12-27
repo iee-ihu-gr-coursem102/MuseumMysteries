@@ -169,8 +169,9 @@
       fieldset.innerHTML = `
         <legend class="clue-editor__legend">
           Στοιχείο ${idx + 1} · <span data-clue-heading-title="${idx}">${defaultTitle}</span>
+          <button type="button" class="clue-editor__remove" data-remove-clue="${idx}" aria-label="Διαγραφή στοιχείου ${idx + 1}">✕</button>
         </legend>
-        <div class="clue-year-banner">
+        <div class="clue-year-banner" hidden data-missing-banner="${idx}">
           <span class="clue-year-banner__text">
             <span aria-hidden="true">⚠</span> Το αντικείμενο δεν έχει χρονιά στο Europeana. Συμπλήρωσέ τη:
           </span>
