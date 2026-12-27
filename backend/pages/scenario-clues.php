@@ -190,6 +190,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'creator'       => trim((string) ($item['creator'] ?? '')),
 $isNew     = $scenario['id'] === 0;
 $sid       = (int) $scenario['id'];   // για τις καρτέλες των βημάτων (0 σε νέο σενάριο)
+$sid       = (int) $scenario['id'];   // για τις καρτέλες των βημάτων (0 σε νέο σενάριο)
                 'answer'        => trim((string) ($item['answer'] ?? '')),
                 'variants'      => trim((string) ($item['variants'] ?? '')),
                 'hints'         => $hints,
