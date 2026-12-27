@@ -390,7 +390,7 @@ require_once __DIR__ . '/../includes/header.php';
         <?php if ($suspects === []): ?>
           <p class="empty-state">Δεν υπάρχουν ακόμη κατηγορίες για το επιλεγμένο φίλτρο.</p>
         <?php else: ?>
-          <div class="suspects-grid">
+          <div class="stats-suspects">
             <?php foreach ($suspects as $s): ?>
               <?php
               $cnt = (int) $s['accusations_cnt'];
