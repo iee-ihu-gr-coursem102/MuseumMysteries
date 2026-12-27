@@ -165,8 +165,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <div class="help__card help__card--dark">
         <h2>Νέος/α εδώ;</h2>
         <p>Δες σε ένα λεπτό πώς λύνεις την πρώτη σου υπόθεση: στοιχεία, γρίφοι, hints και κατηγορία.</p>
-        <!-- TODO: όταν μπει ο γρήγορος οδηγός (feature/guide), ο σύνδεσμος να ανοίγει τον οδηγό -->
-        <a class="btn btn--primary" href="<?= e(url('backend/pages/catalog.php')) ?>">Γρήγορος οδηγός</a>
+        <?php /* ?guide=reset: ξαναδείχνει όλους τους οδηγούς οθόνης από την αρχή, ξεκινώντας από τον κατάλογο (#104) */ ?>
+        <a class="btn btn--primary" href="<?= e(url('backend/pages/catalog.php?guide=reset')) ?>">Γρήγορος οδηγός</a>
       </div>
 
       <!-- Πραγματική ενέργεια για όποιον δεν βρήκε απάντηση: η αναφορά πηγαίνει στους διαχειριστές (#99).
