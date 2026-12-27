@@ -5,10 +5,10 @@
 -- Επιλέξτε τη σωστή βάση πριν την εκτέλεση.
 
 -- 1. Εικόνες εκθεμάτων
-UPDATE artifacts SET image_url = 'https://sammlungenonline.albertina.at/internal/media/dispatcher/97443' WHERE europeana_id = '/15508/https___id_kulturpool_at_c3a9980a_1d32_4b15_b0d3_f062a31046cc_cho' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
+UPDATE artifacts SET image_url = 'https://api.europeana.eu/thumbnail/v3/400/60e50e43dbb99e2db1e70bde8bea8bef' WHERE europeana_id = '/15508/https___id_kulturpool_at_c3a9980a_1d32_4b15_b0d3_f062a31046cc_cho' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
 UPDATE artifacts SET image_url = 'https://repository.dri.ie/images/j386cs754:j673dp590/full/full/0/default.jpg' WHERE europeana_id = '/615/_j386cs754' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
 UPDATE artifacts SET image_url = 'https://api.europeana.eu/thumbnail/v2/url.json?uri=http%3A%2F%2Fbalat.kikirpa.be%2Ftimthumb.php%3Fsrc%3Dhttp%3A%2F%2Fbalat.kikirpa.be%2Fimage%2Fthumbnail%2FM145384.jpg%26q%3D75%26w%3D250&type=IMAGE' WHERE europeana_id = '/2048001/AP_10146493' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
-UPDATE artifacts SET image_url = 'https://app.coeli.cat/coeli/MNAC/HeritageObject/H702254/portraitMedia' WHERE europeana_id = '/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
+UPDATE artifacts SET image_url = 'https://api.europeana.eu/thumbnail/v3/400/13a04485a02498935876b4cfd056ab4a' WHERE europeana_id = '/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
 UPDATE artifacts SET image_url = 'https://gams.uni-graz.at/iiif/o:km.9252%2FIMAGE.1/full/full/0/default.jpg' WHERE europeana_id = '/09403/https___gams_uni_graz_at_o_km_9252_CHO' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
 UPDATE artifacts SET image_url = 'https://repository.dri.ie/loris/zk528806m:0000cr31f/full/full/0/default.jpg' WHERE europeana_id = '/719/_zk528806m' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
 UPDATE artifacts SET image_url = 'https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s0' WHERE europeana_id = '/90402/RP_T_1976_67' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
@@ -84,7 +84,7 @@ UPDATE artifacts SET image_url = 'https://collections.smvk.se/carlotta-om/web/im
 UPDATE artifacts SET image_url = 'https://collections.smvk.se/carlotta-om/web/image/zoom/381235/representation' WHERE europeana_id = '/91643/SMVK_OM_objekt_106017' AND (image_url IS NULL OR image_url = '' OR image_url LIKE '%sample.jpg');
 
 -- 2. Εξώφυλλα των σεναρίων του seed
-UPDATE scenarios SET cover_image = 'https://sammlungenonline.albertina.at/internal/media/dispatcher/97443' WHERE title = 'Θάνατος στο ατελιέ' AND (cover_image IS NULL OR cover_image = '' OR cover_image LIKE '%sample.jpg');
+UPDATE scenarios SET cover_image = 'https://api.europeana.eu/thumbnail/v3/400/60e50e43dbb99e2db1e70bde8bea8bef' WHERE title = 'Θάνατος στο ατελιέ' AND (cover_image IS NULL OR cover_image = '' OR cover_image LIKE '%sample.jpg');
 UPDATE scenarios SET cover_image = 'https://gams.uni-graz.at/iiif/o:km.9252%2FIMAGE.1/full/full/0/default.jpg' WHERE title = 'Κλειδωμένοι στο αρχείο' AND (cover_image IS NULL OR cover_image = '' OR cover_image LIKE '%sample.jpg');
 
 -- 3. Ό,τι άλλο έχει ακόμη το πλοίο → χωρίς εικόνα (η σελίδα δείχνει το no-image.svg)
