@@ -401,15 +401,11 @@ require_once __DIR__ . '/../includes/header.php';
                 <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
                   Επεξεργασία
                 </a>
-                <?php
-                $statsPath = 'backend/pages/scenario-stats.php';
-                $statsUrl = file_exists(APP_ROOT . '/' . $statsPath)
-                    ? url($statsPath . '?id=' . $id)
-                    : '#';
-                ?>
-                <a class="btn btn--secondary" href="<?= e($statsUrl) ?>">
-                  Στατιστικά
-                </a>
+                <?php if (file_exists(APP_ROOT . '/backend/pages/scenario-stats.php')): ?>
+                  <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-stats.php?id=' . $id)) ?>">
+                    Στατιστικά
+                  </a>
+                <?php endif; ?>
               </div>
             <?php endif; ?>
           </div>
