@@ -342,7 +342,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <td><?= e((string) ($log['admin_username'] ?? '—')) ?></td>
                 <td><span class="log-action"><?= e($actionLabels[$log['action']] ?? (string) $log['action']) ?></span></td>
                 <td><?= e((string) ($log['target_username'] ?? '—')) ?></td>
-                <td><?= e((string) ($log['details'] ?? '—')) ?></td>
+                <td><?= e(admin_log_summary($log['details'] ?? null)) ?></td>
               </tr>
             <?php endforeach; ?>
           </tbody>
