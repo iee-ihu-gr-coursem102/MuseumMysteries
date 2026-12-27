@@ -220,7 +220,6 @@ require APP_ROOT . '/backend/includes/header.php';
        target="_blank" rel="noopener noreferrer"
        title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
       Αρχείο μουσείου ↗
-    </a>
   </header>
 
   
