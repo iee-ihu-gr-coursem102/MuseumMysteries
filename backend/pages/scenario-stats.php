@@ -196,50 +196,33 @@ foreach ($suspects as $s) {
     }
 }
 
-// Ιστόγραμμα χρόνου λύσης σε διαστήματα λεπτών (buckets).
+// Ιστόγραμμα χρόνου λύσης: 5 ίσα διαστήματα έως το όριο του σεναρίου + «Έληξε»
+$limit = max(5, (int) ($scenario['duration'] ?? 20));
+$step  = $limit / 5;
+$timeBuckets = array_fill(0, 5, 0) + ['expired' => 0];
+$timeLabels  = [];
+for ($i = 0; $i < 5; $i++) {
+    $from = (int) round($i * $step);
+    $to   = (int) round(($i + 1) * $step);
+    $timeLabels[$i] = $i === 0 ? "<{$to}'" : "{$from}–{$to}'";
+}
+$timeLabels['expired'] = 'Έληξε';
+
 $timesStmt = $pdo->prepare("
-    SELECT
-        CASE
-            WHEN ga.status = 'failed' OR ga.status = 'abandoned' THEN 'expired'
-            WHEN (ga.elapsed_seconds / 60) < 10 THEN 'lt_10'
-            WHEN (ga.elapsed_seconds / 60) < 13 THEN '10_13'
-            WHEN (ga.elapsed_seconds / 60) < 16 THEN '13_16'
-            WHEN (ga.elapsed_seconds / 60) < 19 THEN '16_19'
-            ELSE '19_20'
-        END AS bucket_key,
-        COUNT(*) AS cnt
-    FROM game_attempts ga
-    {$joins}
-    WHERE {$whereSql}
-    GROUP BY bucket_key
+    SELECT ga.status, ga.elapsed_seconds
+      FROM game_attempts ga
+      {$joins}
+     WHERE {$whereSql} AND ga.status IN ('completed', 'failed', 'abandoned')
 ");
 $timesStmt->execute($params);
-
-// Αρχικοποίηση όλων των buckets στο 0 ώστε να εμφανίζονται σταθερά στο ιστόγραμμα.
-$timeBuckets = [
-    'lt_10'   => 0,
-    '10_13'   => 0,
-    '13_16'   => 0,
-    '16_19'   => 0,
-    '19_20'   => 0,
-    'expired' => 0,
-];
 foreach ($timesStmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-    $k = (string) $row['bucket_key'];
-    if (isset($timeBuckets[$k])) {
-        $timeBuckets[$k] = (int) $row['cnt'];
+    if ($row['status'] !== 'completed') {
+        $timeBuckets['expired']++;
+        continue;
     }
+    $bucket = min(4, (int) floor(((int) $row['elapsed_seconds'] / 60) / $step));
+    $timeBuckets[$bucket]++;
 }
-
-// Ενιαίος πίνακας ετικετών για το ιστόγραμμα χρόνου (αποφεύγει διπλότυπο fallback στο HTML).
-$timeLabels = [
-    'lt_10'   => "<10'",
-    '10_13'   => "10–13'",
-    '13_16'   => "13–16'",
-    '16_19'   => "16–19'",
-    '19_20'   => "19–20'",
-    'expired' => 'Έληξε',
-];
 
 // Ανάκτηση των 5 πιο πρόσφατων σχολίων μαζί με βαθμολογία χρήστη (αν υπάρχει).
 $commentsStmt = $pdo->prepare('
