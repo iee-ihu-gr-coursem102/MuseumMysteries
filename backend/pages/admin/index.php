@@ -319,7 +319,6 @@ require_once __DIR__ . '/../../includes/header.php';
   <article class="dash-panel admin-dash__logs">
     <div class="dash-panel__head">
       <h2>Πρόσφατες ενέργειες διαχειριστή</h2>
-      <span class="dash-panel__sub">admin_action_log</span>
     </div>
 
     <?php if ($actionLogs === []): ?>
