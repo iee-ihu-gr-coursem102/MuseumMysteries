@@ -119,8 +119,9 @@ require APP_ROOT . '/backend/includes/header.php';
       <ol class="leaderboard__list">
         <?php foreach ($case['leaders'] as $leader): ?>
           <li>
-            <span class="leaderboard__name"><?= e($leader['name']) ?></span>
-            <span class="leaderboard__time"><?= $formatTime($leader['seconds']) ?></span>
+            <span class="leaderboard__name" title="<?= e($leader['name']) ?>"><?= e($leader['name']) ?></span>
+            <?php /* Η σειρά είναι με τους πόντους (και μετά τον χρόνο), γι' αυτό φαίνονται και οι πόντοι */ ?>
+            <span class="leaderboard__time"><span class="leaderboard__score"><?= (int) $leader['score'] ?> π.</span> · <?= $formatTime($leader['seconds']) ?></span>
           </li>
         <?php endforeach; ?>
       </ol>

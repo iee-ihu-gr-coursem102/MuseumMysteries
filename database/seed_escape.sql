@@ -47,7 +47,7 @@ SELECT
     'Η βαριά πόρτα του ιστορικού αρχείου κλείνει πίσω σας καθώς πέφτει η νύχτα. Λύστε 3 γρίφους με αντικείμενα του αρχείου για να ανοίξετε τα τρία λουκέτα της εξόδου.',
     'Τα 3 στοιχεία δίνουν με τη σειρά τους κωδικούς των λουκέτων. Το Στοιχείο 1 δίνει τον κωδικό 18 για το Λουκέτο 1, το Στοιχείο 2 δίνει τον κωδικό 233 για το Λουκέτο 2 και το Στοιχείο 3 δίνει τον κωδικό 24 για το Λουκέτο 3, και η πλαϊνή έξοδος ανοίγει.',
     'public',
-    'frontend/img/sample.jpg'
+    'https://gams.uni-graz.at/iiif/o:km.9252%2FIMAGE.1/full/full/0/default.jpg'   -- εξώφυλλο: η εικόνα του πρώτου στοιχείου (#184)
 FROM users
 WHERE username = 'creator';
 
@@ -71,23 +71,34 @@ VALUES
     '/09403/https___gams_uni_graz_at_o_km_9252_CHO',
     'Κλειδί ιστορικού αρχείου 19ου αιώνα / skeleton key',
     'https://www.europeana.eu/en/item/09403/https___gams_uni_graz_at_o_km_9252_CHO',
-    'frontend/img/sample.jpg',
+    'https://gams.uni-graz.at/iiif/o:km.9252%2FIMAGE.1/full/full/0/default.jpg',
     '19ος αιώνας'
 ),
 (
     '/719/_zk528806m',
     'Dublin City Council Minutes Volume 42 - 1η σελίδα',
     'https://www.europeana.eu/en/item/719/_zk528806m',
-    'frontend/img/sample.jpg',
+    'https://repository.dri.ie/loris/zk528806m:0000cr31f/full/full/0/default.jpg',
     '19ος αιώνας'
 ),
 (
     '/90402/RP_T_1976_67',
     'Yellow and White Lilies',
     'https://www.europeana.eu/en/item/90402/RP_T_1976_67',
-    'frontend/img/sample.jpg',
+    'https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s0',
     '19ος αιώνας'
 );
+
+-- Βάσεις που φτιάχτηκαν πριν από το #184 έχουν ακόμη τη δοκιμαστική εικόνα (sample.jpg):
+-- τη διορθώνουμε μόνο σε όσα την έχουν, χωρίς να αγγίζουμε αλλαγές του Admin.
+UPDATE artifacts SET image_url = 'https://gams.uni-graz.at/iiif/o:km.9252%2FIMAGE.1/full/full/0/default.jpg'
+ WHERE europeana_id = '/09403/https___gams_uni_graz_at_o_km_9252_CHO' AND image_url = 'frontend/img/sample.jpg';
+UPDATE artifacts SET image_url = 'https://repository.dri.ie/loris/zk528806m:0000cr31f/full/full/0/default.jpg'
+ WHERE europeana_id = '/719/_zk528806m' AND image_url = 'frontend/img/sample.jpg';
+UPDATE artifacts SET image_url = 'https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s0'
+ WHERE europeana_id = '/90402/RP_T_1976_67' AND image_url = 'frontend/img/sample.jpg';
+UPDATE scenarios SET cover_image = 'https://gams.uni-graz.at/iiif/o:km.9252%2FIMAGE.1/full/full/0/default.jpg'
+ WHERE title = 'Κλειδωμένοι στο αρχείο' AND cover_image = 'frontend/img/sample.jpg';
 
 SET @key_id = (
     SELECT id FROM artifacts

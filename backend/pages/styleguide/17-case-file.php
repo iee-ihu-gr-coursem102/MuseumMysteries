@@ -18,7 +18,7 @@
     <div class="case-file__col">
       <!-- Κάθε κομμάτι έχει δική του κλάση (case-file__photo, __head, …): στο κινητό τα τοποθετούμε με grid-template-areas -->
       <figure class="case-file__photo polaroid paper paper--white paper--tilt-left" style="width: auto;">
-        <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland">
+        <img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="Κίτρινα και λευκά κρίνα (Rijksmuseum)">
         <figcaption>Παρίσι, 1889</figcaption>
       </figure>
 

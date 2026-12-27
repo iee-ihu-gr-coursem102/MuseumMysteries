@@ -27,13 +27,6 @@
 }
 .scenario-editor__name { font: 400 15px var(--font-ui); color: var(--paper); }
 .scenario-editor__saved { margin: 0; font: 13px var(--font-ui); color: #8fcf94; }
-.scenario-editor__mode {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--red);
-  color: #fff;
-  font: 600 12px var(--font-ui);
-}
 
 /* ---- Ο φάκελος: φόρμα αριστερά, προεπισκόπηση δεξιά, κουμπιά κάτω ---- */
 .scenario-form.tabs-panel {
