@@ -11,6 +11,7 @@ require_role('creator');                         // μόνο Συγγραφεί�
 $authorId = (int) current_user()['id'];
 
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+$savedAt = null;
 
 $scenario = [
     'id'                 => 0,
@@ -190,6 +191,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $isNew     = $scenario['id'] === 0;
 $pageTitle = ($isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου') . ' · Βήμα 1';
 $activeNav = 'scenarios';
+$sid       = (int) $scenario['id'];
 
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
 $previewCover     = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
@@ -203,7 +205,7 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <!-- Πάνω μπάρα: τίτλος, πότε αποθηκεύτηκε, λειτουργία (mockup 25) -->  
+  <!-- Πάνω μπάρα: τίτλος και πότε αποθηκεύτηκε (mockup 25) -->
   <header class="scenario-editor__bar">
     <h1 class="scenario-editor__title">
       <?= $isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου' ?>
@@ -212,20 +214,26 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php if (isset($savedAt)): ?>
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-    <a class="btn btn--secondary btn--sm"
-       href="<?= e(url('backend/pages/archive.php')) ?>"
-       target="_blank" rel="noopener noreferrer"
-       title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
-      Αρχείο μουσείου ↗
-    </a>
   </header>
 
+  
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
-      <li><span class="tabs__tab">2 Ιστορία</span></li>
-      <li><span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span></li>
+      <li>
+        <?php if ($sid > 0): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">2 Ιστορία</a>
+        <?php else: ?>
+          <span class="tabs__tab">2 Ιστορία</span>
+        <?php endif; ?>
+      </li>
+      <li>
+        <?php if ($sid > 0): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">3 Στοιχεία &amp; γρίφοι</a>
+        <?php else: ?>
+          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
+        <?php endif; ?>
+      </li>
       <li>
         <span id="step-4-tab" class="tabs__tab">
           <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?>
@@ -336,7 +344,10 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Προεπισκόπηση: η κάρτα όπως θα φαίνεται στον κατάλογο, ενημερώνεται καθώς γράφεις -->
     <aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
-      <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+  <div class="scenario-preview__head">
+    <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+  </div>
+      
       <article class="case-card paper paper--kraft folder">
         <?= paperclip() ?>
         <figure class="case-card__photo polaroid paper paper--white">
