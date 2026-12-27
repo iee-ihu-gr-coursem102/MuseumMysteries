@@ -131,6 +131,7 @@
 }
 
 .dash-panel {
+  min-width: 0;                 /* μέσα στο grid: ο πίνακας σκρολάρει μέσα του, όχι όλη η σελίδα στο κινητό */
   padding: 16px 18px;
   background:
     linear-gradient(rgba(244, 238, 226, 0.84), rgba(244, 238, 226, 0.84)),
