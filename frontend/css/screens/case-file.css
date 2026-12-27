@@ -180,6 +180,7 @@
 }
 .leaderboard__list li::before {
   content: counter(rank);                                  
+  flex: none;                                  /* ο κύκλος δεν μικραίνει */
   display: grid;
   place-items: center;
   width: 20px;
@@ -195,8 +196,18 @@
 /* Από την 4η θέση και κάτω: ουδέτερος κύκλος, χωρίς μετάλλιο */
 .leaderboard__list li:nth-child(n+4)::before { background: rgb(42 33 27 / .12); color: var(--ink); }
 .leaderboard__score { color: var(--ink); font-weight: 700; }
+/* Πόντοι και χρόνος πάντα σε μία γραμμή: μικραίνει το όνομα (με «…»), όχι ο χρόνος */
+.leaderboard__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 
 .leaderboard__time {
+  flex: none;
+  white-space: nowrap;
   margin-left: auto ;                              /* σπρώχνει τον χρόνο τέρμα δεξιά */
   color: var(--muted);
   font-variant-numeric: tabular-nums;           /* οι αριθμοί ίδιο πλάτος → οι χρόνοι στοιχίζονται */
