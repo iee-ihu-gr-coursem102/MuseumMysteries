@@ -492,7 +492,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
                 </div>
 
                 <div class="field scenario-form__wide">
-                  <label for="clue-variants-<?= $idx ?>">Δεκτές και παραλλαγές</label>
+                  <label for="clue-variants-<?= $idx ?>">Δεκτές και παραλλαγές <small class="field__hint">χωρισμένες με κόμμα · κεφαλαία και τόνοι δεν μετράνε</small></label>
                   <input id="clue-variants-<?= $idx ?>" name="clues[<?= $idx ?>][variants]" type="text"
                          class="input" value="<?= e($clue['variants']) ?>" placeholder="montmartre, μονμαρτη">
                 </div>
