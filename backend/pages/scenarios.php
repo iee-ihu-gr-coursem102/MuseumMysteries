@@ -379,21 +379,20 @@ require_once __DIR__ . '/../includes/header.php';
                 Διαγραφή
               </button>
             <?php elseif ($status === 'in_review'): ?>
-              <a class="btn btn--primary" href="<?= e(url('backend/pages/sessions.php?scenario_id=' . $id)) ?>">
-                Έναρξη συνεδρίας
+              <a class="btn btn--primary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
+                Επεξεργασία
               </a>
-              <div class="btn-row">
-                <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
-                  Επεξεργασία
-                </a>
-                <form method="post" action="<?= e(url('backend/pages/scenarios.php')) ?>">
-                  <?= $renderCsrfField() ?>
-                  <input type="hidden" name="action" value="withdraw_review">
-                  <input type="hidden" name="scenario_id" value="<?= $id ?>">
-                  <input type="hidden" name="filter" value="<?= e($filter) ?>">
-                  <button class="btn btn--secondary" type="submit">Απόσυρση</button>
-                </form>
-              </div>
+              <form method="post" action="<?= e(url('backend/pages/scenarios.php')) ?>">
+                <?= $renderCsrfField() ?>
+                <input type="hidden" name="action" value="withdraw_review">
+                <input type="hidden" name="scenario_id" value="<?= $id ?>">
+                <input type="hidden" name="filter" value="<?= e($filter) ?>">
+                <button class="btn btn--secondary" type="submit">Απόσυρση</button>
+              </form>
+            <?php elseif ($status === 'returned'): ?>
+              <a class="btn btn--primary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
+                Διόρθωση
+              </a>
             <?php else: ?>
               <a class="btn btn--primary" href="<?= e(url('backend/pages/sessions.php?scenario_id=' . $id)) ?>">
                 Έναρξη συνεδρίας
