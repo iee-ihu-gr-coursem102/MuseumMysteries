@@ -34,6 +34,10 @@
   color: var(--ink);
 }
 
+/* Πάνω στο χαρτί (προεπισκόπηση βημάτων 1–2, βήμα 3): σκούρο πράσινο για να διαβάζεται */
+.scenario-preview__saved,
+.clues-saved { color: #1b4326; font-weight: 700; white-space: nowrap; } 
+
 /* Τα πεδία εδώ: μικρές ετικέτες χωρίς κεφαλαία, άσπρα πεδία με σκούρο κείμενο (mockup 25) */
 .scenario-form .field label,
 .scenario-form .field__label {
