@@ -1,392 +1,197 @@
+
 /* ==========================================================================
-   Scenario Statistics Screen (#92) — frontend/css/screens/scenario-stats.css
-   Στυλ φακέλου αρχείου με υφή χαρτιού, υψηλή αντίθεση και ευδιάκριτες μπάρες
-   για τη σελίδα backend/pages/scenario-stats.php.
+   Στατιστικά σεναρίου (#92 · Mockup 24) — frontend/css/screens/scenario-stats.css
+   Φάκελος από παλιό χαρτί πάνω στο ξύλο, λευκές κάρτες χαρτιού και χρώματα από τα
+   tokens της εφαρμογής (κόκκινο, πράσινο, πορτοκαλί, μελάνι), όπως στο mockup.
    ========================================================================== */
 
-/* Εξωτερικός περιέκτης φακέλου: κεντράρει τη σελίδα και ορίζει πλάτος/περιθώρια. */
-.stats-folder {
-  max-width: 1180px;
-  margin: 24px auto 48px;
-  padding: 0 16px;
-}
+.stats-folder { max-width: 1180px; margin: 24px auto 48px; padding: 0 16px; }
 
-/* «Αυτί» φακέλου στην επάνω αριστερή γωνία με σκούρο τόνο και υφή χαρτιού. */
+/* «Αυτί» του φακέλου με το «← Τα σενάριά μου» */
 .stats-folder__tab {
   display: inline-flex;
-  align-items: center;
-  background: linear-gradient(rgba(122, 94, 62, 0.86), rgba(102, 77, 49, 0.92)), var(--tex-paper, none), #8a6a45;
-  border: 1px solid #5c4329;
-  border-bottom: none;
-  border-radius: 10px 10px 0 0;
-  padding: 8px 16px;
+  padding: 8px 18px 6px;
+  background: #EFE2C4 var(--tex-paper);
+  background-size: 400px;
+  background-blend-mode: multiply;
+  border-radius: 8px 8px 0 0;
 }
+.stats-folder__back { color: var(--ink); font: 600 14px var(--font-ui); text-decoration: none; }
+.stats-folder__back:hover { text-decoration: underline; }
 
-/* Σύνδεσμος επιστροφής «← Τα σενάριά μου». */
-.stats-folder__back {
-  color: #f7eedb;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.stats-folder__back:hover {
-  text-decoration: underline;
-}
-
-/* Κύριο φύλλο φακέλου: πιο σκούρος τόνος παλαιωμένου χαρτιού με υφή. */
+/* Το φύλλο του φακέλου */
 .stats-folder__sheet {
-  background: linear-gradient(rgba(148, 118, 80, 0.76), rgba(128, 99, 65, 0.84)), var(--tex-paper, none), #a8865c;
-  border: 1px solid #5c4329;
-  border-radius: 0 12px 12px 12px;
-  padding: 24px;
-  color: #21160e;
-  box-shadow: 0 10px 28px rgba(24, 15, 8, 0.28);
+  padding: 24px 28px 28px;
+  color: var(--ink);
+  background: #EFE2C4 var(--tex-paper);   /* παλιό χαρτί, όπως στο mockup */
+  background-size: 400px;
+  background-blend-mode: multiply;
+  border-radius: 0 6px 6px 6px;
+  box-shadow: var(--shadow-lift);
 }
 
-/* Επικεφαλίδα: τίτλος αριστερά, φίλτρο εύρους δεξιά. */
+/* Επικεφαλίδα: τίτλος αριστερά, φίλτρο δεξιά */
 .stats-head {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 16px;
   margin-bottom: 20px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(56, 36, 18, 0.3);
 }
-
-.stats-title {
-  margin: 0;
-  font-size: 1.6rem;
-  color: #1c120a;
-}
-
-.stats-title span {
-  color: #462f1c;
-  font-weight: 500;
-}
-
-/* Φόρμα φίλτρου ομάδας / συνεδρίας (ευθυγραμμισμένη με το χαρτί του φακέλου). */
+.stats-title { margin: 0; font: 700 30px var(--font-title); color: var(--ink); }
+.stats-title span { font: 400 22px var(--font-ui); color: var(--muted); }
 .stats-filter {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #1c120a;
-  font-weight: 600;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  font: 600 13px var(--font-ui);
+  color: var(--muted);
 }
+.stats-filter .input { background-color: #fff; }
 
-.stats-filter select {
-  background: #d8c29d;
-  color: #1c120a;
-  border: 1px solid #5c4329;
-  border-radius: 6px;
-  padding: 6px 10px;
-}
-
-/* --------------------------------------------------------------------------
-   KPI Cards
-   -------------------------------------------------------------------------- */
+/* Κάρτες KPI και πάνελ: λευκό χαρτί */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 20px;
 }
-
+.kpi-card,
+.panel {
+  background: #fff var(--tex-paper);
+  background-size: 400px;
+  background-blend-mode: multiply;
+  border-radius: 3px;
+  box-shadow: var(--shadow-rest);
+}
 .kpi-card {
-  background: #d8c19b;
-  border: 1px solid #6b5034;
-  border-radius: 10px;
-  padding: 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2px 8px;
+  padding: 14px 16px;
 }
+.kpi-card__value { grid-column: 1 / -1; font: 700 32px var(--font-ui); line-height: 1.1; color: var(--red); }
+.kpi-card__label { font: 700 14px var(--font-ui); color: var(--ink); }
+.kpi-card__meta  { font-size: 12px; color: var(--muted); text-align: right; }
+.kpi-card__meta a { color: var(--muted); }
 
-.kpi-card__value {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #1a1008;
-}
-
-.kpi-card__label {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #3a2717;
-  margin-top: 2px;
-}
-
-.kpi-card__meta {
-  font-size: 0.85rem;
-  color: #4e3621;
-  margin-top: 6px;
-}
-
-.kpi-card__meta a {
-  color: #194756;
-  font-weight: 600;
-}
-
-/* --------------------------------------------------------------------------
-   Κοινή βάση panels & καρτών (αποφυγή διπλότυπων κανόνων)
-   -------------------------------------------------------------------------- */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  align-items: start;              /* κάθε κάρτα όσο ψηλή χρειάζεται, χωρίς άδεια κενά */
 }
+.panel { min-width: 0; padding: 18px 20px 20px; color: var(--ink); }
+.panel__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 14px; }
+.panel__head h2 { margin: 0; font: 700 15px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; }
+.panel__sub { font-size: 13px; color: var(--muted); }
+.empty-state { margin: 4px 0; color: var(--muted); }
 
-.panel {
-  background: #d8c19b;
-  border: 1px solid #6b5034;
-  border-radius: 10px;
-  padding: 18px;
-  color: #21160e;
-  min-width: 0;
-}
-
-.panel__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-
-.panel__head h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  color: #1c120a;
-}
-
-.panel__sub {
-  font-size: 0.82rem;
-  color: #4a3420;
-}
-
-.empty-state {
-  color: #45301d;
-  margin: 8px 0;
-}
-
-/* Κοινή επιφάνεια κάρτας για υπόπτους και σχόλια. */
-.suspect-card,
-.comment-card {
-  background: #e6d4b5;
-  border: 1px solid #6b5034;
-  border-radius: 8px;
-  padding: 12px;
-  color: #21160e;
-}
-
-/* --------------------------------------------------------------------------
-   Μπάρες γρίφων («Πού κολλάνε οι παίκτες»)
-   -------------------------------------------------------------------------- */
-.puzzle-bars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-
+/* Πού κολλάνε οι παίκτες */
+.puzzle-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .puzzle-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(90px, 1.4fr) auto auto;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) 3rem 4.5rem;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
-
-.puzzle-bar__label {
-  font-size: 0.9rem;
-  color: #21160e;
-  font-weight: 500;
-  min-width: 0;
-}
-
-.puzzle-bar__track {
-  height: 12px;
-  background: #b69a6f;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.puzzle-bar__fill {
-  height: 100%;
-  border-radius: 999px;
-}
-
-.bar--ok {
-  background: linear-gradient(90deg, #1f6f5c, #2f937a);
-}
-
-.bar--warn {
-  background: linear-gradient(90deg, #b45309, #d97706);
-}
-
-.puzzle-bar__pct,
-.puzzle-bar__hints {
-  font-size: 0.85rem;
-  color: #291b10;
-  white-space: nowrap;
-}
+.puzzle-bar__label { overflow: hidden; font-size: 15px; white-space: nowrap; text-overflow: ellipsis; }
+.puzzle-bar__track { height: 14px; background: #E8E0D2; border-radius: 999px; overflow: hidden; }
+.puzzle-bar__fill  { height: 100%; border-radius: 999px; }
+.bar--ok   { background: var(--green); }
+.bar--warn { background: var(--amber); }
+.puzzle-bar__pct   { font-weight: 700; color: var(--green); }
+.puzzle-bar:has(.bar--warn) .puzzle-bar__pct { color: #8A4A0E; }
+.puzzle-bar__hints { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
 .callout-warn {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: #ebd0a1;
-  border: 1px solid #9c6214;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #21160e;
-}
-
-/* --------------------------------------------------------------------------
-   Κάρτες υπόπτων («Ποιον κατηγόρησαν»)
-   -------------------------------------------------------------------------- */
-.suspects-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.suspect-card.is-culprit {
-  border-color: #7c2d26;
-  box-shadow: inset 0 0 0 1px #7c2d26;
-}
-
-.suspect-card__name {
-  font-weight: 700;
-  color: #1c120a;
-  margin-top: 6px;
-}
-
-.suspect-card__pct {
-  font-size: 0.88rem;
-  color: #45301d;
-  margin: 4px 0 6px;
-}
-
-.suspect-card__bar {
-  height: 8px;
-  background: #bfa67e;
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.suspect-card__bar span {
-  display: block;
-  height: 100%;
-  background: #2b6cb0;
-}
-
-.suspect-card.is-culprit .suspect-card__bar span {
-  background: #8b2635;
-}
-
-.stamp-culprit {
-  display: inline-block;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #fff;
-  background: #8b2635;
-  padding: 2px 6px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #FDF3E1;
+  border: 1.5px solid var(--amber);
   border-radius: 4px;
+  font-size: 14px;
 }
+.callout-warn strong { display: block; color: #8A4A0E; }
 
-.suspects-note {
-  margin-top: 12px;
-  font-size: 0.9rem;
-  color: #291b10;
+/* Ποιον κατηγόρησαν: μικρές φωτογραφίες σαν polaroid */
+.stats-suspects { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
+.stats-suspect { min-width: 0; }
+.stats-suspect__photo { position: relative; padding: 6px; background: #fff; box-shadow: var(--shadow-rest); }
+.stats-suspect__photo img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  object-position: center 20%;
+  background: var(--dark);
 }
+.stats-suspect__stamp {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -8deg;
+  padding: 2px 8px;
+  border: 2px solid var(--red);
+  font: 700 12px var(--font-type);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--red);
+  background: rgb(255 255 255 / .85);
+}
+.stats-suspect__name { margin-top: 8px; overflow-wrap: anywhere; font-size: 14px; }   /* μεγάλα ονόματα αναδιπλώνονται */
+.stats-suspect__pct { margin: 2px 0 4px; font: 700 24px var(--font-ui); color: var(--red); }
+.stats-suspect.is-culprit .stats-suspect__pct { color: var(--green); }
+.stats-suspect__bar { height: 6px; background: #E8E0D2; border-radius: 999px; overflow: hidden; }
+.stats-suspect__bar span { display: block; height: 100%; background: var(--red); }
+.stats-suspect.is-culprit .stats-suspect__bar span { background: var(--green); }
+.suspects-note { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
 
-/* --------------------------------------------------------------------------
-   Ιστόγραμμα χρόνου λύσης («Χρόνος λύσης»)
-   -------------------------------------------------------------------------- */
+/* Χρόνος λύσης */
 .hist {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  align-items: end;
-  min-height: 180px;
+  gap: 12px;
+  border-bottom: 1.5px solid var(--muted);
 }
+.hist__col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; }
+.hist__val { font-size: 14px; font-weight: 700; }
+.hist__bar-wrap { display: flex; align-items: flex-end; width: 100%; height: 150px; }
+.hist__bar { width: 100%; background: var(--red); }
+.hist__bar--muted { background: #9A9083; }
+.hist__label { margin-top: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; text-align: center; }
 
-.hist__col {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-}
+/* Σχόλια παικτών: κίτρινα σημειώματα */
+.comments-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.comment-card { padding: 10px 14px; background: #F2E3A2; box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
+.comment-card__body { margin: 0 0 4px; font: italic 18px var(--font-title); color: var(--ink); }
+.comment-card__meta { display: flex; gap: 8px; font-size: 12px; color: var(--muted); }
+.comment-card__stars { color: var(--amber); letter-spacing: 1px; }
 
-.hist__val {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #21160e;
-}
-
-.hist__bar-wrap {
-  width: 100%;
-  height: 120px;
-  display: flex;
-  align-items: flex-end;
-  background: rgba(56, 36, 18, 0.1);
-  border-radius: 6px;
-  padding: 0 4px;
-}
-
-.hist__bar {
-  width: 100%;
-  border-radius: 5px 5px 0 0;
-  background: linear-gradient(180deg, #2b6cb0, #1e4e79);
-}
-
-.hist__bar--muted {
-  background: linear-gradient(180deg, #7c6a58, #57493c);
-}
-
-.hist__label {
-  font-size: 0.8rem;
-  color: #291b10;
-  font-weight: 600;
-}
-
-/* --------------------------------------------------------------------------
-   Σχόλια παικτών
-   -------------------------------------------------------------------------- */
-.comments-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 10px;
-}
-
-.comment-card__body {
-  margin: 0 0 8px;
-  color: #1c120a;
-}
-
-.comment-card__meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.85rem;
-  color: #4a3420;
-}
-
-.comment-card__stars {
-  color: #8f4e00;
-}
-
-/* --------------------------------------------------------------------------
-   Responsive προσαρμογή
-   -------------------------------------------------------------------------- */
+/* Tablet / κινητό */
 @media (max-width: 900px) {
-  .kpi-grid,
-  .stats-grid,
-  .suspects-grid,
-  .puzzle-bar {
-    grid-template-columns: 1fr;
-  }
+  .kpi-grid   { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .stats-folder__sheet { padding: 18px 14px 20px; }
+  .stats-title { font-size: 24px; }
+  .stats-filter { min-width: 0; width: 100%; }
+  .kpi-grid { gap: 10px; }
+  .kpi-card { grid-template-columns: 1fr; }
+  .kpi-card__meta { text-align: left; }
+  .kpi-card__value { font-size: 26px; }
+  .puzzle-bar { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 10px; }
+  .puzzle-bar__label { grid-column: 1 / -1; }
+  .hist { gap: 6px; }
+  .hist__bar-wrap { height: 110px; }
+  .hist__label { font-size: 11px; }
 }
