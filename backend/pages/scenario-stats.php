@@ -415,6 +415,7 @@ require_once __DIR__ . '/../includes/header.php';
           <?php endif; ?>
         <?php endif; ?>
       </section>
+      <?php endif; ?>
 
       <!-- Χρόνος λύσης -->
       <section class="panel" aria-labelledby="time-heading">
