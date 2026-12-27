@@ -1,0 +1,383 @@
+/* ==========================================================================
+   Admin Dashboard (Mockup 31) — frontend/css/screens/admin-dashboard.css
+   ========================================================================== */
+
+.admin-dash {
+  --ad-bg: #1e1a17;
+  --ad-surface: #e8e0cf;
+  --ad-card: #f4efe4;
+  --ad-ink: #1f1915;
+  --ad-muted: #6c5e51;
+  --ad-border: #c9bca6;
+  --ad-red: #b83b2e;
+  --ad-amber: #c57a1c;
+  --ad-blue: #2f5b88;
+  --ad-green: #2c7a4b;
+
+  max-width: 1180px;
+  margin: 20px auto 48px;
+  display: grid;
+  gap: 14px;
+  color: var(--ad-ink);
+}
+
+/* Σκούρα μπάρα τίτλου όπως στο Mockup 31 */
+.admin-dash__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px;
+  padding: 13px 18px;
+  background: var(--ad-bg);
+  color: #f4efe4;
+  border-radius: 3px;
+}
+
+.admin-dash__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-dash__date {
+  font-size: 0.85rem;
+  color: #c9beae;
+}
+
+/* 4 KPI κάρτες */
+.admin-dash__kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.kpi-box,
+.kpi-box:visited {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 102px;
+  padding: 14px 18px;
+  background: var(--ad-card);
+  border: 1px solid var(--ad-border);
+  border-radius: 3px;
+  color: var(--ad-ink);
+  text-decoration: none;
+}
+
+.kpi-box:hover {
+  border-color: #8f7e69;
+}
+
+.kpi-box--warn {
+  border-color: var(--ad-amber);
+}
+
+.kpi-box--alert {
+  border-color: var(--ad-red);
+}
+
+.kpi-box__num {
+  font-size: 2.15rem;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.kpi-box--warn .kpi-box__num {
+  color: var(--ad-amber);
+}
+
+.kpi-box--alert .kpi-box__num {
+  color: var(--ad-red);
+}
+
+.kpi-box__label {
+  margin-top: 5px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ad-ink);
+}
+
+.kpi-box__meta {
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--ad-muted);
+}
+
+/* Κύριο δί-στηλο grid */
+.admin-dash__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.admin-dash__side {
+  display: grid;
+  gap: 14px;
+}
+
+.dash-panel {
+  background: var(--ad-surface);
+  border: 1px solid var(--ad-border);
+  border-radius: 3px;
+  padding: 16px 18px;
+}
+
+.dash-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dash-panel__head h2 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ad-ink);
+}
+
+.dash-panel__sub {
+  font-size: 0.78rem;
+  color: var(--ad-muted);
+}
+
+.dash-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ad-muted);
+}
+
+/* Χρειάζονται προσοχή */
+.attention-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.attention-item,
+.attention-item:visited {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.16);
+  color: var(--ad-ink);
+  text-decoration: none;
+}
+
+.attention-list li:last-child .attention-item {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.attention-item:hover {
+  background: rgba(255, 252, 245, 0.45);
+}
+
+.att-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--ad-card);
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.att-badge--review {
+  color: var(--ad-blue);
+}
+
+.att-badge--report {
+  color: var(--ad-red);
+}
+
+.att-badge--fix {
+  color: var(--ad-amber);
+}
+
+.attention-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.attention-item__body strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ad-ink);
+}
+
+.attention-item__body small {
+  font-size: 0.78rem;
+  color: var(--ad-muted);
+}
+
+.attention-item__arrow {
+  justify-self: end;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ad-red);
+}
+
+/* Ραβδόγραμμα 7 ημερών */
+.week-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  height: 176px;
+  padding-top: 8px;
+}
+
+.week-chart__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+}
+
+.week-chart__val {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ad-ink);
+}
+
+.week-chart__track {
+  width: 100%;
+  height: 122px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.week-chart__bar {
+  width: 100%;
+  background: #c57867;
+  border-radius: 1px 1px 0 0;
+}
+
+.week-chart__bar.is-today {
+  background: var(--ad-red);
+}
+
+.week-chart__lbl {
+  font-size: 0.74rem;
+  color: var(--ad-muted);
+}
+
+/* Κατάσταση συστήματος */
+.status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+
+.status-list li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.status-list strong {
+  font-weight: 700;
+  color: var(--ad-ink);
+}
+
+.status-list span:last-child {
+  color: var(--ad-muted);
+  text-align: right;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.status-dot.is-ok {
+  background: var(--ad-green);
+}
+
+.status-dot.is-info {
+  background: var(--ad-blue);
+}
+
+.status-dot.is-warn {
+  background: var(--ad-amber);
+}
+
+/* Πτυσσόμενο log ενεργειών (εκτός πρώτης οθόνης του Mockup 31) */
+.admin-dash__logs summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.log-table-wrap {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  background: var(--ad-card);
+}
+
+.log-table th,
+.log-table td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(58, 45, 34, 0.16);
+}
+
+.log-action {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: #e5d5b7;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .admin-dash__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-dash__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .admin-dash__kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .attention-item,
+  .attention-item:visited {
+    grid-template-columns: 76px minmax(0, 1fr) 18px;
+    gap: 10px;
+  }
+}
