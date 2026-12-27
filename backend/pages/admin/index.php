@@ -49,7 +49,7 @@ try {
         "SELECT r.id, r.reason, r.created_at, s.title AS scenario_title
            FROM reports r
            LEFT JOIN scenarios s ON s.id = r.scenario_id
-          WHERE r.status IN ('open', 'pending')
+          WHERE r.status = 'pending'
           ORDER BY r.created_at DESC, r.id DESC
           LIMIT 5"
     )->fetchAll(PDO::FETCH_ASSOC);
