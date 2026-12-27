@@ -154,7 +154,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
             'answer'          => $pz['answer'],
             'variants'        => $pz['variants'],
             'hints'           => $pz['hints'],
-            'in_mystery'      => '',
+            'in_mystery'      => (string) ($ev['in_mystery'] ?? ''),
         ];
     }
 
