@@ -186,9 +186,7 @@ $topWrongSuspect = null;
 $topWrongCnt = 0;
 foreach ($suspects as $s) {
     $cnt = (int) ($s['accusations_cnt'] ?? 0);
-    if ($cnt > $maxAccusations) {
-        $maxAccusations = $cnt;
-    }
+    $maxAccusations += $cnt;          // σύνολο κατηγοριών: τα ποσοστά των υπόπτων αθροίζουν στο 100%
     $isCulprit = ((int) ($s['is_culprit'] ?? 0) === 1) || ((int) ($s['is_correct'] ?? 0) === 1);
     if (!$isCulprit && $cnt > $topWrongCnt) {
         $topWrongCnt = $cnt;
