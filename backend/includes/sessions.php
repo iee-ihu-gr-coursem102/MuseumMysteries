@@ -376,6 +376,21 @@ function end_session(int $sessionId, int $creatorId): bool
 }
 
 /**
+ * Διαγραφή συνεδρίας από τον Συγγραφέα της. Μόνο όταν δεν παίζεται: σε αναμονή ή ολοκληρωμένη.
+ * Μια ζωντανή (active/locked) πρέπει πρώτα να τερματιστεί. Μαζί σβήνονται οι συμμετοχές και οι
+ * προσπάθειές τους (ON DELETE CASCADE), οπότε φεύγουν και από τις κατατάξεις.
+ */
+function delete_session(int $sessionId, int $creatorId): bool
+{
+    $stmt = db()->prepare(
+        "DELETE FROM game_sessions WHERE id = ? AND creator_id = ? AND status IN ('waiting', 'finished')"
+    );
+    $stmt->execute([$sessionId, $creatorId]);
+
+    return $stmt->rowCount() === 1;
+}
+
+/**
  * Η πρόοδος κάθε παίκτη για τον πίνακα «Πρόοδος ομάδας» (mockup 23).
  * Για κάθε συμμετέχοντα: ένα κελί ανά στοιχείο (+ «Κατηγορία» στο μυστήριο) και η κατάσταση στο τέλος.
  *   κελί:  'done' ✓ · 'current' ο γρίφος που λύνει τώρα · 'stuck' ίδιος, πάνω από 3' · 'wrong' ✕ · 'todo'

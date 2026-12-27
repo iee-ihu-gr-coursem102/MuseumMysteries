@@ -12,6 +12,18 @@ $_SESSION['mode'] = 'creator';     // σελίδα του Συγγραφέα: η
 
 $creatorId = (int) current_user()['id'];
 
+// Διαγραφή συνεδρίας (POST → redirect)
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+    if (!session_csrf_ok()) {
+        flash('error', 'Η φόρμα έληξε. Ανανέωσε τη σελίδα και δοκίμασε ξανά.');
+    } elseif (delete_session((int) ($_POST['session_id'] ?? 0), $creatorId)) {
+        flash('success', 'Η συνεδρία διαγράφηκε.');
+    } else {
+        flash('error', 'Η συνεδρία δεν διαγράφηκε. Αν παίζεται τώρα, τερμάτισέ την πρώτα.');
+    }
+    redirect('backend/pages/sessions.php');
+}
+
 // Νέα συνεδρία (POST → redirect, για να μη ξαναστέλνεται με ανανέωση)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $scenarioId = (int) ($_POST['scenario_id'] ?? 0);
@@ -123,7 +135,16 @@ require APP_ROOT . '/backend/includes/header.php';
                   <td data-label="Κωδικός"><code class="sessions__code"><?= e(format_join_code($gs['join_code'])) ?></code></td>
                   <td data-label="Ντετέκτιβ" class="table__num"><?= (int) $gs['participants'] ?></td>
                   <td data-label="Κατάσταση"><?= e($statusLabels[$gs['status']] ?? $gs['status']) ?></td>
-                  <td><a class="btn btn--secondary btn--sm" href="<?= url('backend/pages/session.php?id=' . (int) $gs['id']) ?>">Άνοιγμα</a></td>
+                  <td class="sessions__actions">
+                    <a class="btn btn--secondary btn--sm" href="<?= url('backend/pages/session.php?id=' . (int) $gs['id']) ?>">Άνοιγμα</a>
+                    <?php if (in_array($gs['status'], ['waiting', 'finished'], true)): ?>
+                      <!-- Μόνο όταν δεν παίζεται: μια ζωντανή συνεδρία τερματίζεται πρώτα -->
+                      <button class="btn btn--outline-red btn--sm js-delete-session" type="button"
+                              data-session-id="<?= (int) $gs['id'] ?>"
+                              data-session-name="<?= e($gs['name'] !== '' ? $gs['name'] : format_join_code($gs['join_code'])) ?>"
+                              data-participants="<?= (int) $gs['participants'] ?>">Διαγραφή</button>
+                    <?php endif; ?>
+                  </td>
                 </tr>
               <?php endforeach; ?>
             </tbody>
@@ -132,5 +153,39 @@ require APP_ROOT . '/backend/includes/header.php';
       <?php endif; ?>
     </div>
   </div>
+
+  <!-- Επιβεβαίωση διαγραφής (styleguide 11: <dialog> .modal), κοινό για όλες τις γραμμές -->
+  <dialog class="modal paper paper--aged" id="delete-session-modal" aria-labelledby="delete-session-title">
+    <h2 id="delete-session-title">Διαγραφή συνεδρίας</h2>
+    <p id="delete-session-desc">Να διαγραφεί οριστικά η συνεδρία;</p>
+    <form method="post" action="<?= url('backend/pages/sessions.php') ?>" class="modal__actions">
+      <input type="hidden" name="csrf_token" value="<?= e(session_csrf_token()) ?>">
+      <input type="hidden" name="action" value="delete">
+      <input type="hidden" name="session_id" id="delete-session-id" value="">
+      <button class="btn btn--secondary" type="button" id="delete-session-cancel" autofocus>Ακύρωση</button>
+      <button class="btn btn--primary" type="submit">Οριστική διαγραφή</button>
+    </form>
+  </dialog>
 </section>
+
+<script>
+// Γεμίζει το modal με τη συνεδρία της γραμμής και το ανοίγει
+(() => {
+  const modal = document.getElementById('delete-session-modal');
+  if (!modal || typeof modal.showModal !== 'function') return;
+  const idInput = document.getElementById('delete-session-id');
+  const desc    = document.getElementById('delete-session-desc');
+
+  document.querySelectorAll('.js-delete-session').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const players = Number(btn.dataset.participants || 0);
+      idInput.value = btn.dataset.sessionId;
+      desc.textContent = `Να διαγραφεί οριστικά η συνεδρία «${btn.dataset.sessionName}»;`
+        + (players > 0 ? ` Θα σβηστούν και τα αποτελέσματα των ${players} ντετέκτιβ της.` : '');
+      modal.showModal();
+    });
+  });
+  document.getElementById('delete-session-cancel').addEventListener('click', () => modal.close());
+})();
+</script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
