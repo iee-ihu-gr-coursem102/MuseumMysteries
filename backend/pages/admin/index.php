@@ -338,9 +338,9 @@ require_once __DIR__ . '/../../includes/header.php';
           <tbody>
             <?php foreach ($actionLogs as $log): ?>
               <tr>
-                <td><?= e((string) $log['created_at']) ?></td>
-                <td><?= e((string) ($log['admin_username'] ?? '#' . $log['admin_id'])) ?></td>
-                <td><span class="log-action"><?= e((string) $log['action']) ?></span></td>
+                <td><?= e(date('d/m H:i', strtotime((string) $log['created_at']))) ?></td>
+                <td><?= e((string) ($log['admin_username'] ?? '—')) ?></td>
+                <td><span class="log-action"><?= e($actionLabels[$log['action']] ?? (string) $log['action']) ?></span></td>
                 <td><?= e((string) ($log['target_username'] ?? '—')) ?></td>
                 <td><?= e((string) ($log['details'] ?? '—')) ?></td>
               </tr>
