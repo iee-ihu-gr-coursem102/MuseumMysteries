@@ -191,6 +191,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 $isNew     = $scenario['id'] === 0;
 $pageTitle = ($isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου') . ' · Βήμα 1';
 $activeNav = 'scenarios';
+$sid       = (int) $scenario['id'];
 
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
 $previewCover     = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
@@ -222,6 +223,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </a>
   </header>
 
+  
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
