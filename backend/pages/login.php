@@ -126,6 +126,7 @@ require_once __DIR__ . '/../includes/header.php';
       <p class="auth__footer">
         Νέος στην ομάδα; <a href="<?= e(url('backend/pages/register.php')) ?>">Εγγραφή →</a>
       </p>
+      <p class="auth__footer auth__help"><a href="<?= e(url('backend/pages/help.php')) ?>">Χρειάζεσαι βοήθεια;</a></p>
     </div>
   </div>
 </section>

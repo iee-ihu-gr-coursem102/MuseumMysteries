@@ -104,6 +104,8 @@
 .auth__footer { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
 .auth__footer a { color: var(--red); font-weight: 700; text-decoration: none; }
 .auth__footer a:hover { text-decoration: underline; }
+.auth__help { margin-top: 6px; }
+.auth__help a { color: var(--muted); font-weight: 600; }   /* διακριτικό: η Εγγραφή μένει το κύριο */
 
 /* Κινητό: μόνο η πολαρόιντ, χωρίς το φόντο */
 @media (max-width: 600px) {

@@ -169,10 +169,12 @@ require APP_ROOT . '/backend/includes/header.php';
         <a class="btn btn--primary" href="<?= e(url('backend/pages/catalog.php')) ?>">Γρήγορος οδηγός</a>
       </div>
 
+      <!-- Πραγματική ενέργεια για όποιον δεν βρήκε απάντηση: η αναφορά πηγαίνει στους διαχειριστές (#99).
+           Όχι σύνδεσμος στα «Σχετικά», που έστελνε πίσω στη Βοήθεια (λούπα). -->
       <div class="paper paper--white help__card">
-        <h2>Δεν βρήκες απάντηση;</h2>
-        <p>Μάθε περισσότερα για την εφαρμογή και τα δεδομένα της Europeana.</p>
-        <a class="btn btn--secondary" href="<?= e(url('backend/pages/about.php')) ?>">Σχετικά</a>
+        <h2>Βρήκες κάποιο λάθος;</h2>
+        <p>Στο τέλος κάθε υπόθεσης πάτα <strong>«⚑ Ανέφερε πρόβλημα»</strong>, διάλεξε τι δεν πήγε καλά και γράψε λίγα λόγια. Η αναφορά πηγαίνει στους διαχειριστές της εφαρμογής.</p>
+        <a class="btn btn--secondary" href="<?= e(url('backend/pages/catalog.php')) ?>">Κατάλογος υποθέσεων</a>
       </div>
     </aside>
   </div>
