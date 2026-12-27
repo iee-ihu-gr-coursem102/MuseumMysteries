@@ -7,6 +7,7 @@ require_role('admin');
 $pdo = db();
 
 $pageTitle = 'Πίνακας ελέγχου';
+$activeNav = 'dashboard';                      // ενεργό «Πίνακας ελέγχου» στο μενού
 $pageStyles = ['frontend/css/screens/admin-dashboard.css'];
 
 // 1. KPI μετρήσεις
