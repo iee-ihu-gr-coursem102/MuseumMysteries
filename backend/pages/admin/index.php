@@ -213,8 +213,8 @@ require_once __DIR__ . '/../../includes/header.php';
 
   <!-- Κύριο Grid -->
   <div class="admin-dash__grid">
-    <!-- Αριστερά: Χρειάζονται προσοχή -->
-    <article class="dash-panel">
+    <!-- Αριστερά: Χρειάζονται προσοχή (όσο ψηλή η δεξιά στήλη) -->
+    <article class="dash-panel dash-panel--attention">
       <div class="dash-panel__head">
         <h2>Χρειάζονται προσοχή</h2>
       </div>
