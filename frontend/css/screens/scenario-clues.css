@@ -1,6 +1,13 @@
 /* scenario-clues.css — Οδηγός σεναρίου, βήμα 3: στοιχεία υπόθεσης & γρίφοι (Mockup 27) */
 
+/* Το βήμα 3 δεν έχει στήλη προεπισκόπησης: η φόρμα πιάνει όλο το πλάτος (αλλιώς μένει κενή η στήλη των 290px) */
+.scenario-form.clues-form {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main" "foot";
+}
+
 .clues-layout {
+  grid-area: main;
   display: grid;
   grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
   gap: 20px;
