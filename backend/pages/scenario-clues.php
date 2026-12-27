@@ -354,7 +354,9 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
       Επεξεργασία σεναρίου
       <?php if ((string) $row['title'] !== ''): ?><span class="scenario-editor__name">· <?= e((string) $row['title']) ?></span><?php endif; ?>
     </h1>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
   </header>
 
 <nav aria-label="Βήματα οδηγού σεναρίου">
