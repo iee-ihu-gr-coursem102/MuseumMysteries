@@ -220,7 +220,10 @@ require_once __DIR__ . '/../../includes/header.php';
       </div>
 
       <?php if ($pendingScenarios === [] && $pendingReports === [] && $openCorrections === 0): ?>
-        <p class="dash-empty">Δεν υπάρχουν ανοιχτές εκκρεμότητες αυτή τη στιγμή.</p>
+        <div class="dash-allclear">
+          <span class="dash-allclear__icon" aria-hidden="true">✓</span>
+          <p><strong>Όλα εντάξει</strong>Δεν υπάρχουν σενάρια σε έλεγχο, αναφορές ή διορθώσεις που περιμένουν.</p>
+        </div>
       <?php else: ?>
         <ul class="attention-list">
           <?php foreach ($pendingScenarios as $sc): ?>
