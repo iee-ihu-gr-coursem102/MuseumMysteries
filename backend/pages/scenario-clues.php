@@ -202,13 +202,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $parsed[] = $makeEmptyClue(count($parsed) + 1);
     }
 
-    // Κάθε στοιχείο είναι ένα έκθεμα: χωρίς σύνδεσμο Europeana δεν μπορεί να αποθηκευτεί
-    foreach ($parsed as $idx => $clue) {
-        if ($clue['europeana_url'] === '') {
-            flash('error', 'Το στοιχείο ' . ($clue['title'] !== '' ? '«' . $clue['title'] . '»' : ($idx + 1)) . ' χρειάζεται σύνδεσμο Europeana.');
-            redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
-        }
-    }
+    // Το πρόχειρο αποθηκεύεται πάντα, ακόμα και μισό: στοιχείο χωρίς έκθεμα μένει με artifact_id NULL
+    // (migration 005). Το αν λείπει έκθεμα ελέγχεται στη Δημοσίευση (βήμα 5, #78).
 
     try {
         $pdo->beginTransaction();
