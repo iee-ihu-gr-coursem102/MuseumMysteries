@@ -397,17 +397,16 @@ require_once __DIR__ . '/../includes/header.php';
               $pct = $maxAccusations > 0 ? (int) round(($cnt / $maxAccusations) * 100) : 0;
               $isCulprit = ((int) ($s['is_culprit'] ?? 0) === 1) || ((int) ($s['is_correct'] ?? 0) === 1);
               ?>
-              <article class="suspect-card <?= $isCulprit ? 'is-culprit' : '' ?>">
-                <div class="suspect-card__avatar" aria-hidden="true">
+              <article class="stats-suspect <?= $isCulprit ? 'is-culprit' : '' ?>">
+                <div class="stats-suspect__photo">
+                  <img src="<?= e(url('frontend/img/suspects/' . ($s['image_ref'] ?: 'suspect-01') . '.svg')) ?>" alt="">
                   <?php if ($isCulprit): ?>
-                    <span class="stamp-culprit">ΔΡΑΣΤΗΣ</span>
+                    <span class="stats-suspect__stamp">Δράστης</span>
                   <?php endif; ?>
                 </div>
-                <div class="suspect-card__name"><?= e((string) $s['name']) ?></div>
-                <div class="suspect-card__pct"><?= $pct ?>%</div>
-                <div class="suspect-card__bar">
-                  <span style="width: <?= $pct ?>%"></span>
-                </div>
+                <div class="stats-suspect__name"><?= e((string) $s['name']) ?></div>
+                <div class="stats-suspect__pct"><?= $pct ?>%</div>
+                <div class="stats-suspect__bar"><span style="width: <?= $pct ?>%"></span></div>
               </article>
             <?php endforeach; ?>
           </div>
