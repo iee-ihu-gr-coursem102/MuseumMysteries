@@ -40,7 +40,7 @@ $savedAt = null;
 if (!empty($row['updated_at'])) {
     $ts = strtotime((string) $row['updated_at']);
     if ($ts !== false) {
-        $savedAt = date('H:i', $ts);
+        $savedAt = saved_time($ts);           // ίδια μορφή με τα βήματα 1–2 (σήμερα 12:28 · χθες 18:40)
     }
 }
 

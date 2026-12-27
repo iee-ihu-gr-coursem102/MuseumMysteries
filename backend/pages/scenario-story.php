@@ -122,13 +122,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php if ($savedAt !== null): ?>
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
-    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
-    <a class="btn btn--secondary btn--sm"
-       href="<?= e(url('backend/pages/archive.php')) ?>"
-       target="_blank" rel="noopener noreferrer"
-       title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
-      Αρχείο μουσείου ↗
-    </a>
   </header>
 
   <nav aria-label="Βήματα οδηγού σεναρίου">

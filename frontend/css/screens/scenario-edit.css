@@ -27,14 +27,6 @@
 }
 .scenario-editor__name { font: 400 15px var(--font-ui); color: var(--paper); }
 .scenario-editor__saved { margin: 0; font: 13px var(--font-ui); color: #8fcf94; }
-.scenario-editor__mode {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--red);
-  color: #fff;
-  font: 600 12px var(--font-ui);
-}
-
 
 /* ---- Ο φάκελος: φόρμα αριστερά, προεπισκόπηση δεξιά, κουμπιά κάτω ---- */
 .scenario-form.tabs-panel {
@@ -54,10 +46,6 @@
   font: 700 20px var(--font-title);
   color: var(--ink);
 }
-
-/* Πάνω στο χαρτί (προεπισκόπηση βημάτων 1–2, βήμα 3): σκούρο πράσινο για να διαβάζεται */
-.scenario-preview__saved,
-.clues-saved { color: #1b4326; font-weight: 700; white-space: nowrap; } 
 
 /* Τα πεδία εδώ: μικρές ετικέτες χωρίς κεφαλαία, άσπρα πεδία με σκούρο κείμενο (mockup 25) */
 .scenario-form .field label,
@@ -159,18 +147,20 @@
 }
 
 /* ---- Προεπισκόπηση ---- */
-.scenario-preview__head {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: -8px;
-  margin-bottom: 26px;
+.scenario-preview {
+  grid-area: preview;
+  align-self: stretch;
+  padding: 16px 18px;
+  border-radius: 6px;
+  background: rgb(70 40 15 / .08);
 }
-.scenario-preview__heading { margin: 0; }
-.scenario-preview__saved { margin-left: auto; }
+.scenario-preview__heading {
+  margin: 0 0 26px;
+  font: 700 12px var(--font-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
 .scenario-preview__heading small { margin-left: 6px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
 .scenario-preview .case-card:hover { transform: none; }     /* δεν είναι σύνδεσμος εδώ */
 .scenario-preview__note { margin: 14px 0 0; font: 13px var(--font-ui); color: var(--muted); }

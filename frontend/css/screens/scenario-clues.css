@@ -160,12 +160,6 @@
   border-color: var(--red);
 }
 
-.clues-saved {
-  margin: 0 0 0 auto;
-  font: 700 13px var(--font-ui);
-  color: #1b4326;
-  white-space: nowrap;
-}
 
 .clue-slot__box {
   display: block;
