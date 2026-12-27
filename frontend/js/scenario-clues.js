@@ -228,7 +228,62 @@
     });
   }
 
+  // Μετά από διαγραφή: οι θέσεις και τα πεδία παίρνουν ξανά αριθμούς 0, 1, 2…
+  // (ids, name="clues[N][…]", data-*) ώστε να μη μένουν κενά.
+  const renumber = () => {
+    editorsContainer.querySelectorAll('[data-clue-panel]').forEach((panel, i) => {
+      panel.dataset.cluePanel = String(i);
+      panel.querySelectorAll('[name^="clues["]').forEach((el) => {
+        el.name = el.name.replace(/^clues\[\d+\]/, `clues[${i}]`);
+      });
+      panel.querySelectorAll('[id^="clue-"]').forEach((el) => { el.id = el.id.replace(/-\d+$/, `-${i}`); });
+      panel.querySelectorAll('label[for^="clue-"]').forEach((el) => { el.htmlFor = el.htmlFor.replace(/-\d+$/, `-${i}`); });
+      panel.querySelectorAll('[data-clue-idx]').forEach((el) => { el.dataset.clueIdx = String(i); });
+      panel.querySelectorAll('[data-clue-heading-title]').forEach((el) => { el.dataset.clueHeadingTitle = String(i); });
+      panel.querySelectorAll('[data-missing-banner]').forEach((el) => { el.dataset.missingBanner = String(i); });
+      const remove = panel.querySelector('[data-remove-clue]');
+      if (remove) {
+        remove.dataset.removeClue = String(i);
+        remove.setAttribute('aria-label', `Διαγραφή στοιχείου ${i + 1}`);
+      }
+      const legend = panel.querySelector('.clue-editor__legend');
+      if (legend && legend.firstChild && legend.firstChild.nodeType === Node.TEXT_NODE) {
+        legend.firstChild.textContent = legend.firstChild.textContent.replace(/Στοιχείο \d+/, `Στοιχείο ${i + 1}`);
+      }
+    });
+    slotsContainer.querySelectorAll('[data-slot-wrap]').forEach((wrap, i) => {
+      wrap.dataset.slotWrap = String(i);
+      const btn = wrap.querySelector('[data-clue-index]');
+      if (btn) btn.dataset.clueIndex = String(i);
+      const num = wrap.querySelector('.clue-slot__num');
+      if (num) num.textContent = `${i + 1}.`;
+    });
+  };
+
+  // ✕ μόνο όταν υπάρχουν περισσότερα από 3 στοιχεία (το ελάχιστο)
+  const updateRemoveButtons = () => {
+    const canRemove = getClueCount() > 3;
+    editorsContainer.querySelectorAll('[data-remove-clue]').forEach((btn) => { btn.hidden = !canRemove; });
+  };
+
+  editorsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-clue]');
+    if (!btn || getClueCount() <= 3) return;
+    const idx = Number(btn.dataset.removeClue);
+    const title = editorsContainer.querySelector(`#clue-title-${idx}`)?.value.trim() || `Στοιχείο ${idx + 1}`;
+    if (!window.confirm(`Διαγραφή του «${title}»; Θα χαθεί μόλις αποθηκεύσεις.`)) return;
+    editorsContainer.querySelector(`[data-clue-panel="${idx}"]`)?.remove();
+    slotsContainer.querySelector(`[data-slot-wrap="${idx}"]`)?.remove();
+    renumber();
+    updateCountLabel();
+    updateRemoveButtons();
+    selectClue(Math.min(idx, getClueCount() - 1));
+  });
+
+  if (addBtn) addBtn.addEventListener('click', updateRemoveButtons);   // μετά την προσθήκη (ο πρώτος listener φτιάχνει το στοιχείο)
+
   updateCountLabel();
+  updateRemoveButtons();
   syncUrlBox();
 
   })();
