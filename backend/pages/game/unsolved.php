@@ -90,12 +90,17 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php else: ?>
       <a class="btn btn--secondary" href="<?= url('backend/pages/game/intro.php?id=' . $case['id']) ?>">Ξαναπαίξε</a>
     <?php endif; ?>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
-    <?php if (current_user()): ?>
-      <!-- Άνοιγμα κοινού modal αναφοράς προβλήματος (Issue #99) με το ID της υπόθεσης -->
-      <button class="btn btn--secondary" type="button" data-open="report-modal" data-scenario-id="<?= (int) $case['id'] ?>">
-        ⚑ Ανέφερε πρόβλημα
-      </button>
+    <?php if ($result['session'] && !current_user()): ?>
+      <!-- Παίκτης συνεδρίας χωρίς λογαριασμό: για άλλες υποθέσεις χρειάζεται σύνδεση (αλλιώς ο κατάλογος βγάζει 403 στο «Άνοιξε») -->
+      <a class="btn btn--secondary" href="<?= url('backend/pages/login.php') ?>">Σύνδεση για άλλες υποθέσεις →</a>
+    <?php else: ?>
+      <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+      <?php if (current_user()): ?>
+        <!-- Άνοιγμα κοινού modal αναφοράς προβλήματος (Issue #99) με το ID της υπόθεσης -->
+        <button class="btn btn--secondary" type="button" data-open="report-modal" data-scenario-id="<?= (int) $case['id'] ?>">
+          ⚑ Ανέφερε πρόβλημα
+        </button>
+      <?php endif; ?>
     <?php endif; ?>
   </footer>
 </article>
