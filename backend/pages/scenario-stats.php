@@ -164,21 +164,20 @@ $puzzles = $puzzlesStmt->fetchAll(PDO::FETCH_ASSOC);
 // Κατανομή κατηγοριών ανά ύποπτο. Φέρνουμε και s.is_culprit (πηγή αλήθειας δράστη)
 // πέρα από το MAX(a.is_correct) ώστε η σφραγίδα «ΔΡΑΣΤΗΣ» να μην εξαρτάται μόνο από κατηγορίες.
 $suspectsStmt = $pdo->prepare("
-    SELECT
-        s.id,
-        s.name,
-        s.is_culprit,
-        COUNT(a.id) AS accusations_cnt,
-        MAX(a.is_correct) AS is_correct
-    FROM accusations a
-    INNER JOIN game_attempts ga ON ga.id = a.attempt_id
-    {$joins}
-    INNER JOIN suspects s ON s.id = a.suspect_id
-    WHERE {$whereSql}
-    GROUP BY s.id, s.name, s.is_culprit
-    ORDER BY accusations_cnt DESC, s.name ASC
+    SELECT s.id, s.name, s.image_ref, s.is_culprit, COUNT(x.id) AS accusations_cnt, 0 AS is_correct
+      FROM suspects s
+      LEFT JOIN (
+            SELECT a.id, a.suspect_id
+              FROM accusations a
+              INNER JOIN game_attempts ga ON ga.id = a.attempt_id
+              {$joins}
+             WHERE {$whereSql}
+           ) x ON x.suspect_id = s.id
+     WHERE s.scenario_id = :s_scenario_id
+     GROUP BY s.id, s.name, s.image_ref, s.is_culprit
+     ORDER BY s.id
 ");
-$suspectsStmt->execute($params);
+$suspectsStmt->execute($params + ['s_scenario_id' => $scenarioId]);
 $suspects = $suspectsStmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Υπολογισμός μέγιστου πλήθους κατηγοριών και πιο συχνού λάθος υπόπτου.
