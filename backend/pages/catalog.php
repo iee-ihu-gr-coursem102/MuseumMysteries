@@ -214,8 +214,9 @@ require APP_ROOT . '/backend/includes/header.php';
             $scenarioUrl   = url('backend/pages/game/intro.php?id=' . (int) $scenario['id']);
             $hasRating     = isset($scenario['rating']) && $scenario['rating'] !== null;
             $ratingsCount  = (int) ($scenario['ratings_count'] ?? 0);
+            // Εξώφυλλο: πλήρες URL (Europeana) ή διαδρομή της εφαρμογής μέσω url() (#184)
             $coverSrc      = !empty($scenario['cover_image'])
-                ? (string) $scenario['cover_image']
+                ? url((string) $scenario['cover_image'])
                 : url('frontend/img/no-image.svg');
           ?>
           <article class="case-card paper paper--kraft folder">

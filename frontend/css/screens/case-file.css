@@ -192,6 +192,9 @@
 /* 2η και 3η θέση: άλλο χρώμα στον κύκλο */
 .leaderboard__list li:nth-child(2)::before { background: #a9a9a9 ; }   /* ασημί */
 .leaderboard__list li:nth-child(3)::before { background: #b8733a ; }   /* χάλκινο */
+/* Από την 4η θέση και κάτω: ουδέτερος κύκλος, χωρίς μετάλλιο */
+.leaderboard__list li:nth-child(n+4)::before { background: rgb(42 33 27 / .12); color: var(--ink); }
+.leaderboard__score { color: var(--ink); font-weight: 700; }
 
 .leaderboard__time {
   margin-left: auto ;                              /* σπρώχνει τον χρόνο τέρμα δεξιά */
