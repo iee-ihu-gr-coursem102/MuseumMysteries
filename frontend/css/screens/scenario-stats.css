@@ -1,0 +1,392 @@
+/* ==========================================================================
+   Scenario Statistics Screen (#92) — frontend/css/screens/scenario-stats.css
+   Στυλ φακέλου αρχείου με υφή χαρτιού, υψηλή αντίθεση και ευδιάκριτες μπάρες
+   για τη σελίδα backend/pages/scenario-stats.php.
+   ========================================================================== */
+
+/* Εξωτερικός περιέκτης φακέλου: κεντράρει τη σελίδα και ορίζει πλάτος/περιθώρια. */
+.stats-folder {
+  max-width: 1180px;
+  margin: 24px auto 48px;
+  padding: 0 16px;
+}
+
+/* «Αυτί» φακέλου στην επάνω αριστερή γωνία με σκούρο τόνο και υφή χαρτιού. */
+.stats-folder__tab {
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(rgba(122, 94, 62, 0.86), rgba(102, 77, 49, 0.92)), var(--tex-paper, none), #8a6a45;
+  border: 1px solid #5c4329;
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  padding: 8px 16px;
+}
+
+/* Σύνδεσμος επιστροφής «← Τα σενάριά μου». */
+.stats-folder__back {
+  color: #f7eedb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.stats-folder__back:hover {
+  text-decoration: underline;
+}
+
+/* Κύριο φύλλο φακέλου: πιο σκούρος τόνος παλαιωμένου χαρτιού με υφή. */
+.stats-folder__sheet {
+  background: linear-gradient(rgba(148, 118, 80, 0.76), rgba(128, 99, 65, 0.84)), var(--tex-paper, none), #a8865c;
+  border: 1px solid #5c4329;
+  border-radius: 0 12px 12px 12px;
+  padding: 24px;
+  color: #21160e;
+  box-shadow: 0 10px 28px rgba(24, 15, 8, 0.28);
+}
+
+/* Επικεφαλίδα: τίτλος αριστερά, φίλτρο εύρους δεξιά. */
+.stats-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(56, 36, 18, 0.3);
+}
+
+.stats-title {
+  margin: 0;
+  font-size: 1.6rem;
+  color: #1c120a;
+}
+
+.stats-title span {
+  color: #462f1c;
+  font-weight: 500;
+}
+
+/* Φόρμα φίλτρου ομάδας / συνεδρίας (ευθυγραμμισμένη με το χαρτί του φακέλου). */
+.stats-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #1c120a;
+  font-weight: 600;
+}
+
+.stats-filter select {
+  background: #d8c29d;
+  color: #1c120a;
+  border: 1px solid #5c4329;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+/* --------------------------------------------------------------------------
+   KPI Cards
+   -------------------------------------------------------------------------- */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi-card {
+  background: #d8c19b;
+  border: 1px solid #6b5034;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.kpi-card__value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a1008;
+}
+
+.kpi-card__label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #3a2717;
+  margin-top: 2px;
+}
+
+.kpi-card__meta {
+  font-size: 0.85rem;
+  color: #4e3621;
+  margin-top: 6px;
+}
+
+.kpi-card__meta a {
+  color: #194756;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Κοινή βάση panels & καρτών (αποφυγή διπλότυπων κανόνων)
+   -------------------------------------------------------------------------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.panel {
+  background: #d8c19b;
+  border: 1px solid #6b5034;
+  border-radius: 10px;
+  padding: 18px;
+  color: #21160e;
+  min-width: 0;
+}
+
+.panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.panel__head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #1c120a;
+}
+
+.panel__sub {
+  font-size: 0.82rem;
+  color: #4a3420;
+}
+
+.empty-state {
+  color: #45301d;
+  margin: 8px 0;
+}
+
+/* Κοινή επιφάνεια κάρτας για υπόπτους και σχόλια. */
+.suspect-card,
+.comment-card {
+  background: #e6d4b5;
+  border: 1px solid #6b5034;
+  border-radius: 8px;
+  padding: 12px;
+  color: #21160e;
+}
+
+/* --------------------------------------------------------------------------
+   Μπάρες γρίφων («Πού κολλάνε οι παίκτες»)
+   -------------------------------------------------------------------------- */
+.puzzle-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.puzzle-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(90px, 1.4fr) auto auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.puzzle-bar__label {
+  font-size: 0.9rem;
+  color: #21160e;
+  font-weight: 500;
+  min-width: 0;
+}
+
+.puzzle-bar__track {
+  height: 12px;
+  background: #b69a6f;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.puzzle-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar--ok {
+  background: linear-gradient(90deg, #1f6f5c, #2f937a);
+}
+
+.bar--warn {
+  background: linear-gradient(90deg, #b45309, #d97706);
+}
+
+.puzzle-bar__pct,
+.puzzle-bar__hints {
+  font-size: 0.85rem;
+  color: #291b10;
+  white-space: nowrap;
+}
+
+.callout-warn {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ebd0a1;
+  border: 1px solid #9c6214;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #21160e;
+}
+
+/* --------------------------------------------------------------------------
+   Κάρτες υπόπτων («Ποιον κατηγόρησαν»)
+   -------------------------------------------------------------------------- */
+.suspects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.suspect-card.is-culprit {
+  border-color: #7c2d26;
+  box-shadow: inset 0 0 0 1px #7c2d26;
+}
+
+.suspect-card__name {
+  font-weight: 700;
+  color: #1c120a;
+  margin-top: 6px;
+}
+
+.suspect-card__pct {
+  font-size: 0.88rem;
+  color: #45301d;
+  margin: 4px 0 6px;
+}
+
+.suspect-card__bar {
+  height: 8px;
+  background: #bfa67e;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.suspect-card__bar span {
+  display: block;
+  height: 100%;
+  background: #2b6cb0;
+}
+
+.suspect-card.is-culprit .suspect-card__bar span {
+  background: #8b2635;
+}
+
+.stamp-culprit {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #fff;
+  background: #8b2635;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.suspects-note {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #291b10;
+}
+
+/* --------------------------------------------------------------------------
+   Ιστόγραμμα χρόνου λύσης («Χρόνος λύσης»)
+   -------------------------------------------------------------------------- */
+.hist {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  min-height: 180px;
+}
+
+.hist__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.hist__val {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #21160e;
+}
+
+.hist__bar-wrap {
+  width: 100%;
+  height: 120px;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(56, 36, 18, 0.1);
+  border-radius: 6px;
+  padding: 0 4px;
+}
+
+.hist__bar {
+  width: 100%;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, #2b6cb0, #1e4e79);
+}
+
+.hist__bar--muted {
+  background: linear-gradient(180deg, #7c6a58, #57493c);
+}
+
+.hist__label {
+  font-size: 0.8rem;
+  color: #291b10;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   Σχόλια παικτών
+   -------------------------------------------------------------------------- */
+.comments-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.comment-card__body {
+  margin: 0 0 8px;
+  color: #1c120a;
+}
+
+.comment-card__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: #4a3420;
+}
+
+.comment-card__stars {
+  color: #8f4e00;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive προσαρμογή
+   -------------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .kpi-grid,
+  .stats-grid,
+  .suspects-grid,
+  .puzzle-bar {
+    grid-template-columns: 1fr;
+  }
+}

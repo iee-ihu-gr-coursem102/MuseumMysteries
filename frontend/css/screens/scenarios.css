@@ -255,10 +255,20 @@
 
 .btn-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
 }
+
 .btn-row > *,
-.scenario-card__actions form .btn { flex: 1; width: 100%; }
+.scenario-card__actions form {
+  flex: 1 1 calc(50% - 4px);
+  min-width: 0;
+}
+
+.scenario-card__actions form .btn {
+  width: 100%;
+}
 
 /* Αφήνουμε χώρο κάτω από το header/navbar ώστε το .folder__tab να μην πατάει στο λογότυπο */
 .my-scenarios.folder--labeled {
