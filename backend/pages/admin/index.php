@@ -19,7 +19,7 @@ $scenariosReview = (int) $pdo->query("SELECT COUNT(*) FROM scenarios WHERE publi
 
 $openReports = 0;
 try {
-    $openReports = (int) $pdo->query("SELECT COUNT(*) FROM reports WHERE status IN ('open', 'pending')")->fetchColumn();
+    $openReports = (int) $pdo->query("SELECT COUNT(*) FROM reports WHERE status = 'pending'")->fetchColumn();
 } catch (Throwable $e) {
     $openReports = 0;
 }
