@@ -1,0 +1,114 @@
+/* auth.css — Σύνδεση & Εγγραφή (mockups 04, 05).
+   Πολαρόιντ με μαύρη «οθόνη» πάνω από την αρχική, που φαίνεται σκοτεινιασμένη από πίσω. */
+
+/* Η αρχική από πίσω (backend/includes/landing-board.php): σκοτεινή, δεν πατιέται */
+.auth__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  overflow: hidden;
+  background: var(--tex-wood) center / cover, var(--wood);   /* το γραφείο της αρχικής… */
+  filter: brightness(.35) saturate(.8);                       /* …σκοτεινιασμένο μαζί με τον φάκελο */
+  pointer-events: none;
+}
+.auth__backdrop .landing__dossier { width: min(100%, 1100px); }
+
+/* Η πολαρόιντ στο κέντρο, πάνω από το φόντο */
+.auth {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 40px 16px;
+}
+.auth__wrap { position: relative; width: min(100%, 440px); }
+.auth__wrap .paperclip {                     /* ο συνδετήρας πάνω αριστερά, όπως στο mockup */
+  position: absolute;
+  top: -26px;
+  left: 44px;
+  z-index: 2;
+  rotate: -8deg;
+}
+.auth__polaroid {
+  width: 100%;
+  padding: 18px 18px 22px;
+  rotate: -1deg;
+  box-shadow: 0 24px 48px rgb(0 0 0 / .55);
+}
+
+/* Η μαύρη «οθόνη» της πολαρόιντ με τη φόρμα */
+.auth__screen {
+  position: relative;
+  padding: 30px 28px 28px;
+  background: #141211;
+  color: #f5efe6;
+}
+.auth__close {                              /* μέσα στη μαύρη οθόνη, πάνω δεξιά: πάντα ορατό */
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #f5efe6;
+  font-size: 18px;
+  line-height: 1;
+  text-decoration: none;
+}
+.auth__close:hover,
+.auth__close:focus-visible { background: rgb(245 239 230 / .12); color: #fff; }
+.auth__polaroid .auth__title {
+  margin: 0 0 22px;
+  font: 700 26px/1.2 var(--font-ui);
+  color: #f5efe6;
+  text-align: center;
+}
+
+.auth__form { display: flex; flex-direction: column; gap: 14px; }
+.auth__form .field { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.auth__form label,
+.auth__form legend { color: #f5efe6; font-size: 14px; }
+.auth__form .input {
+  background: #2a2624;
+  border: 1px solid #6b625b;
+  color: #f5efe6;
+}
+.auth__form .input:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 2px rgb(217 164 65 / .35); }
+.auth__form small { color: rgb(245 239 230 / .6); font-size: 12px; }
+.auth__form .flash,
+.auth__screen > .flash { margin: 0 0 14px; }
+.auth__submit { align-self: center; min-width: 180px; margin-top: 8px; }
+
+/* Εγγραφή: «Θέλω να γίνω» με δύο επιλογές, η καθεμία με μικρή περιγραφή */
+.auth__roles { display: grid; gap: 10px; margin: 4px 0 0; padding: 0; border: 0; }
+.auth__roles legend { margin-bottom: 8px; padding: 0; }
+.auth__role {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 10px;
+  align-items: center;
+  cursor: pointer;
+}
+.auth__role input { grid-row: span 2; accent-color: var(--red); width: 18px; height: 18px; }
+.auth__role strong { color: #f5efe6; font-size: 15px; }
+.auth__role small { grid-column: 2; }
+
+/* Κάτω από την οθόνη, στο λευκό πλαίσιο: χειρόγραφη λεζάντα και σύνδεσμος */
+.auth__caption { margin: 16px 0 4px; font: italic 24px var(--font-title); color: var(--ink); text-align: center; }
+.auth__footer { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+.auth__footer a { color: var(--red); font-weight: 700; text-decoration: none; }
+.auth__footer a:hover { text-decoration: underline; }
+
+/* Κινητό: μόνο η πολαρόιντ, χωρίς το φόντο */
+@media (max-width: 600px) {
+  .auth__backdrop { display: none; }
+  .auth { padding: 32px 12px; }
+  .auth__screen { padding: 24px 18px 22px; }
+  .auth__polaroid { padding: 12px 12px 18px; rotate: none; }
+}
