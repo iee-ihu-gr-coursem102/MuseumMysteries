@@ -406,14 +406,15 @@
 .session__state { font-size: 14px; letter-spacing: .04em; white-space: nowrap; }
 .session__state--solved { color: var(--green); }
 .session__state--failed { color: var(--red); }
-.session__state--stuck  { color: var(--amber); font-weight: 400; font-style: italic; letter-spacing: 0; }
+/* «κολλημένος»: σκούρο πορτοκαλί, γιατί το --amber δεν διαβάζεται πάνω στο μπεζ (αντίθεση 2,7:1 → 5,3:1) */
+.session__state--stuck  { color: #8A4A0E; font-weight: 600; font-style: italic; letter-spacing: 0; }
 .session__state--idle   { color: var(--muted); font-weight: 400; font-style: italic; letter-spacing: 0; }
 
 /* Η ίδια κατάσταση δίπλα στο όνομα: μόνο στο κινητό, όπου η στήλη κρύβεται */
 .session__tag { display: none; margin-left: 8px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
 .session__tag--solved { color: var(--green); }
 .session__tag--failed { color: var(--red); }
-.session__tag--stuck  { color: var(--amber); font-weight: 400; font-style: italic; }
+.session__tag--stuck  { color: #8A4A0E; font-weight: 600; font-style: italic; }
 .session__tag--idle   { color: var(--muted); font-weight: 400; font-style: italic; }
 @media (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
   .session__tag { display: inline; }
