@@ -112,6 +112,18 @@ try {
     $missingImages = 0;
 }
 // 5. Καταγραφή σημαντικών ενεργειών admin (admin_action_log)
+// Europeana: ρυθμισμένο κλειδί και αποτυχίες στις τελευταίες 24 ώρες (artifact_cache_log)
+$europeanaKey      = (string) config('europeana_key', '') !== '';
+$europeanaFailures = 0;
+try {
+    $europeanaFailures = (int) $pdo->query(
+        "SELECT COUNT(*) FROM artifact_cache_log
+          WHERE status = 'failure' AND created_at >= NOW() - INTERVAL 1 DAY"
+    )->fetchColumn();
+} catch (Throwable $e) {
+    $europeanaFailures = 0;
+}
+
 $actionLogs = [];
 try {
     $actionLogs = $pdo->query(
