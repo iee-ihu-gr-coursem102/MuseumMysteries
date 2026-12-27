@@ -183,14 +183,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 trim((string) ($hintsRaw[2] ?? '')),
             ];
             $parsed[] = [
-                'title' => trim((string) ($item['title'] ?? '')) !== ''? trim((string) $item['title']): ('Στοιχείο ' . ($idx + 1)),
+                'title'         => trim((string) ($item['title'] ?? '')) !== '' ? trim((string) $item['title']) : ('Στοιχείο ' . ($idx + 1)),
                 'europeana_url' => trim((string) ($item['europeana_url'] ?? '')),
                 'year'          => trim((string) ($item['year'] ?? '')),
                 'place'         => trim((string) ($item['place'] ?? '')),
                 'creator'       => trim((string) ($item['creator'] ?? '')),
-$isNew     = $scenario['id'] === 0;
-$sid       = (int) $scenario['id'];   // για τις καρτέλες των βημάτων (0 σε νέο σενάριο)
-$sid       = (int) $scenario['id'];   // για τις καρτέλες των βημάτων (0 σε νέο σενάριο)
+                'riddle'        => trim((string) ($item['riddle'] ?? '')),
                 'answer'        => trim((string) ($item['answer'] ?? '')),
                 'variants'      => trim((string) ($item['variants'] ?? '')),
                 'hints'         => $hints,
