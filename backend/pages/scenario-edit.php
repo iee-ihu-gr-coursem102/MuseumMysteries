@@ -194,7 +194,7 @@ $activeNav = 'scenarios';
 $sid       = (int) $scenario['id'];
 
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
-$previewCover     = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/sample.jpg');
+$previewCover     = $scenario['cover_image'] !== '' ? $scenario['cover_image'] : url('frontend/img/no-image.svg');
 $isEscape         = $scenario['type'] === 'escape_room';
 
 /** Φακός δυσκολίας (ίδιος με την κάρτα του καταλόγου) */
