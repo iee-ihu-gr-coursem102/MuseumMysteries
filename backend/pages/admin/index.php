@@ -38,7 +38,7 @@ $pendingScenarios = $pdo->query(
     "SELECT s.id, s.title, s.updated_at, u.username
        FROM scenarios s
        LEFT JOIN users u ON u.id = s.creator_id
-      WHERE s.publication_status = 'pending_review'
+      WHERE s.publication_status = 'in_review'
       ORDER BY s.updated_at ASC, s.id ASC
       LIMIT 5"
 )->fetchAll(PDO::FETCH_ASSOC);
