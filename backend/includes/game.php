@@ -34,7 +34,7 @@ function load_case(int $id): ?array
         'difficulty'   => $levels[$s['difficulty']] ?? 2,
         'duration'     => (int) $s['duration'],
         'attempts'     => (int) ($s['max_accusations'] ?? 3),
-        'cover'        => $s['cover_image'] ?: 'frontend/img/sample.jpg',
+        'cover'        => $s['cover_image'] ?: 'frontend/img/no-image.svg',
         'author'       => $s['author'],
         'creator_id'   => (int) $s['creator_id'],      // ΚΟ-05: ο δημιουργός παίζει χωρίς πόντους/κατάταξη
         'question'     => $s['question'] ?? null,     // η στήλη έρχεται με το #118
@@ -85,7 +85,7 @@ function load_case(int $id): ?array
             'id'        => (int) $r['id'],               // χρειάζεται για τα «απόδειξη» (βήμα 3)
             'puzzle_id' => (int) $r['puzzle_id'],        // χρειάζεται για τον έλεγχο απάντησης
             'title'     => $r['description'],                    // ο τίτλος κάτω από την πολαρόιντ
-            'image'     => $r['image_url'] ?: 'frontend/img/sample.jpg',
+            'image'     => $r['image_url'] ?: 'frontend/img/no-image.svg',
             'europeana' => $r['source_url'] ?: 'https://www.europeana.eu/item' . $r['europeana_id'],
             'object'    => $r['object'],
             'puzzle'    => $r['prompt'],                    // η ερώτηση του γρίφου

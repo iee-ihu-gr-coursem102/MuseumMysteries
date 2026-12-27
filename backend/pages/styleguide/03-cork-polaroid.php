@@ -21,8 +21,8 @@
 
     <figure class="paper paper--white polaroid paper--tilt-right">
       <span class="tape"></span>
-      <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
-      <figcaption>Το «Vaterland» στον Έλβα, Αμβούργο</figcaption>
+      <img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="Κίτρινα και λευκά κρίνα, Willem van Leen (Rijksmuseum)">
+      <figcaption>Κίτρινα και λευκά κρίνα · Willem van Leen, 1780</figcaption>
     </figure>
   </div>
 </section>

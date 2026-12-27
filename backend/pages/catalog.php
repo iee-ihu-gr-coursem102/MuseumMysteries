@@ -216,7 +216,7 @@ require APP_ROOT . '/backend/includes/header.php';
             $ratingsCount  = (int) ($scenario['ratings_count'] ?? 0);
             $coverSrc      = !empty($scenario['cover_image'])
                 ? (string) $scenario['cover_image']
-                : url('frontend/img/sample.jpg');
+                : url('frontend/img/no-image.svg');
           ?>
           <article class="case-card paper paper--kraft folder">
             <?= paperclip() ?>
