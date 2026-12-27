@@ -114,6 +114,23 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      Επεξεργασία σεναρίου
+      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
+    </h1>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
+    <a class="btn btn--secondary btn--sm"
+       href="<?= e(url('backend/pages/archive.php')) ?>"
+       target="_blank" rel="noopener noreferrer"
+       title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
+      Αρχείο μουσείου ↗
+    </a>
+  </header>
+
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>

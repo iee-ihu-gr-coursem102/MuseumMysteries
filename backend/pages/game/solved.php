@@ -24,7 +24,7 @@ foreach ($case['suspects'] as $i => $suspect) {
 
 $formatTime = fn(int $seconds): string => sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
 $city       = explode(',', $case['place'])[0];          // «Παρίσι, Γαλλία» → «Παρίσι»
-$detective  = current_user()['name'] ?? 'Επισκέπτης';
+$detective  = current_user()['name'] ?? ($_SESSION['guest']['nickname'] ?? 'Επισκέπτης');   // #87: το ψευδώνυμο του παίκτη συνεδρίας
 
 $pageTitle = 'Λύθηκε · ' . $case['title'];
 require APP_ROOT . '/backend/includes/header.php';
@@ -81,8 +81,15 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <footer class="newspaper__actions">
     <a class="btn btn--primary" href="<?= url('backend/pages/game/learned.php?id=' . $case['id']) ?>">Τι έμαθες →</a>
-    <a class="btn btn--secondary" href="<?= url('backend/pages/leaderboard.php?id=' . $case['id']) ?>">Leaderboard</a>
+    <!-- #96: ο παίκτης συνεδρίας βλέπει την κατάταξη της ομάδας του -->
+    <a class="btn btn--secondary" href="<?= url($result['session'] ? 'backend/pages/session-ranking.php' : 'backend/pages/leaderboard.php?id=' . $case['id']) ?>"><?= $result['session'] ? 'Κατάταξη συνεδρίας' : 'Leaderboard' ?></a>
     <a class="btn btn--secondary" href="<?= url('backend/pages/catalog.php') ?>">Άλλη υπόθεση</a>
+    <?php if (current_user()): ?>
+      <!-- Άνοιγμα κοινού modal αναφοράς προβλήματος (Issue #99) με το ID της υπόθεσης -->
+      <button class="btn btn--secondary" type="button" data-open="report-modal" data-scenario-id="<?= (int) $case['id'] ?>">
+        ⚑ Ανέφερε πρόβλημα
+      </button>
+    <?php endif; ?>
   </footer>
 </article>
 

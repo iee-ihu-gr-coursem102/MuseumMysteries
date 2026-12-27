@@ -228,7 +228,8 @@ require APP_ROOT . '/backend/includes/header.php';
                 <!-- Πάντα 4 κελιά (όχι όσα ο κωδικός, για να μη μαρτυρά το μήκος). Το play.js στέλνει το κρυφό #answer -->
                 <div class="code-cells">
                   <?php for ($k = 0; $k < $cellCount; $k++): ?>
-                    <input class="code-cell" maxlength="1" autocomplete="off" inputmode="text"
+                    <!-- inputmode="none": στο κινητό δεν ανοίγει το πληκτρολόγιο του τηλεφώνου, γράφεις με τα πλήκτρα από κάτω (στον υπολογιστή γράφεις κανονικά) -->
+                    <input class="code-cell" maxlength="1" autocomplete="off" inputmode="none"
                           aria-label="Χαρακτήρας <?= $k + 1 ?>" <?= $k === 0 ? 'autofocus' : '' ?>>
                   <?php endfor; ?>
                 </div>

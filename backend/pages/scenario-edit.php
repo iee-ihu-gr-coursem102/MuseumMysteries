@@ -204,7 +204,24 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-<?php $sid = (int) $scenario['id']; ?>
+  <!-- Πάνω μπάρα: τίτλος, πότε αποθηκεύτηκε, λειτουργία (mockup 25) -->  
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      <?= $isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου' ?>
+      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
+    </h1>
+    <?php if (isset($savedAt)): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+    <span class="scenario-editor__mode">Λειτουργία: Συγγραφέας</span>
+    <a class="btn btn--secondary btn--sm"
+       href="<?= e(url('backend/pages/archive.php')) ?>"
+       target="_blank" rel="noopener noreferrer"
+       title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
+      Αρχείο μουσείου ↗
+    </a>
+  </header>
+
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
