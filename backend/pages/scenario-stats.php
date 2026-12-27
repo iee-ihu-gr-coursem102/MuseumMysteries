@@ -374,7 +374,7 @@ require_once __DIR__ . '/../includes/header.php';
               ?>
               <li class="puzzle-bar">
                 <div class="puzzle-bar__label">
-                  <?= (int) $p['position'] ?>. <?= e((string) $p['prompt']) ?>
+                  <?= (int) $p['position'] ?>. <?= e((string) ($p['evidence_title'] ?? mb_strimwidth((string) $p['prompt'], 0, 40, '…'))) ?>
                 </div>
                 <div class="puzzle-bar__track">
                   <div class="puzzle-bar__fill <?= $barClass ?>" style="width: <?= $pct ?>%"></div>
