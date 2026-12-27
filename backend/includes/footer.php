@@ -5,6 +5,7 @@
   <p class="site-footer__motto">Κάθε έργο κρύβει ένα μυστικό.</p>
   <nav class="site-footer__links" aria-label="Σύνδεσμοι υποσέλιδου">
     <a href="<?= url('backend/pages/help.php') ?>">Βοήθεια</a>
+    <a href="<?= url('backend/pages/about.php') ?>">Σχετικά</a>
     <a href="https://www.europeana.eu" target="_blank" rel="noopener">Έργα από την Europeana ↗</a>
     <a href="<?= e(url('backend/pages/api-docs.php')) ?>">API</a>
   </nav>

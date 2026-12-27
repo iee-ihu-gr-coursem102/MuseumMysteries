@@ -107,6 +107,24 @@
   background-size: 1.1rem 1.1rem;
 }
 
+/* «?» Βοήθεια: μικρό στρογγυλό κουμπί δίπλα στον λογαριασμό, σε κάθε σελίδα (#105) */
+.navbar__help {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgb(245 239 230 / .55);
+  border-radius: 50%;
+  color: var(--paper);
+  font: 700 18px/1 var(--font-title);
+  text-decoration: none;
+  transition: border-color .15s, color .15s;
+}
+.navbar__help:hover,
+.navbar__help[aria-current="page"] { border-color: var(--gold); color: var(--gold); }
+.navbar__help:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
 /* «Σύνδεση»: σαν ετικέτα φακέλου που τρεμοπαίζει στο hover */
 .link-flicker {
   color: var(--paper);
