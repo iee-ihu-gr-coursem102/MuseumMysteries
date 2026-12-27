@@ -188,7 +188,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 'year'          => trim((string) ($item['year'] ?? '')),
                 'place'         => trim((string) ($item['place'] ?? '')),
                 'creator'       => trim((string) ($item['creator'] ?? '')),
-                'riddle'        => trim((string) ($item['riddle'] ?? '')),
+$isNew     = $scenario['id'] === 0;
+$sid       = (int) $scenario['id'];   // για τις καρτέλες των βημάτων (0 σε νέο σενάριο)
                 'answer'        => trim((string) ($item['answer'] ?? '')),
                 'variants'      => trim((string) ($item['variants'] ?? '')),
                 'hints'         => $hints,
