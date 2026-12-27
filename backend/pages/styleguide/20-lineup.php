@@ -83,35 +83,35 @@
           <li>
             <label class="evidence-pick__item">
               <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Πίνακας">
-              <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+              <span class="evidence-pick__photo"><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt=""></span>
               <span class="evidence-pick__name">Πίνακας</span>
             </label>
           </li>
           <li>
             <label class="evidence-pick__item">
               <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Επιστολή" checked>
-              <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+              <span class="evidence-pick__photo"><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt=""></span>
               <span class="evidence-pick__name">Επιστολή</span>
             </label>
           </li>
           <li>
             <label class="evidence-pick__item">
               <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Χάρτης" checked>
-              <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+              <span class="evidence-pick__photo"><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt=""></span>
               <span class="evidence-pick__name">Χάρτης</span>
             </label>
           </li>
           <li>
             <label class="evidence-pick__item">
               <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Φωτογραφία">
-              <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+              <span class="evidence-pick__photo"><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt=""></span>
               <span class="evidence-pick__name">Φωτογραφία</span>
             </label>
           </li>
           <li>
             <label class="evidence-pick__item">
               <input class="visually-hidden" type="checkbox" name="sg-evidence[]" value="Ημερολόγιο">
-              <span class="evidence-pick__photo"><img src="<?= url('frontend/img/sample.jpg') ?>" alt=""></span>
+              <span class="evidence-pick__photo"><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt=""></span>
               <span class="evidence-pick__name">Ημερολόγιο</span>
             </label>
           </li>

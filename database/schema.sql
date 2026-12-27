@@ -228,7 +228,8 @@ CREATE TABLE `evidence` (
   -- Τίτλος του στοιχείου που εμφανίζεται κάτω από την Polaroid.
   `description` TEXT NOT NULL,
   `rebuttal` TEXT NULL,
-  `artifact_id` INT UNSIGNED NOT NULL,
+  -- NULL: στοιχείο του προχείρου που δεν έχει ακόμα έκθεμα (#76)
+  `artifact_id` INT UNSIGNED NULL,
   `position` INT UNSIGNED NOT NULL,
   PRIMARY KEY (id),
   FOREIGN KEY (`scenario_id`) REFERENCES `scenarios` (`id`) ON DELETE CASCADE,

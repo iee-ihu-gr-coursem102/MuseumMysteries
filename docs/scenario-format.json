@@ -9,7 +9,7 @@
     "difficulty": 2,
     "duration": 30,
     "attempts": 2,
-    "cover": "https://sammlungenonline.albertina.at/internal/media/dispatcher/97443",
+    "cover": "https://api.europeana.eu/thumbnail/v3/400/60e50e43dbb99e2db1e70bde8bea8bef",
     "summary": "Ο διάσημος ζωγράφος Ζακ Μπερνάρ βρίσκεται νεκρός στο ατελιέ του στη Μονμάρτρη, λίγο πριν τα εγκαίνια της μεγάλης του έκθεσης.",
     "story": [
         "Παρίσι, φθινόπωρο του 1890. Ο καταξιωμένος ζωγράφος Ζακ Μπερνάρ εντοπίζεται νεκρός το πρωί της Πέμπτης στο ατελιέ του, δίπλα σε έναν μισοτελειωμένο καμβά. Ο ιατροδικαστής διαπιστώνει δηλητηρίαση από άγνωστη ουσία στο αψέντι του, ενώ ένα πολύτιμο προσχέδιο του νέου του πίνακα λείπει από το καβαλέτο. Τρία άτομα είχαν επισκεφθεί το ατελιέ το προηγούμενο βράδυ, ενώ ο ιδιοκτήτης του εστιατορίου απέναντι από το ατελιέ αναφέρει δεν είδε δυστυχώς τίποτα καθώς είχε κλείσει το μαγαζί νωρίς το απόγευμα της Τετάρτης."
@@ -115,7 +115,7 @@
             "puzzle_id": 5,
             "title": "Αποκαλύπτει το κίνητρο της πλαστογραφίας και δείχνει τον Ντιμπουά ως τον μοναδικό ύποπτο με αυτόν τον ρόλο.",
             "object": "Le Sacré Coeur, Montmartre",
-            "image": "https://app.coeli.cat/coeli/MNAC/HeritageObject/H702254/portraitMedia",
+            "image": "https://api.europeana.eu/thumbnail/v3/400/13a04485a02498935876b4cfd056ab4a",
             "europeana_id": "/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0",
             "europeana": "https://www.museunacional.cat/en/permalink/H702254",
             "puzzle": "Πίσω από το καβαλέτο βρέθηκε ένα τσαλακωμένο προσχέδιο πίνακα με την αφιέρωση «Για την έκθεση» και μια σημείωση του ζωγράφου: «Ο έμπορός μου πουλάει αντίγραφα χωρίς άδεια». Ποια συνοικία του Παρισιού φαίνεται στον πίνακα;",
@@ -233,7 +233,7 @@
             "museum": "National Museum of Art of Catalonia",
             "date_text": "c. 1900",
             "description": null,
-            "image_url": "https://app.coeli.cat/coeli/MNAC/HeritageObject/H702254/portraitMedia",
+            "image_url": "https://api.europeana.eu/thumbnail/v3/400/13a04485a02498935876b4cfd056ab4a",
             "iiif_url": "https://iiif.europeana.eu/presentation/1354/https___catalonica_bnc_cat_catalonicahub_lod_H702254_ent0/manifest",
             "source_url": "https://www.museunacional.cat/en/permalink/H702254",
             "rights": "http://creativecommons.org/licenses/by-nc/4.0/",

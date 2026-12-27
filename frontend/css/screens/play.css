@@ -114,6 +114,51 @@
   text-decoration: none;
 }
 .play__zoom:hover { background: rgb(42 33 27 / .85); }
+button.play__zoom { border: 0; cursor: pointer; }
+
+/* Μεγέθυνση εκθέματος (#zoom-modal): η εικόνα μεγάλη σε λευκό πασπαρτού, πάνω σε σκοτάδι */
+.zoom-modal {
+  width: min(960px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.zoom-modal::backdrop { background: rgb(12 10 9 / .85); }
+.zoom-modal__figure { margin: 0; padding: 14px 14px 10px; box-shadow: 0 20px 50px rgb(0 0 0 / .6); }
+.zoom-modal__img {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 140px);
+  object-fit: contain;
+  background: #1f1b18;
+}
+.zoom-modal__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding-top: 10px;
+}
+.zoom-modal__title { font: italic 18px var(--font-title); color: var(--ink); }
+.zoom-modal__link { font: 600 14px var(--font-ui); color: var(--red); }
+.zoom-modal__link[hidden] { display: none; }
+.zoom-modal__close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dark);
+  color: var(--paper);
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow-rest);
+}
 
 /* ---------- Ύποπτοι ---------- */
 .play__suspects { margin-top: 26px; }       /* απόσταση από τα στοιχεία */

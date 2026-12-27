@@ -19,7 +19,9 @@
 /* Κύριο περιεχόμενο οθόνης διαχείρισης χρηστών, με επαρκή κάτω χώρο
    ώστε να φαίνεται άνετα το ανοιχτό μενού ρόλων και στις χαμηλές γραμμές */
 .admin-users-page {
-  padding-block: 28px 220px;
+  max-width: 1228px; /* 1180px περιεχόμενο, όπως ο πίνακας ελέγχου */
+  margin-inline: auto;
+  padding: 28px 24px 220px;
 }
 
 /* Οριζόντια κύλιση εντός του περιβλήματος του πίνακα ώστε να μην κόβονται
@@ -41,8 +43,7 @@
 
 .admin-users-header h1 {
   margin: 0;
-  font-size: clamp(1.45rem, 2.2vw, 2.05rem);
-  letter-spacing: 0.04em;
+  font: 700 clamp(1.6rem, 2.4vw, 2rem)/1.2 var(--font-title);
   color: var(--paper-bg, #f4ebd9);
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
 }
@@ -233,7 +234,7 @@
 
 @media (max-width: 900px) {
   .admin-users-page {
-    padding-block: 20px 160px;
+    padding: 20px 14px 160px;
   }
 
   .admin-users-toolbar {
