@@ -283,7 +283,11 @@
   .sessions__table td { padding: 0; border: 0; }
   .sessions__table td[data-label="Σενάριο"],
   .sessions__table td[data-label="Κατάσταση"] { grid-column: 1; font-size: 14px; color: var(--muted); }
+  .sessions__actions { grid-column: 1 / -1; }
 }
+
+/* Άνοιγμα + Διαγραφή στην ίδια γραμμή */
+.sessions__actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 
 /* Το κουμπί «Νέα συνεδρία» στον φάκελο της υπόθεσης (intro), μόνο για Συγγραφείς */
 .case-file__session { margin-top: 14px; }
