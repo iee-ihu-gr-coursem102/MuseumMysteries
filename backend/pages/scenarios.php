@@ -189,7 +189,7 @@ foreach ($allScenarios as $sc) {
     if ($vis === 'teams_only') {
         $counts['teams_only']++;
     }
-    if (isset($counts[$status])) {
+    if ($status !== 'published' && isset($counts[$status])) {
         $counts[$status]++;
     }
 
