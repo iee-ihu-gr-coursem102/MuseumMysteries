@@ -329,6 +329,10 @@
   flex-shrink: 0;
 }
 
+.status-dot.is-alert {
+  background: var(--ad-red);
+}
+
 .status-dot.is-ok {
   background: var(--ad-green);
 }
@@ -339,6 +343,14 @@
 
 .status-dot.is-warn {
   background: var(--ad-amber);
+}
+
+.status-dot.is-warn {
+  background: var(--ad-amber);
+}
+
+.status-dot.is-alert {
+  background: var(--ad-red);
 }
 
 /* Πτυσσόμενο log ενεργειών */
