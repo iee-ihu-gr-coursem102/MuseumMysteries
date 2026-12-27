@@ -15,7 +15,7 @@ $usersTotal      = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(
 $creatorsTotal   = (int) $pdo->query("SELECT COUNT(DISTINCT ur.user_id) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.name = 'creator'")->fetchColumn();
 $scenariosTotal  = (int) $pdo->query('SELECT COUNT(*) FROM scenarios')->fetchColumn();
 $scenariosPub    = (int) $pdo->query("SELECT COUNT(*) FROM scenarios WHERE publication_status = 'published'")->fetchColumn();
-$scenariosReview = (int) $pdo->query("SELECT COUNT(*) FROM scenarios WHERE publication_status = 'pending_review'")->fetchColumn();
+$scenariosReview = (int) $pdo->query("SELECT COUNT(*) FROM scenarios WHERE publication_status = 'in_review'")->fetchColumn();
 
 $openReports = 0;
 try {
