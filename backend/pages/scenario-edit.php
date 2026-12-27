@@ -220,7 +220,6 @@ require APP_ROOT . '/backend/includes/header.php';
        target="_blank" rel="noopener noreferrer"
        title="Πρότεινε διόρθωση μεταδεδομένων από τον φάκελο αντικειμένου">
       Αρχείο μουσείου ↗
-    </a>
   </header>
 
   
@@ -353,9 +352,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
   <div class="scenario-preview__head">
     <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
-    <?php if ($savedAt !== null): ?>
-      <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-    <?php endif; ?>
   </div>
       
       <article class="case-card paper paper--kraft folder">
