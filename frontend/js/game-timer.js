@@ -56,6 +56,20 @@ if (timer) {
     startTimer(await sendTime('resume'));
   });
 
+  // Οδηγός οθόνης (guide.js): όσο διαβάζει τα σημειώματα, ο χρόνος σταματά, και συνεχίζει μόλις κλείσει
+  let guidePaused = false;
+  document.addEventListener('guide:open', async () => {
+    if (guidePaused || modal?.open) return;
+    guidePaused = true;
+    clearInterval(interval);
+    await sendTime('pause');
+  });
+  document.addEventListener('guide:close', async () => {
+    if (!guidePaused) return;
+    guidePaused = false;
+    startTimer(await sendTime('resume'));
+  });
+
   // Φεύγει από τη σελίδα (κλείνει την καρτέλα, πάει αλλού, F5): παύση.
   // sendBeacon: ο browser το στέλνει ακόμα κι αν η σελίδα κλείνει
   window.addEventListener('pagehide', () => {

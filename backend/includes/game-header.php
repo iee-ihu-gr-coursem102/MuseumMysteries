@@ -78,7 +78,7 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
   <!-- Η Παύση ανοίγει το #pause-modal (Συνέχεια / Έξοδος): game-timer.js -->
   <?php if (current_guide()): ?>
     <!-- ΕΜ-25: ο οδηγός της οθόνης ξανά (guide.js) -->
-    <button class="help-btn help-btn--game" type="button" data-guide-open aria-label="Οδηγός αυτής της οθόνης" title="Οδηγός αυτής της οθόνης">?</button>
+    <button class="help-btn help-btn--game" type="button" data-guide-open aria-label="Οδηγός αυτής της οθόνης" title="Οδηγός αυτής της οθόνης"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
   <?php endif; ?>
   <button class="btn btn--on-dark game__pause" type="button">
     <span aria-hidden="true">❚❚</span>

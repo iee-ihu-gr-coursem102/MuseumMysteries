@@ -18,6 +18,20 @@
 .help-btn:hover,
 .help-btn:focus-visible { background: rgb(245 239 230 / .12); border-color: #f5efe6; }
 .help-btn--game { width: 32px; height: 32px; margin-right: 8px; }
+/* Οθόνες χωρίς μπάρα: σταθερά κάτω δεξιά */
+.help-btn--float {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  background: var(--dark);
+  box-shadow: var(--shadow-rest);
+}
+.help-btn--float:hover,
+.help-btn--float:focus-visible { background: #2c2622; }
+.is-guiding .help-btn--float { display: none; }
 
 /* Ο οδηγός: σκοτεινό φόντο με «τρύπα» πάνω στο στοιχείο που εξηγεί */
 .guide { position: fixed; inset: 0; z-index: 1000; }

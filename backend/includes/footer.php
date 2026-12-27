@@ -115,6 +115,10 @@
 <?php endif; ?>
 <?php if ($guide = current_guide()): ?>
 <!-- Οδηγός της οθόνης (ΕΜ-24, ΕΜ-25): τα βήματα από το guides.php, για το guide.js -->
+<?php if (($layout ?? 'default') === 'bare'): ?>
+<!-- Οθόνες χωρίς μπάρα (συνεδρία, είσοδος με κωδικό): ο οδηγός ξανά από κουμπί κάτω δεξιά -->
+<button class="help-btn help-btn--float" type="button" data-guide-open aria-label="Οδηγός αυτής της οθόνης" title="Οδηγός αυτής της οθόνης"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+<?php endif; ?>
 <script type="application/json" id="guide-data"><?= json_encode($guide, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <script src="<?= url('frontend/js/guide.js?v=' . filemtime(APP_ROOT . '/frontend/js/guide.js')) ?>" defer></script>
 <?php endif; ?>

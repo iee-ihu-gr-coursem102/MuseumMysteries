@@ -116,8 +116,10 @@
       if (!steps.length) return;
       if (!root) build();
       lastFocus = document.activeElement;
+      const wasOpen = !root.hidden && root.isConnected && document.documentElement.classList.contains('is-guiding');
       root.hidden = false;
       document.documentElement.classList.add('is-guiding');
+      if (!wasOpen) document.dispatchEvent(new CustomEvent('guide:open'));    // π.χ. το game-timer.js σταματά τον χρόνο
       go(0);
     }
 
@@ -125,6 +127,7 @@
       if (!root || root.hidden) return;
       root.hidden = true;
       document.documentElement.classList.remove('is-guiding');
+      document.dispatchEvent(new CustomEvent('guide:close'));                  // ο χρόνος συνεχίζει
       markSeen();
       lastFocus?.focus?.({ preventScroll: true });
     }
@@ -142,6 +145,22 @@
     document.addEventListener('click', (event) => {
       if (event.target.closest('[data-guide-open]')) start();
     });
+
+    // ?guide=1: ο οδηγός αυτής της οθόνης ξανά · ?guide=reset: όλοι οι οδηγοί ξανά από την αρχή
+    // (ο «Γρήγορος οδηγός» της Βοήθειας στέλνει στον κατάλογο με ?guide=reset, και κάθε επόμενη οθόνη δείχνει τον δικό της)
+    const params = new URLSearchParams(location.search);
+    const asked  = params.get('guide');
+    if (asked) {
+      if (asked === 'reset') {
+        try {
+          Object.keys(localStorage).filter((k) => k.startsWith('guide-seen:')).forEach((k) => localStorage.removeItem(k));
+        } catch { /* χωρίς localStorage: δείχνονται έτσι κι αλλιώς */ }
+      } else {
+        try { localStorage.removeItem(seenKey); } catch { /* — */ }
+      }
+      params.delete('guide');                                   // να μην ξαναβγαίνει με F5
+      history.replaceState(null, '', location.pathname + (params.toString() ? `?${params}` : '') + location.hash);
+    }
 
     // Πρώτη φορά: μόλις κλείσουν τυχόν παράθυρα της σελίδας (π.χ. η ιστορία του escape room, η είσοδος με κωδικό)
     if (!wasSeen()) {
