@@ -133,6 +133,8 @@ $puzzlesStmt = $pdo->prepare("
         p.id,
         p.position,
         p.prompt,
+        (SELECT e.description FROM puzzle_unlocks pu JOIN evidence e ON e.id = pu.evidence_id
+          WHERE pu.puzzle_id = p.id ORDER BY e.position LIMIT 1) AS evidence_title,
         COUNT(pp.attempt_id) AS attempts_cnt,
         SUM(CASE WHEN pp.status = 'solved' THEN 1 ELSE 0 END) AS solved_cnt,
         COALESCE(h_stats.avg_hints, 0) AS avg_hints
