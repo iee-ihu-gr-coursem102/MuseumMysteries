@@ -108,7 +108,7 @@ WHERE @mc112_ready = 1
 
 UPDATE tmp_mc112_users d
 JOIN users u ON u.username = d.username
-    AND u.email = CONCAT(d.username, '@example.invalid')
+    AND u.email = CONCAT('demo_community_', d.username, '@example.invalid')
 SET d.user_id = u.id
 WHERE @mc112_ready = 1;
 
