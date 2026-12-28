@@ -13,13 +13,13 @@
 
 .delete-account__title {
   margin: 0 0 6px;
-  font: 36px/1.15 "IM Fell English", var(--font-title);
-  color: var(--red);
+  font: 700 36px/1.15 var(--font-title);
+  color: var(--paper);
 }
 
 .delete-account__subtitle {
   margin: 0;
-  color: var(--muted);
+  color: rgb(246 239 226 / .75);
 }
 
 .settings-danger {
