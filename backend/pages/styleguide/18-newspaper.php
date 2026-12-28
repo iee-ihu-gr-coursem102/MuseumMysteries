@@ -47,8 +47,8 @@
         <h4 class="newspaper__clues-title">Τα στοιχεία που τον πρόδωσαν:</h4>
         <!-- Κι αυτές τυπωμένες: ασπρόμαυρες, με λεπτό μαύρο πλαίσιο -->
         <ul class="newspaper__clues">
-          <li><img src="<?= url('frontend/img/sample.jpg') ?>" alt="">Επιστολή</li>
-          <li><img src="<?= url('frontend/img/sample.jpg') ?>" alt="">Χάρτης</li>
+          <li><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="">Επιστολή</li>
+          <li><img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="">Χάρτης</li>
         </ul>
       </div>
 
