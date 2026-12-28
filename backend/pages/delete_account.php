@@ -38,7 +38,8 @@ require APP_ROOT . '/backend/includes/header.php';
     </p>
   <?php endforeach; ?>
 
-  <section class="paper paper--white folder settings-danger" aria-labelledby="account-lifecycle-heading">
+  <section class="paper paper--white folder folder--labeled settings-danger" aria-labelledby="account-lifecycle-heading">
+    <p class="folder__tab">Λογαριασμός</p>
     <h2 id="account-lifecycle-heading">Απενεργοποίηση ή οριστική διαγραφή</h2>
     <p class="settings-danger__note">
       Πριν από κάθε ενέργεια ζητείται επιβεβαίωση. Οι ενεργές συνδέσεις ακυρώνονται και τα
