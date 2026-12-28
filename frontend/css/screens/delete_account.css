@@ -120,7 +120,7 @@
   }
 
   .settings-danger__actions .btn,
-  .modal__actions .btn {
+  #delete-account-modal .modal__actions .btn {
     width: 100%;
     text-align: center;
   }
