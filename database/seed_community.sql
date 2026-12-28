@@ -139,8 +139,8 @@ CREATE TEMPORARY TABLE tmp_mc112_groups (
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO tmp_mc112_groups (n, team_name, team_code, session_name, session_code) VALUES
-(1, 'demo_community_Ομάδα Α', 'demo_community_team_a', 'demo_community_Συνεδρία Α', 'DMY22A'),
-(2, 'demo_community_Ομάδα Β', 'demo_community_team_b', 'demo_community_Συνεδρία Β', 'DMY22B');
+(1, 'Ομάδα Ιστορίας', 'demo_community_team_a', 'Β2 Γυμνασίου', 'DMY22A'),
+(2, 'Λέσχη Τέχνης', 'demo_community_team_b', 'Λέσχη Τέχνης · Σάββατο', 'DMY22B');
 
 INSERT INTO teams (creator_id, name, join_code, created_at)
 SELECT @mc112_creator, g.team_name, g.team_code, DATE_ADD(@mc112_epoch, INTERVAL 2 DAY)
