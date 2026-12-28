@@ -13,14 +13,7 @@ START TRANSACTION;
 DROP TEMPORARY TABLE IF EXISTS tmp_mc112_cleanup_users;
 CREATE TEMPORARY TABLE tmp_mc112_cleanup_users AS
 SELECT id FROM users
-WHERE username IN (
-        'demo_community_anna', 'demo_community_nikos', 'demo_community_maria', 'demo_community_giorgos',
-        'demo_community_sofia', 'demo_community_dimitris', 'demo_community_eva', 'demo_community_petros',
-        'demo_community_eleni', 'demo_community_manos', 'demo_community_irini', 'demo_community_kostas',
-        'demo_community_lena', 'demo_community_andreas', 'demo_community_zoe', 'demo_community_alexis',
-        'demo_community_nadia', 'demo_community_thanos', 'demo_community_myrto', 'demo_community_stavros'
-    )
-    AND email = CONCAT(username, '@example.invalid');
+WHERE email LIKE 'demo\_community\_%@example.invalid';
 
 -- Οι συμμετοχές έχουν ON DELETE SET NULL για user_id, οπότε
 -- αφαιρούμε πρώτα τις συμμετοχές των demo λογαριασμών.
