@@ -319,7 +319,7 @@ require APP_ROOT . '/backend/includes/header.php';
 <div class="container admin-users-page">
   <header class="admin-users-header">
     <div>
-      <h1>ΧΡΗΣΤΕΣ</h1>
+      <h1>Χρήστες</h1>
       <p class="admin-users-count"><?= count($users) ?> εγγεγραμμένοι</p>
     </div>
   </header>
