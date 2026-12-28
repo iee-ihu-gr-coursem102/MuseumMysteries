@@ -21,7 +21,10 @@ $csrfToken = (string) $_SESSION['csrf_token'];
 
 $isCreator      = has_role('creator');
 $activeMode     = current_mode();
-$creatorProfile = $user['creator_profile'] ?? [];
+// Τα στοιχεία Συγγραφέα από τη βάση (στο session δεν υπάρχουν μετά από νέα σύνδεση)
+$stmt = db()->prepare('SELECT profession, organization, bio FROM creator_profiles WHERE user_id = ?');
+$stmt->execute([(int) $user['id']]);
+$creatorProfile = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 
 $oldForm = $_SESSION['old_creator_form'] ?? [];
 $errors  = $_SESSION['creator_form_errors'] ?? [];
