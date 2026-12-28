@@ -96,7 +96,7 @@ INSERT INTO tmp_mc112_users (n, username, rating, comment_text) VALUES
 
 -- Ίδιος bcrypt hash με τον δοκιμαστικό detective του seed.sql.
 INSERT INTO users (username, email, password_hash, created_at)
-SELECT d.username, CONCAT(d.username, '@example.invalid'),
+SELECT d.username, CONCAT('demo_community_', d.username, '@example.invalid'),
        '$2y$10$6So6jlldn/.bVgutb43RfehHwji0rY26pt8blXfbo1aQflRETKA62',
        DATE_SUB(NOW(), INTERVAL 14 DAY)
 FROM tmp_mc112_users d
