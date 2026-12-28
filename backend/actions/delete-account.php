@@ -71,7 +71,7 @@ $action          = strtolower(trim((string) ($_POST['action'] ?? '')));
 $password        = (string) ($_POST['password'] ?? '');
 $confirmCheckbox = !empty($_POST['confirm_understand']);
 
-if (!in_array($action, ['suspend', 'delete'], true)) {
+if (!in_array($action, ['deactivate', 'delete'], true)) {
     flash('error', 'Μη έγκυρη ενέργεια λογαριασμού.');
     redirect('backend/pages/delete-account.php');
 }
