@@ -14,6 +14,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/sessions.php';
+require_once __DIR__ . '/../includes/scenario-copy.php';
 
 // Επιτρέπεται η πρόσβαση μόνο σε συνδεδεμένους συγγραφείς
 require_role('creator');
@@ -71,6 +72,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$row) {
         flash('error', 'Δεν βρέθηκε το σενάριο ή δεν έχετε δικαίωμα πρόσβασης.');
         redirect($redirectUrl);
+    }
+
+    // Αντίγραφο (ΕΔ-21 · #106): νέο πρόχειρο με όλο το περιεχόμενο → κατευθείαν στον editor του
+    if ($action === 'duplicate') {
+        try {
+            $copyId = duplicate_scenario($pdo, $scenarioId, $authorId);
+        } catch (Throwable $e) {
+            flash('error', 'Το αντίγραφο δεν δημιουργήθηκε. Δοκιμάστε ξανά.');
+            redirect($redirectUrl);
+        }
+        flash('success', 'Δημιουργήθηκε αντίγραφο ως πρόχειρο. Άλλαξε ό,τι θέλεις και υπόβαλέ το όταν είναι έτοιμο.');
+        redirect('backend/pages/scenario-edit.php?id=' . $copyId);
     }
 
     // Διαγραφή πρόχειρου (επιτρέπεται μόνο σε κατάσταση draft)
@@ -402,6 +415,15 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
               </div>
             <?php endif; ?>
+
+            <!-- ΕΔ-21 (#106): αντίγραφο ως νέο πρόχειρο, σε κάθε κατάσταση -->
+            <form method="post" action="<?= e(url('backend/pages/scenarios.php')) ?>">
+              <?= $renderCsrfField() ?>
+              <input type="hidden" name="action" value="duplicate">
+              <input type="hidden" name="scenario_id" value="<?= $id ?>">
+              <input type="hidden" name="filter" value="<?= e($filter) ?>">
+              <button class="btn btn--secondary scenario-card__copy" type="submit">Αντίγραφο</button>
+            </form>
           </div>
         </li>
       <?php endforeach; ?>
