@@ -37,8 +37,7 @@ WHERE ((gs.name = 'demo_community_Συνεδρία Α' AND gs.join_code = 'DMY22
 -- ή συνεδρίες που πρέπει να διατηρηθούν.
 DELETE t FROM teams t
 JOIN users u ON u.id = t.creator_id AND u.username = 'creator'
-WHERE ((t.name = 'demo_community_Ομάδα Α' AND t.join_code = 'demo_community_team_a')
-    OR (t.name = 'demo_community_Ομάδα Β' AND t.join_code = 'demo_community_team_b'))
+WHERE t.join_code IN ('demo_community_team_a', 'demo_community_team_b')
   AND NOT EXISTS (SELECT 1 FROM team_members tm WHERE tm.team_id = t.id)
   AND NOT EXISTS (SELECT 1 FROM game_sessions gs WHERE gs.team_id = t.id);
 
