@@ -50,3 +50,27 @@ if (window.matchMedia('(max-width: 900px)').matches) {            // ίδιο ό
     details.open = false;                                          // η ιδιότητα που αντιστοιχεί στο attribute open
   });
 }
+
+// Εικόνα που δεν φορτώνει (π.χ. η Europeana ή ο φορέας δεν τη δίνουν προσωρινά): αντί για σπασμένο εικονίδιο,
+// η ουδέτερη «Χωρίς εικόνα» (#184). Μία φορά ανά εικόνα, για να μη γίνει βρόχος.
+(() => {
+  const script = document.querySelector('script[src*="frontend/js/main.js"]');
+  if (!script) return;
+  const fallback = script.src.replace(/frontend\/js\/main\.js.*$/, 'frontend/img/no-image.svg');
+
+  const useFallback = (img) => {
+    if (img.dataset.fallback === 'done' || img.src === fallback) return;
+    img.dataset.fallback = 'done';
+    img.src = fallback;
+  };
+
+  // Όσες απέτυχαν μετά το φόρτωμα του script
+  document.addEventListener('error', (event) => {
+    if (event.target instanceof HTMLImageElement) useFallback(event.target);
+  }, true);                                      // capture: το error των εικόνων δεν «ανεβαίνει» (bubble)
+
+  // Όσες είχαν ήδη αποτύχει πριν τρέξει το script (defer)
+  document.querySelectorAll('img').forEach((img) => {
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) useFallback(img);
+  });
+})();
