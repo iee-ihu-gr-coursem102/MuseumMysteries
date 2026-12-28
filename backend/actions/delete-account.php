@@ -68,8 +68,8 @@ if (
 }
 
 $action          = strtolower(trim((string) ($_POST['action'] ?? '')));
-$password        = (string) ($_POST['password'] ?? '');
-$confirmCheckbox = !empty($_POST['confirm_understand']);
+$password        = (string) ($_POST['current_password'] ?? '');
+$confirmCheckbox = !empty($_POST['confirm_anonymized_scores']);
 
 if (!in_array($action, ['deactivate', 'delete'], true)) {
     flash('error', 'Μη έγκυρη ενέργεια λογαριασμού.');
