@@ -28,7 +28,7 @@ require APP_ROOT . '/backend/includes/header.php';
   <header class="delete-account__header">
     <h1 class="delete-account__title"><?= e($pageTitle) ?></h1>
     <p class="delete-account__subtitle">
-      Διαχείριση κατάστασης λογαριασμού για τον χρήστη <strong><?= e((string) ($user['username'] ?? '')) ?></strong>.
+      Διαχείριση κατάστασης λογαριασμού για τον χρήστη <strong><?= e((string) ($user['name'] ?? '')) ?></strong>.
     </p>
   </header>
 
