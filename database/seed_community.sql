@@ -103,7 +103,7 @@ FROM tmp_mc112_users d
 WHERE @mc112_ready = 1
   AND NOT EXISTS (
       SELECT 1 FROM users u
-      WHERE u.username = d.username OR u.email = CONCAT(d.username, '@example.invalid')
+      WHERE u.username = d.username OR u.email = CONCAT('demo_community_', d.username, '@example.invalid')
   );
 
 UPDATE tmp_mc112_users d
