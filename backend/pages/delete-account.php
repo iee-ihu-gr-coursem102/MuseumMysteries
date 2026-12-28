@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Σελίδα Διαγραφής / Απενεργοποίησης Λογαριασμού (ΧΡ-22, ΧΡ-23):
  * Επιβεβαίωση μέσω <dialog class="modal paper paper--aged"> (styleguide ενότητα 11)
- * και αποστολή στο backend/delete_account.php. Τα αποτελέσματα στις κατατάξεις
+ * και αποστολή στο backend/delete-account.php. Τα αποτελέσματα στις κατατάξεις
  * (leaderboard.php) παραμένουν ανώνυμα.
  */
 
