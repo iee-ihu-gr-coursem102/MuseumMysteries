@@ -106,7 +106,7 @@
   flex: 0 0 auto;
 }
 
-.modal__actions {
+#delete-account-modal .modal__actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;
