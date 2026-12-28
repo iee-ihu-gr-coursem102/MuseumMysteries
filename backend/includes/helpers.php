@@ -31,7 +31,7 @@ const CSS_FILES = [
     'materials/paper', 'materials/board',
     // Κοινά στοιχεία
     'components/folder', 'components/polaroid', 'components/stamps', 'components/buttons',
-    'components/forms', 'components/chips',
+    'components/forms', 'components/chips', 'components/rating',
     // Διάταξη σελίδας
     'layout/navbar', 'layout/game-header', 'layout/footer',
     // Κοινά στοιχεία
@@ -39,11 +39,16 @@ const CSS_FILES = [
     'components/frame', 'components/padlock', 'components/suspects', 'components/progress', 'components/flash',
     // Οθόνες
 <<<<<<< HEAD
+<<<<<<< HEAD
     'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/delete_account'
 =======
     'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth', 'screens/admin-scenarios',
 >>>>>>> main
+=======
+    'screens/error-page', 'screens/case-file', 'screens/newspaper', 'screens/admin-dashboard', 'screens/scenarios', 'screens/scenario-stats', 'screens/puzzle', 'screens/lineup', 'screens/catalog', 'screens/play', 'screens/accuse', 'screens/learned', 'screens/admin-users', 'screens/leaderboard', 'screens/api-docs', 'screens/scenario-edit', 'screens/scenario-story', 'screens/archive', 'screens/landing', 'screens/auth', 'screens/admin-scenarios', 'screens/reviews', 'screens/profile', 'screens/problem-report', 'screens/sessions', 'screens/collection', 'screens/guest', 'screens/scenario-clues', 'screens/help',
+>>>>>>> main
 ];
+
 
 /** Τα <link> για όλα τα αρχεία CSS. Μπαίνει στο <head>: <?= css_links() ?> */
 function css_links(): string
