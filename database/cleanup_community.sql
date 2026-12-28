@@ -29,8 +29,7 @@ JOIN tmp_mc112_cleanup_users d ON d.id = u.id;
 -- Αν κάποιος μη demo παίκτης έχει συμμετάσχει, η συνεδρία διατηρείται.
 DELETE gs FROM game_sessions gs
 JOIN users u ON u.id = gs.creator_id AND u.username = 'creator'
-WHERE ((gs.name = 'demo_community_Συνεδρία Α' AND gs.join_code = 'DMY22A')
-    OR (gs.name = 'demo_community_Συνεδρία Β' AND gs.join_code = 'DMY22B'))
+WHERE gs.join_code IN ('DMY22A', 'DMY22B')
   AND NOT EXISTS (SELECT 1 FROM participants p WHERE p.session_id = gs.id);
 
 -- Μόνο οι δύο συγκεκριμένες ομάδες, εφόσον δεν συνδέονται με μέλη
