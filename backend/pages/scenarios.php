@@ -372,6 +372,10 @@ require_once __DIR__ . '/../includes/header.php';
               <a class="btn btn--primary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
                 Επεξεργασία
               </a>
+              <!-- ΕΔ-20 (#106): παιχνίδι με την ομάδα πριν την έγκριση -->
+              <a class="btn btn--secondary" href="<?= e(url('backend/pages/sessions.php?scenario=' . $id)) ?>">
+                Συνεδρία με την ομάδα
+              </a>
               <form method="post" action="<?= e(url('backend/pages/scenarios.php')) ?>">
                 <?= $renderCsrfField() ?>
                 <input type="hidden" name="action" value="withdraw_review">
@@ -384,7 +388,7 @@ require_once __DIR__ . '/../includes/header.php';
                 Διόρθωση
               </a>
             <?php else: ?>
-              <a class="btn btn--primary" href="<?= e(url('backend/pages/sessions.php?scenario_id=' . $id)) ?>">
+              <a class="btn btn--primary" href="<?= e(url('backend/pages/sessions.php?scenario=' . $id)) ?>">
                 Έναρξη συνεδρίας
               </a>
               <div class="btn-row">

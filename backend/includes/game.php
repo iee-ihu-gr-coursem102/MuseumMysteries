@@ -5,19 +5,23 @@
  * ώστε οι σελίδες του backend/pages/game/ να μην αλλάζουν.
  */
 
-/** Ένα δημοσιευμένο σενάριο για παιχνίδι, ή null αν δεν υπάρχει */
+/**
+ * Ένα σενάριο για παιχνίδι, ή null αν δεν υπάρχει.
+ * Δημοσιευμένο: για όλους. «Σε έλεγχο»: μόνο για τον δημιουργό του και τους παίκτες
+ * μιας δικής του συνεδρίας (ΕΔ-20 · #106), ώστε να το παίξει με την ομάδα του πριν την έγκριση.
+ */
 function load_case(int $id): ?array
 {
     // 1. Το σενάριο και το όνομα του δημιουργού του
     $stmt = db()->prepare(
-        'SELECT s.*, u.username AS author
+        "SELECT s.*, u.username AS author
            FROM scenarios s
            JOIN users u ON u.id = s.creator_id
-          WHERE s.id = ? AND s.publication_status = ?'
+          WHERE s.id = ? AND s.publication_status IN ('published', 'in_review')"
     );
-    $stmt->execute([$id, 'published']);
+    $stmt->execute([$id]);
     $s = $stmt->fetch();
-    if (!$s) {
+    if (!$s || ($s['publication_status'] === 'in_review' && !may_play_in_review($id, (int) $s['creator_id']))) {
         return null;
     }
 
@@ -211,6 +215,30 @@ function require_case(): array
         exit;
     }
     return $case;
+}
+
+/**
+ * ΕΔ-20: σενάριο «σε έλεγχο» το βλέπει μόνο ο δημιουργός του (λογαριασμός)
+ * ή όποιος μπήκε με κωδικό σε συνεδρία του ίδιου δημιουργού με αυτό το σενάριο.
+ */
+function may_play_in_review(int $scenarioId, int $creatorId): bool
+{
+    if (current_user() && (int) current_user()['id'] === $creatorId) {
+        return true;
+    }
+
+    $participantId = (int) ($_SESSION['guest']['participant_id'] ?? 0);
+    if ($participantId === 0) {
+        return false;
+    }
+    $stmt = db()->prepare(
+        'SELECT 1 FROM participants p
+           JOIN game_sessions gs ON gs.id = p.session_id
+          WHERE p.id = ? AND gs.scenario_id = ? AND gs.creator_id = ?'
+    );
+    $stmt->execute([$participantId, $scenarioId, $creatorId]);
+
+    return (bool) $stmt->fetchColumn();
 }
 
 /**

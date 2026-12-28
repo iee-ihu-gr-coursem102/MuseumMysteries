@@ -12,25 +12,27 @@ const JOIN_CODE_LENGTH   = 6;
 
 /**
  * Τα σενάρια που μπορεί να διαλέξει ο Συγγραφέας για νέα συνεδρία:
- * τα δικά του δημοσιευμένα + τα δημόσια δημοσιευμένα των άλλων (π.χ. μια τάξη παίζει σενάριο άλλου εκπαιδευτικού).
+ * τα δικά του δημοσιευμένα + τα δημόσια δημοσιευμένα των άλλων (π.χ. μια τάξη παίζει σενάριο άλλου εκπαιδευτικού)
+ * + τα δικά του «σε έλεγχο», για να τα παίξει με την ομάδα του πριν την έγκριση (ΕΔ-20 · #106).
  * Τα πρόχειρα και τα ιδιωτικά των άλλων δεν εμφανίζονται. Πρώτα τα δικά του.
  */
 function session_scenarios(int $creatorId): array
 {
     $stmt = db()->prepare(
-        "SELECT id, title, type, (creator_id = ?) AS mine
+        "SELECT id, title, type, publication_status, (creator_id = ?) AS mine
            FROM scenarios
-          WHERE publication_status = 'published'
-            AND (visibility = 'public' OR creator_id = ?)
+          WHERE (publication_status = 'published' AND (visibility = 'public' OR creator_id = ?))
+             OR (publication_status = 'in_review' AND creator_id = ?)
           ORDER BY mine DESC, title ASC"
     );
-    $stmt->execute([$creatorId, $creatorId]);
+    $stmt->execute([$creatorId, $creatorId, $creatorId]);
 
     return array_map(static fn(array $row): array => [
-        'id'    => (int) $row['id'],
-        'title' => $row['title'],
-        'type'  => $row['type'],
-        'mine'  => (bool) $row['mine'],
+        'id'        => (int) $row['id'],
+        'title'     => $row['title'],
+        'type'      => $row['type'],
+        'mine'      => (bool) $row['mine'],
+        'in_review' => $row['publication_status'] === 'in_review',
     ], $stmt->fetchAll());
 }
 
