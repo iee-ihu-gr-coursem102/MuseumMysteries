@@ -47,10 +47,8 @@ DROP TEMPORARY TABLE IF EXISTS tmp_mc112_cleanup_users;
 -- Σε καθαρό seed, περιμένουμε 0 σε όλες τις στήλες.
 SELECT
     (SELECT COUNT(*) FROM users
-     WHERE LEFT(username, 15) = 'demo_community_'
-       AND email = CONCAT(username, '@example.invalid')) AS remaining_demo_players,
+     WHERE email LIKE 'demo\_community\_%@example.invalid') AS remaining_demo_players,
     (SELECT COUNT(*) FROM game_sessions
-     WHERE LEFT(name, 15) = 'demo_community_' AND join_code IN ('DMY22A', 'DMY22B')) AS remaining_demo_sessions,
+     WHERE join_code IN ('DMY22A', 'DMY22B')) AS remaining_demo_sessions,
     (SELECT COUNT(*) FROM teams
-     WHERE LEFT(name, 15) = 'demo_community_'
-       AND join_code IN ('demo_community_team_a', 'demo_community_team_b')) AS remaining_demo_teams;
+     WHERE join_code IN ('demo_community_team_a', 'demo_community_team_b')) AS remaining_demo_teams;
