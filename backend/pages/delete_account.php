@@ -85,7 +85,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <form
       id="delete-account-form"
-      action="<?= e(url('backend/delete_account.php')) ?>"
+      action="<?= e(url('backend/actions/delete-account.php')) ?>"
       method="post"
       class="modal__form"
     >
