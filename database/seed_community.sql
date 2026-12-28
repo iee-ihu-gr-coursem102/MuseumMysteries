@@ -127,7 +127,7 @@ SET @mc112_epoch = (
 
 -- 3. Δύο ομάδες και συνεδρίες του δοκιμαστικού συγγραφέα.
 -- Οι κωδικοί συνεδρίας είναι έγκυροι εξαψήφιοι κωδικοί της εφαρμογής.
--- Το όνομα και τα ψευδώνυμα έχουν το πρόθεμα demo_community_.
+-- Τα ονόματα είναι ρεαλιστικά· ο καθαρισμός τα βρίσκει από τους κωδικούς (DMY22A/B, demo_community_team_a/b).
 CREATE TEMPORARY TABLE tmp_mc112_groups (
     n INT NOT NULL PRIMARY KEY,
     team_name VARCHAR(255) NOT NULL,
