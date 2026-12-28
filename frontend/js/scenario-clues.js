@@ -169,7 +169,11 @@
       fieldset.innerHTML = `
         <legend class="clue-editor__legend">
           Στοιχείο ${idx + 1} · <span data-clue-heading-title="${idx}">${defaultTitle}</span>
-          <button type="button" class="clue-editor__remove" data-remove-clue="${idx}" aria-label="Διαγραφή στοιχείου ${idx + 1}">✕</button>
+          <span class="clue-editor__tools">
+            <button type="button" class="clue-editor__tool" data-move-clue="-1" aria-label="Μετακίνηση αριστερά" title="Μετακίνηση αριστερά">←</button>
+            <button type="button" class="clue-editor__tool" data-move-clue="1" aria-label="Μετακίνηση δεξιά" title="Μετακίνηση δεξιά">→</button>
+            <button type="button" class="clue-editor__tool clue-editor__remove" data-remove-clue="${idx}" aria-label="Διαγραφή στοιχείου ${idx + 1}" title="Διαγραφή">✕</button>
+          </span>
         </legend>
         <div class="clue-year-banner" hidden data-missing-banner="${idx}">
           <span class="clue-year-banner__text">
@@ -280,10 +284,52 @@
     selectClue(Math.min(idx, getClueCount() - 1));
   });
 
+  // ΕΔ-17 (#106): ← → αλλάζουν θέση με το διπλανό στοιχείο (καρτέλα + θέση πάνω).
+  // Ο γρίφος, η απάντηση και τα hints είναι μέσα στην ίδια καρτέλα, άρα ακολουθούν το στοιχείο.
+  // Η αποθήκευση κρατά τη σειρά της φόρμας (position = 1, 2, 3…).
+  const updateMoveButtons = () => {
+    const last = getClueCount() - 1;
+    editorsContainer.querySelectorAll('[data-clue-panel]').forEach((panel, i) => {
+      const left  = panel.querySelector('[data-move-clue="-1"]');
+      const right = panel.querySelector('[data-move-clue="1"]');
+      if (left) left.disabled = i === 0;
+      if (right) right.disabled = i === last;
+    });
+  };
+
+  editorsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-move-clue]');
+    if (!btn || btn.disabled) return;
+    const panel = btn.closest('[data-clue-panel]');
+    const from  = Number(panel.dataset.cluePanel);
+    const to    = from + Number(btn.dataset.moveClue);
+    if (to < 0 || to >= getClueCount()) return;
+
+    const otherPanel = editorsContainer.querySelector(`[data-clue-panel="${to}"]`);
+    const slot       = slotsContainer.querySelector(`[data-slot-wrap="${from}"]`);
+    const otherSlot  = slotsContainer.querySelector(`[data-slot-wrap="${to}"]`);
+    if (to < from) {
+      otherPanel.before(panel);
+      otherSlot.before(slot);
+    } else {
+      otherPanel.after(panel);
+      otherSlot.after(slot);
+    }
+    renumber();
+    updateMoveButtons();
+    selectClue(to);
+    editorsContainer.querySelector(`[data-clue-panel="${to}"] [data-move-clue="${btn.dataset.moveClue}"]`)?.focus();
+  });
+
   if (addBtn) addBtn.addEventListener('click', updateRemoveButtons);   // μετά την προσθήκη (ο πρώτος listener φτιάχνει το στοιχείο)
+  if (addBtn) addBtn.addEventListener('click', updateMoveButtons);
+  editorsContainer.addEventListener('click', (e) => {                  // μετά τη διαγραφή
+    if (e.target.closest('[data-remove-clue]')) updateMoveButtons();
+  });
 
   updateCountLabel();
   updateRemoveButtons();
+  updateMoveButtons();
   syncUrlBox();
 
   })();

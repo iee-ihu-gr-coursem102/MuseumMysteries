@@ -447,7 +447,12 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
             <fieldset class="clue-editor paper paper--white<?= $idx !== 0 ? ' is-hidden' : '' ?>" data-clue-panel="<?= $idx ?>">
               <legend class="clue-editor__legend">
                 Στοιχείο <?= ($idx + 1) ?><?php if ($clue['title'] !== 'Στοιχείο ' . ($idx + 1)): ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span><?php endif; ?>
-                <button type="button" class="clue-editor__remove" data-remove-clue="<?= $idx ?>" aria-label="Διαγραφή στοιχείου <?= ($idx + 1) ?>">✕</button>
+                <span class="clue-editor__tools">
+                  <!-- ΕΔ-17 (#106): αλλαγή σειράς· αποθηκεύεται με τη σειρά που φαίνεται -->
+                  <button type="button" class="clue-editor__tool" data-move-clue="-1" aria-label="Μετακίνηση αριστερά" title="Μετακίνηση αριστερά">←</button>
+                  <button type="button" class="clue-editor__tool" data-move-clue="1" aria-label="Μετακίνηση δεξιά" title="Μετακίνηση δεξιά">→</button>
+                  <button type="button" class="clue-editor__tool clue-editor__remove" data-remove-clue="<?= $idx ?>" aria-label="Διαγραφή στοιχείου <?= ($idx + 1) ?>" title="Διαγραφή">✕</button>
+                </span>
               </legend>
 
               <?php $hasMissingMeta = !empty($clue['missing_year']) || !empty($clue['missing_place']) || !empty($clue['missing_creator']); ?>
