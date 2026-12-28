@@ -359,7 +359,7 @@ WHERE d.attempt_id IS NOT NULL AND d.status IN ('completed', 'failed')
   AND NOT EXISTS (SELECT 1 FROM ratings r WHERE r.user_id = d.user_id AND r.scenario_id = d.scenario_id);
 
 INSERT INTO comments (user_id, scenario_id, body, created_at)
-SELECT d.user_id, d.scenario_id, CONCAT('[demo_community] ', u.comment_text),
+SELECT d.user_id, d.scenario_id, u.comment_text,
        DATE_ADD(d.started_at, INTERVAL (d.elapsed_seconds + 60) SECOND)
 FROM tmp_mc112_plan d
 JOIN tmp_mc112_users u ON u.user_id = d.user_id
