@@ -52,11 +52,6 @@ require APP_ROOT . '/backend/includes/header.php';
       </p>
     </header>
 
-    <?php foreach (flash_messages() as $message): ?>
-      <div class="flash flash--<?= e((string) ($message['type'] ?? 'info')) ?>" role="status">
-        <?= e((string) ($message['msg'] ?? '')) ?>
-      </div>
-    <?php endforeach; ?>
 
     <dl class="creator-upgrade__meta">
       <div><dt>Λογαριασμός</dt><dd><?= e((string) ($user['name'] ?? $user['username'] ?? '')) ?></dd></div>
