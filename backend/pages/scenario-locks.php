@@ -5,7 +5,10 @@ declare(strict_types=1);
  * Editor: Βήμα 4 (escape room) — Λουκέτα, κωδικοί & χρονολογική σειρά (Mockup 29)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
-require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
+$tabsFile = APP_ROOT . '/backend/includes/scenario-tabs.php';
+if (is_file($tabsFile)) {
+     require_once $tabsFile;
+}
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -262,7 +265,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <span class="badge badge--author">Λειτουργία: Συγγραφέας</span>
     </div>
   </header>
-  <?php scenario_tabs($scenarioId, true, 4); ?>
+ <?php if (function_exists('scenario_tabs')) { scenario_tabs($scenarioId, true, 4); } ?>
 
   <form class="tabs-panel scenario-form locks-form" method="post"
         action="<?= e(url('backend/pages/scenario-locks.php?id=' . $scenarioId)) ?>">
