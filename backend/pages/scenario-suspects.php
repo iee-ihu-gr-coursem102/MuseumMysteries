@@ -293,15 +293,20 @@ require APP_ROOT . '/backend/includes/header.php';
 
         <div class="suspects-grid" id="suspects-grid">
           <?php foreach ($suspects as $idx => $s): ?>
+            <?php if (!empty($s['id'])): ?>
+                <input type="hidden" name="suspects[<?= $idx ?>][id]" value="<?= (int) $s['id'] ?>">
+            <?php endif; ?>
             <?php
-              $portraitFile = (string) ($s['portrait'] ?? '');
-              $portraitUrl  = $portraitFile !== ''
-                  ? url('frontend/img/suspects/' . $portraitFile . '.svg')
+              $portraitFile = (string) ($s['portrait'] ?? ''); 
+              $portraitBase = preg_replace('/\.svg$/i', '', $portraitFile);
+              $portraitUrl  = $portraitBase !== ''
+                  ? url('frontend/img/suspects/' . $portraitBase . '.svg')
                   : url('frontend/img/suspects/suspect-01.svg');
               $isCulprit = (int) ($s['is_culprit'] ?? 0) === 1;
             ?>
             <article class="suspect-card polaroid paper paper--white<?= $isCulprit ? ' is-culprit' : '' ?>" data-suspect-index="<?= $idx ?>">
               <?= paperclip() ?>
+              <button type="button" class="suspect-card__remove" aria-label="Αφαίρεση υπόπτου">✕</button>
               <?php if ($isCulprit): ?>
                 <span class="stamp suspect-card__stamp">ΔΡΑΣΤΗΣ</span>
               <?php endif; ?>
@@ -321,7 +326,8 @@ require APP_ROOT . '/backend/includes/header.php';
                 <label for="suspect-portrait-<?= $idx ?>">Πορτρέτο</label>
                 <select id="suspect-portrait-<?= $idx ?>" name="suspects[<?= $idx ?>][portrait]" class="input input--sm suspect-portrait-select">
                   <?php foreach ($portraits as $p): ?>
-                    <option value="<?= e($p) ?>" data-src="<?= e(url('frontend/img/suspects/' . $p . '.svg')) ?>" <?= $p === $portraitFile ? 'selected' : '' ?>>
+                    <?php $pBase = preg_replace('/\.svg$/i', '', $p); ?>
+                    <option value="<?= e($pBase) ?>" data-src="<?= e(url('frontend/img/suspects/' . $pBase . '.svg')) ?>" <?= $pBase === $portraitBase ? 'selected' : '' ?>>
                       <?= e($p) ?>
                     </option>
                   <?php endforeach; ?>
@@ -330,9 +336,9 @@ require APP_ROOT . '/backend/includes/header.php';
 
               <div class="field">
                 <label for="suspect-alibi-<?= $idx ?>">Άλλοθι</label>
-                <input id="suspect-alibi-<?= $idx ?>" name="suspects[<?= $idx ?>][alibi]" type="text"
-                       class="input input--sm suspect-alibi-input" value="<?= e((string) ($s['alibi'] ?? '')) ?>"
-                       placeholder="π.χ. Στην Όπερα, θεωρείο 12">
+                <textarea id="suspect-alibi-<?= $idx ?>" name="suspects[<?= $idx ?>][alibi]"
+                          class="input input--sm suspect-alibi-input" rows="2"
+                          placeholder="π.χ. Στην Όπερα, θεωρείο 12"><?= e((string) ($s['alibi'] ?? '')) ?></textarea>
               </div>
 
               <div class="field">
@@ -403,7 +409,6 @@ require APP_ROOT . '/backend/includes/header.php';
         <ul class="lineup__list" id="lineup-stage"></ul>
       </div>
       <span class="btn btn--primary lineup-preview__cta">Κατηγόρησε ύποπτο</span>
-      </div>
     </aside>
 
     <footer class="scenario-form__foot">
