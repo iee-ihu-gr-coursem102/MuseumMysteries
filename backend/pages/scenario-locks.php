@@ -43,6 +43,7 @@ if (!empty($scenario['updated_at'])) {
     }
 }
 
+
 $errors = [];
 $artifacts   = [];
 $locks       = [
@@ -90,6 +91,36 @@ if ($hasLocksTable) {
                 'artifact_id' => (int) ($r['artifact_id'] ?? 0),
                 'target'      => (string) ($r['target_label'] ?? ''),
             ], $rows);
+        }
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+    }
+}
+
+$hasChronoTable = false;
+try {
+    $chk = $pdo->query("SHOW TABLES LIKE 'scenario_chronology'");
+    $hasChronoTable = (bool) ($chk && $chk->fetchColumn());
+} catch (Throwable $e) {
+    $hasChronoTable = false;
+}
+
+if ($hasChronoTable) {
+    try {
+        $chStmt = $pdo->prepare(
+            'SELECT position, label
+             FROM scenario_chronology
+             WHERE scenario_id = :sid
+             ORDER BY position ASC, id ASC'
+        );
+        $chStmt->execute([':sid' => $scenarioId]);
+        $chRows = $chStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if (!empty($chRows)) {
+            $chronoItems = array_pad(
+                array_slice(array_map(static fn(array $r): string => (string) ($r['label'] ?? ''), $chRows), 0, 6),
+                4,
+                ''
+            );
         }
     } catch (Throwable $e) {
         error_log($e->getMessage());
@@ -152,6 +183,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         ]);
 
         if ($hasLocksTable) {
+        
             $pdo->prepare('DELETE FROM scenario_locks WHERE scenario_id = :sid')
                 ->execute([':sid' => $scenarioId]);
             $lkIns = $pdo->prepare(
@@ -165,6 +197,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ':code'   => $l['code'] !== '' ? $l['code'] : null,
                     ':art_id' => $l['artifact_id'],
                     ':target' => $l['target'] !== '' ? $l['target'] : null,
+                ]);
+            }
+        }
+
+        if ($hasChronoTable) {
+            $pdo->prepare('DELETE FROM scenario_chronology WHERE scenario_id = :sid')
+                ->execute([':sid' => $scenarioId]);
+            $chIns = $pdo->prepare(
+                'INSERT INTO scenario_chronology (scenario_id, position, label)
+                 VALUES (:sid, :pos, :label)'
+            );
+            foreach ($chronoItems as $i => $label) {
+                if ($label === '') {
+                    continue;
+                }
+                $chIns->execute([
+                    ':sid'   => $scenarioId,
+                    ':pos'   => $i + 1,
+                    ':label' => $label,
                 ]);
             }
         }
