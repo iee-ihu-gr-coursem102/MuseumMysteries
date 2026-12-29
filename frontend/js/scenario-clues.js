@@ -293,7 +293,7 @@
 // =========================================================================
 (() => {
   // Διαδρομή του endpoint ελέγχου απάντησης (ίδιος κανόνας με το game.php)
-  const CHECK_ANSWER_URL = '/MuseumMysteries/backend/api/check-answer.php';
+  const CHECK_ANSWER_URL = document.querySelector('.clues-form')?.dataset.checkAnswerUrl || '';
 
   const getTestBoxContext = (element) => {
     const field = element.closest('.field');
