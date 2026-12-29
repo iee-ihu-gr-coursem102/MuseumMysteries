@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } elseif ($action === 'update_nickname') {
         // ΧΡ-19: Αν προσθέσεις στήλη nickname στο users, κάνε UPDATE εκεί (όχι στο username αν το θες για login)
         $nickname = trim((string) ($_POST['nickname'] ?? ''));
-        if ($nickname !== '' && !preg_match('/^[\p{L}\p{N}_.-]{3,50}$/u', $nickname)) {
+        if ($nickname !== '' && !preg_match('/^[\p{L}\p{N} _.-]{3,50}$/u', $nickname)) {
             $error = 'Το ψευδώνυμο θέλει 3–50 χαρακτήρες (γράμματα, αριθμούς, _ . -).';
         } else {
             $_SESSION['user']['display_name'] = $nickname !== '' ? $nickname : (string) $dbUser['username'];
