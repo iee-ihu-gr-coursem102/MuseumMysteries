@@ -152,7 +152,22 @@ require APP_ROOT . '/backend/includes/header.php';
     </div>
 
     <aside class="scenario-preview" aria-label="Προεπισκόπηση πόρτας">
-      <!-- ΑΡΧΕΙΟ + λουκέτα + χρονόμετρο -->
+      <div class="scenario-preview__head">
+        <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+        <?php if ($savedAt !== null): ?>
+          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+        <?php endif; ?>
+      </div>
+
+      <div class="door-preview" id="door-preview">
+        <span class="door-preview__timer" id="preview-timer">
+          <?= $scenario['duration'] !== null ? e((string) $scenario['duration']) . ':00' : '30:00' ?>
+        </span>
+        <div class="door-preview__panel">
+          <p class="door-preview__title">ΑΡΧΕΙΟ</p>
+          <div class="door-preview__locks" id="door-locks-stage"></div>
+        </div>
+      </div>
     </aside>
 
     <footer class="scenario-form__foot">
