@@ -109,3 +109,36 @@ if (!in_array($visibility, ['public', 'groups'], true)) {
 $prevPage = $isEscape
     ? 'backend/pages/scenario-locks.php'
     : 'backend/pages/scenario-suspects.php';
+
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    if (isset($_POST['prev_step'])) {
+        if (is_file(APP_ROOT . '/' . $prevPage)) {
+            redirect($prevPage . '?id=' . $scenarioId);
+        }
+        redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
+    }
+
+    if (isset($_POST['submit_scenario'])) {
+        if (!$canSubmit) {
+            flash('error', 'Δεν επιτρέπεται υποβολή: ' . implode(', ', $missingReasons) . '.');
+            redirect('backend/pages/scenario-publish.php?id=' . $scenarioId);
+        }
+
+        $upd = $pdo->prepare(
+            "UPDATE scenarios
+             SET publication_status = 'in_review'
+             WHERE id = :id AND creator_id = :creator_id"
+        );
+        $upd->execute([
+            ':id'         => $scenarioId,
+            ':creator_id' => $authorId,
+        ]);
+
+        $msg = $visibility === 'groups'
+            ? 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: μόνο οι ομάδες μου).'
+            : 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: δημόσιο μετά από έγκριση admin).';
+        flash('success', $msg);
+        redirect('backend/pages/scenario-publish.php?id=' . $scenarioId);
+    }
+}
