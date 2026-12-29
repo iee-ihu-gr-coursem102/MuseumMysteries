@@ -9,6 +9,8 @@
  * Ένα σενάριο για παιχνίδι, ή null αν δεν υπάρχει.
  * Δημοσιευμένο: για όλους. «Σε έλεγχο»: μόνο για τον δημιουργό του και τους παίκτες
  * μιας δικής του συνεδρίας (ΕΔ-20 · #106), ώστε να το παίξει με την ομάδα του πριν την έγκριση.
+ * Πρόχειρο / Επιστράφηκε: μόνο ο δημιουργός, για δοκιμή πριν την υποβολή (ΕΔ-16 · #106).
+ * Ο δημιουργός παίζει πάντα σε «Δοκιμή»: χωρίς πόντους, κατάταξη και στατιστικά (ΚΟ-05).
  */
 function load_case(int $id): ?array
 {
@@ -17,11 +19,20 @@ function load_case(int $id): ?array
         "SELECT s.*, u.username AS author
            FROM scenarios s
            JOIN users u ON u.id = s.creator_id
-          WHERE s.id = ? AND s.publication_status IN ('published', 'in_review')"
+          WHERE s.id = ?"
     );
     $stmt->execute([$id]);
     $s = $stmt->fetch();
-    if (!$s || ($s['publication_status'] === 'in_review' && !may_play_in_review($id, (int) $s['creator_id']))) {
+    if (!$s) {
+        return null;
+    }
+    $isOwner = current_user() && (int) current_user()['id'] === (int) $s['creator_id'];
+    $allowed = match ($s['publication_status']) {
+        'published' => true,
+        'in_review' => may_play_in_review($id, (int) $s['creator_id']),
+        default     => $isOwner,   // draft, returned
+    };
+    if (!$allowed) {
         return null;
     }
 

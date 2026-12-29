@@ -374,6 +374,8 @@ require_once __DIR__ . '/../includes/header.php';
               <a class="btn btn--primary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
                 Συνέχεια επεξεργασίας
               </a>
+              <!-- ΕΔ-16 (#106): ο δημιουργός δοκιμάζει το σενάριο όπως ο παίκτης, χωρίς πόντους -->
+              <a class="btn btn--secondary" href="<?= e(url('backend/pages/game/intro.php?id=' . $id)) ?>">Δοκιμή</a>
               <!-- Ανοίγει το modal επιβεβαίωσης διαγραφής (styleguide 11) -->
               <button class="btn btn--danger js-delete-draft"
                       type="button"
@@ -385,6 +387,7 @@ require_once __DIR__ . '/../includes/header.php';
               <a class="btn btn--primary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
                 Επεξεργασία
               </a>
+              <a class="btn btn--secondary" href="<?= e(url('backend/pages/game/intro.php?id=' . $id)) ?>">Δοκιμή</a>
               <!-- ΕΔ-20 (#106): παιχνίδι με την ομάδα πριν την έγκριση -->
               <a class="btn btn--secondary" href="<?= e(url('backend/pages/sessions.php?scenario=' . $id)) ?>">
                 Συνεδρία με την ομάδα
@@ -400,6 +403,7 @@ require_once __DIR__ . '/../includes/header.php';
               <a class="btn btn--primary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $id)) ?>">
                 Διόρθωση
               </a>
+              <a class="btn btn--secondary" href="<?= e(url('backend/pages/game/intro.php?id=' . $id)) ?>">Δοκιμή</a>
             <?php else: ?>
               <a class="btn btn--primary" href="<?= e(url('backend/pages/sessions.php?scenario=' . $id)) ?>">
                 Έναρξη συνεδρίας
