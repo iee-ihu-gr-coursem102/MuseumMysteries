@@ -375,6 +375,8 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-edit.js') ?>" defer></script>
-
+<?php if (is_file(APP_ROOT . '/frontend/js/scenario-autosave.js')): ?>
+  <script src="<?= url('frontend/js/scenario-autosave.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js')) ?>" defer></script>
+<?php endif; ?>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
