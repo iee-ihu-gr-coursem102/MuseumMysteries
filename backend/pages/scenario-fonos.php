@@ -87,3 +87,23 @@ if (empty($suspects)) {
         ['name' => '', 'portrait' => $portraits[2] ?? ($portraits[0] ?? ''), 'alibi' => '', 'statement' => '', 'is_culprit' => 0],
     ];
 }
+// Επιλεγμένα στοιχεία ενοχής (αν υπάρχει πίνακας suspect_evidence)
+$selectedEvidenceIds = [];
+$hasSuspectEvidence  = false;
+try {
+    $chk = $pdo->query("SHOW TABLES LIKE 'suspect_evidence'");
+    $hasSuspectEvidence = (bool) ($chk && $chk->fetchColumn());
+} catch (Throwable $e) {
+    $hasSuspectEvidence = false;
+}
+
+if ($hasSuspectEvidence) {
+    $seStmt = $pdo->prepare(
+        'SELECT se.evidence_id
+         FROM suspect_evidence se
+         INNER JOIN suspects s ON s.id = se.suspect_id
+         WHERE s.scenario_id = :sid'
+    );
+    $seStmt->execute([':sid' => $scenarioId]);
+    $selectedEvidenceIds = array_map('intval', array_column($seStmt->fetchAll(PDO::FETCH_ASSOC) ?: [], 'evidence_id'));
+}
