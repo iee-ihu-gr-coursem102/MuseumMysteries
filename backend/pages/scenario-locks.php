@@ -97,8 +97,86 @@ if ($hasLocksTable) {
 }
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    // Εδώ θα συνδέσουμε τα λουκέτα (κωδικός, έκθεμα/στοιχείο, τι πρέπει να βρει),
-    // τη χρονολογική σειρά και το duration σε transaction.
+    $durationRaw   = trim((string) ($_POST['duration'] ?? ''));
+    $durationParam = ($durationRaw !== '' && ctype_digit($durationRaw)) ? max(1, (int) $durationRaw) : null;
+
+    $rawLocks    = is_array($_POST['locks'] ?? null) ? $_POST['locks'] : [];
+    $parsedLocks = [];
+    $validArtIds = array_flip(array_map(static fn(array $a): int => (int) $a['id'], $artifacts));
+
+    foreach (array_slice(array_values($rawLocks), 0, 6) as $item) {
+        if (!is_array($item)) {
+            continue;
+        }
+        $code   = trim((string) ($item['code'] ?? ''));
+        $artId  = (int) ($item['artifact_id'] ?? 0);
+        $target = trim((string) ($item['target'] ?? ''));
+
+        if ($code === '' && $artId === 0 && $target === '') {
+            continue;
+        }
+        $parsedLocks[] = [
+            'code'        => $code,
+            'artifact_id' => isset($validArtIds[$artId]) ? $artId : null,
+            'target'      => $target,
+        ];
+    }
+
+    $rawChrono    = is_array($_POST['chrono'] ?? null) ? $_POST['chrono'] : [];
+    $chronoItems  = array_pad(
+        array_slice(array_map(static fn($v): string => trim((string) $v), $rawChrono), 0, 6),
+        4,
+        ''
+    );
+    $locks = !empty($parsedLocks)
+        ? array_map(static fn(array $l): array => [
+            'code'        => $l['code'],
+            'artifact_id' => (int) ($l['artifact_id'] ?? 0),
+            'target'      => $l['target'],
+        ], $parsedLocks)
+        : $locks;
+    $scenario['duration'] = $durationParam;
+
+    try {
+        $pdo->beginTransaction();
+
+        $updSc = $pdo->prepare(
+            'UPDATE scenarios
+             SET duration = :duration
+             WHERE id = :id AND creator_id = :creator_id'
+        );
+        $updSc->execute([
+            ':duration'   => $durationParam,
+            ':id'         => $scenarioId,
+            ':creator_id' => $authorId,
+        ]);
+
+        if ($hasLocksTable) {
+            $pdo->prepare('DELETE FROM scenario_locks WHERE scenario_id = :sid')
+                ->execute([':sid' => $scenarioId]);
+            $lkIns = $pdo->prepare(
+                'INSERT INTO scenario_locks (scenario_id, position, code, artifact_id, target_label)
+                 VALUES (:sid, :pos, :code, :art_id, :target)'
+            );
+            foreach ($parsedLocks as $i => $l) {
+                $lkIns->execute([
+                    ':sid'    => $scenarioId,
+                    ':pos'    => $i + 1,
+                    ':code'   => $l['code'] !== '' ? $l['code'] : null,
+                    ':art_id' => $l['artifact_id'],
+                    ':target' => $l['target'] !== '' ? $l['target'] : null,
+                ]);
+            }
+        }
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log($e->getMessage());
+        $errors['db'] = 'Η αποθήκευση δεν ολοκληρώθηκε.';
+    }
 
     if (empty($errors)) {
         if (isset($_POST['prev_step'])) {
