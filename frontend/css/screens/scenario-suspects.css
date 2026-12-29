@@ -36,16 +36,25 @@
   z-index: 4;
 }
 
-.suspect-card__stamp {
+
+
+.suspect-card__remove {
   position: absolute;
-  top: 10px;
+  top: 8px;
   right: 8px;
-  z-index: 3;
-  transform: rotate(-8deg);
-  pointer-events: none;
+  z-index: 5;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(42 33 27 / .25);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 13px/1 var(--font-ui);
+  cursor: pointer;
 }
 
 .suspect-card__photo {
+  position: relative;  
   margin: 0;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -54,12 +63,18 @@
   background: #2b241f;
 }
 
-suspect-card__photo.is-empty {
-  display: none;
-}
 
 .suspect-card__photo.is-empty {
   display: none;
+}
+
+.suspect-card__stamp {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 4;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  pointer-events: none;
 }
 
 .suspect-card__photo img {

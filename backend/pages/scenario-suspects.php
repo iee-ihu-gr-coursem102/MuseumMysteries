@@ -307,13 +307,14 @@ require APP_ROOT . '/backend/includes/header.php';
             <article class="suspect-card polaroid paper paper--white<?= $isCulprit ? ' is-culprit' : '' ?>" data-suspect-index="<?= $idx ?>">
               <?= paperclip() ?>
               <button type="button" class="suspect-card__remove" aria-label="Αφαίρεση υπόπτου">✕</button>
-              <?php if ($isCulprit): ?>
-                <span class="stamp suspect-card__stamp">ΔΡΑΣΤΗΣ</span>
-              <?php endif; ?>
+              
 
               <figure class="suspect-card__photo">
                 <img src="<?= e($portraitUrl) ?>" alt="<?= e((string) ($s['name'] !== '' ? $s['name'] : 'Ύποπτος')) ?>">
-              </figure>
+                <?php if ($isCulprit): ?>
+                  <span class="stamp suspect-card__stamp">ΔΡΑΣΤΗΣ</span>
+                <?php endif; ?>
+            </figure>
 
               <div class="field">
                 <label class="visually-hidden" for="suspect-name-<?= $idx ?>">Όνομα</label>
