@@ -62,6 +62,19 @@ if (is_dir($suspectsDir)) {
         }
     }
     sort($portraits);
+
+    $portraitLabels = [
+    'suspect-01' => 'Νεαρός',
+    'suspect-02' => 'Νεαρή',
+    'suspect-03' => 'Ηλικιωμένος',
+    'suspect-04' => 'Ηλικιωμένη',
+    'suspect-05' => 'Ψηλός λεπτός',
+    'suspect-06' => 'Κοντόχοντρος',
+    'suspect-07' => 'Γυναίκα με καπέλο',
+    'suspect-08' => 'Άντρας με μουστάκι',
+    'suspect-09' => 'Γυναίκα με μπούκλες',
+    'suspect-10' => 'Άντρας με γένια',
+];
 }
 
 // Στοιχεία από το Βήμα 3 (για σύνδεση με την ενοχή του δράστη)
@@ -156,8 +169,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
-    if (count($parsed) < 2) {
-        $errors['suspects'] = 'Χρειάζονται τουλάχιστον 2 ύποπτοι.';
+    if (count($parsed) < 3) {
+        $errors['suspects'] = 'Χρειάζονται τουλάχιστον 3 ύποπτοι.';
     }
 
     $culpritCount = array_sum(array_column($parsed, 'is_culprit'));
@@ -364,7 +377,7 @@ require APP_ROOT . '/backend/includes/header.php';
                   <?php foreach ($portraits as $p): ?>
                     <?php $pBase = preg_replace('/\.svg$/i', '', $p); ?>
                     <option value="<?= e($pBase) ?>" data-src="<?= e(url('frontend/img/suspects/' . $pBase . '.svg')) ?>" <?= $pBase === $portraitBase ? 'selected' : '' ?>>
-                      <?= e($p) ?>
+                      <?= e($portraitLabels[$pBase] ?? $pBase) ?>
                     </option>
                   <?php endforeach; ?>
                 </select>
