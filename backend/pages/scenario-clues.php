@@ -377,11 +377,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
       </span>
     </li>
     <li>
-      <?php if (is_file(APP_ROOT . '/' . $step4File)): ?>
-        <a class="tabs__tab" href="<?= e(url($step4File . '?id=' . $row['id'])) ?>"><?= $step4Label ?></a>
-      <?php else: ?>
-        <span class="tabs__tab"><?= $step4Label ?></span>
-      <?php endif; ?>
+      <a class="tabs__tab" href="<?= e(url($step4File . '?id=' . $row['id'])) ?>"><?= $step4Label ?></a>
     </li>
     <li><span class="tabs__tab">5 Δημοσίευση</span></li>
   </ol>

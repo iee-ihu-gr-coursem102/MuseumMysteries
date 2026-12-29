@@ -70,32 +70,38 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if (empty($errors)) {
         $upd = db()->prepare(
-            'UPDATE scenarios
-             SET story = :story,
-                 question = :question,
-                 did_you_know = :did_you_know,
-                 solution = :solution
-             WHERE id = :id AND creator_id = :creator_id'
-        );
-        $upd->execute([
-            ':story'        => $scenario['story'],
-            ':question'     => $scenario['question'] !== '' ? $scenario['question'] : null,
-            ':did_you_know' => $scenario['did_you_know'] !== '' ? $scenario['did_you_know'] : null,
-            ':solution'     => $scenario['solution'] !== '' ? $scenario['solution'] : null,
-            ':id'           => $scenario['id'],
-            ':creator_id'   => $authorId,
-        ]);
+        'UPDATE scenarios
+         SET story = :story,
+             question = :question,
+             did_you_know = :did_you_know,
+             solution = :solution
+         WHERE id = :id AND creator_id = :creator_id'
+    );
+    $upd->execute([
+        ':story'        => $scenario['story'],
+        ':question'     => $scenario['question'] !== '' ? $scenario['question'] : null,
+        ':did_you_know' => $scenario['did_you_know'] !== '' ? $scenario['did_you_know'] : null,
+        ':solution'     => $scenario['solution'] !== '' ? $scenario['solution'] : null,
+        ':id'           => $scenario['id'],
+        ':creator_id'   => $authorId,
+    ]);
 
-        if (isset($_POST['prev_step'])) {
-            redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
-        }
+    if (!empty($errors)) {
+        flash('error', implode(' ', $errors));
+    }
 
-        if (isset($_POST['next_step'])) {
-            redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
-        }
+    if (isset($_POST['prev_step'])) {
+        redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
+    }
 
+    if (isset($_POST['next_step'])) {
+        redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
+    }
+
+    if (empty($errors)) {
         flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
-        redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+    }
+    redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
     }
 }
 
@@ -125,7 +131,11 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php endif; ?>
   </header>
 
-  <?php $stepsDone = function_exists('scenario_steps_done') ? scenario_steps_done((int) $scenario['id']) : []; ?>
+  <?php
+    $stepsDone = ($sid > 0 && function_exists('scenario_steps_done'))
+    ? scenario_steps_done($sid)
+    : [];
+?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li>

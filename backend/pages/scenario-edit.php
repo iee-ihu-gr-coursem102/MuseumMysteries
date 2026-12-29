@@ -6,6 +6,7 @@ declare(strict_types=1);
  
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/scenario_steps.php';
 
 require_role('creator');                         // μόνο Συγγραφείς (#44)
 $authorId = (int) current_user()['id'];
@@ -216,27 +217,41 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php endif; ?>
   </header>
 
-  
+  <?php
+    $stepsDone = ($sid > 0 && function_exists('scenario_steps_done'))
+        ? scenario_steps_done($sid)
+        : [];
+    ?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
-      <li><span class="tabs__tab" aria-current="step">1 Τύπος</span></li>
+      <li>
+        <span class="tabs__tab<?= !empty($stepsDone['step1']) ? ' tabs__tab--done' : '' ?>" aria-current="step">
+          1 Τύπος<?= !empty($stepsDone['step1']) ? ' ✓' : '' ?>
+        </span>
+      </li>
       <li>
         <?php if ($sid > 0): ?>
-          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">2 Ιστορία</a>
+          <a class="tabs__tab<?= !empty($stepsDone['step2']) ? ' tabs__tab--done' : '' ?>"
+            href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">
+            2 Ιστορία<?= !empty($stepsDone['step2']) ? ' ✓' : '' ?>
+          </a>
         <?php else: ?>
           <span class="tabs__tab">2 Ιστορία</span>
         <?php endif; ?>
       </li>
       <li>
         <?php if ($sid > 0): ?>
-          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">3 Στοιχεία &amp; γρίφοι</a>
+          <a class="tabs__tab<?= !empty($stepsDone['step3']) ? ' tabs__tab--done' : '' ?>"
+            href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">
+            3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone['step3']) ? ' ✓' : '' ?>
+          </a>
         <?php else: ?>
           <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
         <?php endif; ?>
       </li>
       <li>
-        <span id="step-4-tab" class="tabs__tab">
-          <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?>
+        <span id="step-4-tab" class="tabs__tab<?= !empty($stepsDone['step4']) ? ' tabs__tab--done' : '' ?>">
+          <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?><?= !empty($stepsDone['step4']) ? ' ✓' : '' ?>
         </span>
       </li>
       <li><span class="tabs__tab">5 Δημοσίευση</span></li>
