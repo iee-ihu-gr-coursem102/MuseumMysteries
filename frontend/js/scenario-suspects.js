@@ -58,7 +58,7 @@
       li.innerHTML = `
         <span class="lineup__suspect${isCulprit ? ' is-culprit' : ''}">
              <span class="lineup__figure">
-                <img src="${src.replace(/\.svg$/, '-full.svg')}" alt="">
+                <img alt="">
             <span class="lineup__number">${idx + 1}</span>
         </span>
         <span class="lineup__name"></span>
