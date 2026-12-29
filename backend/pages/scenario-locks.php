@@ -213,9 +213,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <?php endif; ?>
     </h1>
     <div class="scenario-editor__meta">
-      <?php if ($savedAt !== null): ?>
-        <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-      <?php endif; ?>
+      
       <p class="scenario-editor__saved" id="save-status" aria-live="polite">
         <?= $savedAt !== null ? '✓ Αποθηκεύτηκε ' . e($savedAt) : '' ?>
       </p>
