@@ -51,7 +51,7 @@ $locks       = [
     ['code' => '', 'artifact_id' => 0, 'target' => ''],
     ['code' => '', 'artifact_id' => 0, 'target' => ''],
 ];
-$chronoItems = ['', '', '', ''];
+
 
 try {
     $artStmt = $pdo->prepare(
@@ -61,70 +61,36 @@ try {
           WHERE e.scenario_id = :sid
           ORDER BY e.position'
     );
+    $artStmt->execute([':sid' => $scenarioId]);
+    $artifacts = $artStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 } catch (Throwable $e) {
     error_log($e->getMessage());
     $artifacts = [];
 }
 
-$hasLocksTable = false;
+
 try {
-    $chk = $pdo->query("SHOW TABLES LIKE 'scenario_locks'");
-    $hasLocksTable = (bool) ($chk && $chk->fetchColumn());
-} catch (Throwable $e) {
-    $hasLocksTable = false;
-}
-
-if ($hasLocksTable) {
-    try {
-        $lkStmt = $pdo->prepare(
-            'SELECT position, code, artifact_id, target_label
-             FROM scenario_locks
-             WHERE scenario_id = :sid
-             ORDER BY position ASC, id ASC'
-        );
-        $lkStmt->execute([':sid' => $scenarioId]);
-        $rows = $lkStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        if (!empty($rows)) {
-            $locks = array_map(static fn(array $r): array => [
-                'code'        => (string) ($r['code'] ?? ''),
-                'artifact_id' => (int) ($r['artifact_id'] ?? 0),
-                'target'      => (string) ($r['target_label'] ?? ''),
-            ], $rows);
-        }
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
+    $lkStmt = $pdo->prepare(
+        'SELECT l.id, l.correct_code AS code, l.clue AS target, e.artifact_id
+           FROM locks l
+           LEFT JOIN puzzle_unlocks pu ON pu.puzzle_id = l.puzzle_id
+           LEFT JOIN evidence e       ON e.id = pu.evidence_id
+          WHERE l.scenario_id = :sid
+          ORDER BY e.position, l.id'
+    );
+    $lkStmt->execute([':sid' => $scenarioId]);
+    $rows = $lkStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    if (!empty($rows)) {
+        $locks = array_map(static fn(array $r): array => [
+            'code'        => (string) ($r['code'] ?? ''),
+            'artifact_id' => (int) ($r['artifact_id'] ?? 0),
+            'target'      => (string) ($r['target'] ?? ''),
+        ], $rows);
     }
-}
-
-$hasChronoTable = false;
-try {
-    $chk = $pdo->query("SHOW TABLES LIKE 'scenario_chronology'");
-    $hasChronoTable = (bool) ($chk && $chk->fetchColumn());
 } catch (Throwable $e) {
-    $hasChronoTable = false;
+    error_log($e->getMessage());
 }
 
-if ($hasChronoTable) {
-    try {
-        $chStmt = $pdo->prepare(
-            'SELECT position, label
-             FROM scenario_chronology
-             WHERE scenario_id = :sid
-             ORDER BY position ASC, id ASC'
-        );
-        $chStmt->execute([':sid' => $scenarioId]);
-        $chRows = $chStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-        if (!empty($chRows)) {
-            $chronoItems = array_pad(
-                array_slice(array_map(static fn(array $r): string => (string) ($r['label'] ?? ''), $chRows), 0, 6),
-                4,
-                ''
-            );
-        }
-    } catch (Throwable $e) {
-        error_log($e->getMessage());
-    }
-}
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $durationRaw   = trim((string) ($_POST['duration'] ?? ''));
@@ -152,12 +118,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         ];
     }
 
-    $rawChrono    = is_array($_POST['chrono'] ?? null) ? $_POST['chrono'] : [];
-    $chronoItems  = array_pad(
-        array_slice(array_map(static fn($v): string => trim((string) $v), $rawChrono), 0, 6),
-        4,
-        ''
-    );
+   
     $locks = !empty($parsedLocks)
         ? array_map(static fn(array $l): array => [
             'code'        => $l['code'],
@@ -181,40 +142,51 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             ':creator_id' => $authorId,
         ]);
 
-        if ($hasLocksTable) {
-        
-            $pdo->prepare('DELETE FROM scenario_locks WHERE scenario_id = :sid')
-                ->execute([':sid' => $scenarioId]);
-            $lkIns = $pdo->prepare(
-                'INSERT INTO scenario_locks (scenario_id, position, code, artifact_id, target_label)
-                 VALUES (:sid, :pos, :code, :art_id, :target)'
-            );
-            foreach ($parsedLocks as $i => $l) {
-                $lkIns->execute([
-                    ':sid'    => $scenarioId,
-                    ':pos'    => $i + 1,
-                    ':code'   => $l['code'] !== '' ? $l['code'] : null,
-                    ':art_id' => $l['artifact_id'],
-                    ':target' => $l['target'] !== '' ? $l['target'] : null,
-                ]);
-            }
-        }
+        $pdo->prepare('DELETE FROM locks WHERE scenario_id = :sid')
+            ->execute([':sid' => $scenarioId]);
 
-        if ($hasChronoTable) {
-            $pdo->prepare('DELETE FROM scenario_chronology WHERE scenario_id = :sid')
-                ->execute([':sid' => $scenarioId]);
-            $chIns = $pdo->prepare(
-                'INSERT INTO scenario_chronology (scenario_id, position, label)
-                 VALUES (:sid, :pos, :label)'
-            );
-            foreach ($chronoItems as $i => $label) {
-                if ($label === '') {
-                    continue;
+        $findPuzzleStmt = $pdo->prepare(
+            'SELECT pu.puzzle_id
+               FROM puzzle_unlocks pu
+               JOIN evidence e ON e.id = pu.evidence_id
+              WHERE e.scenario_id = :sid AND e.artifact_id = :art_id
+              LIMIT 1'
+        );
+        $lkIns = $pdo->prepare(
+            'INSERT INTO locks (scenario_id, puzzle_id, clue, correct_code)
+             VALUES (:sid, :puzzle_id, :clue, :code)'
+        );
+        $updAnswer = $pdo->prepare(
+            'UPDATE puzzle_answers
+                SET answer_value = :code
+              WHERE puzzle_id = :puzzle_id AND is_primary = 1'
+        );
+
+        foreach ($parsedLocks as $l) {
+            $puzzleId = null;
+            if ($l['artifact_id'] !== null) {
+                $findPuzzleStmt->execute([
+                    ':sid'    => $scenarioId,
+                    ':art_id' => $l['artifact_id'],
+                ]);
+                $found = $findPuzzleStmt->fetchColumn();
+                if ($found !== false) {
+                    $puzzleId = (int) $found;
                 }
-                $chIns->execute([
-                    ':sid'   => $scenarioId,
-                    ':pos'   => $i + 1,
-                    ':label' => $label,
+            }
+
+            $codeVal = $l['code'] !== '' ? $l['code'] : null;
+            $lkIns->execute([
+                ':sid'       => $scenarioId,
+                ':puzzle_id' => $puzzleId,
+                ':clue'      => $l['target'] !== '' ? $l['target'] : null,
+                ':code'      => $codeVal,
+            ]);
+
+            if ($puzzleId !== null && $codeVal !== null) {
+                $updAnswer->execute([
+                    ':code'      => $codeVal,
+                    ':puzzle_id' => $puzzleId,
                 ]);
             }
         }
@@ -349,25 +321,12 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
       </section>
 
-      <section class="locks-chronology paper paper--kraft">
-        <h2 class="scenario-form__heading">Γρίφος βιτρίνας (προαιρετικός): σωστή χρονολογική σειρά</h2>
-        <div class="locks-chrono-grid" id="chrono-list">
-          <?php foreach ($chronoItems as $pos => $item): ?>
-            <div class="field">
-              <label for="chrono-<?= $pos ?>"><?= $pos + 1 ?>.</label>
-              <input id="chrono-<?= $pos ?>" name="chrono[]" type="text" class="input input--sm"
-                     value="<?= e((string) $item) ?>" placeholder="π.χ. Γέφυρα 1860">
-            </div>
-          <?php endforeach; ?>
-        </div>
-
-        <div class="field locks-duration">
-          <label for="scenario-duration">Χρόνος (λεπτά)</label>
-          <input id="scenario-duration" name="duration" type="number" min="1" class="input"
-                 value="<?= e($scenario['duration'] !== null ? (string) $scenario['duration'] : '') ?>"
-                 placeholder="30">
-        </div>
-      </section>
+      <div class="field locks-duration paper paper--kraft">
+        <label for="scenario-duration">Χρόνος (λεπτά)</label>
+        <input id="scenario-duration" name="duration" type="number" min="1" class="input"
+               value="<?= e($scenario['duration'] !== null ? (string) $scenario['duration'] : '') ?>"
+               placeholder="30">
+      </div>
     </div>
 
     <aside class="scenario-preview" aria-label="Προεπισκόπηση πόρτας">
