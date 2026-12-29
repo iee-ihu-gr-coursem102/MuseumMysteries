@@ -231,3 +231,13 @@
   width: auto;
   margin: 0 0 14px;
 }
+
+/* Το πλήθος δίπλα σε κάθε φίλτρο */
+.collection-filter__count {
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .12);
+    font-size: .85em;
+}
+.collection-filter.is-active .collection-filter__count { background: rgb(255 255 255 / .25); }

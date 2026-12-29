@@ -29,41 +29,39 @@ function europeana_request(string $endpoint, array $params = []): array
         $url .= '?' . implode('&', $queryParts);
     }
 
-    // Χωρίς την επέκταση cURL (extension=curl στο php.ini) η curl_init δεν υπάρχει και η σελίδα
-    // «έσκαγε» με Fatal error. Τώρα πετάει RuntimeException και η αναζήτηση πάει στη βάση.
+    // Χωρίς την επέκταση cURL (π.χ. όταν ο Apache δεν τη φορτώνει στα Windows) το αίτημα
+    // γίνεται με file_get_contents μέσω https (OpenSSL), με τα ίδια headers και timeout.
     if (!function_exists('curl_init')) {
-        throw new RuntimeException(
-            'Δεν είναι ενεργή η επέκταση cURL της PHP.'
-        );
+        [$response, $httpCode] = europeana_stream_get($url, $apiKey);
+    } else {
+        $ch = curl_init($url);
+
+        if ($ch === false) {
+            throw new RuntimeException(
+                'Αποτυχία αρχικοποίησης cURL.'
+            );
+        }
+        // Use the Windows certificate store for CLI requests when supported.
+        if (PHP_SAPI === 'cli' &&
+            PHP_OS_FAMILY === 'Windows' &&
+            defined('CURLSSLOPT_NATIVE_CA')) {
+            curl_setopt($ch, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'X-Api-Key: ' . $apiKey,
+                'Accept: application/json',
+            ],
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 30,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        curl_close($ch);
     }
-
-    $ch = curl_init($url);
-
-    if ($ch === false) {
-        throw new RuntimeException(
-            'Αποτυχία αρχικοποίησης cURL.'
-        );
-    }
-    // Use the Windows certificate store for CLI requests when supported.
-    if (PHP_SAPI === 'cli' &&
-        PHP_OS_FAMILY === 'Windows' &&
-        defined('CURLSSLOPT_NATIVE_CA')) {
-        curl_setopt($ch, CURLOPT_SSL_OPTIONS, CURLSSLOPT_NATIVE_CA);
-    }
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HTTPHEADER => [
-            'X-Api-Key: ' . $apiKey,
-            'Accept: application/json',
-        ],
-        CURLOPT_CONNECTTIMEOUT => 10,
-        CURLOPT_TIMEOUT => 30,
-    ]);
-
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-    curl_close($ch);
 
     if ($response === false) {
         throw new RuntimeException(
@@ -412,4 +410,45 @@ function europeana_record(string $recordId): array
         'success' => true,
         'artifact' => $artifact,
     ];
+}
+
+/**
+ * GET χωρίς cURL: file_get_contents με stream context (χρειάζεται allow_url_fopen και OpenSSL).
+ * Επιστρέφει [σώμα απάντησης ή false, HTTP κωδικός].
+ */
+function europeana_stream_get(string $url, string $apiKey): array
+{
+    $ssl = ['verify_peer' => true, 'verify_peer_name' => true];
+    $caFile = (string) ini_get('openssl.cafile');
+    if ($caFile === '' ) {
+        $caFile = (string) ini_get('curl.cainfo');
+    }
+    if ($caFile !== '' && is_file($caFile)) {
+        $ssl['cafile'] = $caFile;
+    }
+
+    $context = stream_context_create([
+        'http' => [
+            'method' => 'GET',
+            'header' => "X-Api-Key: {$apiKey}\r\nAccept: application/json\r\n",
+            'timeout' => 30,
+            'ignore_errors' => true,             // και σε 4xx/5xx παίρνουμε την απάντηση, για τον κωδικό
+        ],
+        'ssl' => $ssl,
+    ]);
+
+    $response = @file_get_contents($url, false, $context);
+
+    $headers = function_exists('http_get_last_response_headers')
+        ? (http_get_last_response_headers() ?? [])
+        : ($http_response_header ?? []);
+
+    $httpCode = 0;
+    foreach ($headers as $header) {
+        if (preg_match('~^HTTP/\S+\s+(\d{3})~', $header, $m)) {
+            $httpCode = (int) $m[1];             // ο τελευταίος (μετά από redirects)
+        }
+    }
+
+    return [$response, $httpCode];
 }
