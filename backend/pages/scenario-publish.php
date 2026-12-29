@@ -46,3 +46,66 @@ if (!empty($scenario['updated_at'])) {
         $savedAt = date('H:i', $ts);
     }
 }
+
+$evCountStmt = $pdo->prepare('SELECT COUNT(*) FROM evidence WHERE scenario_id = :sid');
+$evCountStmt->execute([':sid' => $scenarioId]);
+$evidenceCount = (int) $evCountStmt->fetchColumn();
+
+$pzCountStmt = $pdo->prepare('SELECT COUNT(*) FROM puzzles WHERE scenario_id = :sid');
+$pzCountStmt->execute([':sid' => $scenarioId]);
+$puzzlesCount = (int) $pzCountStmt->fetchColumn();
+
+$missingYearStmt = $pdo->prepare(
+    'SELECT COUNT(*)
+     FROM evidence e
+     INNER JOIN artifacts a ON a.id = e.artifact_id
+     WHERE e.scenario_id = :sid AND (a.year IS NULL OR a.year = "")'
+);
+$missingYearStmt->execute([':sid' => $scenarioId]);
+$missingYearsCount = (int) $missingYearStmt->fetchColumn();
+
+$suspectsCount = 0;
+$culpritCount  = 0;
+if (!$isEscape) {
+    try {
+        $suspStmt = $pdo->prepare(
+            'SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN is_culprit = 1 THEN 1 ELSE 0 END), 0) AS culprits
+             FROM suspects
+             WHERE scenario_id = :sid'
+        );
+        $suspStmt->execute([':sid' => $scenarioId]);
+        $suspRow       = $suspStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $suspectsCount = (int) ($suspRow['total'] ?? 0);
+        $culpritCount  = (int) ($suspRow['culprits'] ?? 0);
+    } catch (Throwable $e) {
+        $suspectsCount = 0;
+        $culpritCount  = 0;
+    }
+}
+
+$hasBasics   = trim((string) ($scenario['title'] ?? '')) !== '' && trim((string) ($scenario['era'] ?? '')) !== '';
+$hasStory    = trim((string) ($scenario['story'] ?? '')) !== '';
+$hasSolution = trim((string) ($scenario['solution'] ?? '')) !== '';
+$hasClues    = $evidenceCount >= 3;
+$hasCulprit  = $isEscape || $culpritCount >= 1;
+
+$missingReasons = [];
+if (!$hasClues) {
+    $missingReasons[] = 'λιγότερα από 3 στοιχεία (' . $evidenceCount . '/3)';
+}
+if (!$hasSolution) {
+    $missingReasons[] = 'δεν έχει συμπληρωθεί λύση';
+}
+if (!$hasCulprit) {
+    $missingReasons[] = 'δεν έχει οριστεί δράστης';
+}
+
+$canSubmit  = empty($missingReasons);
+$visibility = (string) ($_POST['visibility'] ?? 'public');
+if (!in_array($visibility, ['public', 'groups'], true)) {
+    $visibility = 'public';
+}
+
+$prevPage = $isEscape
+    ? 'backend/pages/scenario-locks.php'
+    : 'backend/pages/scenario-suspects.php';
