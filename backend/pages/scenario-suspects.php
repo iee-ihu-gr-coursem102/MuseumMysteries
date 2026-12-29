@@ -254,3 +254,161 @@ $hasPublish = is_file(APP_ROOT . '/backend/pages/scenario-publish.php');
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
+<section class="scenario-editor">
+  <nav aria-label="Βήματα οδηγού σεναρίου">
+    <ol class="tabs">
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος ✓</a></li>
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία ✓</a></li>
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι ✓</a></li>
+      <li><span class="tabs__tab" aria-current="step">4 Ύποπτοι</span></li>
+      <li>
+        <?php if ($hasPublish): ?>
+          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">5 Δημοσίευση</a>
+        <?php else: ?>
+          <span class="tabs__tab">5 Δημοσίευση</span>
+        <?php endif; ?>
+      </li>
+    </ol>
+  </nav>
+
+  <form class="tabs-panel scenario-form suspects-form" method="post"
+        action="<?= e(url('backend/pages/scenario-suspects.php?id=' . $scenarioId)) ?>">
+
+    <div class="suspects-main">
+      <?php if (!empty($errors)): ?>
+        <div class="flash flash--error" role="alert">
+          <?php foreach ($errors as $msg): ?>
+            <p><?= e($msg) ?></p>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+
+      <section class="suspects-board paper paper--kraft">
+        <header class="suspects-board__head">
+          <h2 class="scenario-form__heading">ΟΙ ΥΠΟΠΤΟΙ</h2>
+          <button type="button" class="btn btn--secondary btn--sm" id="add-suspect-btn">+ Ύποπτος</button>
+        </header>
+
+        <div class="suspects-grid" id="suspects-grid">
+          <?php foreach ($suspects as $idx => $s): ?>
+            <?php
+              $portraitFile = (string) ($s['portrait'] ?? '');
+              $portraitUrl  = $portraitFile !== ''
+                  ? url('frontend/img/suspects/' . $portraitFile)
+                  : url('frontend/img/sample.jpg');
+              $isCulprit = (int) ($s['is_culprit'] ?? 0) === 1;
+            ?>
+            <article class="suspect-card polaroid paper paper--white<?= $isCulprit ? ' is-culprit' : '' ?>" data-suspect-index="<?= $idx ?>">
+              <?= paperclip() ?>
+              <?php if ($isCulprit): ?>
+                <span class="stamp suspect-card__stamp">ΔΡΑΣΤΗΣ</span>
+              <?php endif; ?>
+
+              <figure class="suspect-card__photo">
+                <img src="<?= e($portraitUrl) ?>" alt="<?= e((string) ($s['name'] !== '' ? $s['name'] : 'Ύποπτος')) ?>">
+              </figure>
+
+              <div class="field">
+                <label class="visually-hidden" for="suspect-name-<?= $idx ?>">Όνομα</label>
+                <input id="suspect-name-<?= $idx ?>" name="suspects[<?= $idx ?>][name]" type="text"
+                       class="input input--sm suspect-name-input" value="<?= e((string) ($s['name'] ?? '')) ?>"
+                       placeholder="Όνομα υπόπτου">
+              </div>
+
+              <div class="field">
+                <label for="suspect-portrait-<?= $idx ?>">Πορτρέτο</label>
+                <select id="suspect-portrait-<?= $idx ?>" name="suspects[<?= $idx ?>][portrait]" class="input input--sm suspect-portrait-select">
+                  <?php foreach ($portraits as $p): ?>
+                    <option value="<?= e($p) ?>" data-src="<?= e(url('frontend/img/suspects/' . $p)) ?>" <?= $p === $portraitFile ? 'selected' : '' ?>>
+                      <?= e($p) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="suspect-alibi-<?= $idx ?>">Άλλοθι</label>
+                <input id="suspect-alibi-<?= $idx ?>" name="suspects[<?= $idx ?>][alibi]" type="text"
+                       class="input input--sm suspect-alibi-input" value="<?= e((string) ($s['alibi'] ?? '')) ?>"
+                       placeholder="π.χ. Στην Όπερα, θεωρείο 12">
+              </div>
+
+              <div class="field">
+                <label for="suspect-statement-<?= $idx ?>">Κατάθεση</label>
+                <textarea id="suspect-statement-<?= $idx ?>" name="suspects[<?= $idx ?>][statement]"
+                          class="input input--sm suspect-statement-input" rows="2"
+                          placeholder="Τι κατέθεσε ο ύποπτος..."><?= e((string) ($s['statement'] ?? '')) ?></textarea>
+              </div>
+
+              <label class="suspect-card__culprit">
+                <input type="radio" name="culprit_index" value="<?= $idx ?>" <?= $isCulprit ? 'checked' : '' ?>>
+                <span>Δράστης</span>
+              </label>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </section>
+
+      <section class="suspects-evidence">
+        <h2 class="scenario-form__heading">Ποια στοιχεία αποδεικνύουν την ενοχή;</h2>
+        <p class="suspects-evidence__hint">Αυτά θα πρέπει να διαλέξει ο παίκτης στην παράταξη υπόπτων.</p>
+
+        <?php if (empty($evidenceList)): ?>
+          <p class="scenario-preview__note">Δεν έχουν καταχωρηθεί ακόμη στοιχεία στο Βήμα 3.</p>
+        <?php else: ?>
+          <div class="suspects-evidence__chips">
+            <?php foreach ($evidenceList as $ev): ?>
+              <?php
+                $eid     = (int) $ev['id'];
+                $label   = (string) ($ev['description'] !== '' ? $ev['description'] : ($ev['artifact_title'] ?? ('Στοιχείο #' . $eid)));
+                $checked = in_array($eid, $selectedEvidenceIds, true);
+              ?>
+              <label class="chip chip--kraft suspect-evidence-chip">
+                <input type="checkbox" name="evidence_ids[]" value="<?= $eid ?>" <?= $checked ? 'checked' : '' ?>>
+                <span><?= e($label) ?></span>
+              </label>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+      </section>
+
+      <section class="suspects-limits scenario-form__grid">
+        <div class="field">
+          <label for="scenario-duration">Όριο χρόνου (λεπτά)</label>
+          <input id="scenario-duration" name="duration" type="number" min="1" class="input"
+                 value="<?= e($scenario['duration'] !== null ? (string) $scenario['duration'] : '') ?>"
+                 placeholder="π.χ. 20">
+        </div>
+
+        <div class="field">
+          <label for="scenario-accusations">Προσπάθειες κατηγορίας</label>
+          <input id="scenario-accusations" name="max_accusations" type="number" min="1" max="5" class="input"
+                 value="<?= e((string) ($scenario['max_accusations'] ?? 3)) ?>">
+        </div>
+      </section>
+    </div>
+
+    <aside class="scenario-preview" aria-label="Προεπισκόπηση παράταξης υπόπτων">
+      <div class="scenario-preview__head">
+        <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+        <?php if ($savedAt !== null): ?>
+          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+        <?php endif; ?>
+      </div>
+
+      <div class="lineup-preview" id="lineup-preview">
+        <div class="lineup-preview__stage" id="lineup-stage"></div>
+        <span class="btn btn--primary lineup-preview__cta">Κατηγόρησε ύποπτο</span>
+      </div>
+    </aside>
+
+    <footer class="scenario-form__foot">
+      <button type="submit" name="prev_step" value="1" class="btn btn--secondary">← Πίσω</button>
+      <span class="scenario-form__step">Βήμα 4 από 5</span>
+      <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
+    </footer>
+  </form>
+</section>
+
+<script src="<?= url('frontend/js/scenario-suspects.js') ?>" defer></script>
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>
