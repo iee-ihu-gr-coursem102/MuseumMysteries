@@ -88,3 +88,13 @@
   gap: 16px;
   align-items: start;
 }
+/* Προεπισκόπηση δεξιά: ορατό timestamp & ύψος σκηνής */
+.scenario-preview__saved {
+  color: #1b4326;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lineup-preview__stage {
+  min-height: 220px;
+}
