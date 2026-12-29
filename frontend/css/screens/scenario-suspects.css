@@ -1,3 +1,15 @@
+.suspects-board__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px; /* χώρος και για τους συνδετήρες που εξέχουν πάνω από τις κάρτες */
+}
+
+.suspects-board__head .scenario-form__heading {
+  margin: 0;
+}
+
 .suspects-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -18,8 +30,10 @@
 }
 
 .suspect-card .paperclip {
-  left: 28px;                     /* αριστερά: δεξιά είναι η σφραγίδα «ΔΡΑΣΤΗΣ» */
-  right: auto;
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  z-index: 4;
 }
 
 .suspect-card__stamp {
@@ -44,6 +58,10 @@ suspect-card__photo.is-empty {
   display: none;
 }
 
+.suspect-card__photo.is-empty {
+  display: none;
+}
+
 .suspect-card__photo img {
   width: 100%;
   height: 100%;
@@ -64,6 +82,40 @@ suspect-card__photo.is-empty {
   background: #ffffff;
   color: var(--ink);
 }
+
+/* Πεδία φακέλου με χειρόγραφη γραμμή */
+.suspect-card .suspect-card__field {
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed rgb(42 33 27 / .45);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font: 17px/1.35 var(--font-hand);
+  color: var(--pen);
+}
+
+.suspect-card .suspect-card__field:focus {
+  outline: none;
+  border-bottom-color: var(--red);
+  background: transparent;
+}
+
+.suspect-card .suspect-card__field::placeholder {
+  font-family: var(--font-hand);
+  color: rgb(42 33 27 / .55);
+}
+
+.suspect-card textarea.suspect-card__field {
+  resize: vertical;
+  min-height: 3.2em;
+}
+
+.suspect-card .suspect-name-input {
+  font-size: 20px;
+  text-align: center;
+}
+
 
 .suspect-card__culprit {
   display: inline-flex;
@@ -99,27 +151,6 @@ suspect-card__photo.is-empty {
 }
 
 
-.lineup-preview__stage {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  align-items: end;
-  min-height: 220px;
-  padding: 16px 12px;
-  border-radius: 6px;
-  background: #2c353d;
-  color: var(--paper);
-  overflow: hidden;
-}
-
-.lineup-slot {
-  display: grid;
-  gap: 6px;
-  justify-items: center;
-  text-align: center;
-  min-width: 0;
-  font-size: 0.78rem;
-}
 
 .lineup-preview__stage .lineup-slot img {
   width: 64px;

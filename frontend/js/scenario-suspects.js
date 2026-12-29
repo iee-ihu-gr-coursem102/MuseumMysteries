@@ -51,12 +51,17 @@
          }
       }
 
-      const slot = document.createElement('div');
-      slot.className = 'lineup-slot' + (isCulprit ? ' is-culprit' : '');
-
-      if (src) {
-        const avatar = document.createElement('img');
-        avatar.src = src;
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span class="lineup__suspect${isCulprit ? ' is-culprit' : ''}">
+             <span class="lineup__figure">
+                <img src="${src.replace(/\.svg$/, '-full.svg')}" alt="">
+            <span class="lineup__number">${idx + 1}</span>
+        </span>
+        <span class="lineup__name"></span>
+        </span>`;
+      li.querySelector('.lineup__name').textContent = nameInput?.value.trim() || `Ύποπτος ${idx + 1}`;   // textContent: όχι HTML από το input
+      stage.appendChild(li);
         avatar.alt = '';
         avatar.addEventListener('error', () => {
           avatar.remove();
