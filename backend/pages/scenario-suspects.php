@@ -57,7 +57,7 @@ if (is_dir($suspectsDir)) {
     foreach (glob($suspectsDir . '/suspect-*.svg') ?: [] as $file) {
         $base = basename($file);
         $name = basename($file, '.svg');
-        if (!str_ends_with($name, '-full')) {
+            $portraits[] = $name; // π.χ. suspect-08, όπως το image_ref του seed
             $portraits[] = $base; // π.χ. suspect-08.svg (ή $name αν έτσι το περιμένει το seed/JS)
         }
     }
