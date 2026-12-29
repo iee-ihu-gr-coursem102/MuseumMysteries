@@ -7,15 +7,23 @@
   margin: 32px auto 48px;
 }
 
+/* Τίτλος σε σκούρα ταινία πάνω στο ξύλο, όπως η μπάρα του editor, για να διαβάζεται */
+.my-cases__head {
+  margin: 0 0 28px;
+  padding: 16px 22px;
+  border-radius: 8px;
+  background: rgb(28 25 23 / .85);
+  box-shadow: var(--shadow-rest);
+}
 .my-cases__head h1 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font: 700 32px/1.2 var(--font-title);
   color: var(--paper);
 }
 .my-cases__intro {
   max-width: 70ch;
-  margin: 0 0 28px;
-  color: rgb(245 239 230 / .8);
+  margin: 0;
+  color: rgb(245 239 230 / .92);
 }
 
 .my-cases__title {
@@ -25,6 +33,7 @@
   margin: 0 0 16px;
   font: 700 22px/1.2 var(--font-title);
   color: var(--paper);
+  text-shadow: 0 1px 3px rgb(0 0 0 / .7);   /* «Σε εξέλιξη» πάνω στο ξύλο */
 }
 .my-cases__title--ink { margin: 0; color: var(--ink); }
 /* Πόσες είναι σε εξέλιξη: κόκκινο κυκλάκι με λευκό αριθμό */
