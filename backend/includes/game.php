@@ -57,6 +57,8 @@ function load_case(int $id): ?array
     $stmt = db()->prepare(
         'SELECT e.id, e.description, e.position,
                 a.title AS object, a.image_url, a.source_url, a.europeana_id,
+                a.id AS artifact_id, a.creator, a.date_text, a.place, a.museum, a.object_type,
+                a.description AS artifact_description, a.rights,
                 sa.in_mystery, p.id AS puzzle_id, p.prompt, p.points, l.clue
            FROM evidence e
            JOIN artifacts a           ON a.id = e.artifact_id
@@ -74,8 +76,16 @@ function load_case(int $id): ?array
     $answers = db()->prepare('SELECT answer_value FROM puzzle_answers WHERE puzzle_id = ? ORDER BY is_primary DESC, id');
     $hints   = db()->prepare('SELECT id, hint_text, point_cost FROM hints WHERE puzzle_id = ? ORDER BY position');
 
+    // Ποια πεδία κάθε εκθέματος έχουν εγκεκριμένη διόρθωση της κοινότητας (#100)
+    $corrected = db()->prepare(
+        "SELECT DISTINCT field_name FROM metadata_corrections WHERE artifact_id = ? AND status = 'approved'"
+    );
+
     $case['evidence'] = [];
     foreach ($rows as $r) {
+        $corrected->execute([$r['artifact_id']]);
+        $fixedFields = $corrected->fetchAll(PDO::FETCH_COLUMN);
+
         $answers->execute([$r['puzzle_id']]);
         $list = $answers->fetchAll(PDO::FETCH_COLUMN);    // [σωστή, παραλλαγή, παραλλαγή…]
         $hints->execute([$r['puzzle_id']]);
@@ -96,6 +106,12 @@ function load_case(int $id): ?array
             'hint_costs' => array_map('intval', array_column($hintRows, 'point_cost')),    // 20, 30, 50
             'points'     => (int) $r['points'],                                        // πόντοι γρίφου (+100)
             'meaning'   => $r['in_mystery'],                    // «Στο μυστήριο»
+            // Τα πραγματικά μεταδεδομένα του εκθέματος (Europeana) για το «Τι έμαθες»,
+            // με σημάδι όσα διόρθωσε η κοινότητα (εγκεκριμένη διόρθωση)
+            'facts'       => evidence_facts($r, $fixedFields),
+            'about'       => trim((string) ($r['artifact_description'] ?? '')),
+            'about_fixed' => in_array('description', $fixedFields, true),
+            'rights'      => trim((string) ($r['rights'] ?? '')),
             'rebuttal'  => $r['rebuttal'] ?? null,       // στήλη του #127
             'clue'      => $r['clue'],                    // escape room: τι πρέπει να βρει ο παίκτης
         ];
@@ -812,4 +828,27 @@ function require_result(array $case, string $status): array
         redirect('backend/pages/game/' . $page . '.php?id=' . $case['id']);
     }
     return $result;
+}
+
+/**
+ * Τα πραγματικά στοιχεία ενός εκθέματος για την οθόνη «Τι έμαθες»:
+ * [ετικέτα, τιμή, διορθώθηκε;], μόνο όσα έχουν τιμή.
+ */
+function evidence_facts(array $row, array $fixedFields): array
+{
+    $labels = [
+        'creator'     => 'Δημιουργός',
+        'date_text'   => 'Χρονολογία',
+        'place'       => 'Τόπος',
+        'object_type' => 'Είδος',
+        'museum'      => 'Μουσείο / Φορέας',
+    ];
+    $facts = [];
+    foreach ($labels as $field => $label) {
+        $value = trim((string) ($row[$field] ?? ''));
+        if ($value !== '') {
+            $facts[] = ['label' => $label, 'value' => $value, 'fixed' => in_array($field, $fixedFields, true)];
+        }
+    }
+    return $facts;
 }

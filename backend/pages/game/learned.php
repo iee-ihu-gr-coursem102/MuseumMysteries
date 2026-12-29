@@ -23,6 +23,13 @@ require APP_ROOT . '/backend/includes/header.php';
     <h1 class="learned__title"><?= $escape ? 'Το δωμάτιο ήταν φανταστικό. Ό,τι κρυβόταν πίσω από τα λουκέτα είναι αληθινό.' : 'Η ιστορία ήταν φανταστική. Τα αντικείμενα είναι αληθινά.' ?></h1>
     <p class="learned__lead">Αυτά τα <?= count($case['evidence']) ?> εκθέματα βρίσκονται σε ευρωπαϊκά μουσεία και αρχεία, μέσω Europeana.</p>
 
+    <!-- Τι είναι πραγματικό και τι φανταστικό (feedback ενδιάμεσης παράδοσης) -->
+    <ul class="learned__legend" aria-label="Υπόμνημα">
+      <li><span class="learned__tag learned__tag--real">Europeana</span> πραγματικά στοιχεία του εκθέματος</li>
+      <li><span class="learned__tag learned__tag--fixed">✎ Διόρθωση</span> διορθώθηκε από την κοινότητα και εγκρίθηκε</li>
+      <li><span class="learned__tag learned__tag--story">Φανταστικό</span> ο ρόλος του στην ιστορία του σεναρίου</li>
+    </ul>
+
     <!-- Η λύση: κλειστή (spoiler). Η unsolved.php στέλνει εδώ με #solution και ο browser την ανοίγει μόνος του -->
     <details class="learned__solution" id="solution">
       <summary><?= $escape ? 'Οι κωδικοί των λουκέτων' : 'Η λύση της υπόθεσης' ?></summary>
@@ -39,9 +46,46 @@ require APP_ROOT . '/backend/includes/header.php';
         </figure>
 
         <article class="learned__card">
-          <h2 class="learned__name"><?= e($evidence['title']) ?></h2>
-          <p class="learned__object"><?= e($evidence['object']) ?></p>
-          <p class="learned__meaning"><span><?= $escape ? 'Στο δωμάτιο:' : 'Στο μυστήριο:' ?></span> <?= e($evidence['meaning']) ?></p>
+          <h2 class="learned__name"><?= e($evidence['object']) ?></h2>
+
+          <!-- Πραγματικά στοιχεία από τη Europeana -->
+          <div class="learned__real">
+            <p class="learned__section"><span class="learned__tag learned__tag--real">Europeana</span> Το πραγματικό έκθεμα</p>
+            <?php if ($evidence['facts'] !== []): ?>
+              <dl class="learned__facts">
+                <?php foreach ($evidence['facts'] as $fact): ?>
+                  <div>
+                    <dt><?= e($fact['label']) ?></dt>
+                    <dd>
+                      <?= e($fact['value']) ?>
+                      <?php if ($fact['fixed']): ?><span class="learned__tag learned__tag--fixed" title="Διόρθωση της κοινότητας, εγκεκριμένη">✎ Διόρθωση</span><?php endif; ?>
+                    </dd>
+                  </div>
+                <?php endforeach; ?>
+              </dl>
+            <?php endif; ?>
+            <?php if ($evidence['about'] !== ''): ?>
+              <?php $short = mb_strlen($evidence['about']) > 220; ?>
+              <details class="learned__about"<?= $short ? '' : ' open' ?>>
+                <summary><?= e($short ? mb_substr($evidence['about'], 0, 220) . '…' : 'Περιγραφή') ?></summary>
+                <p>
+                  <?= e($evidence['about']) ?>
+                  <?php if ($evidence['about_fixed']): ?><span class="learned__tag learned__tag--fixed">✎ Διόρθωση</span><?php endif; ?>
+                </p>
+              </details>
+            <?php elseif ($evidence['facts'] === []): ?>
+              <p class="learned__none">Η Europeana δεν δίνει περισσότερα στοιχεία για αυτό το έκθεμα.</p>
+            <?php endif; ?>
+            <?php if ($evidence['rights'] !== ''): ?>
+              <p class="learned__rights">Δικαιώματα: <?= str_starts_with($evidence['rights'], 'http') ? '<a href="' . e($evidence['rights']) . '" target="_blank" rel="noopener">άδεια χρήσης ↗</a>' : e($evidence['rights']) ?></p>
+            <?php endif; ?>
+          </div>
+
+          <!-- Φανταστικό: ο ρόλος του στο σενάριο -->
+          <div class="learned__meaning">
+            <p class="learned__section"><span class="learned__tag learned__tag--story">Φανταστικό</span> <?= $escape ? 'Στο δωμάτιο' : 'Στο μυστήριο' ?> · «<?= e($evidence['title']) ?>»</p>
+            <p><?= e($evidence['meaning']) ?></p>
+          </div>
           <p class="learned__links">
             <a href="<?= e($evidence['europeana']) ?>" target="_blank" rel="noopener">Δες το στο Europeana ↗</a>
             <!-- Η «Συλλογή μου» έρχεται με δικό της issue -->
