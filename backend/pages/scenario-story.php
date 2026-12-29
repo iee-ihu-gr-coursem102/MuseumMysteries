@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 2 — Ιστορία (εισαγωγή) και λύση, με προεπισκόπηση αναφοράς (#46)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -124,21 +125,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php endif; ?>
   </header>
 
-  <nav aria-label="Βήματα οδηγού σεναρίου">
-    <ol class="tabs">
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
-      <li><span class="tabs__tab" aria-current="step">2 Ιστορία</span></li>
-      <li>
-        <?php if (is_file(APP_ROOT . '/backend/pages/scenario-clues.php')): ?>
-          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenario['id'])) ?>">3 Στοιχεία &amp; γρίφοι</a>
-        <?php else: ?>
-          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
-        <?php endif; ?>
-      </li>
-      <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
-      <li><span class="tabs__tab">5 Δημοσίευση</span></li>
-    </ol>
-  </nav>
+  <?php scenario_tabs((int) $scenario['id'], $isEscape, 2); ?>
 
   <form class="tabs-panel scenario-form scenario-story-form" method="post"
         action="<?= e(url('backend/pages/scenario-story.php?id=' . $scenario['id'])) ?>">

@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 4 — Ύποπτοι, δράστης & στοιχεία ενοχής (Mockup 28)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -255,7 +256,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 $pageTitle  = 'Επεξεργασία σεναρίου · Βήμα 4';
 $activeNav  = 'scenarios';
-$hasPublish = is_file(APP_ROOT . '/backend/pages/scenario-publish.php');
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
@@ -271,21 +271,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
   </header>
-  <nav aria-label="Βήματα οδηγού σεναρίου">
-    <ol class="tabs">
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος ✓</a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία ✓</a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι ✓</a></li>
-      <li><span class="tabs__tab" aria-current="step">4 Ύποπτοι</span></li>
-      <li>
-        <?php if ($hasPublish): ?>
-          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">5 Δημοσίευση</a>
-        <?php else: ?>
-          <span class="tabs__tab">5 Δημοσίευση</span>
-        <?php endif; ?>
-      </li>
-    </ol>
-  </nav>
+  <?php scenario_tabs($scenarioId, $isEscape, 4); ?>
 
   <form class="tabs-panel scenario-form suspects-form" method="post"
         action="<?= e(url('backend/pages/scenario-suspects.php?id=' . $scenarioId)) ?>">
@@ -335,7 +321,7 @@ require APP_ROOT . '/backend/includes/header.php';
                 <label for="suspect-portrait-<?= $idx ?>">Πορτρέτο</label>
                 <select id="suspect-portrait-<?= $idx ?>" name="suspects[<?= $idx ?>][portrait]" class="input input--sm suspect-portrait-select">
                   <?php foreach ($portraits as $p): ?>
-                    <option value="<?= e($p) ?>" data-src="<?= e(url('frontend/img/suspects/' . $p)) ?>" <?= $p === $portraitFile ? 'selected' : '' ?>>
+                    <option value="<?= e($p) ?>" data-src="<?= e(url('frontend/img/suspects/' . $p . '.svg')) ?>" <?= $p === $portraitFile ? 'selected' : '' ?>>
                       <?= e($p) ?>
                     </option>
                   <?php endforeach; ?>
