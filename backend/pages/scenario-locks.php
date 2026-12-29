@@ -55,13 +55,12 @@ $chronoItems = ['', '', '', ''];
 
 try {
     $artStmt = $pdo->prepare(
-        'SELECT id, title
-         FROM artifacts
-         WHERE scenario_id = :sid
-         ORDER BY id ASC'
+        'SELECT e.artifact_id AS id, CONCAT("Έκθεμα ", e.position, " · ", a.title) AS title
+           FROM evidence e
+           JOIN artifacts a ON a.id = e.artifact_id
+          WHERE e.scenario_id = :sid
+          ORDER BY e.position'
     );
-    $artStmt->execute([':sid' => $scenarioId]);
-    $artifacts = $artStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 } catch (Throwable $e) {
     error_log($e->getMessage());
     $artifacts = [];
