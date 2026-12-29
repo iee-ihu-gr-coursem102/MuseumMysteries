@@ -66,3 +66,39 @@ $activeNav = 'scenarios';
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
+
+<section class="scenario-editor">
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      Επεξεργασία σεναρίου
+      <?php if ((string) ($scenario['title'] ?? '') !== ''): ?>
+        <span class="scenario-editor__name">· <?= e($scenario['title']) ?></span>
+      <?php endif; ?>
+    </h1>
+    <div class="scenario-editor__meta">
+      <?php if ($savedAt !== null): ?>
+        <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+      <?php endif; ?>
+      <span class="badge badge--author">Λειτουργία: Συγγραφέας</span>
+    </div>
+  </header>
+  <?php scenario_tabs($scenarioId, true, 4); ?>
+
+  <form class="tabs-panel scenario-form locks-form" method="post"
+        action="<?= e(url('backend/pages/scenario-locks.php?id=' . $scenarioId)) ?>">
+    <div class="locks-main">
+      <!-- Λουκέτα της πόρτας + γρίφος χρονολογικής σειράς + χρόνος -->
+    </div>
+
+    <aside class="scenario-preview" aria-label="Προεπισκόπηση πόρτας">
+      <!-- ΑΡΧΕΙΟ + λουκέτα + χρονόμετρο -->
+    </aside>
+
+    <footer class="scenario-form__foot">
+      <button type="submit" name="prev_step" value="1" class="btn btn--secondary">← Πίσω</button>
+      <span class="scenario-form__step">Βήμα 4 από 5</span>
+      <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
+    </footer>
+  </form>
+</section>
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>
