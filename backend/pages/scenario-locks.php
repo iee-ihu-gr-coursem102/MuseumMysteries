@@ -52,6 +52,50 @@ $locks       = [
 ];
 $chronoItems = ['', '', '', ''];
 
+try {
+    $artStmt = $pdo->prepare(
+        'SELECT id, title
+         FROM artifacts
+         WHERE scenario_id = :sid
+         ORDER BY id ASC'
+    );
+    $artStmt->execute([':sid' => $scenarioId]);
+    $artifacts = $artStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+    $artifacts = [];
+}
+
+$hasLocksTable = false;
+try {
+    $chk = $pdo->query("SHOW TABLES LIKE 'scenario_locks'");
+    $hasLocksTable = (bool) ($chk && $chk->fetchColumn());
+} catch (Throwable $e) {
+    $hasLocksTable = false;
+}
+
+if ($hasLocksTable) {
+    try {
+        $lkStmt = $pdo->prepare(
+            'SELECT position, code, artifact_id, target_label
+             FROM scenario_locks
+             WHERE scenario_id = :sid
+             ORDER BY position ASC, id ASC'
+        );
+        $lkStmt->execute([':sid' => $scenarioId]);
+        $rows = $lkStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        if (!empty($rows)) {
+            $locks = array_map(static fn(array $r): array => [
+                'code'        => (string) ($r['code'] ?? ''),
+                'artifact_id' => (int) ($r['artifact_id'] ?? 0),
+                'target'      => (string) ($r['target_label'] ?? ''),
+            ], $rows);
+        }
+    } catch (Throwable $e) {
+        error_log($e->getMessage());
+    }
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     // Εδώ θα συνδέσουμε τα λουκέτα (κωδικός, έκθεμα/στοιχείο, τι πρέπει να βρει),
     // τη χρονολογική σειρά και το duration σε transaction.
