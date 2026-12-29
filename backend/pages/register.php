@@ -252,6 +252,7 @@ require_once __DIR__ . '/../includes/header.php';
       <p class="auth__footer">
         Έχεις ήδη λογαριασμό; <a href="<?= e(url('backend/pages/login.php')) ?>">Σύνδεση →</a>
       </p>
+      <p class="auth__footer auth__help"><a href="<?= e(url('backend/pages/help.php')) ?>">Χρειάζεσαι βοήθεια;</a></p>
     </div>
   </div>
 </section>

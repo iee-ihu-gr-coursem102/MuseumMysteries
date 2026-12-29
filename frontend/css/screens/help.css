@@ -1,0 +1,90 @@
+/* Βοήθεια και Σχετικά (backend/pages/help.php, about.php · #105 · mockup 35) */
+
+.help { width: min(100% - 48px, 1200px); margin: 32px auto 48px; }
+
+/* Κεφαλίδα: πάνω στο ξύλο, γι' αυτό ανοιχτά γράμματα */
+.help__head { margin-bottom: 24px; color: #f6efe2; }
+.help__eyebrow { margin: 0; font: 600 13px var(--font-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.help__title { margin: 6px 0 4px; font: 700 36px var(--font-title); }
+.help__lead { margin: 0; max-width: 60ch; }
+.help__lead:empty { display: none; }
+
+.help__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Αναζήτηση και φίλτρα */
+.help__search { max-width: 560px; margin-bottom: 14px; }
+.help__search .input { background: var(--paper); }      /* πάνω στο ξύλο: συμπαγές χαρτί, όχι διάφανο */
+.help__filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+
+/* Ερωτήσεις: φακελάκια που ανοίγουν */
+.help__list { display: grid; gap: 12px; }
+
+.help__item { padding: 0; border-left: 4px solid transparent; transition: border-color var(--motion-fast); }
+.help__item[open] { border-left-color: var(--red); }
+.help__item[hidden] { display: none; }
+
+.help__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  font: 600 17px var(--font-ui);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.help__question::-webkit-details-marker { display: none; }
+.help__question::after {                                   /* βελάκι δεξιά, γυρίζει όταν ανοίγει */
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg) translateY(-3px);
+  transition: transform var(--motion-fast);
+}
+.help__item[open] .help__question { color: var(--red); }
+.help__item[open] .help__question::after { transform: rotate(-135deg) translateY(-3px); }
+.help__question:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.help__answer { padding: 0 22px 18px; line-height: 1.6; color: var(--ink); }
+.help__answer ol { margin: 0; padding-left: 22px; }
+.help__answer p { margin: 8px 0 0; }
+.help__answer:empty { display: none; }
+.help__tip { font-style: italic; color: var(--muted); }
+
+.help__empty { padding: 18px 22px; color: var(--muted); }
+
+/* Πλαϊνές κάρτες */
+.help__side { display: grid; gap: 20px; }
+.help__card { padding: 22px; }
+.help__card h2 { margin: 0 0 8px; font: 700 20px var(--font-title); }
+.help__card p { margin: 0 0 16px; line-height: 1.5; color: var(--muted); }
+.help__card--dark { border-radius: 4px; background: var(--dark); color: #f6efe2; box-shadow: var(--shadow-rest); }
+.help__card--dark h2 { color: var(--gold); }
+.help__card--dark p { color: #e3d9c8; }
+
+/* Σχετικά */
+.about__section { padding: 22px 26px; }
+.about__section + .about__section { margin-top: 16px; }
+.about__section h2 { margin: 0 0 8px; font: 700 22px var(--font-title); color: var(--ink); }
+.about__section p { margin: 0 0 8px; line-height: 1.6; }
+.about__section p:empty { display: none; }
+.about__section a { color: var(--red); }
+.about__team { margin: 8px 0 0; padding-left: 20px; }
+
+/* Κινητό: οι πλαϊνές κάρτες πάνε κάτω από τις ερωτήσεις */
+@media (max-width: 860px) {
+  .help { width: min(100% - 32px, 1200px); }
+  .help__layout { grid-template-columns: 1fr; }
+  .help__title { font-size: 28px; }
+  .help__question { padding: 16px 18px; font-size: 16px; }
+  .help__answer { padding: 0 18px 16px; }
+}
