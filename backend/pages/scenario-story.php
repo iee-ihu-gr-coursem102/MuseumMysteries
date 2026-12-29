@@ -132,7 +132,8 @@ require APP_ROOT . '/backend/includes/header.php';
   </header>
 
   <?php
-    $stepsDone = ($sid > 0 && function_exists('scenario_steps_done'))
+    $stepsDone = ($scenarioId > 0 && function_exists('scenario_steps_done'))
+    ? scenario_steps_done($scenarioId)
     ? scenario_steps_done($sid)
     : [];
 ?>
