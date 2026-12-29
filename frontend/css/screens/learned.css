@@ -8,7 +8,26 @@
 }
 
 /* ---- Κεφαλίδα ---- */
-.learned__head { text-align: center; }
+.learned__head {
+  display: grid;
+  grid-template-columns: 1fr 290px;           /* αριστερά τίτλος, υπόμνημα, λύση · δεξιά το χαρτάκι */
+  column-gap: 28px;
+  align-items: start;
+  text-align: center;
+}
+.learned__head > * { grid-column: 1; }
+
+/* «Ήξερες ότι;»: κίτρινο χαρτάκι με ταινία, κολλημένο στραβά στη δεξιά γωνία της κεφαλίδας */
+.learned__head .learned__fact {
+  grid-column: 2;
+  grid-row: 1 / span 4;
+  margin: 4px 0 0;
+  rotate: 2deg;
+  text-align: left;
+  animation: note-in .35s ease-out .6s both;
+}
+.learned__head .learned__fact .hint-note__text { font-size: 15px; }
+.learned__head .learned__fact:hover { rotate: 0deg; transition: rotate .2s; }
 .learned .learned__title { margin: 0; font: 700 30px/1.2 var(--font-title); }
 .learned__lead { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 
@@ -74,13 +93,10 @@
   font-size: 14px;
 }
 .learned__links a { color: var(--blue); }
-.learned__save {
-  border: 0;
-  background: none;
-  color: var(--muted);
-  font: inherit;
-}
-.learned__save:disabled { cursor: not-allowed; opacity: .6; }
+
+/* «μεγέθυνση» πάνω δεξιά στην κορνίζα (ίδιο κουμπί με το παιχνίδι, .play__zoom), πιο μικρό */
+.learned__frame { position: relative; }
+.learned .learned__zoom { top: 8px; right: 8px; padding: 1px 6px; font-size: 11px; }
 
 /* ---- Πραγματικό / διόρθωση / φανταστικό (feedback ενδιάμεσης παράδοσης) ---- */
 .learned__legend {
@@ -124,15 +140,12 @@
 .learned .learned__meaning p:last-child { margin: 0; }
 .learned__meaning .learned__section { color: var(--red); font-style: normal; }
 
-/* ---- Κάτω: «Ήξερες ότι;» αριστερά, κουμπιά δεξιά ---- */
+/* ---- Κάτω: τα κουμπιά, στο κέντρο ---- */
 .learned__foot {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
+  justify-content: center;
   margin-top: 28px;
 }
-.learned__fact { flex: 1; max-width: 640px; margin: 0; }
 .learned__actions { display: flex; gap: 12px; }
 
 /* =========================================================
@@ -142,7 +155,6 @@
 .learned__item:nth-child(2) { animation-delay: .12s; }
 .learned__item:nth-child(3) { animation-delay: .24s; }
 .learned__item:nth-child(4) { animation-delay: .36s; }
-.learned__fact { animation-delay: .6s; }
 
 @keyframes hang-in {
   from { opacity: 0; transform: translateY(-18px) rotate(-1.5deg); }
@@ -183,6 +195,10 @@
   .learned__facts div { grid-template-columns: 6.5em 1fr; }
   .learned__legend { justify-content: flex-start; font-size: 12px; }
   .learned__foot { flex-direction: column; align-items: stretch; }
+  /* Το χαρτάκι: κάτω από τον τίτλο, σε όλο το πλάτος, λίγο στραβό */
+  .learned__head { grid-template-columns: 1fr; }
+  .learned__head .learned__fact { grid-column: 1; grid-row: 3; margin: 16px 4px 4px; rotate: -1deg; }
+  .learned__head .learned__fact .hint-note__text { font-size: 14px; }
   .learned__actions .btn { flex: 1; text-align: center; }
 }
 

@@ -20,6 +20,14 @@ require APP_ROOT . '/backend/includes/header.php';
 
 <section class="learned <?= $escape ? 'learned--escape' : 'paper paper--aged' ?>">
   <header class="learned__head">
+    <!-- «Ήξερες ότι;»: χαρτάκι κολλημένο με ταινία στη γωνία της κεφαλίδας (πριν ήταν στο τέλος και δεν το έβλεπε κανείς) -->
+    <?php if (trim((string) $case['did_you_know']) !== ''): ?>
+      <aside class="hint-note learned__fact">
+        <p class="hint-note__label">Ήξερες ότι;</p>
+        <p class="hint-note__text"><?= e($case['did_you_know']) ?></p>
+      </aside>
+    <?php endif; ?>
+
     <h1 class="learned__title"><?= $escape ? 'Το δωμάτιο ήταν φανταστικό. Ό,τι κρυβόταν πίσω από τα λουκέτα είναι αληθινό.' : 'Η ιστορία ήταν φανταστική. Τα αντικείμενα είναι αληθινά.' ?></h1>
     <p class="learned__lead">Αυτά τα <?= count($case['evidence']) ?> εκθέματα βρίσκονται σε ευρωπαϊκά μουσεία και αρχεία, μέσω Europeana.</p>
 
@@ -42,6 +50,10 @@ require APP_ROOT . '/backend/includes/header.php';
       <li class="learned__item">
         <figure class="object-frame learned__frame">
           <img src="<?= url($evidence['image']) ?>" alt="<?= e($evidence['object']) ?>">
+          <!-- Μεγέθυνση μέσα στην εφαρμογή (#zoom-modal), όπως στο παιχνίδι -->
+          <button class="play__zoom learned__zoom" type="button" data-zoom
+                  data-src="<?= e(url($evidence['image'])) ?>" data-title="<?= e($evidence['object']) ?>"
+                  data-href="<?= e((string) ($evidence['europeana'] ?? '')) ?>">μεγέθυνση</button>
           <figcaption><?= $escape ? 'Έκθεμα' : 'Στοιχείο' ?> <?= $i + 1 ?> · Πηγή: Europeana</figcaption>
         </figure>
 
@@ -88,8 +100,6 @@ require APP_ROOT . '/backend/includes/header.php';
           </div>
           <p class="learned__links">
             <a href="<?= e($evidence['europeana']) ?>" target="_blank" rel="noopener">Δες το στο Europeana ↗</a>
-            <!-- Η «Συλλογή μου» έρχεται με δικό της issue -->
-            <button class="learned__save" type="button" disabled title="Σύντομα">♡ Αποθήκευση</button>
           </p>
         </article>
       </li>
@@ -108,10 +118,6 @@ require APP_ROOT . '/backend/includes/header.php';
   </p>
   
   <footer class="learned__foot">
-    <aside class="hint-note learned__fact">
-      <p class="hint-note__label">Ήξερες ότι;</p>
-      <p class="hint-note__text"><?= e($case['did_you_know']) ?></p>
-    </aside>
     <nav class="learned__actions" aria-label="Μετά την υπόθεση">
       <?php if (!current_user() && !empty($_SESSION['guest'])): ?>
         <!-- Παίκτης συνεδρίας χωρίς λογαριασμό (#87): η κατάταξη της ομάδας του, και σύνδεση για άλλες υποθέσεις -->
@@ -124,4 +130,17 @@ require APP_ROOT . '/backend/includes/header.php';
     </nav>
   </footer>
 </section>
+
+<!-- Μεγέθυνση εκθέματος: το ίδιο παράθυρο με το παιχνίδι (play.css), με τίτλο και σύνδεσμο στην Europeana -->
+<dialog class="zoom-modal" id="zoom-modal" aria-labelledby="zoom-title">
+  <figure class="zoom-modal__figure paper paper--white">
+    <img class="zoom-modal__img" src="" alt="">
+    <figcaption class="zoom-modal__caption">
+      <span class="zoom-modal__title" id="zoom-title"></span>
+      <a class="zoom-modal__link" href="" target="_blank" rel="noopener">Δες το στην Europeana ↗</a>
+    </figcaption>
+  </figure>
+  <form method="dialog"><button class="zoom-modal__close" aria-label="Κλείσιμο">✕</button></form>
+</dialog>
+<script src="<?= url('frontend/js/zoom.js?v=' . filemtime(APP_ROOT . '/frontend/js/zoom.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
