@@ -83,3 +83,64 @@
    max-width: 200px;
    margin-top: 14px;
 }
+
+/* Προεπισκόπηση πόρτας «ΑΡΧΕΙΟ» */
+.door-preview {
+   display: grid;
+   gap: 10px;
+}
+
+.door-preview__timer {
+   justify-self: flex-start;
+   padding: 4px 10px;
+   border-radius: 4px;
+   background: #1b1715;
+   color: #f5efe6;
+   font: 700 0.85rem/1.2 var(--font-ui);
+}
+
+.door-preview__panel {
+   padding: 18px 14px 22px;
+   border-radius: 6px;
+   background: #462b22;
+   color: #f5efe6;
+   text-align: center;
+}
+
+.door-preview__title {
+   margin: 0 0 14px;
+   font-weight: 700;
+   letter-spacing: 0.08em;
+}
+
+.door-preview__locks {
+   display: flex;
+   flex-wrap: wrap;
+   justify-content: center;
+   gap: 10px;
+}
+
+.door-lock-chip {
+   display: grid;
+   gap: 2px;
+   min-width: 58px;
+   padding: 8px 6px;
+   border-radius: 6px;
+   background: rgb(255 255 255 / .12);
+   font-size: 0.78rem;
+}
+
+@media (max-width: 900px) {
+.locks-form.tabs-panel {
+     grid-template-columns: 1fr;
+     grid-template-areas:
+       "main"
+       "preview"
+       "foot";
+   }
+
+.lock-row {
+     grid-template-columns: 1fr;
+     align-items: stretch;
+   }
+}
