@@ -445,18 +445,14 @@ require APP_ROOT . '/backend/includes/header.php';
     <aside class="scenario-preview" aria-label="Προεπισκόπηση παράταξης υπόπτων">
       <div class="scenario-preview__head">
         <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
-        <?php if ($savedAt !== null): ?>
-          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-        <?php endif; ?>
+      </div>
+      <div class="lineup lineup--preview" id="lineup-preview">
         <p class="lineup__plate">Παράταξη υπόπτων</p>
         <ol class="lineup__ruler" aria-hidden="true">
           <?php foreach ([200, 180, 160, 140, 120, 100] as $cm): ?>
             <li style="--cm: <?= $cm ?>"><span><?= $cm ?></span><span><?= $cm ?></span></li>
           <?php endforeach; ?>
         </ol>
-        <ul class="lineup__list" id="lineup-stage"></ul>
-      <div class="lineup lineup--preview" id="lineup-preview">
-        <p class="lineup__plate">Παράταξη υπόπτων</p>
         <ul class="lineup__list" id="lineup-stage"></ul>
       </div>
       <span class="btn btn--primary lineup-preview__cta">Κατηγόρησε ύποπτο</span>
