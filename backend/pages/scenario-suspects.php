@@ -319,7 +319,10 @@ require APP_ROOT . '/backend/includes/header.php';
 
       <section class="suspects-board paper paper--kraft">
         <header class="suspects-board__head">
-          <h2 class="scenario-form__heading">ΟΙ ΥΠΟΠΤΟΙ</h2>
+          <div class="suspects-board__title-wrap">
+            <h2 class="scenario-form__heading">ΟΙ ΥΠΟΠΤΟΙ</h2>
+            <span class="suspects-board__rule">τουλάχιστον 3 ύποπτοι · μέγιστο 6</span>
+          </div>
           <button type="button" class="btn btn--secondary btn--sm" id="add-suspect-btn">+ Ύποπτος</button>
         </header>
 

@@ -377,3 +377,16 @@
       "foot";
   }
 }
+
+.suspects-board__title-wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.suspects-board__rule {
+  font-size: 0.85rem;
+  color: rgb(42 33 27 / .72);
+  font-family: var(--font-ui);
+}
