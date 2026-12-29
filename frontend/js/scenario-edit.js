@@ -14,18 +14,18 @@
 
     $('preview-stamp').textContent = isEscape ? 'Escape room' : 'Φόνος';
     $('step-4-tab').textContent = isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
-    $('preview-title').textContent = data.get('title').trim() || 'Τίτλος σεναρίου';
+    $('preview-title').textContent = String(data.get('title') || '').trim() || 'Τίτλος σεναρίου';
 
     const accusationsField = $('accusations-field');
     if (accusationsField) {
       accusationsField.hidden = isEscape;
     }
 
-    const minutes = data.get('duration').trim();
+    const minutes = String(data.get('duration') || '').trim();
     $('preview-time').textContent = minutes ? minutes + "'" : '';
 
     const difficulty = data.get('difficulty') || 'medium';
-    $('difficulty-text').textContent = labels[difficulty];
+    $('difficulty-text').textContent = labels[difficulty] || labels.medium;
     const level = levels.indexOf(difficulty) + 1;
     $('preview-difficulty').querySelectorAll('svg').forEach((lens, i) => {
       lens.classList.toggle('case-card__lens--off', i >= level);
@@ -34,10 +34,10 @@
 
     // Εξώφυλλο: μόνο όταν φύγεις από το πεδίο
   const cover = form.elements.cover_image;
-  cover.addEventListener('change', () => {
+  cover?.addEventListener('change', () => {
     const src = cover.value.trim() || sample;
-    $('preview-cover').src = src;
-    $('cover-thumb').src = src;
+    if ($('preview-cover')) $('preview-cover').src = src;
++    if ($('cover-thumb')) $('cover-thumb').src = src;
   });
 
   form.addEventListener('input', update);
