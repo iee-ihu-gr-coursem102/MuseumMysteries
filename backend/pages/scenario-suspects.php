@@ -210,10 +210,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':id'              => $scenarioId,
                 ':creator_id'      => $authorId,
             ]);
-
-            $existingIds = array_values(array_filter(array_map(
-                static fn(array $row): int => (int) ($row['id'] ?? 0),
-                $susStmt->fetchAll(PDO::FETCH_ASSOC) ?: []
+            $existingIds = array_map('intval', array_column($suspects, 'id'));
             )));
             $keptIds = [];
 
