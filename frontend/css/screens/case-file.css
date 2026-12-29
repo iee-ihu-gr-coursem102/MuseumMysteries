@@ -152,7 +152,21 @@
 }
 /* Λίγο στραβές, εναλλάξ: η 1η και η 3η αριστερά, η 2η δεξιά */
 .suspect-unknown:nth-child(odd)  { rotate: -2deg; }  
-.suspect-unknown:nth-child(even) { rotate: 1.5deg; }  
+.suspect-unknown:nth-child(even) { rotate: 1.5deg; }
+
+/* Escape room: τα λουκέτα της πόρτας αντί για υπόπτους */
+.lock-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.lock-row__lock { width: 44px; color: #8a6a2e; }
+.lock-row__lock:nth-child(odd)  { rotate: -6deg; }
+.lock-row__lock:nth-child(even) { rotate: 5deg; }
+.lock-row__lock svg { display: block; width: 100%; height: auto; }  
 
 /* Κορυφαίοι ντετέκτιβ */
 .leaderboard {
@@ -224,7 +238,7 @@
   margin: 8px 0 0;
   font-size: 13px;
   text-align: center ;                               /* στο κέντρο, κάτω από το κουμπί */
-  color: var(--muted);
+  color: var(--ink);                                 /* πιο σκούρο: διαβάζεται πάνω στο χαρτί (π.χ. «Επανάληψη») */
 }
 
 /* ---------- 17γ. Ο φάκελος «διπλώνει» στο κινητό ---------- */
