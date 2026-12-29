@@ -25,9 +25,17 @@
       card.classList.toggle('is-culprit', isCulprit);
 
       const selectedOpt = select && select.selectedOptions ? select.selectedOptions[0] : null;
-      const src = (selectedOpt && selectedOpt.dataset.src) || (img && img.getAttribute('src')) || '';
-      if (img && src && img.getAttribute('src') !== src) {
-        img.src = src;
+      const src = (selectedOpt && selectedOpt.dataset.src) || '';
+      const photoBox = card.querySelector('.suspect-card__photo');
+
+      if (img) {
+        if (src) {
+          img.src = src;
+          photoBox?.classList.remove('is-empty');
+        } else {
+          img.removeAttribute('src');
+          photoBox?.classList.add('is-empty');
+        }
       }
 
       const slot = document.createElement('div');
@@ -37,18 +45,17 @@
         const avatar = document.createElement('img');
         avatar.src = src;
         avatar.alt = '';
+        avatar.addEventListener('error', () => {
+          avatar.remove();
+          slot.classList.add('is-silhouette');
+        }, { once: true });
         slot.appendChild(avatar);
-      }
-
-      const num = document.createElement('span');
-      num.textContent = String(idx + 1);
-      slot.appendChild(num);
-
-      const labelText = nameInput ? nameInput.value.trim() : '';
-      if (labelText) {
-        const label = document.createElement('small');
-        label.textContent = labelText;
-        slot.appendChild(label);
+      } else {
+        slot.classList.add('is-silhouette');
+        const silhouette = document.createElement('span');
+        silhouette.className = 'lineup-slot__silhouette';
+        silhouette.setAttribute('aria-hidden', 'true');
+        slot.appendChild(silhouette);
       }
 
       stage.appendChild(slot);

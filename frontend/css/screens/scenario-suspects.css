@@ -98,3 +98,47 @@
 .lineup-preview__stage {
   min-height: 220px;
 }
+.lineup-preview__stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  min-height: 200px;
+  padding: 16px 12px;
+  border-radius: 6px;
+  background: #2c353d;
+  color: var(--paper);
+  overflow: hidden;
+}
+
+.lineup-slot {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  text-align: center;
+  min-width: 0;
+  font-size: 0.78rem;
+}
+
+.lineup-preview__stage .lineup-slot img {
+  width: 64px;
+  height: 80px;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 2px solid rgb(255 255 255 / .25);
+  display: block;
+}
+
+.lineup-slot__silhouette {
+  width: 54px;
+  height: 76px;
+  border-radius: 28px 28px 8px 8px;
+  background: rgb(255 255 255 / .22);
+  display: block;
+}
+
+.lineup-slot.is-culprit img,
+.lineup-slot.is-culprit .lineup-slot__silhouette {
+  outline: 2px solid var(--red);
+}
