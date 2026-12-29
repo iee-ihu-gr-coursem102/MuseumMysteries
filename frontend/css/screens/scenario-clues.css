@@ -259,6 +259,20 @@
   white-space: nowrap;
 }
 
+.answer-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.answer-test__result {
+  flex-basis: 100%;       /* Πάντα σε δική του γραμμή κάτω από το input/κουμπί */
+  white-space: normal;
+  font-size: 0.9rem;
+}
+
 @media (max-width: 860px) {
   .clues-layout {
     grid-template-columns: 1fr;

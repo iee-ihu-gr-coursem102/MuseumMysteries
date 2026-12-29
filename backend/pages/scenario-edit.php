@@ -179,8 +179,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $savedId = (int) $pdo->lastInsertId();
         }
 
-        // «Επόμενο» → βήμα 2 (μέχρι να υπάρξει, μένει στο βήμα 1)
-        if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-story.php')) {
+        // «Επόμενο →» πάντα ενεργό: πηγαίνει απευθείας στο Βήμα 2 μόλις υπάρξει ID σεναρίου
+        if (isset($_POST['next_step']) && $savedId > 0) {
             redirect('backend/pages/scenario-story.php?id=' . $savedId);
         }
         flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
@@ -274,7 +274,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
       <div class="scenario-form__grid">
         <div class="field scenario-form__wide">
-          <label for="scenario-title">Τίτλος</label>
+          <label for="scenario-title">Τίτλος <span class="req" aria-hidden="true">*</span></label>
           <input id="scenario-title" name="title" type="text" class="input" maxlength="255" value="<?= e($scenario['title']) ?>" placeholder="π.χ. Θάνατος στο ατελιέ">
         </div>
         <div class="field">
@@ -375,6 +375,5 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-edit.js') ?>" defer></script>
-
-
+<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

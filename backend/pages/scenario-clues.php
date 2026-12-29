@@ -6,6 +6,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../europeana/client.php';
+require_once APP_ROOT . '/backend/includes/scenario_steps.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -325,9 +326,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $nextPage = $row['type'] === 'escape_room'
             ? 'backend/pages/scenario-locks.php'
             : 'backend/pages/scenario-suspects.php';
-        if (is_file(APP_ROOT . '/' . $nextPage)) {
-            redirect($nextPage . '?id=' . $row['id']);
-        }
+        redirect($nextPage . '?id=' . $row['id']);
     }
 
     flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στη βάση δεδομένων.');
@@ -359,11 +358,24 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
     <?php endif; ?>
   </header>
 
+<?php $stepsDone = function_exists('scenario_steps_done') ? scenario_steps_done((int) $row['id']) : []; ?>
 <nav aria-label="Βήματα οδηγού σεναρίου">
   <ol class="tabs">
-    <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">1 Τύπος ✓</a></li>
-    <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $row['id'])) ?>">2 Ιστορία ✓</a></li>
-    <li><span class="tabs__tab" aria-current="step">3 Στοιχεία &amp; γρίφοι</span></li>
+    <li>
+      <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">
+        1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?>
+      </a>
+    </li>
+    <li>
+      <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $row['id'])) ?>">
+        2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?>
+      </a>
+    </li>
+    <li>
+      <span class="tabs__tab" aria-current="step">
+        3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?>
+      </span>
+    </li>
     <li>
       <?php if (is_file(APP_ROOT . '/' . $step4File)): ?>
         <a class="tabs__tab" href="<?= e(url($step4File . '?id=' . $row['id'])) ?>"><?= $step4Label ?></a>
@@ -465,7 +477,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 
               <div class="scenario-form__grid">
                 <div class="field">
-                  <label for="clue-title-<?= $idx ?>">Τίτλος αντικειμένου</label>
+                  <label for="clue-title-<?= $idx ?>">Τίτλος αντικειμένου <span class="req" aria-hidden="true">*</span></label>
                   <input id="clue-title-<?= $idx ?>" name="clues[<?= $idx ?>][title]" type="text"
                          class="input clue-title-input" data-clue-idx="<?= $idx ?>"
                          value="<?= e($clue['title']) ?>" placeholder="π.χ. Χάρτης του Παρισιού">
@@ -479,15 +491,31 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
                 </div>
 
                 <div class="field scenario-form__full">
-                  <label for="clue-riddle-<?= $idx ?>">Γρίφος (ερώτηση)</label>
+                  <label for="clue-riddle-<?= $idx ?>">Γρίφος (ερώτηση) <span class="req" aria-hidden="true">*</span></label>
                   <input id="clue-riddle-<?= $idx ?>" name="clues[<?= $idx ?>][riddle]" type="text"
                          class="input" value="<?= e($clue['riddle']) ?>" placeholder="Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;">
                 </div>
 
                 <div class="field">
-                  <label for="clue-answer-<?= $idx ?>">Σωστή απάντηση</label>
-                  <input id="clue-answer-<?= $idx ?>" name="clues[<?= $idx ?>][answer]" type="text"
-                         class="input" value="<?= e($clue['answer']) ?>" placeholder="Μονμάρτρη">
+                  <label for="clue-answer-<?= $idx ?>">Σωστή απάντηση <span class="req" aria-hidden="true">*</span></label>
+
+                  <!-- Μικρός wrapper ώστε το input και το κουμπί να κάθονται δίπλα-δίπλα -->
+                  <div class="field__inline">
+                    <input id="clue-answer-<?= $idx ?>" name="clues[<?= $idx ?>][answer]" type="text"
+                          class="input" value="<?= e($clue['answer']) ?>" placeholder="Μονμάρτρη">
+
+                    <!-- Κουμπί δοκιμής: type="button" για να μην κάνει submit τη φόρμα του σεναρίου -->
+                    <button type="button" class="btn btn--secondary btn--sm" data-test-answer>
+                      Δοκίμασε
+                    </button>
+                  </div>
+
+                  <!-- Κρυφό κουτί δοκιμής: ανοίγει μόνο όταν πατηθεί το «Δοκίμασε» -->
+                  <div class="answer-test" hidden>
+                    <input type="text" class="input" placeholder="Γράψε δοκιμαστική απάντηση…" data-test-given>
+                    <button type="button" class="btn btn--primary btn--sm" data-test-submit>Έλεγχος</button>
+                    <span class="answer-test__result" role="status" aria-live="polite"></span>
+                  </div>
                 </div>
 
                 <div class="field scenario-form__wide">
@@ -531,4 +559,5 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 </section>
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
+<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

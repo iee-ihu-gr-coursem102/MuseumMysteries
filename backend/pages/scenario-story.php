@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 2 — Ιστορία (εισαγωγή) και λύση, με προεπισκόπηση αναφοράς (#46)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/scenario_steps.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -89,7 +90,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
         }
 
-        if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-clues.php')) {
+        if (isset($_POST['next_step'])) {
             redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
         }
 
@@ -124,16 +125,23 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php endif; ?>
   </header>
 
+  <?php $stepsDone = function_exists('scenario_steps_done') ? scenario_steps_done((int) $scenario['id']) : []; ?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
-      <li><span class="tabs__tab" aria-current="step">2 Ιστορία</span></li>
       <li>
-        <?php if (is_file(APP_ROOT . '/backend/pages/scenario-clues.php')): ?>
-          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenario['id'])) ?>">3 Στοιχεία &amp; γρίφοι</a>
-        <?php else: ?>
-          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
-        <?php endif; ?>
+        <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">
+          1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?>
+        </a>
+      </li>
+      <li>
+        <span class="tabs__tab" aria-current="step">
+          2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?>
+        </span>
+      </li>
+      <li>
+        <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenario['id'])) ?>">
+          3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?>
+        </a>
       </li>
       <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
       <li><span class="tabs__tab">5 Δημοσίευση</span></li>
@@ -151,7 +159,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <!-- Κάρτα 1: Η Υπόθεση -->
       <section class="story-sheet paper paper--white">
         <header class="story-sheet__head">
-          <label for="story-intro" class="story-sheet__label">Η ΥΠΟΘΕΣΗ</label>
+          <label for="story-intro" class="story-sheet__label">Η ΥΠΟΘΕΣΗ <span class="req" aria-hidden="true">*</span></label>
           <span class="story-sheet__hint">Τη διαβάζει ο παίκτης στην αρχή</span>
         </header>
         <textarea id="story-intro" name="story" class="story-sheet__textarea" rows="5"
@@ -169,7 +177,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <!-- Κάρτα 2: Η Λύση -->
       <section class="story-sheet paper paper--white">
         <header class="story-sheet__head">
-          <label for="story-solution" class="story-sheet__label">Η ΛΥΣΗ</label>
+          <label for="story-solution" class="story-sheet__label">Η ΛΥΣΗ <span class="req" aria-hidden="true">*</span></label>
           <span class="story-sheet__hint">Κρυφή · εμφανίζεται στο τέλος</span>
         </header>
         <textarea id="story-solution" name="solution" class="story-sheet__textarea" rows="4"
@@ -234,4 +242,5 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-story.js') ?>" defer></script>
+<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

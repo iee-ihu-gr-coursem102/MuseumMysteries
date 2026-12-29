@@ -286,4 +286,122 @@
   updateRemoveButtons();
   syncUrlBox();
 
-  })();
+})(); // <-- τέλος του υπάρχοντος κώδικα του scenario-clues.js
+
+// =========================================================================
+// #186 — Κουμπί «Δοκίμασε» δίπλα στη σωστή απάντηση (backend/api/check-answer.php)
+// =========================================================================
+(() => {
+  // Διαδρομή του endpoint ελέγχου απάντησης (ίδιος κανόνας με το game.php)
+  const CHECK_ANSWER_URL = '/MuseumMysteries/backend/api/check-answer.php';
+
+  const getTestBoxContext = (element) => {
+    const field = element.closest('.field');
+    const box = field?.querySelector('.answer-test') || element.closest('.answer-test');
+    return { field, box };
+  };
+
+  document.addEventListener('click', async (event) => {
+    // 1. Άνοιγμα / κλείσιμο του μικρού κουτιού δοκιμής
+    const openBtn = event.target.closest('[data-test-answer]');
+    if (openBtn) {
+      const { box } = getTestBoxContext(openBtn);
+      if (!box) return;
+
+      box.hidden = !box.hidden;
+      if (!box.hidden) {
+        box.querySelector('[data-test-given]')?.focus();
+      }
+      return;
+    }
+
+    // 2. Υποβολή δοκιμαστικής απάντησης στο API
+    const submitBtn = event.target.closest('[data-test-submit]');
+    if (!submitBtn) return;
+
+    const { field, box } = getTestBoxContext(submitBtn);
+    const givenInput = box?.querySelector('[data-test-given]');
+    const resultEl = box?.querySelector('.answer-test__result');
+    if (!givenInput || !resultEl) return;
+
+    const given = givenInput.value.trim();
+    if (!given) {
+      resultEl.textContent = 'Γράψε μια απάντηση για δοκιμή.';
+      givenInput.focus();
+      return;
+    }
+
+    // Βρίσκουμε το container του γρίφου (fallback αν λείπει το id με index)
+    const card =
+      submitBtn.closest('[data-clue-panel], .clue-editor, fieldset, .scenario-form') ||
+      document;
+
+    // Εντοπίζουμε το πεδίο απάντησης (στο HTML είναι μέσα σε .field__inline)
+    const answerInput =
+      field?.querySelector('input[id^="clue-answer-"], input[name*="[answer]"]') ||
+      card.querySelector('input[id^="clue-answer-"], input[name*="[answer]"]') ||
+      document.querySelector('input[id^="clue-answer-"]');
+
+    // Αν το id είναι π.χ. "clue-answer-0", παίρνουμε το αντίστοιχο "clue-variants-0"
+    const idxMatch = answerInput?.id?.match(/^clue-answer-(\d+)$/);
+    const variantsInput = idxMatch
+      ? document.getElementById(`clue-variants-${idxMatch[1]}`)
+      : card.querySelector('input[id^="clue-variants-"], input[name*="[variants]"]');
+
+    const answerVal = answerInput?.value ?? '';
+    const variantsArr = (variantsInput?.value ?? '')
+      .split(/[\r\n,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    // Προειδοποίηση χωρίς κλείδωμα του κουμπιού αν δεν έχει συμπληρωθεί ούτε απάντηση ούτε παραλλαγή
+    if (!answerVal.trim() && variantsArr.length === 0) {
+      resultEl.textContent = 'Συμπλήρωσε πρώτα τη σωστή απάντηση (ή παραλλαγή) για να τη δοκιμάσεις.';
+      answerInput?.focus();
+      return;
+    }
+
+    resultEl.textContent = 'Έλεγχος…';
+    submitBtn.disabled = true;
+
+    try {
+      const res = await fetch(CHECK_ANSWER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          answer: answerVal,
+          variants: variantsArr,
+          given,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        resultEl.textContent = data.message || 'Σφάλμα ελέγχου απάντησης.';
+        return;
+      }
+
+      resultEl.textContent =
+        data.message || (data.matched ? '✓ Ταιριάζει' : '✕ Δεν ταιριάζει');
+    } catch {
+      resultEl.textContent = 'Αδυναμία σύνδεσης με τον έλεγχο απάντησης.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Καθαρίζει το μήνυμα προειδοποίησης μόλις ο χρήστης αρχίσει να ξαναγράφει
+  document.addEventListener('input', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (!target.matches('input[id^="clue-answer-"], input[id^="clue-variants-"], [data-test-given]')) {
+      return;
+    }
+
+    const { box } = getTestBoxContext(target);
+    const resultEl = box?.querySelector('.answer-test__result');
+    if (resultEl && resultEl.textContent.startsWith('Συμπλήρωσε')) {
+      resultEl.textContent = '';
+    }
+  });
+})();
