@@ -225,7 +225,7 @@ require APP_ROOT . '/backend/includes/header.php';
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li>
-        <span class="tabs__tab<?= !empty($stepsDone['step1']) ? ' tabs__tab--done' : '' ?>" aria-current="step">
+        <span class="tabs__tab<?= !empty($stepsDone[1]) ? ' tabs__tab--done' : '' ?>" aria-current="step">
           1 Τύπος<?= !empty($stepsDone['step1']) ? ' ✓' : '' ?>
         </span>
       </li>
