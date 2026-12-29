@@ -142,3 +142,108 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         redirect('backend/pages/scenario-publish.php?id=' . $scenarioId);
     }
 }
+
+$difficultyLevels = ['easy' => 1, 'medium' => 2, 'hard' => 3];
+$difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
+$previewLevel     = $difficultyLevels[$scenario['difficulty'] ?? 'medium'] ?? 2;
+$previewTypeLabel = $isEscape ? 'ESCAPE ROOM' : 'ΦΟΝΟΣ';
+$previewTitle     = trim((string) ($scenario['title'] ?? '')) !== '' ? (string) $scenario['title'] : 'Τίτλος σεναρίου';
+$previewCover     = trim((string) ($scenario['cover_image'] ?? '')) !== ''
+    ? (string) $scenario['cover_image']
+    : url('frontend/img/sample.jpg');
+
+$pageTitle = 'Επεξεργασία σεναρίου · Βήμα 5';
+$activeNav = 'scenarios';
+
+require APP_ROOT . '/backend/includes/header.php';
+?>
+
+<section class="scenario-editor">
+  <nav aria-label="Βήματα οδηγού σεναρίου">
+    <ol class="tabs">
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος ✓</a></li>
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία ✓</a></li>
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι ✓</a></li>
+      <li>
+        <?php if (is_file(APP_ROOT . '/' . $prevPage)): ?>
+          <a class="tabs__tab" href="<?= e(url($prevPage . '?id=' . $scenarioId)) ?>"><?= $isEscape ? '4 Λουκέτα ✓' : '4 Ύποπτοι ✓' ?></a>
+        <?php else: ?>
+          <span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span>
+        <?php endif; ?>
+      </li>
+      <li><span class="tabs__tab" aria-current="step">5 Δημοσίευση</span></li>
+    </ol>
+  </nav>
+
+  <form class="tabs-panel scenario-form publish-form" method="post"
+        action="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">
+
+    <div class="scenario-form__main">
+      <h2 class="scenario-form__heading">ΈΛΕΓΧΟΣ ΥΠΌΘΕΣΗΣ</h2>
+
+      <?php if (($scenario['publication_status'] ?? '') === 'in_review'): ?>
+        <p class="publish-status-banner" role="status">
+          ✓ Το σενάριο βρίσκεται σε κατάσταση <strong>«σε έλεγχο»</strong>.
+        </p>
+      <?php endif; ?>
+
+      <ul class="publish-checklist" aria-label="Έλεγχος πληρότητας σεναρίου">
+        <li class="publish-check <?= $hasBasics ? 'is-ok' : 'is-warn' ?>">
+          <span class="publish-check__icon" aria-hidden="true"><?= $hasBasics ? '✓' : '!' ?></span>
+          <span>Τίτλος, εποχή &amp; εξώφυλλο</span>
+        </li>
+        <li class="publish-check <?= ($hasStory && $hasSolution) ? 'is-ok' : 'is-error' ?>">
+          <span class="publish-check__icon" aria-hidden="true"><?= ($hasStory && $hasSolution) ? '✓' : '✕' ?></span>
+          <span>
+            Ιστορία &amp; λύση
+            <?php if (!$hasSolution): ?><strong>(λείπει η λύση)</strong><?php elseif (!$hasStory): ?><strong>(λείπει η ιστορία)</strong><?php endif; ?>
+          </span>
+        </li>
+        <li class="publish-check <?= $hasClues ? 'is-ok' : 'is-error' ?>">
+          <span class="publish-check__icon" aria-hidden="true"><?= $hasClues ? '✓' : '✕' ?></span>
+          <span>
+            <?= $evidenceCount ?> στοιχεία<?= $puzzlesCount > 0 ? ' (' . $puzzlesCount . ' με γρίφους)' : '' ?>
+            <?php if (!$hasClues): ?><strong>(απαιτούνται τουλάχιστον 3)</strong><?php endif; ?>
+          </span>
+        </li>
+        <?php if (!$isEscape): ?>
+          <li class="publish-check <?= $hasCulprit ? 'is-ok' : 'is-error' ?>">
+            <span class="publish-check__icon" aria-hidden="true"><?= $hasCulprit ? '✓' : '✕' ?></span>
+            <span>
+              <?= $suspectsCount ?> ύποπτοι, <?= $culpritCount ?> δράστης
+              <?php if (!$hasCulprit): ?><strong>(δεν έχει οριστεί δράστης)</strong><?php endif; ?>
+            </span>
+          </li>
+        <?php endif; ?>
+        <li class="publish-check <?= $missingYearsCount === 0 ? 'is-ok' : 'is-warn' ?>">
+          <span class="publish-check__icon" aria-hidden="true"><?= $missingYearsCount === 0 ? '✓' : '!' ?></span>
+          <span><?= $missingYearsCount === 0 ? 'Όλα τα αντικείμενα έχουν χρονιά' : $missingYearsCount . ' αντικείμενα χωρίς χρονιά (προαιρετικό)' ?></span>
+        </li>
+      </ul>
+
+      <?php if (!$canSubmit): ?>
+        <div class="publish-alert" role="alert">
+          Δεν επιτρέπεται η υποβολή ακόμα. Λείπουν: <strong><?= e(implode(', ', $missingReasons)) ?></strong>.
+        </div>
+      <?php endif; ?>
+
+      <fieldset class="publish-visibility">
+        <legend class="publish-visibility__legend">Ποιος θα μπορεί να το παίξει;</legend>
+        <div class="publish-visibility__grid">
+          <label class="visibility-card">
+            <input type="radio" name="visibility" value="public" <?= $visibility === 'public' ? 'checked' : '' ?>>
+            <span class="visibility-card__text">
+              <strong class="visibility-card__title">Δημόσιο</strong>
+              <small class="visibility-card__desc">Στον κατάλογο για όλους (μετά από έγκριση admin)</small>
+            </span>
+          </label>
+          <label class="visibility-card">
+            <input type="radio" name="visibility" value="groups" <?= $visibility === 'groups' ? 'checked' : '' ?>>
+            <span class="visibility-card__text">
+              <strong class="visibility-card__title">Μόνο οι ομάδες μου</strong>
+              <small class="visibility-card__desc">Μόνο με κωδικό συνεδρίας</small>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+    </div>
