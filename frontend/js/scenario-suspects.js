@@ -58,3 +58,45 @@
       addBtn.disabled = cards.length >= MAX_SUSPECTS;
     }
   };
+
+  grid.addEventListener('input', syncCardsAndPreview);
+  grid.addEventListener('change', syncCardsAndPreview);
+
+  if (addBtn) {
+    addBtn.addEventListener('click', () => {
+      const cards = grid.querySelectorAll('.suspect-card');
+      if (!cards.length || cards.length >= MAX_SUSPECTS) return;
+
+      const idx = cards.length;
+      const clone = cards[0].cloneNode(true);
+
+      clone.classList.remove('is-culprit');
+      clone.querySelector('.suspect-card__stamp')?.remove();
+
+      clone.querySelectorAll('label').forEach((lbl) => {
+        if (lbl.htmlFor) lbl.htmlFor = lbl.htmlFor.replace(/-\d+$/, '-' + idx);
+      });
+
+      clone.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el.id) el.id = el.id.replace(/-\d+$/, '-' + idx);
+        if (el.name) el.name = el.name.replace(/suspects\[\d+\]/, 'suspects[' + idx + ']');
+
+        if (el.tagName === 'TEXTAREA') {
+          el.value = '';
+        } else if (el.tagName === 'SELECT') {
+          el.selectedIndex = 0;
+        } else if (el.type === 'radio') {
+          el.value = String(idx);
+          el.checked = false;
+        } else if (el.type === 'text') {
+          el.value = '';
+        }
+      });
+
+      grid.appendChild(clone);
+      syncCardsAndPreview();
+    });
+  }
+
+  syncCardsAndPreview();
+})();
