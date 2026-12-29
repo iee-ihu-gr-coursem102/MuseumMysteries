@@ -29,6 +29,14 @@ function europeana_request(string $endpoint, array $params = []): array
         $url .= '?' . implode('&', $queryParts);
     }
 
+    // Χωρίς την επέκταση cURL (extension=curl στο php.ini) η curl_init δεν υπάρχει και η σελίδα
+    // «έσκαγε» με Fatal error. Τώρα πετάει RuntimeException και η αναζήτηση πάει στη βάση.
+    if (!function_exists('curl_init')) {
+        throw new RuntimeException(
+            'Δεν είναι ενεργή η επέκταση cURL της PHP.'
+        );
+    }
+
     $ch = curl_init($url);
 
     if ($ch === false) {

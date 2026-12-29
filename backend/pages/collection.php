@@ -163,8 +163,17 @@ require APP_ROOT . '/backend/includes/header.php';
                     );
                     ?>
 
+                   <?php
+                   // Πάτημα στην κάρτα: ο φάκελος του εκθέματος στο Αρχείο (στοιχεία, εικόνα, πρόταση διόρθωσης)
+                   $openUrl = url('backend/pages/archive.php?' . http_build_query([
+                       'open' => (string) $artifact['europeana_id'],
+                       'from' => 'collection',
+                   ]));
+                   ?>
                    <figure class="paper paper--white polaroid collection-card">
                       <span class="pin" aria-hidden="true"></span>
+                      <a class="collection-card__open" href="<?= e($openUrl) ?>"
+                         aria-label="Άνοιγμα φακέλου: <?= e($artifact['title']) ?>"></a>
 
                        <div class="polaroid__photo collection-photo">
                             <?php

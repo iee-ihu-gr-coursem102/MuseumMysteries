@@ -58,6 +58,15 @@ try {
 
     error_log($e->getMessage());
 
+    // Χωρίς Europeana (π.χ. χωρίς κλειδί ή χωρίς σύνδεση): αν το έκθεμα είναι ήδη στη βάση
+    // (συλλογή, σενάρια), δείχνουμε τα αποθηκευμένα στοιχεία του, μαζί με τις εγκεκριμένες διορθώσεις.
+    $cached = $e->getCode() === 404 ? null : record_from_database((string) $recordId);
+
+    if ($cached !== null) {
+        echo json_encode($cached, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
+
     if ($e->getCode() === 404) {
         http_response_code(404);
         $message = 'Το αντικείμενο δεν βρέθηκε στη Europeana.';
@@ -70,4 +79,35 @@ try {
         'success' => false,
         'message' => $message,
     ], JSON_UNESCAPED_UNICODE);
+}
+
+/** Το έκθεμα όπως είναι αποθηκευμένο στον πίνακα artifacts (ίδια μορφή με την europeana_record), ή null. */
+function record_from_database(string $recordId): ?array
+{
+    try {
+        $stmt = db()->prepare('SELECT * FROM artifacts WHERE europeana_id = ? LIMIT 1');
+        $stmt->execute([$recordId]);
+        $row = $stmt->fetch();
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        return null;
+    }
+
+    if (!$row) {
+        return null;
+    }
+
+    $artifact = ['europeana_id' => $recordId];
+    foreach (['title', 'creator', 'museum', 'date_text', 'description', 'place', 'object_type',
+              'image_url', 'source_url', 'rights', 'iiif_url'] as $field) {
+        $artifact[$field] = $row[$field] ?? null;          // ?? : χωρίς το migration 003 δεν υπάρχει museum
+    }
+    $artifact['thumbnail_url'] = null;
+
+    return [
+        'success' => true,
+        'artifact' => $artifact,
+        'cached' => true,
+        'message' => 'Η Europeana δεν είναι διαθέσιμη· βλέπεις τα αποθηκευμένα στοιχεία.',
+    ];
 }

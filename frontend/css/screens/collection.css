@@ -35,6 +35,16 @@
     align-items: start;
 }
 
+.collection-card__open {                        /* όλη η κάρτα ανοίγει τον φάκελο του εκθέματος */
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+.collection-card:has(.collection-card__open) { cursor: pointer; transition: translate .15s; }
+.collection-card:has(.collection-card__open:hover) { translate: 0 -3px; }
+.collection-card__open:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
 .collection-card {
     position: relative;
     width: 100%;

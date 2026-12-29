@@ -683,3 +683,23 @@ function formatArtifactRights(rights) {
 
     return rights;
 }
+
+// Άνοιγμα φακέλου από τη «Συλλογή μου» (?open=<europeana id>&from=collection):
+// ανοίγει κατευθείαν ο φάκελος, και με το κλείσιμο γυρνάμε στη συλλογή.
+(function openFromLink() {
+    const params = new URLSearchParams(window.location.search);
+    const recordId = params.get('open') || '';
+
+    if (!/^\/[0-9]+\/[a-zA-Z0-9_.-]+$/.test(recordId)) {
+        return;
+    }
+
+    if (params.get('from') === 'collection') {
+        savedArtifactIds.add(recordId);              // είναι ήδη στη συλλογή: «✓ Στη συλλογή μου»
+        artifactDialog.addEventListener('close', function () {
+            window.location.href = archiveForm.dataset.collectionPage;
+        }, { once: true });
+    }
+
+    openArtifactDetails(recordId);
+})();
