@@ -5,6 +5,7 @@
    const addBtn = document.getElementById('add-lock-btn');
    const durationInput = document.getElementById('scenario-duration');
    const timerEl = document.getElementById('preview-timer');
+   const lockTpl = document.getElementById('padlock-tpl');
    if (!list || !stage) return;
 
    const MAX_LOCKS = 6;
@@ -18,6 +19,8 @@
        row.dataset.lockIndex = String(idx);
        const badge = row.querySelector('.lock-row__badge');
        if (badge) badge.textContent = String(idx + 1);
+       const numEl = row.querySelector('.lock-row__num');
+       if (numEl) numEl.textContent = String(idx + 1);
 
        row.querySelectorAll('label').forEach((lbl) => {
          if (lbl.htmlFor) lbl.htmlFor = lbl.htmlFor.replace(/-\d+$/, '-' + idx);
@@ -30,8 +33,19 @@
        const code = row.querySelector('.lock-code-input')?.value.trim() || '—';
        const chip = document.createElement('div');
        chip.className = 'door-lock-chip';
-       chip.innerHTML = `<span>🔒 #${idx + 1}</span><strong></strong>`;
-       chip.querySelector('strong').textContent = code;
+       if (lockTpl?.content) {
+         chip.appendChild(lockTpl.content.cloneNode(true));
+       } else {
+         const fallback = document.createElement('span');
+         fallback.textContent = `#${idx + 1}`;
+         chip.appendChild(fallback);
+       }
+       const numChip = document.createElement('span');
+       numChip.className = 'door-lock-chip__num';
+       numChip.textContent = `#${idx + 1}`;
+       const strong = document.createElement('strong');
+       strong.textContent = code;
+       chip.append(numChip, strong);
        stage.appendChild(chip);
      });
 
