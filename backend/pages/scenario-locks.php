@@ -5,10 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 4 (escape room) — Λουκέτα, κωδικοί & χρονολογική σειρά (Mockup 29)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
-$tabsFile = APP_ROOT . '/backend/includes/scenario-tabs.php';
-if (is_file($tabsFile)) {
-     require_once $tabsFile;
-}
+
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -265,7 +262,40 @@ require APP_ROOT . '/backend/includes/header.php';
       <span class="badge badge--author">Λειτουργία: Συγγραφέας</span>
     </div>
   </header>
- <?php if (function_exists('scenario_tabs')) { scenario_tabs($scenarioId, true, 4); } ?>
+  <?php
+ $step1Done = (string) ($scenario['title'] ?? '') !== '';
+ $step2Done = (string) ($scenario['story'] ?? '') !== '';
+ $step3Done = !empty($artifacts);
+  ?>
+
+ 
+ <nav aria-label="Βήματα οδηγού σεναρίου">
+   <ol class="tabs">
+     <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος<?= $step1Done ? ' ✓' : '' ?></a></li>
+     <li>
+       <?php if (is_file(APP_ROOT . '/backend/pages/scenario-story.php')): ?>
+         <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία<?= $step2Done ? ' ✓' : '' ?></a>       
+        <?php else: ?>
+         <span class="tabs__tab">2 Ιστορία<?= $step2Done ? ' ✓' : '' ?></span>
+       <?php endif; ?>
+     </li>
+     <li>
+       <?php if (is_file(APP_ROOT . '/backend/pages/scenario-clues.php')): ?>
+         <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι<?= $step3Done ? ' ✓' : '' ?></a>
+       <?php else: ?>
+         <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι ✓</span>
+       <?php endif; ?>
+     </li>
+     <li><span class="tabs__tab" aria-current="step">4 Λουκέτα</span></li>
+     <li>
+       <?php if (is_file(APP_ROOT . '/backend/pages/scenario-publish.php')): ?>
+         <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">5 Δημοσίευση</a>
+       <?php else: ?>
+         <span class="tabs__tab">5 Δημοσίευση</span>
+       <?php endif; ?>
+     </li>
+   </ol>
+ </nav>
 
   <form class="tabs-panel scenario-form locks-form" method="post"
         action="<?= e(url('backend/pages/scenario-locks.php?id=' . $scenarioId)) ?>">
@@ -344,9 +374,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <aside class="scenario-preview" aria-label="Προεπισκόπηση πόρτας">
       <div class="scenario-preview__head">
         <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
-        <?php if ($savedAt !== null): ?>
-          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-        <?php endif; ?>
       </div>
 
       <div class="door-preview" id="door-preview">
