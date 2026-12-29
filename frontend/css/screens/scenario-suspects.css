@@ -1,0 +1,24 @@
+.suspects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.suspect-card.polaroid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: auto;
+  max-width: none;
+  padding: 14px 12px 12px;
+  transform: none;
+  overflow: visible;
+}
+
+.suspect-card .paperclip {
+  position: static;
+  align-self: center;
+  margin: -22px 0 -4px;
+}
