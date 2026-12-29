@@ -1,0 +1,48 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Editor: Βήμα 5 — Έλεγχος και υποβολή (#78)
+ * Mockup 30 · ΕΔ-10, ΕΔ-12
+ */
+require_once __DIR__ . '/../includes/bootstrap.php';
+
+require_role('creator');
+$authorId   = (int) current_user()['id'];
+$scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+if ($scenarioId <= 0) {
+    flash('error', 'Πρέπει πρώτα να επιλέξεις ή να δημιουργήσεις σενάριο.');
+    redirect('backend/pages/scenario-edit.php');
+}
+
+$pdo  = db();
+$stmt = $pdo->prepare(
+    'SELECT id, creator_id, title, type, difficulty, duration, era, story, solution,
+            cover_image, publication_status, updated_at
+     FROM scenarios
+     WHERE id = :id
+     LIMIT 1'
+);
+$stmt->execute([':id' => $scenarioId]);
+$scenario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if (!$scenario) {
+    flash('error', 'Το σενάριο δεν βρέθηκε.');
+    redirect('backend/pages/scenario-edit.php');
+}
+
+if ((int) $scenario['creator_id'] !== $authorId) {
+    http_response_code(403);
+    flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
+    redirect('backend/pages/scenario-edit.php');
+}
+
+$isEscape = ($scenario['type'] ?? '') === 'escape_room';
+$savedAt  = null;
+if (!empty($scenario['updated_at'])) {
+    $ts = strtotime((string) $scenario['updated_at']);
+    if ($ts !== false) {
+        $savedAt = date('H:i', $ts);
+    }
+}
