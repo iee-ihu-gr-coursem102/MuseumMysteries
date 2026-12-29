@@ -438,8 +438,13 @@ require APP_ROOT . '/backend/includes/header.php';
         <?php if ($savedAt !== null): ?>
           <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
         <?php endif; ?>
-      </div>
-
+        <p class="lineup__plate">Παράταξη υπόπτων</p>
+        <ol class="lineup__ruler" aria-hidden="true">
+          <?php foreach ([200, 180, 160, 140, 120, 100] as $cm): ?>
+            <li style="--cm: <?= $cm ?>"><span><?= $cm ?></span><span><?= $cm ?></span></li>
+          <?php endforeach; ?>
+        </ol>
+        <ul class="lineup__list" id="lineup-stage"></ul>
       <div class="lineup lineup--preview" id="lineup-preview">
         <p class="lineup__plate">Παράταξη υπόπτων</p>
         <ul class="lineup__list" id="lineup-stage"></ul>
