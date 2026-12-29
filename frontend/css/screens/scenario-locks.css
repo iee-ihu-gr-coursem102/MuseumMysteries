@@ -1,0 +1,85 @@
+/* scenario-locks.css — Βήμα 4 (escape room): λουκέτα, χρονολογική σειρά & προεπισκόπηση πόρτας */
+
+.locks-form.tabs-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas:
+    "main preview"
+    "foot foot";
+  gap: 24px 28px;
+}
+
+.locks-main {
+  grid-area: main;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.locks-board,
+.locks-chronology {
+   padding: 20px 22px;
+}
+
+.locks-board__head {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 14px;
+   margin-bottom: 16px;
+}
+
+.locks-board__hint {
+   margin: 4px 0 0;
+   font-size: 0.9rem;
+   color: var(--muted);
+}
+
+.locks-list {
+   display: grid;
+   gap: 12px;
+}
+
+.lock-row {
+   display: grid;
+   grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 32px;
+   gap: 12px;
+   align-items: end;
+   padding: 12px 14px;
+}
+
+.lock-row__badge {
+   display: grid;
+   place-items: center;
+   width: 28px;
+   height: 28px;
+   border-radius: 999px;
+   background: var(--ink);
+   color: var(--paper);
+   font-weight: 700;
+   font-size: 0.85rem;
+   align-self: center;
+}
+
+.lock-row__remove {
+   width: 28px;
+   height: 28px;
+   border: 1px solid rgb(42 33 27 / .25);
+   border-radius: 999px;
+   background: var(--paper);
+   color: var(--ink);
+   cursor: pointer;
+   align-self: center;
+}
+
+.locks-chrono-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+   gap: 12px;
+   margin-top: 12px;
+}
+
+.locks-duration {
+   max-width: 200px;
+   margin-top: 14px;
+}
