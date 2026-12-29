@@ -311,8 +311,8 @@ require APP_ROOT . '/backend/includes/header.php';
             <?php
               $portraitFile = (string) ($s['portrait'] ?? '');
               $portraitUrl  = $portraitFile !== ''
-                  ? url('frontend/img/suspects/' . $portraitFile)
-                  : url('frontend/img/sample.jpg');
+                  ? url('frontend/img/suspects/' . $portraitFile . '.svg')
+                  : url('frontend/img/suspects/suspect-01.svg');
               $isCulprit = (int) ($s['is_culprit'] ?? 0) === 1;
             ?>
             <article class="suspect-card polaroid paper paper--white<?= $isCulprit ? ' is-culprit' : '' ?>" data-suspect-index="<?= $idx ?>">
