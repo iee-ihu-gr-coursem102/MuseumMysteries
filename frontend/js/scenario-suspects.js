@@ -4,7 +4,8 @@
   const stage = document.getElementById('lineup-stage');
   const addBtn = document.getElementById('add-suspect-btn');
   if (!grid || !stage) return;
-
+  
+  const MIN_SUSPECTS = 3;
   const MAX_SUSPECTS = 6;
 
   const syncCardsAndPreview = () => {
@@ -24,18 +25,7 @@
       const isCulprit = Boolean(radio && radio.checked);
       card.classList.toggle('is-culprit', isCulprit);
 
-      // Μεταφορά / δημιουργία / αφαίρεση σφραγίδας «ΔΡΑΣΤΗΣ» στην επιλεγμένη κάρτα
-      let stamp = card.querySelector('.suspect-card__stamp');
-      if (isCulprit) {
-        if (!stamp) {
-          stamp = document.createElement('span');
-          stamp.className = 'stamp suspect-card__stamp';
-          stamp.textContent = 'ΔΡΑΣΤΗΣ';
-          card.appendChild(stamp);
-        }
-      } else if (stamp) {
-        stamp.remove();
-      }
+      
 
       const selectedOpt = select && select.selectedOptions ? select.selectedOptions[0] : null;
       const src = (selectedOpt && selectedOpt.dataset.src) || '';
@@ -51,7 +41,20 @@
          }
       }
 
+      const stampHost = photoBox || card;
+      card.querySelectorAll('.suspect-card__stamp').forEach((el) => {
+        if (!isCulprit || el.parentElement !== stampHost) el.remove();
+      });
+      if (isCulprit && !stampHost.querySelector('.suspect-card__stamp')) {
+        const stamp = document.createElement('span');
+        stamp.className = 'stamp suspect-card__stamp';
+        stamp.textContent = 'ΔΡΑΣΤΗΣ';
+        stampHost.appendChild(stamp);
+      }
+
+
       const li = document.createElement('li');
+      const fullSrc = src ? src.replace(/\.svg$/i, '-full.svg') : '';
       li.innerHTML = `
         <span class="lineup__suspect${isCulprit ? ' is-culprit' : ''}">
              <span class="lineup__figure">
@@ -61,22 +64,22 @@
         <span class="lineup__name"></span>
         </span>`;
       li.querySelector('.lineup__name').textContent = nameInput?.value.trim() || `Ύποπτος ${idx + 1}`;   // textContent: όχι HTML από το input
-      stage.appendChild(li);
-        avatar.alt = '';
-        avatar.addEventListener('error', () => {
-          avatar.remove();
-          slot.classList.add('is-silhouette');
+      const previewImg = li.querySelector('img');
+      if (src) {
+        previewImg.src = fullSrc;
+        previewImg.addEventListener('error', () => {
+          if (previewImg.dataset.fallbackDone) {
+            previewImg.remove();
+            return;
+          }
+          previewImg.dataset.fallbackDone = '1';
+          previewImg.src = src;
         }, { once: true });
-        slot.appendChild(avatar);
       } else {
-        slot.classList.add('is-silhouette');
-        const silhouette = document.createElement('span');
-        silhouette.className = 'lineup-slot__silhouette';
-        silhouette.setAttribute('aria-hidden', 'true');
-        slot.appendChild(silhouette);
+        previewImg.remove();
       }
-
-      stage.appendChild(slot);
+      stage.appendChild(li);
+        
     });
 
     if (addBtn) {
@@ -86,6 +89,21 @@
 
   grid.addEventListener('input', syncCardsAndPreview);
   grid.addEventListener('change', syncCardsAndPreview);
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.suspect-card__remove');
+    if (!btn) return;
+    const cards = grid.querySelectorAll('.suspect-card');
+    if (cards.length <= MIN_SUSPECTS) return;
+    const card = btn.closest('.suspect-card');
+    if (!card) return;
+    const wasCulprit = Boolean(card.querySelector('input[type="radio"][name="culprit_index"]')?.checked);
+    card.remove();
+    if (wasCulprit) {
+      const firstRadio = grid.querySelector('.suspect-card input[type="radio"][name="culprit_index"]');
+      if (firstRadio) firstRadio.checked = true;
+    }
+    syncCardsAndPreview();
+  });
 
   if (addBtn) {
     addBtn.addEventListener('click', () => {
@@ -96,7 +114,7 @@
       const clone = cards[0].cloneNode(true);
 
       clone.classList.remove('is-culprit');
-      clone.querySelector('.suspect-card__stamp')?.remove();
+      clone.querySelectorAll('.suspect-card__stamp').forEach((el) => el.remove());
 
       clone.querySelectorAll('label').forEach((lbl) => {
         if (lbl.htmlFor) lbl.htmlFor = lbl.htmlFor.replace(/-\d+$/, '-' + idx);
@@ -113,6 +131,8 @@
         } else if (el.type === 'radio') {
           el.value = String(idx);
           el.checked = false;
+        } else if (el.type === 'hidden') {
+          el.remove();
         } else if (el.type === 'text') {
           el.value = '';
         }

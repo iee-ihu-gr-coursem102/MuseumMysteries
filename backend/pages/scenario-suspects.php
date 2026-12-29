@@ -146,6 +146,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             }
 
             $parsed[] = [
+                'id'         => isset($item['id']) ? (int) $item['id'] : 0,
                 'name'       => $name !== '' ? $name : ('Ύποπτος ' . (count($parsed) + 1)),
                 'portrait'   => in_array($portrait, $portraits, true) ? $portrait : ($portraits[0] ?? ''),
                 'alibi'      => $alibi,
@@ -197,40 +198,71 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':creator_id'      => $authorId,
             ]);
 
-            if ($hasSuspectEvidence) {
-                $pdo->prepare(
-                    'DELETE se FROM suspect_evidence se
-                     INNER JOIN suspects s ON s.id = se.suspect_id
-                     WHERE s.scenario_id = :sid'
-                )->execute([':sid' => $scenarioId]);
-            }
-            $pdo->prepare('DELETE FROM suspects WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
+            $existingIds = array_values(array_filter(array_map(
+                static fn(array $row): int => (int) ($row['id'] ?? 0),
+                $susStmt->fetchAll(PDO::FETCH_ASSOC) ?: []
+            )));
+            $keptIds = [];
 
+            $susUpd = $pdo->prepare(
+                'UPDATE suspects
+                 SET name = :name,
+                     image_ref = :portrait,
+                     alibi = :alibi,
+                     statement = :statement,
+                     is_culprit = :culprit
+                 WHERE id = :id AND scenario_id = :sid'
+            );
             $susIns = $pdo->prepare(
                 'INSERT INTO suspects (scenario_id, name, image_ref, alibi, statement, is_culprit)
-                VALUES (:sid, :name, :portrait, :alibi, :statement, :culprit)'
+                 VALUES (:sid, :name, :portrait, :alibi, :statement, :culprit)'
             );
 
-            $seIns = $hasSuspectEvidence
-                ? $pdo->prepare('INSERT INTO suspect_evidence (suspect_id, evidence_id) VALUES (:sus_id, :ev_id)')
-                : null;
+            foreach ($parsed as $s) {
+                if ($s['id'] > 0 && in_array($s['id'], $existingIds, true)) {
+                    $susUpd->execute([
+                        ':name'      => $s['name'],
+                        ':portrait'  => $s['portrait'] !== '' ? $s['portrait'] : null,
+                        ':alibi'     => $s['alibi'] !== '' ? $s['alibi'] : null,
+                        ':statement' => $s['statement'] !== '' ? $s['statement'] : null,
+                        ':culprit'   => $s['is_culprit'],
+                        ':id'        => $s['id'],
+                        ':sid'       => $scenarioId,
+                    ]);
+                    $suspectId = $s['id'];
+                } else {
+                    $susIns->execute([
+                        ':sid'       => $scenarioId,
+                        ':name'      => $s['name'],
+                        ':portrait'  => $s['portrait'] !== '' ? $s['portrait'] : null,
+                        ':alibi'     => $s['alibi'] !== '' ? $s['alibi'] : null,
+                        ':statement' => $s['statement'] !== '' ? $s['statement'] : null,
+                        ':culprit'   => $s['is_culprit'],
+                    ]);
+                    $suspectId = (int) $pdo->lastInsertId();
+                }
+                $keptIds[] = $suspectId;
 
-            foreach ($parsed as $idx => $s) {
-                $susIns->execute([
-                    ':sid'       => $scenarioId,
-                    ':name'      => $s['name'],
-                    ':portrait'  => $s['portrait'] !== '' ? $s['portrait'] : null,
-                    ':alibi'     => $s['alibi'] !== '' ? $s['alibi'] : null,
-                    ':statement' => $s['statement'] !== '' ? $s['statement'] : null,
-                    ':culprit'   => $s['is_culprit'],
-                ]);
-                $suspectId = (int) $pdo->lastInsertId();
-
-                if ($seIns && $s['is_culprit'] === 1) {
-                    foreach ($selectedEvidenceIds as $evId) {
-                        $seIns->execute([':sus_id' => $suspectId, ':ev_id' => $evId]);
+                if ($hasSuspectEvidence) {
+                    $pdo->prepare('DELETE FROM suspect_evidence WHERE suspect_id = :sus_id')
+                        ->execute([':sus_id' => $suspectId]);
+                    if ($s['is_culprit'] === 1) {
+                        $seIns = $pdo->prepare(
+                            'INSERT INTO suspect_evidence (suspect_id, evidence_id) VALUES (:sus_id, :ev_id)'
+                        );
+                        foreach ($selectedEvidenceIds as $evId) {
+                            $seIns->execute([':sus_id' => $suspectId, ':ev_id' => $evId]);
+                        }
                     }
                 }
+            }
+
+            $removedIds = array_values(array_diff($existingIds, $keptIds));
+            if (!empty($removedIds)) {
+                $placeholders = implode(',', array_fill(0, count($removedIds), '?'));
+                $params = array_merge([$scenarioId], $removedIds);
+                $pdo->prepare("DELETE FROM suspects WHERE scenario_id = ? AND id IN ($placeholders)")
+                    ->execute($params);
             }
 
             $pdo->commit();
