@@ -41,6 +41,10 @@
   background: #2b241f;
 }
 
+suspect-card__photo.is-empty {
+  display: none;
+}
+
 .suspect-card__photo img {
   width: 100%;
   height: 100%;
@@ -95,15 +99,13 @@
   white-space: nowrap;
 }
 
-.lineup-preview__stage {
-  min-height: 220px;
-}
+
 .lineup-preview__stage {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   align-items: end;
-  min-height: 200px;
+  min-height: 220px;
   padding: 16px 12px;
   border-radius: 6px;
   background: #2c353d;

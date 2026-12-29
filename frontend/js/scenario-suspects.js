@@ -42,13 +42,14 @@
       const photoBox = card.querySelector('.suspect-card__photo');
 
       if (img) {
-        if (src) {
-          img.src = src;
-          photoBox?.classList.remove('is-empty');
-        } else {
-          img.removeAttribute('src');
-          photoBox?.classList.add('is-empty');
-        }
+         if (src) {
+           img.src = src;
+           photoBox?.classList.remove('is-empty');
+         } else {
+           img.removeAttribute('src');
+           photoBox?.classList.add('is-empty');
+         }
+      }
 
       const slot = document.createElement('div');
       slot.className = 'lineup-slot' + (isCulprit ? ' is-culprit' : '');
