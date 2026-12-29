@@ -57,13 +57,16 @@ if (is_dir($suspectsDir)) {
     foreach (glob($suspectsDir . '/suspect-*.svg') ?: [] as $file) {
         $base = basename($file);
         $name = basename($file, '.svg');
-            $portraits[] = $name; // π.χ. suspect-08, όπως το image_ref του seed
-            $portraits[] = $base; // π.χ. suspect-08.svg (ή $name αν έτσι το περιμένει το seed/JS)
+        if (preg_match('/-full$/i', $name)) {
+          continue;
         }
+        $portraits[] = $name;
     }
+    $portraits = array_values(array_unique($portraits));
     sort($portraits);
+}
 
-    $portraitLabels = [
+$portraitLabels = [
     'suspect-01' => 'Νεαρός',
     'suspect-02' => 'Νεαρή',
     'suspect-03' => 'Ηλικιωμένος',
@@ -128,6 +131,7 @@ if ($hasSuspectEvidence) {
 }
 
 $errors = [];
+$dbSuspectIds = array_map('intval', array_filter(array_column($suspects, 'id')));
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $durationRaw     = trim((string) ($_POST['duration'] ?? ''));
@@ -210,7 +214,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':id'              => $scenarioId,
                 ':creator_id'      => $authorId,
             ]);
-            $existingIds = array_map('intval', array_column($suspects, 'id'));
+            $existingIds = $dbSuspectIds;
             
             $keptIds = [];
 
@@ -355,7 +359,7 @@ require APP_ROOT . '/backend/includes/header.php';
               
 
               <figure class="suspect-card__photo">
-                <img src="<?= e($portraitUrl) ?>" alt="<?= e((string) ($s['name'] !== '' ? $s['name'] : 'Ύποπτος')) ?>">
+                <img src="<?= e($portraitUrl) ?>" alt="<?= e((string) (($s['name'] ?? '') !== '' ? $s['name'] : 'Ύποπτος')) ?>">
                 <?php if ($isCulprit): ?>
                   <span class="stamp suspect-card__stamp">ΔΡΑΣΤΗΣ</span>
                 <?php endif; ?>
@@ -466,5 +470,5 @@ require APP_ROOT . '/backend/includes/header.php';
   </form>
 </section>
 
-<script src="<?= url('frontend/js/scenario-suspects.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-suspects.js')) ?>" defer></script>
+<script src="<?= e(url('frontend/js/scenario-suspects.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-suspects.js'))) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
