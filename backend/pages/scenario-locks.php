@@ -267,6 +267,13 @@ require APP_ROOT . '/backend/includes/header.php';
   <form class="tabs-panel scenario-form locks-form" method="post"
         action="<?= e(url('backend/pages/scenario-locks.php?id=' . $scenarioId)) ?>">
     <div class="locks-main">
+       <?php if (!empty($errors)): ?>
+        <div class="flash flash--error" role="alert">
+          <?php foreach ($errors as $msg): ?>
+            <p><?= e($msg) ?></p>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
       <section class="locks-board paper paper--kraft">
         <header class="locks-board__head">
           <div>
@@ -357,4 +364,7 @@ require APP_ROOT . '/backend/includes/header.php';
     </footer>
   </form>
 </section>
+<?php if (is_file(APP_ROOT . '/frontend/js/scenario-locks.js')): ?>
+  <script src="<?= url('frontend/js/scenario-locks.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-locks.js')) ?>" defer></script>
+<?php endif; ?>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
