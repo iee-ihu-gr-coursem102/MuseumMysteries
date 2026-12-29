@@ -24,6 +24,19 @@
       const isCulprit = Boolean(radio && radio.checked);
       card.classList.toggle('is-culprit', isCulprit);
 
+      // Μεταφορά / δημιουργία / αφαίρεση σφραγίδας «ΔΡΑΣΤΗΣ» στην επιλεγμένη κάρτα
+      let stamp = card.querySelector('.suspect-card__stamp');
+      if (isCulprit) {
+        if (!stamp) {
+          stamp = document.createElement('span');
+          stamp.className = 'stamp suspect-card__stamp';
+          stamp.textContent = 'ΔΡΑΣΤΗΣ';
+          card.appendChild(stamp);
+        }
+      } else if (stamp) {
+        stamp.remove();
+      }
+
       const selectedOpt = select && select.selectedOptions ? select.selectedOptions[0] : null;
       const src = (selectedOpt && selectedOpt.dataset.src) || '';
       const photoBox = card.querySelector('.suspect-card__photo');
@@ -36,7 +49,6 @@
           img.removeAttribute('src');
           photoBox?.classList.add('is-empty');
         }
-      }
 
       const slot = document.createElement('div');
       slot.className = 'lineup-slot' + (isCulprit ? ' is-culprit' : '');
