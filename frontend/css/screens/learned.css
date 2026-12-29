@@ -8,28 +8,22 @@
 }
 
 /* ---- Κεφαλίδα ---- */
-.learned__head {
-  display: grid;
-  grid-template-columns: 1fr 290px;           /* πάνω ο τίτλος · από κάτω αριστερά υπόμνημα και λύση, δεξιά το χαρτάκι */
-  grid-template-rows: auto auto auto auto 1fr; /* η τελευταία, κενή, παίρνει το ύψος του χαρτακιού: τα αριστερά μένουν μαζεμένα */
-  column-gap: 28px;
-  align-items: start;
-  text-align: center;
-}
-.learned__head > * { grid-column: 1; }
-.learned__head .learned__title { grid-column: 1 / -1; }   /* ο τίτλος σε όλη τη γραμμή */
+.learned__head { text-align: center; }
 
-/* «Ήξερες ότι;»: κίτρινο χαρτάκι με ταινία, κολλημένο στραβά στη δεξιά γωνία της κεφαλίδας */
+/* «Ήξερες ότι;»: μακρόστενο κίτρινο χαρτάκι με ταινία, κάτω από τη λύση (ετικέτα αριστερά, κείμενο δεξιά) */
 .learned__head .learned__fact {
-  grid-column: 2;
-  grid-row: 2 / 6;                            /* από τη σειρά του «Αυτά τα εκθέματα…» και κάτω */
-  margin: 14px 0 0;
-  rotate: 2deg;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  max-width: 1000px;
+  margin: 22px auto 0;
+  padding: 12px 22px 10px;
+  rotate: -.6deg;
   text-align: left;
   animation: note-in .35s ease-out .6s both;
 }
-.learned__head .learned__fact .hint-note__text { font-size: 15px; }
-.learned__head .learned__fact:hover { rotate: 0deg; transition: rotate .2s; }
+.learned__head .learned__fact .hint-note__label { flex: none; margin: 0; }
+.learned__head .learned__fact .hint-note__text { font-size: 16px; }
 .learned .learned__title { margin: 0; font: 700 30px/1.2 var(--font-title); }
 .learned__lead { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
 
@@ -198,8 +192,8 @@
   .learned__legend { justify-content: flex-start; font-size: 12px; }
   .learned__foot { flex-direction: column; align-items: stretch; }
   /* Το χαρτάκι: κάτω από τον τίτλο, σε όλο το πλάτος, λίγο στραβό */
-  .learned__head { grid-template-columns: 1fr; grid-template-rows: none; }
-  .learned__head .learned__fact { grid-column: 1; grid-row: 3; margin: 16px 4px 4px; rotate: -1deg; }
+  .learned__head .learned__fact { display: block; margin: 18px 4px 4px; padding: 12px 14px 10px; rotate: -1deg; }
+  .learned__head .learned__fact .hint-note__label { margin-bottom: 4px; }
   .learned__head .learned__fact .hint-note__text { font-size: 14px; }
   .learned__actions .btn { flex: 1; text-align: center; }
 }

@@ -20,14 +20,6 @@ require APP_ROOT . '/backend/includes/header.php';
 
 <section class="learned <?= $escape ? 'learned--escape' : 'paper paper--aged' ?>">
   <header class="learned__head">
-    <!-- «Ήξερες ότι;»: χαρτάκι κολλημένο με ταινία στη γωνία της κεφαλίδας (πριν ήταν στο τέλος και δεν το έβλεπε κανείς) -->
-    <?php if (trim((string) $case['did_you_know']) !== ''): ?>
-      <aside class="hint-note learned__fact">
-        <p class="hint-note__label">Ήξερες ότι;</p>
-        <p class="hint-note__text"><?= e($case['did_you_know']) ?></p>
-      </aside>
-    <?php endif; ?>
-
     <h1 class="learned__title"><?= $escape ? 'Το δωμάτιο ήταν φανταστικό. Ό,τι κρυβόταν πίσω από τα λουκέτα είναι αληθινό.' : 'Η ιστορία ήταν φανταστική. Τα αντικείμενα είναι αληθινά.' ?></h1>
     <p class="learned__lead">Αυτά τα <?= count($case['evidence']) ?> εκθέματα βρίσκονται σε ευρωπαϊκά μουσεία και αρχεία, μέσω Europeana.</p>
 
@@ -43,6 +35,14 @@ require APP_ROOT . '/backend/includes/header.php';
       <summary><?= $escape ? 'Οι κωδικοί των λουκέτων' : 'Η λύση της υπόθεσης' ?></summary>
       <p><?= e($case['solution']) ?></p>
     </details>
+
+    <!-- «Ήξερες ότι;»: μακρόστενο χαρτάκι με ταινία κάτω από τη λύση (πριν ήταν στο τέλος και δεν το έβλεπε κανείς) -->
+    <?php if (trim((string) $case['did_you_know']) !== ''): ?>
+      <aside class="hint-note learned__fact">
+        <p class="hint-note__label">Ήξερες ότι;</p>
+        <p class="hint-note__text"><?= e($case['did_you_know']) ?></p>
+      </aside>
+    <?php endif; ?>
   </header>
 
   <ol class="learned__list">
