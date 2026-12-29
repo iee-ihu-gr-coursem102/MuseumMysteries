@@ -42,24 +42,34 @@
 
 .lock-row {
    display: grid;
-   grid-template-columns: 32px repeat(3, minmax(0, 1fr)) 32px;
+   grid-template-columns: 44px repeat(3, minmax(0, 1fr)) 32px;
    gap: 12px;
    align-items: end;
    padding: 12px 14px;
 }
 
-.lock-row__badge {
-   display: grid;
-   place-items: center;
-   width: 28px;
-   height: 28px;
-   border-radius: 999px;
-   background: var(--ink);
-   color: var(--paper);
-   font-weight: 700;
-   font-size: 0.85rem;
+.lock-row__icon {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 2px;
    align-self: center;
 }
+
+.lock-row__icon svg {
+   width: 34px;
+   height: auto;
+   display: block;
+}
+
+.lock-row__num {
+   font-size: 0.78rem;
+   font-weight: 700;
+   color: var(--ink);
+   line-height: 1;
+}
+
 
 .lock-row__remove {
    width: 28px;
@@ -103,7 +113,8 @@
 .door-preview__panel {
    padding: 18px 14px 22px;
    border-radius: 6px;
-   background: #462b22;
+   background: linear-gradient(180deg, #5a3c28 0%, #3e281a 100%);
+   border: 6px solid #2b1a10;
    color: #f5efe6;
    text-align: center;
 }
@@ -112,6 +123,7 @@
    margin: 0 0 14px;
    font-weight: 700;
    letter-spacing: 0.08em;
+   color: #d7a64a;
 }
 
 .door-preview__locks {
@@ -133,6 +145,21 @@
    background: rgb(255 255 255 / .12);
    font-size: 0.78rem;
 }
+
+.door-lock-chip svg {
+   width: 26px;
+   height: auto;
+   justify-self: center;
+   display: block;
+}
+
+.door-lock-chip__num {
+   font-size: 0.68rem;
+   font-weight: 700;
+   color: #f5efe6;
+   line-height: 1;
+}
+
 
 .door-lock-chip strong {
    overflow: hidden;
