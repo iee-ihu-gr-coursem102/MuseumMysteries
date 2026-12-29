@@ -342,9 +342,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
         <div class="suspects-grid" id="suspects-grid">
           <?php foreach ($suspects as $idx => $s): ?>
-            <?php if (!empty($s['id'])): ?>
-                <input type="hidden" name="suspects[<?= $idx ?>][id]" value="<?= (int) $s['id'] ?>">
-            <?php endif; ?>
+            
             <?php
               $portraitFile = (string) ($s['portrait'] ?? ''); 
               $portraitBase = preg_replace('/\.svg$/i', '', $portraitFile);
@@ -355,6 +353,9 @@ require APP_ROOT . '/backend/includes/header.php';
             ?>
             <article class="suspect-card polaroid paper paper--white<?= $isCulprit ? ' is-culprit' : '' ?>" data-suspect-index="<?= $idx ?>">
               <?= paperclip() ?>
+              <?php if (!empty($s['id'])): ?>
+                <input type="hidden" name="suspects[<?= $idx ?>][id]" value="<?= (int) $s['id'] ?>">
+              <?php endif; ?>
               <button type="button" class="suspect-card__remove" aria-label="Αφαίρεση υπόπτου">✕</button>
               
 
@@ -368,7 +369,7 @@ require APP_ROOT . '/backend/includes/header.php';
               <div class="field">
                 <label class="visually-hidden" for="suspect-name-<?= $idx ?>">Όνομα</label>
                 <input id="suspect-name-<?= $idx ?>" name="suspects[<?= $idx ?>][name]" type="text"
-                       class="input input--sm suspect-name-input" value="<?= e((string) ($s['name'] ?? '')) ?>"
+                       class="input input--sm suspect-card__field suspect-name-input" value="<?= e((string) ($s['name'] ?? '')) ?>"
                        placeholder="Όνομα υπόπτου">
               </div>
 
@@ -387,14 +388,14 @@ require APP_ROOT . '/backend/includes/header.php';
               <div class="field">
                 <label for="suspect-alibi-<?= $idx ?>">Άλλοθι</label>
                 <textarea id="suspect-alibi-<?= $idx ?>" name="suspects[<?= $idx ?>][alibi]"
-                          class="input input--sm suspect-alibi-input" rows="2"
+                          class="input input--sm suspect-card__field suspect-alibi-input" rows="2""
                           placeholder="π.χ. Στην Όπερα, θεωρείο 12"><?= e((string) ($s['alibi'] ?? '')) ?></textarea>
               </div>
 
               <div class="field">
                 <label for="suspect-statement-<?= $idx ?>">Κατάθεση</label>
                 <textarea id="suspect-statement-<?= $idx ?>" name="suspects[<?= $idx ?>][statement]"
-                          class="input input--sm suspect-statement-input" rows="2"
+                          class="input input--sm suspect-card__field suspect-statement-input" rows="2"
                           placeholder="Τι κατέθεσε ο ύποπτος..."><?= e((string) ($s['statement'] ?? '')) ?></textarea>
               </div>
 
