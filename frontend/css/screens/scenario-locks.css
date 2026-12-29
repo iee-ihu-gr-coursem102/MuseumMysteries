@@ -111,9 +111,9 @@
 }
 
 .door-preview__panel {
-   padding: 18px 14px 22px;
+   padding: 18px 14px 24px;
    border-radius: 6px;
-   background: linear-gradient(180deg, #5a3c28 0%, #3e281a 100%);
+   background: linear-gradient(180deg, #523522 0%, #3b2416 100%);
    border: 6px solid #2b1a10;
    color: #f5efe6;
    text-align: center;
@@ -127,37 +127,44 @@
 }
 
 .door-preview__locks {
-   display: flex;
-   flex-wrap: wrap;
-   justify-content: center;
-   gap: 10px;
+   display: grid;
+   grid-template-columns: repeat(2, minmax(76px, 1fr));
+   gap: 12px 14px;
+   justify-items: center;
 }
 
 .door-lock-chip {
    display: grid;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
    gap: 2px;
-   flex: 0 1 68px;
-   min-width: 0;
-   max-width: 100%;
+   width: 100%;
+   max-width: 86px;
    overflow: hidden;
-   padding: 8px 6px;
+   padding: 10px 8px;
    border-radius: 6px;
-   background: rgb(255 255 255 / .12);
+   background: rgb(255 255 255 / .09);
    font-size: 0.78rem;
 }
 
+.door-lock-chip:last-child:nth-child(odd) {
+   grid-column: 1 / -1;
+}
+
+
 .door-lock-chip svg {
-   width: 26px;
+   width: 28px;
    height: auto;
-   justify-self: center;
    display: block;
 }
 
 .door-lock-chip__num {
-   font-size: 0.68rem;
+   font-size: 0.76rem;
    font-weight: 700;
    color: #f5efe6;
    line-height: 1;
+   margin-top: 2px;
 }
 
 
@@ -165,6 +172,10 @@
    overflow: hidden;
    text-overflow: ellipsis;
    white-space: nowrap;
+   font-size: 0.76rem;
+   font-weight: 600;
+   color: rgb(245 239 230 / .85);
+   line-height: 1.1;
 }
 
 @media (max-width: 900px) {
