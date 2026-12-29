@@ -56,10 +56,10 @@ $pzCountStmt->execute([':sid' => $scenarioId]);
 $puzzlesCount = (int) $pzCountStmt->fetchColumn();
 
 $missingYearStmt = $pdo->prepare(
-    'SELECT COUNT(*)
+    "SELECT COUNT(*)
      FROM evidence e
      INNER JOIN artifacts a ON a.id = e.artifact_id
-     WHERE e.scenario_id = :sid AND (a.year IS NULL OR a.year = "")'
+     WHERE e.scenario_id = :sid AND (a.date_text IS NULL OR TRIM(a.date_text) = '')"
 );
 $missingYearStmt->execute([':sid' => $scenarioId]);
 $missingYearsCount = (int) $missingYearStmt->fetchColumn();
