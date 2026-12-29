@@ -44,6 +44,13 @@ if (!empty($scenario['updated_at'])) {
 }
 
 $errors = [];
+$artifacts   = [];
+$locks       = [
+    ['code' => '', 'artifact_id' => 0, 'target' => ''],
+    ['code' => '', 'artifact_id' => 0, 'target' => ''],
+    ['code' => '', 'artifact_id' => 0, 'target' => ''],
+];
+$chronoItems = ['', '', '', ''];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     // Εδώ θα συνδέσουμε τα λουκέτα (κωδικός, έκθεμα/στοιχείο, τι πρέπει να βρει),
