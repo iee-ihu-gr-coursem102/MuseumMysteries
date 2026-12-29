@@ -69,27 +69,6 @@ try {
 }
 
 
-try {
-    $lkStmt = $pdo->prepare(
-        'SELECT l.id, l.correct_code AS code, l.clue AS target, e.artifact_id
-           FROM locks l
-           LEFT JOIN puzzle_unlocks pu ON pu.puzzle_id = l.puzzle_id
-           LEFT JOIN evidence e       ON e.id = pu.evidence_id
-          WHERE l.scenario_id = :sid
-          ORDER BY e.position, l.id'
-    );
-    $lkStmt->execute([':sid' => $scenarioId]);
-    $rows = $lkStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-    if (!empty($rows)) {
-        $locks = array_map(static fn(array $r): array => [
-            'code'        => (string) ($r['code'] ?? ''),
-            'artifact_id' => (int) ($r['artifact_id'] ?? 0),
-            'target'      => (string) ($r['target'] ?? ''),
-        ], $rows);
-    }
-} catch (Throwable $e) {
-    error_log($e->getMessage());
-}
 
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
@@ -230,6 +209,9 @@ require APP_ROOT . '/backend/includes/header.php';
       <?php if ($savedAt !== null): ?>
         <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
       <?php endif; ?>
+      <p class="scenario-editor__saved" id="save-status" aria-live="polite">
+        <?= $savedAt !== null ? '✓ Αποθηκεύτηκε ' . e($savedAt) : '' ?>
+      </p>
       <span class="badge badge--author">Λειτουργία: Συγγραφέας</span>
     </div>
   </header>
@@ -290,7 +272,10 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="locks-list" id="locks-list">
           <?php foreach ($locks as $idx => $lock): ?>
             <article class="lock-row paper paper--white" data-lock-index="<?= $idx ?>">
-              <span class="lock-row__badge"><?= $idx + 1 ?></span>
+              <div class="lock-row__icon">
+                <?= padlock() ?>
+                <span class="lock-row__num"><?= $idx + 1 ?></span>
+              </div>
               <div class="field">
                 <label for="lock-code-<?= $idx ?>">Κωδικός</label>
                 <input id="lock-code-<?= $idx ?>" name="locks[<?= $idx ?>][code]" type="text"
@@ -341,6 +326,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="door-preview__panel">
           <p class="door-preview__title">ΑΡΧΕΙΟ</p>
           <div class="door-preview__locks" id="door-locks-stage"></div>
+          <template id="padlock-tpl"><?= padlock() ?></template>
         </div>
       </div>
     </aside>
