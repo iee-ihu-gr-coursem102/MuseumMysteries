@@ -70,3 +70,21 @@
   font-weight: 700;
   color: var(--red);
 }
+/* Απόσταση ανάμεσα στα chips ενοχής και τα όρια */
+.suspects-evidence {
+  margin-bottom: 6px;
+}
+
+.suspects-evidence__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.suspects-limits.scenario-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
