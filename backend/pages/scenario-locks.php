@@ -87,7 +87,68 @@ require APP_ROOT . '/backend/includes/header.php';
   <form class="tabs-panel scenario-form locks-form" method="post"
         action="<?= e(url('backend/pages/scenario-locks.php?id=' . $scenarioId)) ?>">
     <div class="locks-main">
-      <!-- Λουκέτα της πόρτας + γρίφος χρονολογικής σειράς + χρόνος -->
+      <section class="locks-board paper paper--kraft">
+        <header class="locks-board__head">
+          <div>
+            <h2 class="scenario-form__heading">ΤΑ ΛΟΥΚΕΤΑ ΤΗΣ ΠΟΡΤΑΣ</h2>
+            <p class="locks-board__hint">Για κάθε λουκέτο: ποιος είναι ο κωδικός και πού τον βρίσκει ο παίκτης.</p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" id="add-lock-btn">+ Λουκέτο</button>
+        </header>
+
+        <div class="locks-list" id="locks-list">
+          <?php foreach ($locks as $idx => $lock): ?>
+            <article class="lock-row paper paper--white" data-lock-index="<?= $idx ?>">
+              <span class="lock-row__badge"><?= $idx + 1 ?></span>
+              <div class="field">
+                <label for="lock-code-<?= $idx ?>">Κωδικός</label>
+                <input id="lock-code-<?= $idx ?>" name="locks[<?= $idx ?>][code]" type="text"
+                       class="input input--sm lock-code-input" value="<?= e((string) ($lock['code'] ?? '')) ?>"
+                       placeholder="π.χ. 1889">
+              </div>
+              <div class="field">
+                <label for="lock-artifact-<?= $idx ?>">Κρύβεται στο</label>
+                <select id="lock-artifact-<?= $idx ?>" name="locks[<?= $idx ?>][artifact_id]"
+                        class="input input--sm input--select lock-artifact-select">
+                  <option value="">— Επίλεξε έκθεμα —</option>
+                  <?php foreach ($artifacts as $art): ?>
+                    <option value="<?= (int) $art['id'] ?>" <?= (int) ($lock['artifact_id'] ?? 0) === (int) $art['id'] ? 'selected' : '' ?>>
+                      <?= e((string) $art['title']) ?>
+                    </option>
+                  <?php endforeach; ?>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lock-target-<?= $idx ?>">Τι πρέπει να βρει</label>
+                <input id="lock-target-<?= $idx ?>" name="locks[<?= $idx ?>][target]" type="text"
+                       class="input input--sm lock-target-input" value="<?= e((string) ($lock['target'] ?? '')) ?>"
+                       placeholder="π.χ. χρονιά του πίνακα">
+              </div>
+              <button type="button" class="lock-row__remove" aria-label="Αφαίρεση λουκέτου">✕</button>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </section>
+
+      <section class="locks-chronology paper paper--kraft">
+        <h2 class="scenario-form__heading">Γρίφος βιτρίνας (προαιρετικός): σωστή χρονολογική σειρά</h2>
+        <div class="locks-chrono-grid" id="chrono-list">
+          <?php foreach ($chronoItems as $pos => $item): ?>
+            <div class="field">
+              <label for="chrono-<?= $pos ?>"><?= $pos + 1 ?>.</label>
+              <input id="chrono-<?= $pos ?>" name="chrono[]" type="text" class="input input--sm"
+                     value="<?= e((string) $item) ?>" placeholder="π.χ. Γέφυρα 1860">
+            </div>
+          <?php endforeach; ?>
+        </div>
+
+        <div class="field locks-duration">
+          <label for="scenario-duration">Χρόνος (λεπτά)</label>
+          <input id="scenario-duration" name="duration" type="number" min="1" class="input"
+                 value="<?= e($scenario['duration'] !== null ? (string) $scenario['duration'] : '') ?>"
+                 placeholder="30">
+        </div>
+      </section>
     </div>
 
     <aside class="scenario-preview" aria-label="Προεπισκόπηση πόρτας">
