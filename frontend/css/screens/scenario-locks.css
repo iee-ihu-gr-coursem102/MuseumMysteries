@@ -69,7 +69,8 @@
    background: var(--paper);
    color: var(--ink);
    cursor: pointer;
-   align-self: center;
+   align-self: end;
+  margin-bottom: 4px;
 }
 
 .locks-chrono-grid {

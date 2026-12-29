@@ -18,7 +18,7 @@ if ($scenarioId <= 0) {
 
 $pdo  = db();
 $stmt = $pdo->prepare(
-    'SELECT id, creator_id, title, type, duration, updated_at
+    'SELECT id, creator_id, title, type, story, duration, updated_at
      FROM scenarios
      WHERE id = :id
      LIMIT 1'
