@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 2 — Ιστορία (εισαγωγή) και λύση, με προεπισκόπηση αναφοράς (#46)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/review-feedback.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -123,6 +124,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
   </header>
+
+  <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">

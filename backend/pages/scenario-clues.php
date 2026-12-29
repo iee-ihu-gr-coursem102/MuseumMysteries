@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 3 — Στοιχεία υπόθεσης & γρίφοι (Mockup 27)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/review-feedback.php';
 require_once __DIR__ . '/../europeana/client.php';
 
 require_role('creator');
@@ -358,6 +359,8 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
   </header>
+
+  <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
 
 <nav aria-label="Βήματα οδηγού σεναρίου">
   <ol class="tabs">

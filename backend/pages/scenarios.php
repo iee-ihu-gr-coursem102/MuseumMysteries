@@ -336,7 +336,7 @@ require_once __DIR__ . '/../includes/header.php';
               <?php if (!empty($sc['duration'])): ?> · <?= (int) $sc['duration'] ?>'<?php endif; ?>
             </p>
 
-            <?php if ($status === 'returned' && !empty($sc['admin_feedback'])): ?>
+            <?php if (in_array($status, ['returned', 'draft'], true) && !empty($sc['admin_feedback'])): ?>
               <p class="scenario-card__feedback">Σχόλιο ελέγχου: <?= e((string) $sc['admin_feedback']) ?></p>
             <?php endif; ?>
 
