@@ -398,9 +398,11 @@ require APP_ROOT . '/backend/includes/header.php';
         <?php endif; ?>
       </div>
 
-      <div class="lineup-preview" id="lineup-preview">
-        <div class="lineup-preview__stage" id="lineup-stage"></div>
-        <span class="btn btn--primary lineup-preview__cta">Κατηγόρησε ύποπτο</span>
+      <div class="lineup lineup--preview" id="lineup-preview">
+        <p class="lineup__plate">Παράταξη υπόπτων</p>
+        <ul class="lineup__list" id="lineup-stage"></ul>
+      </div>
+      <span class="btn btn--primary lineup-preview__cta">Κατηγόρησε ύποπτο</span>
       </div>
     </aside>
 
