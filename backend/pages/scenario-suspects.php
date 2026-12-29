@@ -427,5 +427,5 @@ require APP_ROOT . '/backend/includes/header.php';
   </form>
 </section>
 
-<script src="<?= url('frontend/js/scenario-suspects.js') ?>" defer></script>
+<script src="<?= url('frontend/js/scenario-suspects.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-suspects.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
