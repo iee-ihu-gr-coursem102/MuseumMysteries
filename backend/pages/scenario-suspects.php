@@ -75,7 +75,7 @@ if (is_dir($suspectsDir)) {
     'suspect-09' => 'Γυναίκα με μπούκλες',
     'suspect-10' => 'Άντρας με γένια',
 ];
-}
+
 
 // Στοιχεία από το Βήμα 3 (για σύνδεση με την ενοχή του δράστη)
 $evStmt = $pdo->prepare(
@@ -211,7 +211,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':creator_id'      => $authorId,
             ]);
             $existingIds = array_map('intval', array_column($suspects, 'id'));
-            )));
+            
             $keptIds = [];
 
             $susUpd = $pdo->prepare(

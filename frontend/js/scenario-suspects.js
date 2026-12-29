@@ -81,6 +81,18 @@
       stage.appendChild(li);
         
     });
+    
+    const lineup = stage.closest('.lineup');
+    if (lineup) {
+      const count = Math.max(stage.children.length, 1);
+      const namePad = count > 4 ? 2 : 14;
+      const perSuspect = (lineup.clientWidth - 20 - (count - 1) * 6) / count - namePad;
+      const figH = Math.max(70, Math.min(150, Math.floor(perSuspect * 300 / 120)));
+      lineup.style.setProperty('--fig-h', figH + 'px');
+      lineup.style.setProperty('--name-pad', namePad + 'px');
+      lineup.classList.toggle('lineup--small', figH < 120);
+    }
+
 
     if (addBtn) {
       addBtn.disabled = cards.length >= MAX_SUSPECTS;
@@ -105,25 +117,17 @@
     syncCardsAndPreview();
   });
 
-  const lineup = stage.closest('.lineup');
-  if (lineup) {
-    const count = Math.max(stage.children.length, 1);
-    const namePad = count > 4 ? 2 : 14;
-    const perSuspect = (lineup.clientWidth - 20 - (count - 1) * 6) / count - namePad;
-    const figH = Math.max(70, Math.min(150, Math.floor(perSuspect * 300 / 120)));
-    lineup.style.setProperty('--fig-h', figH + 'px');
-    lineup.style.setProperty('--name-pad', namePad + 'px');
-    lineup.classList.toggle('lineup--small', figH < 120);
-  }
+  
 
   if (addBtn) {
     addBtn.addEventListener('click', () => {
-      const cards = grid.querySelectorAll('.suspect-card');
+      const cards = Array.from(grid.querySelectorAll('.suspect-card'));
       if (!cards.length || cards.length >= MAX_SUSPECTS) return;
 
-      const idx = cards.length;
+      const idx = Math.max(-1, ...cards.map((c) => Number(c.dataset.suspectIndex))) + 1;
       const clone = cards[0].cloneNode(true);
 
+      clone.dataset.suspectIndex = String(idx);
       clone.classList.remove('is-culprit');
       clone.querySelectorAll('.suspect-card__stamp').forEach((el) => el.remove());
 
@@ -150,12 +154,11 @@
       });
 
       grid.appendChild(clone);
-
-      window.addEventListener('resize', syncCardsAndPreview); 
       
       syncCardsAndPreview();
     });
   }
-
+  
+  window.addEventListener('resize', syncCardsAndPreview);
   syncCardsAndPreview();
 })();
