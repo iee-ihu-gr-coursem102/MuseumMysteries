@@ -104,6 +104,9 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
   </div>
 
   <div class="navbar__actions">
+    <?php /* Βοήθεια σε κάθε σελίδα, όχι μόνο στο footer (#105) */ ?>
+    <a class="navbar__help" href="<?= url('backend/pages/help.php') ?>" aria-label="Βοήθεια" title="Βοήθεια"
+       <?= str_ends_with(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/help.php') ? 'aria-current="page"' : '' ?>>?</a>
     <?php if (current_mode() === 'visitor'): ?>
       <a class="link-flicker" href="<?= url('backend/pages/login.php') ?>">Σύνδεση</a>
       <a class="btn btn--candle" href="<?= url('backend/pages/register.php') ?>">Γίνε ντετέκτιβ</a>

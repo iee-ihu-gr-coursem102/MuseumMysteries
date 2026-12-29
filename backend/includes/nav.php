@@ -13,11 +13,13 @@ return [
         'archive'     => ['Αρχείο μουσείου', 'backend/pages/archive.php'],
         'collection'  => ['Η συλλογή μου', 'backend/pages/collection.php'],
         'scenarios'   => ['Τα σενάριά μου', 'backend/pages/scenarios.php'],
+        'sessions'    => ['Οι συνεδρίες μου', 'backend/pages/sessions.php'],
     ],
     'admin' => [
-        'dashboard' => ['Πίνακας ελέγχου', 'backend/pages/dashboard.php'],
-        'review' => ['Έλεγχος σεναρίων', 'backend/pages/review.php'],
+        'dashboard' => ['Πίνακας ελέγχου', 'backend/pages/admin/index.php'],
+        'review' => ['Έλεγχος σεναρίων', 'backend/pages/admin/scenarios.php'],
         'users'         => ['Χρήστες', 'backend/pages/admin/users.php'],
-        'reports'       => ['Αναφορές', 'backend/pages/reports.php']
+        'reports'       => ['Αναφορές', 'backend/pages/admin/reports.php'],
     ],
 ];
+

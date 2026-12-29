@@ -27,7 +27,7 @@
           <article class="case-card paper paper--kraft folder">
             <?= paperclip() ?>  <!-- μέσα στο article: πιάνει φάκελο + φωτογραφία -->
             <figure class="case-card__photo polaroid paper paper--white">
-              <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
+              <img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="Κίτρινα και λευκά κρίνα, Willem van Leen (Rijksmuseum)">
               <figcaption>
                 <h3 class="case-card__title"><a href="#"><?= e($case['title']) ?></a></h3>
               </figcaption>
