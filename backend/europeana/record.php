@@ -30,14 +30,17 @@ try {
     $stmt->execute([$recordId]);
 
     $allowedFields = metadata_correction_fields();
+    $result['corrected_fields'] = [];            // ποια πεδία έχουν εγκεκριμένη διόρθωση: ετικέτα «✎ Διόρθωση» στον φάκελο
 
     while ($row = $stmt->fetch()) {
         $field = $row['corrected_field'];
 
         if (isset($allowedFields[$field])) {
             $result['artifact'][$field] = $row[$field];
+            $result['corrected_fields'][] = $field;
         }
     }
+    $result['corrected_fields'] = array_values(array_unique($result['corrected_fields']));
 
     // 3. Επιστροφή αποτελέσματος JSON.
     echo json_encode(
@@ -104,9 +107,23 @@ function record_from_database(string $recordId): ?array
     }
     $artifact['thumbnail_url'] = null;
 
+    // Οι εγκεκριμένες διορθώσεις είναι ήδη γραμμένες στον πίνακα· εδώ μόνο ποια πεδία είναι
+    $corrected = [];
+    try {
+        $fix = db()->prepare("SELECT DISTINCT field_name FROM metadata_corrections WHERE artifact_id = ? AND status = 'approved'");
+        $fix->execute([(int) $row['id']]);
+        $corrected = array_values(array_intersect(
+            $fix->fetchAll(PDO::FETCH_COLUMN),
+            array_keys(metadata_correction_fields())
+        ));
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+    }
+
     return [
         'success' => true,
         'artifact' => $artifact,
+        'corrected_fields' => $corrected,
         'cached' => true,
         'message' => 'Η Europeana δεν είναι διαθέσιμη· βλέπεις τα αποθηκευμένα στοιχεία.',
     ];

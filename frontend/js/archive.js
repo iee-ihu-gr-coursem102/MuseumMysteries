@@ -369,7 +369,7 @@ async function openArtifactDetails(recordId) {
             return;
         }
 
-        renderArtifactDetails(data.artifact);
+        renderArtifactDetails(data.artifact, data.corrected_fields || []);
 		artifactDialog.dispatchEvent(new CustomEvent('metadata:artifact', {
             detail: data.artifact
         }));
@@ -386,21 +386,32 @@ async function openArtifactDetails(recordId) {
 }
 
 // Εμφάνιση μεταδεδομένων του αντικειμένου.
-function renderArtifactDetails(artifact) {
+function renderArtifactDetails(artifact, correctedFields = []) {
 
+    // id στοιχείου → πεδίο του artifact (το ίδιο όνομα με το metadata_corrections.field_name)
     const fields = {
-        'artifact-title': artifact.title,
-        'artifact-creator': artifact.creator,
-        'artifact-date': artifact.date_text,
-        'artifact-museum': artifact.museum,
-        'artifact-place': artifact.place,
-        'artifact-type': artifact.object_type,
-        'artifact-description': artifact.description
+        'artifact-title': 'title',
+        'artifact-creator': 'creator',
+        'artifact-date': 'date_text',
+        'artifact-museum': 'museum',
+        'artifact-place': 'place',
+        'artifact-type': 'object_type',
+        'artifact-description': 'description'
     };
 
-    Object.entries(fields).forEach(function ([id, value]) {
-        document.getElementById(id).textContent =
-            value || 'Δεν υπάρχουν διαθέσιμα στοιχεία';
+    Object.entries(fields).forEach(function ([id, field]) {
+        const element = document.getElementById(id);
+        element.textContent =
+            artifact[field] || 'Δεν υπάρχουν διαθέσιμα στοιχεία';
+
+        // Εγκεκριμένη διόρθωση της κοινότητας: η ίδια ετικέτα με το «Τι έμαθες»
+        if (correctedFields.includes(field)) {
+            const tag = document.createElement('span');
+            tag.className = 'learned__tag learned__tag--fixed artifact-fixed-tag';
+            tag.title = 'Διόρθωση της κοινότητας, εγκεκριμένη από διαχειριστή';
+            tag.textContent = '✎ Διόρθωση';
+            element.append(' ', tag);
+        }
     });
 
     renderArtifactLink(
