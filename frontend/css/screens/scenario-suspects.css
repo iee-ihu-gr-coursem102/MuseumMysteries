@@ -76,58 +76,7 @@
 }
 
 
-.lineup--preview {
-   position: relative;
-   display: flex;
-   flex-direction: column;
-   gap: 12px;
-   overflow: visible;
-}
 
-.lineup--preview .lineup__plate {
-   position: static;
-   transform: none;
-   margin: 0;
-}
-
-.lineup--preview .lineup__list {
-   display: flex;
-   flex-direction: row;
-   flex-wrap: nowrap;
-   justify-content: center;
-   align-items: flex-end;
-   gap: 10px;
-   overflow-x: auto;
-   margin: 0;
-   padding: 0;
-   list-style: none;
-}
-
-.lineup--preview .lineup__figure img {
-   width: 100%;
-   max-height: 130px;
-   object-fit: contain;
-   display: block;
-}
-
-.lineup--preview .lineup__suspect.is-culprit .lineup__figure {
-   outline: 2px solid var(--red);
-   border-radius: 4px;
-}
-
-.lineup--preview .lineup__name {
-   display: block;
-   font-size: 0.78rem;
-   text-align: center;
-   word-break: break-word;
-}
-
-.lineup-preview__cta {
-   position: relative;
-   z-index: 2;
-   align-self: stretch;
-   text-align: center;
-}
 
 .suspect-card__photo img {
   width: 100%;
@@ -218,92 +167,6 @@
 }
 
 
- .suspects-form.tabs-panel {
-   display: grid;
-   grid-template-columns: minmax(0, 1fr);
-   grid-template-areas:
-     "preview"
-     "main"
-     "foot";
-   gap: 20px;
- }
-
- .suspects-form .scenario-preview {
-   grid-area: preview;
- }
-
- .suspects-form .suspects-main {
-   grid-area: main;
- }
-
- .suspects-form .scenario-form__foot {
-   grid-area: foot;
- }
-
-.scenario-preview .lineup--preview {
-  max-width: 100%;
-  overflow: hidden;
-  padding: 12px 10px 14px;
-}
-
-.scenario-preview .lineup--preview .lineup__plate {
-  position: static;
-  transform: none;
-  width: auto;
-  max-width: 100%;
-  margin: 0 0 10px;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.scenario-preview .lineup--preview .lineup__list {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.scenario-preview .lineup--preview .lineup__list > li {
-  flex: 0 0 auto;
-  width: 64px;
-  min-width: 0;
-}
-
-.scenario-preview .lineup--preview .lineup__suspect,
-.scenario-preview .lineup--preview .lineup__suspect.is-culprit {
-  height: auto;
-  min-height: 0;
-}
-
-.scenario-preview .lineup--preview .lineup__figure img {
-  width: 100%;
-  height: 86px;
-  object-fit: contain;
-  display: block;
-}
-
-.scenario-preview .lineup--preview .lineup__name {
-  font-size: 0.72rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.scenario-preview .lineup--preview .lineup__suspect,
-.scenario-preview .lineup--preview .lineup__suspect.is-culprit {
-  height: auto;
-  min-height: 0;
-}
-
-/* Επαναφορά πλευρικής στήλης όπως στο scenario-edit.css */
 .suspects-form.tabs-panel {
   grid-template-columns: minmax(0, 1fr) 290px;
   grid-template-areas:
@@ -324,49 +187,6 @@
   grid-area: foot;
 }
 
-/* Οριζόντια παράταξη μέσα στο στενό πλαϊνό preview */
-.scenario-preview .lineup--preview {
-  max-width: 100%;
-  overflow: hidden;
-}
-
-.scenario-preview .lineup--preview .lineup__plate {
-  position: static;
-  transform: none;
-  max-width: 100%;
-  margin: 0 0 10px;
-}
-
-.scenario-preview .lineup--preview .lineup__list {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 6px;
-  overflow-x: auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.scenario-preview .lineup--preview .lineup__list > li {
-  flex: 0 0 64px;
-  min-width: 0;
-}
-
-.scenario-preview .lineup--preview .lineup__suspect,
-.scenario-preview .lineup--preview .lineup__suspect.is-culprit {
-  height: auto;
-  min-height: 0;
-}
-
-.scenario-preview .lineup--preview .lineup__figure img {
-  width: 100%;
-  height: 84px;
-  object-fit: contain;
-  display: block;
-}
 
 @media (max-width: 900px) {
   .suspects-form.tabs-panel {
@@ -390,3 +210,34 @@
   color: rgb(42 33 27 / .72);
   font-family: var(--font-ui);
 }
+/* Προεπισκόπηση: η ΙΔΙΑ παράταξη με το παιχνίδι (screens/lineup.css), απλώς μικρότερη.
+    Όλα κλιμακώνονται από το --fig-h· το βάζει το JS ανάλογα με το πόσοι ύποπτοι χωράνε */
+.lineup--preview {
+   --fig-h: 150px;
+   --name-h: 26px;
+   padding: 40px 10px 0;
+   border-radius: 6px;
+   overflow: hidden;
+}
+ .lineup--preview .lineup__plate { top: 10px; padding: 3px 14px; font-size: 12px; white-space: nowrap; }
+ .lineup--preview .lineup__ruler li { left: 3px; right: 3px; font-size: 9px; }
+ .lineup--preview.lineup--small .lineup__ruler { display: none; }
+ .lineup--preview .lineup__list { gap: 6px; }
+ .lineup--preview .lineup__list > li { flex: none; min-width: 0; }
+ .lineup--preview .lineup__suspect { width: calc(var(--fig-h) * 120 / 300 + var(--name-pad, 14px)); cursor: default; }
+ .lineup--preview .lineup__name {
+   display: block;
+   padding-inline: 2px;
+   font-size: 11px;
+   line-height: var(--name-h);
+   text-align: center;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+ /* Ο δράστης: όπως ο επιλεγμένος ύποπτος στο παιχνίδι */
+.lineup--preview .lineup__suspect.is-culprit { outline: 2px solid var(--red); outline-offset: -2px; }
+.lineup--preview .lineup__suspect.is-culprit .lineup__figure {
+   background: radial-gradient(ellipse 50% 45% at 50% 45%, rgb(255 240 200 / .35), transparent 70%);
+}
+.lineup--preview .lineup__suspect.is-culprit .lineup__name { color: #fff; }

@@ -105,6 +105,17 @@
     syncCardsAndPreview();
   });
 
+  const lineup = stage.closest('.lineup');
+  if (lineup) {
+    const count = Math.max(stage.children.length, 1);
+    const namePad = count > 4 ? 2 : 14;
+    const perSuspect = (lineup.clientWidth - 20 - (count - 1) * 6) / count - namePad;
+    const figH = Math.max(70, Math.min(150, Math.floor(perSuspect * 300 / 120)));
+    lineup.style.setProperty('--fig-h', figH + 'px');
+    lineup.style.setProperty('--name-pad', namePad + 'px');
+    lineup.classList.toggle('lineup--small', figH < 120);
+  }
+
   if (addBtn) {
     addBtn.addEventListener('click', () => {
       const cards = grid.querySelectorAll('.suspect-card');
@@ -139,6 +150,9 @@
       });
 
       grid.appendChild(clone);
+
+      window.addEventListener('resize', syncCardsAndPreview); 
+      
       syncCardsAndPreview();
     });
   }
