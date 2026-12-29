@@ -247,3 +247,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 }
+
+$pageTitle  = 'Επεξεργασία σεναρίου · Βήμα 4';
+$activeNav  = 'scenarios';
+$hasPublish = is_file(APP_ROOT . '/backend/pages/scenario-publish.php');
+
+require APP_ROOT . '/backend/includes/header.php';
+?>
