@@ -72,7 +72,7 @@ $evidenceList = $evStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 // Υπάρχοντες ύποπτοι
 $susStmt = $pdo->prepare(
-    'SELECT id, name, portrait, alibi, statement, is_culprit, position
+    'SELECT id, name, image_ref AS portrait, alibi, statement, is_culprit, position
      FROM suspects
      WHERE scenario_id = :sid
      ORDER BY position ASC, id ASC'
