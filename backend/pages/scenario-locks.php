@@ -180,6 +180,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 
     if (empty($errors)) {
+        if (isset($_POST['autosave'])) {
+            http_response_code(200);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => true, 'saved_at' => date('H:i')]);
+            exit;
+        }
+       
         if (isset($_POST['prev_step'])) {
             redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
         }
@@ -340,5 +347,8 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 <?php if (is_file(APP_ROOT . '/frontend/js/scenario-locks.js')): ?>
   <script src="<?= url('frontend/js/scenario-locks.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-locks.js')) ?>" defer></script>
+<?php endif; ?>
+<?php if (is_file(APP_ROOT . '/frontend/js/scenario-autosave.js')): ?>
+  <script src="<?= url('frontend/js/scenario-autosave.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js')) ?>" defer></script>
 <?php endif; ?>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
