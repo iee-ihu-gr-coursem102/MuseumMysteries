@@ -247,3 +247,55 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
       </fieldset>
     </div>
+
+<aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
+      <div class="scenario-preview__head">
+        <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+        <?php if ($savedAt !== null): ?>
+          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+        <?php endif; ?>
+      </div>
+
+      <article class="case-card paper paper--kraft folder">
+        <?= paperclip() ?>
+        <figure class="case-card__photo polaroid paper paper--white">
+          <img src="<?= e($previewCover) ?>" alt="">
+          <figcaption>
+            <h3 class="case-card__title"><?= e($previewTitle) ?></h3>
+          </figcaption>
+        </figure>
+        <div class="case-card__meta">
+          <span class="case-card__difficulty" title="Δυσκολία: <?= e($difficultyLabels[$scenario['difficulty'] ?? 'medium'] ?? 'Μέτρια') ?>">
+            <?php for ($i = 1; $i <= 3; $i++): ?>
+              <svg class="case-card__lens<?= $i > $previewLevel ? ' case-card__lens--off' : '' ?>"
+                   aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+            <?php endfor; ?>
+          </span>
+          <?php if (!empty($scenario['duration'])): ?>
+            <span class="case-card__time"><?= e((string) $scenario['duration']) ?>'</span>
+          <?php endif; ?>
+          <span class="stamp case-card__stamp"><?= e($previewTypeLabel) ?></span>
+        </div>
+      </article>
+
+      <p class="scenario-preview__note">
+        Μετά τη δημοσίευση μπορείς να ξεκινήσεις συνεδρία με την ομάδα σου.
+      </p>
+    </aside>
+
+    <footer class="scenario-form__foot">
+      <button type="submit" name="prev_step" value="1" class="btn btn--secondary">← Πίσω</button>
+      <span class="scenario-form__step">Βήμα 5 από 5</span>
+      <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">Δοκίμασέ το</a>
+      <button type="submit" name="submit_scenario" value="1" class="btn btn--primary"
+              <?= !$canSubmit ? 'disabled aria-disabled="true"' : '' ?>>
+        Δημοσίευση
+      </button>
+    </footer>
+  </form>
+</section>
+
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>    
