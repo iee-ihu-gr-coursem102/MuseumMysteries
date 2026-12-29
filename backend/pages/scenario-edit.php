@@ -3,16 +3,15 @@ declare(strict_types=1);
 
 /**
  * Editor: νέο σενάριο, βασικά στοιχεία, πρόχειρο (#45)
- 
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/scenario_steps.php';
 
-require_role('creator');                         // μόνο Συγγραφείς (#44)
+require_role('creator'); // μόνο Συγγραφείς (#44)
 $authorId = (int) current_user()['id'];
 
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-$savedAt = null;
+$savedAt    = null;
 
 $scenario = [
     'id'                 => 0,
@@ -49,7 +48,6 @@ if ($scenarioId > 0) {
     }
 
     if ((int) $row['creator_id'] !== $authorId) {
-        
         flash('error', 'Δεν έχεις δικαίωμα επεξεργασίας αυτού του σεναρίου.');
         redirect('backend/pages/scenario-edit.php');
     }
@@ -70,7 +68,7 @@ if ($scenarioId > 0) {
         'cover_image'        => (string) ($row['cover_image'] ?? ''),
         'publication_status' => (string) ($row['publication_status'] ?? 'draft'),
     ];
-    $savedAt = null;
+
     if (!empty($row['updated_at'])) {
         $ts = strtotime((string) $row['updated_at']);
         if ($ts !== false) {
@@ -82,7 +80,7 @@ if ($scenarioId > 0) {
 $errors = [];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
-    $rawType = (string) ($_POST['type'] ?? 'mystery');
+    $rawType          = (string) ($_POST['type'] ?? 'mystery');
     $scenario['type'] = in_array($rawType, ['mystery', 'escape_room'], true) ? $rawType : 'mystery';
 
     $scenario['title']    = trim((string) ($_POST['title'] ?? ''));
@@ -99,9 +97,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $scenario['short_description'] = trim((string) ($_POST['short_description'] ?? ''));
     $scenario['cover_image']       = trim((string) ($_POST['cover_image'] ?? ''));
 
-    $ageMinParam   = ($scenario['age_min'] !== '' && ctype_digit($scenario['age_min'])) ? (int) $scenario['age_min'] : null;
-    $ageMaxParam   = ($scenario['age_max'] !== '' && ctype_digit($scenario['age_max'])) ? (int) $scenario['age_max'] : null;
-    $durationParam = ($scenario['duration'] !== '' && ctype_digit($scenario['duration'])) ? (int) $scenario['duration'] : null;
+    $ageMinParam         = ($scenario['age_min'] !== '' && ctype_digit($scenario['age_min'])) ? (int) $scenario['age_min'] : null;
+    $ageMaxParam         = ($scenario['age_max'] !== '' && ctype_digit($scenario['age_max'])) ? (int) $scenario['age_max'] : null;
+    $durationParam       = ($scenario['duration'] !== '' && ctype_digit($scenario['duration'])) ? (int) $scenario['duration'] : null;
     $maxAccusationsParam = $scenario['type'] === 'escape_room'
         ? null
         : max(1, min(5, (int) ($_POST['max_accusations'] ?? 3)));
@@ -112,7 +110,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if (empty($errors)) {
         $titleToSave = $scenario['title'] !== '' ? $scenario['title'] : 'Πρόχειρο χωρίς τίτλο';
-        $pdo = db();
+        $pdo         = db();
 
         if ($scenario['id'] > 0) {
             $upd = $pdo->prepare(
@@ -177,15 +175,32 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':short_description' => $scenario['short_description'] !== '' ? $scenario['short_description'] : null,
                 ':cover_image'       => $scenario['cover_image'] !== '' ? $scenario['cover_image'] : null,
             ]);
-            $savedId = (int) $pdo->lastInsertId();
+            $savedId        = (int) $pdo->lastInsertId();
+            $scenario['id'] = $savedId;
+        }
+
+        // Στο autosave επιστρέφουμε το πραγματικό $savedId (όχι το παλιό $scenarioId=0) χωρίς flash/redirect
+        if (!empty($_POST['autosave'])) {
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => true, 'id' => $savedId], JSON_UNESCAPED_UNICODE);
+            exit;
         }
 
         // «Επόμενο →» πάντα ενεργό: πηγαίνει απευθείας στο Βήμα 2 μόλις υπάρξει ID σεναρίου
         if (isset($_POST['next_step']) && $savedId > 0) {
             redirect('backend/pages/scenario-story.php?id=' . $savedId);
         }
+
         flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
         redirect('backend/pages/scenario-edit.php?id=' . $savedId);
+    }
+
+    // Σε σφάλμα επικύρωσης κατά το autosave, επιστρέφουμε 422 JSON χωρίς να μπει flash στη συνεδρία
+    if (!empty($_POST['autosave'])) {
+        http_response_code(422);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'errors' => $errors], JSON_UNESCAPED_UNICODE);
+        exit;
     }
 }
 
@@ -212,28 +227,31 @@ require APP_ROOT . '/backend/includes/header.php';
       <?= $isNew ? 'Νέο σενάριο' : 'Επεξεργασία σεναρίου' ?>
       <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
     </h1>
-    <?php if (isset($savedAt)): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved" data-autosave-status>✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php else: ?>
+      <p class="scenario-editor__saved" data-autosave-status hidden></p>
     <?php endif; ?>
   </header>
 
   <?php
-    $stepsDone = ($sid > 0 && function_exists('scenario_steps_done'))
-        ? scenario_steps_done($sid)
-        : [];
-    ?>
+  // Η scenario_steps_done() επιστρέφει αριθμητικά κλειδιά (1, 2, 3, 4)
+  $stepsDone = ($sid > 0 && function_exists('scenario_steps_done'))
+      ? scenario_steps_done($sid)
+      : [];
+  ?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li>
         <span class="tabs__tab<?= !empty($stepsDone[1]) ? ' tabs__tab--done' : '' ?>" aria-current="step">
-          1 Τύπος<?= !empty($stepsDone['step1']) ? ' ✓' : '' ?>
+          1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?>
         </span>
       </li>
       <li>
         <?php if ($sid > 0): ?>
-          <a class="tabs__tab<?= !empty($stepsDone['step2']) ? ' tabs__tab--done' : '' ?>"
-            href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">
-            2 Ιστορία<?= !empty($stepsDone['step2']) ? ' ✓' : '' ?>
+          <a class="tabs__tab<?= !empty($stepsDone[2]) ? ' tabs__tab--done' : '' ?>"
+             href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">
+            2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?>
           </a>
         <?php else: ?>
           <span class="tabs__tab">2 Ιστορία</span>
@@ -241,25 +259,41 @@ require APP_ROOT . '/backend/includes/header.php';
       </li>
       <li>
         <?php if ($sid > 0): ?>
-          <a class="tabs__tab<?= !empty($stepsDone['step3']) ? ' tabs__tab--done' : '' ?>"
-            href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">
-            3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone['step3']) ? ' ✓' : '' ?>
+          <a class="tabs__tab<?= !empty($stepsDone[3]) ? ' tabs__tab--done' : '' ?>"
+             href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">
+            3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?>
           </a>
         <?php else: ?>
           <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
         <?php endif; ?>
       </li>
       <li>
-        <span id="step-4-tab" class="tabs__tab<?= !empty($stepsDone['step4']) ? ' tabs__tab--done' : '' ?>">
-          <?= $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι' ?><?= !empty($stepsDone['step4']) ? ' ✓' : '' ?>
-        </span>
+        <?php
+        $step4File  = $scenario['type'] === 'escape_room'
+            ? 'backend/pages/scenario-locks.php'
+            : 'backend/pages/scenario-suspects.php';
+        $step4Label = $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι';
+        $step4Done  = !empty($stepsDone[4]);
+        ?>
+        <?php if ($sid > 0 && is_file(APP_ROOT . '/' . $step4File)): ?>
+          <a class="tabs__tab<?= $step4Done ? ' tabs__tab--done' : '' ?>"
+             href="<?= e(url($step4File . '?id=' . $sid)) ?>">
+            <?= e($step4Label) ?><?= $step4Done ? ' ✓' : '' ?>
+          </a>
+        <?php else: ?>
+          <span id="step-4-tab" class="tabs__tab<?= $step4Done ? ' tabs__tab--done' : '' ?>">
+            <?= e($step4Label) ?><?= $step4Done ? ' ✓' : '' ?>
+          </span>
+        <?php endif; ?>
       </li>
       <li><span class="tabs__tab">5 Δημοσίευση</span></li>
     </ol>
   </nav>
 
   <form class="tabs-panel scenario-form" method="post"
-        action="<?= e(url('backend/pages/scenario-edit.php' . ($isNew ? '' : '?id=' . $scenario['id']))) ?>">
+        action="<?= e(url('backend/pages/scenario-edit.php' . ($isNew ? '' : '?id=' . $sid))) ?>"
+        data-autosave-form
+        data-autosave-url="<?= e(url('backend/pages/scenario-edit.php' . ($isNew ? '' : '?id=' . $sid))) ?>">
 
     <div class="scenario-form__main">
       <!-- Τύπος: δύο κάρτες, η επιλεγμένη με κόκκινο περίγραμμα και ✓ -->
@@ -318,7 +352,6 @@ require APP_ROOT . '/backend/includes/header.php';
           <?php if (isset($errors['age_max'])): ?><p class="field__error"><?= e($errors['age_max']) ?></p><?php endif; ?>
         </div>
 
-
         <!-- Δυσκολία: τρεις φακοί σαν αστέρια βαθμολογίας -->
         <fieldset class="field difficulty">
           <legend class="field__label">Δυσκολία</legend>
@@ -359,10 +392,10 @@ require APP_ROOT . '/backend/includes/header.php';
 
     <!-- Προεπισκόπηση: η κάρτα όπως θα φαίνεται στον κατάλογο, ενημερώνεται καθώς γράφεις -->
     <aside class="scenario-preview" aria-label="Προεπισκόπηση κάρτας">
-  <div class="scenario-preview__head">
-    <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
-  </div>
-      
+      <div class="scenario-preview__head">
+        <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
+      </div>
+
       <article class="case-card paper paper--kraft folder">
         <?= paperclip() ?>
         <figure class="case-card__photo polaroid paper paper--white">

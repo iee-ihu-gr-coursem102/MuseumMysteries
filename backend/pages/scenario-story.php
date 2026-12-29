@@ -59,6 +59,8 @@ $errors   = [];
 $isEscape = $scenario['type'] === 'escape_room';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $isAutosave = !empty($_POST['autosave']);
+
     $scenario['story']        = trim((string) ($_POST['story'] ?? ''));
     $scenario['question']     = trim((string) ($_POST['question'] ?? ''));
     $scenario['did_you_know'] = trim((string) ($_POST['did_you_know'] ?? ''));
@@ -68,8 +70,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $errors['question'] = 'Η ερώτηση της υπόθεσης είναι υποχρεωτική για σενάρια φόνου.';
     }
 
-    if (empty($errors)) {
-        $upd = db()->prepare(
+    // Αποθηκεύουμε τα έγκυρα πεδία του προχείρου ακόμη κι αν υπάρχει σφάλμα επικύρωσης
+    $upd = db()->prepare(
         'UPDATE scenarios
          SET story = :story,
              question = :question,
@@ -86,6 +88,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         ':creator_id'   => $authorId,
     ]);
 
+    // Στο autosave δεν βάζουμε flash() ούτε κάνουμε redirect για να μη μαζεύονται μηνύματα
+    if ($isAutosave) {
+        if (!empty($errors)) {
+            http_response_code(422);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'errors' => $errors], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
+        http_response_code(204);
+        exit;
+    }
+
+    // Σε κανονικό POST: κρατάμε το μήνυμα σφάλματος για την επανείσοδο χωρίς να κόβουμε τη μετάβαση
     if (!empty($errors)) {
         flash('error', implode(' ', $errors));
     }
@@ -101,10 +117,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (empty($errors)) {
         flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
     }
-    redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
-    }
-}
 
+    redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+}
 $pageTitle        = 'Επεξεργασία σεναρίου · Βήμα 2';
 $activeNav        = 'scenarios';
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];

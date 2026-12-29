@@ -27,13 +27,17 @@ function scenario_steps_done(int $scenarioId): array
     $title = trim((string) ($scenario['title'] ?? ''));
     $done[1] = ($title !== '' && $title !== 'Πρόχειρο χωρίς τίτλο');
 
-    // Βήμα 2: ιστορία / λύση (προσαρμόζεις αν έχετε επιπλέον υποχρεωτικό πεδίο)
+    // Βήμα 2: ιστορία, λύση και (για σενάρια φόνου) ερώτηση υπόθεσης
     $storyStmt = $pdo->prepare(
-        'SELECT story, solution FROM scenarios WHERE id = :id LIMIT 1'
+        'SELECT type, story, question, solution FROM scenarios WHERE id = :id LIMIT 1'
     );
     $storyStmt->execute([':id' => $scenarioId]);
     $storyRow = $storyStmt->fetch(PDO::FETCH_ASSOC) ?: [];
-    $done[2] = trim((string) ($storyRow['story'] ?? '')) !== '';
+
+    $scenarioType = (string) ($storyRow['type'] ?? ($scenario['type'] ?? ''));
+    $done[2] = trim((string) ($storyRow['story'] ?? '')) !== ''
+        && trim((string) ($storyRow['solution'] ?? '')) !== ''
+        && ($scenarioType === 'escape_room' || trim((string) ($storyRow['question'] ?? '')) !== '');
 
     // Βήμα 3: τουλάχιστον 1 στοιχείο/γρίφος με εκφώνηση/απάντηση
     $clueStmt = $pdo->prepare(
@@ -41,6 +45,6 @@ function scenario_steps_done(int $scenarioId): array
     );
     $clueStmt->execute([':id' => $scenarioId]);
     $done[3] = (int) $clueStmt->fetchColumn() > 0;
-
+    
     return $done;
 }
