@@ -53,7 +53,12 @@ if (!empty($scenario['updated_at'])) {
 $portraits = [];
 $suspectsDir = APP_ROOT . '/frontend/img/suspects';
 if (is_dir($suspectsDir)) {
-    foreach (glob($suspectsDir . '/*.{png,jpg,jpeg,webp}', GLOB_BRACE) ?: [] as $file) {
+    foreach (glob($suspectsDir . '/suspect-*.svg') ?: [] as $file) {
+        $name = basename($file, '.svg');
+        if (!str_ends_with($name, '-full')) {
+            $portraits[] = $name;          // π.χ. suspect-08, όπως το image_ref του seed
+        }
+    }
         $portraits[] = basename($file);
     }
     sort($portraits);
