@@ -37,13 +37,11 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
 <?php
   $menu  = (require APP_ROOT . '/backend/includes/nav.php')[current_mode()] ?? [];
 
-  // Εναλλαγή λειτουργίας: μόνο όσες έχει ο χρήστης ως ρόλο.
-  // Η «Διαχείριση» φαίνεται στη μπάρα μόνο όταν είσαι ήδη σε αυτήν· αλλιώς μπαίνεις από το avatar.
-  $modes = ['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέας', 'admin' => 'Διαχείριση'];
+  // Εναλλαγή λειτουργίας στη μπάρα: Ντετέκτιβ / Συγγραφέας, όσες έχει ο χρήστης ως ρόλο.
+  // Η Διαχείριση δεν μπαίνει στη μπάρα: μπαίνεις και βγαίνεις από το μενού του avatar.
+  $modes = ['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέας'];
   $modes = array_filter($modes, fn($mode) => has_role($mode), ARRAY_FILTER_USE_KEY);
-  if (current_mode() !== 'admin') {
-      unset($modes['admin']);
-  }
+  $inAdmin = current_mode() === 'admin';
 ?>
 <header class="navbar">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -93,7 +91,7 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
       </nav>
     <?php endif; ?>
 
-    <?php if (count($modes) > 1): ?>
+    <?php if (!$inAdmin && count($modes) > 1): ?>   <!-- στη Διαχείριση η μπάρα δείχνει μόνο το μενού του admin -->
       <form class="mode-switch" action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
         <?php foreach ($modes as $mode => $label): ?>
           <button class="chip" name="mode" value="<?= e($mode) ?>"
@@ -106,6 +104,9 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
   </div>
 
   <div class="navbar__actions">
+    <?php /* Βοήθεια σε κάθε σελίδα, όχι μόνο στο footer (#105) */ ?>
+    <a class="navbar__help" href="<?= url('backend/pages/help.php') ?>" aria-label="Βοήθεια" title="Βοήθεια"
+       <?= str_ends_with(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/help.php') ? 'aria-current="page"' : '' ?>>?</a>
     <?php if (current_mode() === 'visitor'): ?>
       <a class="link-flicker" href="<?= url('backend/pages/login.php') ?>">Σύνδεση</a>
       <a class="btn btn--candle" href="<?= url('backend/pages/register.php') ?>">Γίνε ντετέκτιβ</a>
@@ -119,9 +120,16 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
         <div class="account__menu paper">
           <p class="account__name"><?= e($user['name']) ?></p>
           <a class="account__item" href="<?= url('backend/pages/profile.php') ?>">Προφίλ</a>
-          <?php if (has_role('admin') && current_mode() !== 'admin'): ?>
+          <?php if (has_role('admin') && !$inAdmin): ?>
             <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
               <button class="account__item" name="mode" value="admin">Διαχείριση</button>
+            </form>
+          <?php elseif ($inAdmin): ?>
+            <?php /* Από τη Διαχείριση: επιστροφή στις άλλες λειτουργίες του χρήστη */ ?>
+            <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
+              <?php foreach ($modes as $mode => $label): ?>
+                <button class="account__item" name="mode" value="<?= e($mode) ?>">Επιστροφή σε <?= e(['player' => 'Ντετέκτιβ', 'creator' => 'Συγγραφέα'][$mode]) ?></button>
+              <?php endforeach; ?>
             </form>
           <?php endif; ?>
           <form action="<?= url('backend/actions/logout.php') ?>" method="post">

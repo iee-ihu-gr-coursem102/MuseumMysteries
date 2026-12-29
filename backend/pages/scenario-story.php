@@ -50,7 +50,7 @@ $savedAt = null;
 if (!empty($row['updated_at'])) {
     $ts = strtotime((string) $row['updated_at']);
     if ($ts !== false) {
-        $savedAt = date('H:i', $ts);
+        $savedAt = saved_time($ts);
     }
 }
 
@@ -113,6 +113,16 @@ $metaParts[] = $diffLabel;
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
+<section class="scenario-editor">
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      Επεξεργασία σεναρίου
+      <?php if ($scenario['title'] !== ''): ?><span class="scenario-editor__name">· <?= e($scenario['title']) ?></span><?php endif; ?>
+    </h1>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+  </header>
 
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
@@ -186,9 +196,6 @@ require APP_ROOT . '/backend/includes/header.php';
     <aside class="scenario-preview" aria-label="Προεπισκόπηση αναφοράς">
       <div class="scenario-preview__head">
         <p class="scenario-preview__heading">Προεπισκόπηση <small>έτσι το βλέπει ο παίκτης</small></p>
-        <?php if ($savedAt !== null): ?>
-          <p class="scenario-editor__saved scenario-preview__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-        <?php endif; ?>
       </div>
 
       <article class="police-brief">

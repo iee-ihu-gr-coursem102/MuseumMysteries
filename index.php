@@ -5,9 +5,40 @@ declare(strict_types=1);
  * Αρχική σελίδα (Mockup 01) — ό,τι βλέπει ο επισκέπτης πριν συνδεθεί
  */
 require_once __DIR__ . '/backend/includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/sessions.php';
+require_once APP_ROOT . '/backend/includes/game.php';
 
-// Όποιος έχει ήδη συνδεθεί δεν χρειάζεται τη σελίδα υποδοχής
-if (current_user()) {
+// #87: είσοδος με κωδικό, σε παράθυρο πάνω στην αρχική (mockups 02, 03)
+$code    = (string) ($_GET['code'] ?? '');
+$guest   = current_guest();
+$overlay = null;
+
+if ($code !== '') {
+    // Ο κωδικός από το «Case No»: παράθυρο εισόδου (κωδικός ✓ + ψευδώνυμο)
+    $overlay  = 'entry';
+    $session  = find_session_by_code($code);
+    $join     = $_SESSION['guest_join'] ?? [];      // λάθος από το guest-join.php
+    unset($_SESSION['guest_join']);
+    $error    = $join['error'] ?? '';
+    $nickname = $join['nickname'] ?? (current_user()['name'] ?? '');
+
+    if (!$session) {
+        $error = $error ?: 'Δεν βρέθηκε υπόθεση με αυτόν τον κωδικό. Έλεγξέ τον και δοκίμασε ξανά.';
+    } elseif ($guest && (int) $guest['session_id'] === (int) $session['id']) {
+        $overlay = null;                             // ήδη μέσα σε αυτή τη συνεδρία: δείξε την εισαγωγή (και αν κλείδωσε, #96)
+    } elseif (!session_is_open($session)) {
+        $error   = 'Η είσοδος σε αυτή την υπόθεση έχει κλείσει.';
+        $session = null;
+    }
+}
+if ($overlay === null && $guest) {
+    // Μπήκε ήδη: μικρή εισαγωγή της υπόθεσης
+    $case    = load_case((int) $guest['scenario_id']);
+    $overlay = $case ? 'intro' : null;
+}
+
+// Όποιος έχει ήδη συνδεθεί δεν χρειάζεται τη σελίδα υποδοχής (εκτός αν μπαίνει σε συνεδρία με κωδικό)
+if (current_user() && $overlay === null) {
     redirect('backend/pages/catalog.php');
 }
 
@@ -37,7 +68,7 @@ require APP_ROOT . '/backend/includes/header.php';
             </div>
         </div>
 
-      <form class="landing__note paper paper--white paper--lined" method="get" action="<?= e(url('backend/pages/guest.php')) ?>">
+      <form class="landing__note paper paper--white paper--lined" method="get" action="<?= e(url('index.php')) ?>">
         <span class="tape landing__tape--tl" aria-hidden="true"></span>
         <span class="tape landing__tape--tr" aria-hidden="true"></span>
         <div class="landing__case-row">
@@ -46,8 +77,8 @@ require APP_ROOT . '/backend/includes/header.php';
                  maxlength="32" placeholder="K7M 42Q" required>
         </div>
         <p class="landing__case-hint">(γράψε τον κωδικό της υπόθεσης)</p>
-        <!-- ενεργοποιείται με το #87 (σημείωση: η ΧΡ-53 θέλει κωδικό και ψευδώνυμο) -->
-        <button type="submit" class="btn btn--primary landing__case-submit" disabled title="Σύντομα">Άνοιξε τον φάκελο →</button>
+        <!-- #87: ο κωδικός ανοίγει παράθυρο πάνω στην αρχική, που ζητά μετά το ψευδώνυμο (ΧΡ-53) -->
+        <button type="submit" class="btn btn--primary landing__case-submit">Άνοιξε τον φάκελο →</button>
         <span class="stamp landing__stamp">TOP SECRET</span>
       </form>
     </div>
@@ -64,5 +95,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
   
 </section>
+
+<?php if ($overlay !== null) { require APP_ROOT . '/backend/includes/guest-overlay.php'; } ?>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

@@ -40,7 +40,7 @@ $savedAt = null;
 if (!empty($row['updated_at'])) {
     $ts = strtotime((string) $row['updated_at']);
     if ($ts !== false) {
-        $savedAt = date('H:i', $ts);
+        $savedAt = saved_time($ts);           // ίδια μορφή με τα βήματα 1–2 (σήμερα 12:28 · χθες 18:40)
     }
 }
 
@@ -85,9 +85,11 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
 
     $evStmt = $pdo->prepare(
         'SELECT e.id, e.description, e.artifact_id, e.position,
-                a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url
+                a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url,
+                sa.in_mystery
          FROM evidence e
          LEFT JOIN artifacts a ON a.id = e.artifact_id
+         LEFT JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
          WHERE e.scenario_id = :sid
          ORDER BY e.position ASC, e.id ASC'
     );
@@ -152,7 +154,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
             'answer'          => $pz['answer'],
             'variants'        => $pz['variants'],
             'hints'           => $pz['hints'],
-            'in_mystery'      => '',
+            'in_mystery'      => (string) ($ev['in_mystery'] ?? ''),
         ];
     }
 
@@ -181,7 +183,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 trim((string) ($hintsRaw[2] ?? '')),
             ];
             $parsed[] = [
-                'title' => trim((string) ($item['title'] ?? '')) !== ''? trim((string) $item['title']): ('Στοιχείο ' . ($idx + 1)),
+                'title'         => trim((string) ($item['title'] ?? '')) !== '' ? trim((string) $item['title']) : ('Στοιχείο ' . ($idx + 1)),
                 'europeana_url' => trim((string) ($item['europeana_url'] ?? '')),
                 'year'          => trim((string) ($item['year'] ?? '')),
                 'place'         => trim((string) ($item['place'] ?? '')),
@@ -200,18 +202,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $parsed[] = $makeEmptyClue(count($parsed) + 1);
     }
 
-    // Κάθε στοιχείο είναι ένα έκθεμα: χωρίς σύνδεσμο Europeana δεν μπορεί να αποθηκευτεί
-    foreach ($parsed as $clue) {
-        if ($clue['europeana_url'] === '') {
-            flash('error', 'Το «' . $clue['title'] . '» χρειάζεται σύνδεσμο Europeana.');
-            redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
-        }
-    }
+    // Το πρόχειρο αποθηκεύεται πάντα, ακόμα και μισό: στοιχείο χωρίς έκθεμα μένει με artifact_id NULL
+    // (migration 005). Το αν λείπει έκθεμα ελέγχεται στη Δημοσίευση (βήμα 5, #78).
 
     try {
         $pdo->beginTransaction();
         $pdo->prepare('DELETE FROM evidence WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
         $pdo->prepare('DELETE FROM puzzles WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
+        // Και τα εκθέματα του σεναρίου: αλλιώς ένα έκθεμα που άλλαξε μένει συνδεδεμένο με το σενάριο
+        $pdo->prepare('DELETE FROM scenario_artifacts WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
     
         $artUpsert = $pdo->prepare(
             'INSERT INTO artifacts (europeana_id, title, date_text, place, creator, source_url, image_url)
@@ -273,6 +272,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 ':aid'  => $artifactId,
                 ':pos'  => $pos,
             ]);
+            $evidenceId = (int) $pdo->lastInsertId();
 
             if ($clue['riddle'] !== '' || $clue['answer'] !== '') {
                 $pzIns->execute([
@@ -282,13 +282,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ':pos'    => $pos,
                 ]);
                 $puzzleId = (int) $pdo->lastInsertId();
-                $evIns->execute([
-                    ':sid'  => $scenarioId,
-                    ':desc' => $clue['title'],
-                    ':aid'  => $artifactId,
-                    ':pos'  => $pos,
-                ]);
-                $evidenceId = (int) $pdo->lastInsertId();
+                $unlockIns->execute([':pid' => $puzzleId, ':eid' => $evidenceId]);
 
                 $answers = $clue['answer'] !== '' ? [$clue['answer']] : [];
                 if ($clue['variants'] !== '') {
@@ -354,6 +348,17 @@ $step4File = $isEscape
     : 'backend/pages/scenario-suspects.php';
 $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 ?>
+<section class="scenario-editor">
+  <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      Επεξεργασία σεναρίου
+      <?php if ((string) $row['title'] !== ''): ?><span class="scenario-editor__name">· <?= e((string) $row['title']) ?></span><?php endif; ?>
+    </h1>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+  </header>
+
 <nav aria-label="Βήματα οδηγού σεναρίου">
   <ol class="tabs">
     <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">1 Τύπος ✓</a></li>
@@ -405,7 +410,6 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           <input id="clue-europeana-url" type="url" class="input input--sm" placeholder="https://www.europeana.eu/...">
         </div>
 
-        <p class="clues-archive__drag-note">Σύρε ένα αντικείμενο σε μια θέση →</p>
       </aside>
 
       <!-- Δεξιά κύρια περιοχή: Στοιχεία υπόθεσης & φόρμα γρίφου -->
@@ -414,9 +418,6 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           <h2 class="scenario-form__heading">
             ΣΤΟΙΧΕΙΑ ΥΠΟΘΕΣΗΣ <small class="story-heading__sub" id="clues-count-label"><?= count($clues) ?> από 3–6</small>
           </h2>
-          <?php if ($savedAt !== null): ?>
-            <p class="scenario-editor__saved clues-saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
-          <?php endif; ?>
         </div>
 
         <div class="clues-slots-wrap">
@@ -445,7 +446,13 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           <?php foreach ($clues as $idx => $clue): ?>
             <fieldset class="clue-editor paper paper--white<?= $idx !== 0 ? ' is-hidden' : '' ?>" data-clue-panel="<?= $idx ?>">
               <legend class="clue-editor__legend">
-                Στοιχείο <?= ($idx + 1) ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span>
+                Στοιχείο <?= ($idx + 1) ?><?php if ($clue['title'] !== 'Στοιχείο ' . ($idx + 1)): ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span><?php endif; ?>
+                <span class="clue-editor__tools">
+                  <!-- ΕΔ-17 (#106): αλλαγή σειράς· αποθηκεύεται με τη σειρά που φαίνεται -->
+                  <button type="button" class="clue-editor__tool" data-move-clue="-1" aria-label="Μετακίνηση αριστερά" title="Μετακίνηση αριστερά">←</button>
+                  <button type="button" class="clue-editor__tool" data-move-clue="1" aria-label="Μετακίνηση δεξιά" title="Μετακίνηση δεξιά">→</button>
+                  <button type="button" class="clue-editor__tool clue-editor__remove" data-remove-clue="<?= $idx ?>" aria-label="Διαγραφή στοιχείου <?= ($idx + 1) ?>" title="Διαγραφή">✕</button>
+                </span>
               </legend>
 
               <?php $hasMissingMeta = !empty($clue['missing_year']) || !empty($clue['missing_place']) || !empty($clue['missing_creator']); ?>
@@ -489,7 +496,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
                 </div>
 
                 <div class="field scenario-form__wide">
-                  <label for="clue-variants-<?= $idx ?>">Δεκτές και παραλλαγές</label>
+                  <label for="clue-variants-<?= $idx ?>">Δεκτές και παραλλαγές <small class="field__hint">χωρισμένες με κόμμα · κεφαλαία και τόνοι δεν μετράνε</small></label>
                   <input id="clue-variants-<?= $idx ?>" name="clues[<?= $idx ?>][variants]" type="text"
                          class="input" value="<?= e($clue['variants']) ?>" placeholder="montmartre, μονμαρτη">
                 </div>

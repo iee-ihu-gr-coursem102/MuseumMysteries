@@ -1,6 +1,13 @@
 /* scenario-clues.css — Οδηγός σεναρίου, βήμα 3: στοιχεία υπόθεσης & γρίφοι (Mockup 27) */
 
+/* Το βήμα 3 δεν έχει στήλη προεπισκόπησης: η φόρμα πιάνει όλο το πλάτος (αλλιώς μένει κενή η στήλη των 290px) */
+.scenario-form.clues-form {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main" "foot";
+}
+
 .clues-layout {
+  grid-area: main;
   display: grid;
   grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
   gap: 20px;
@@ -153,12 +160,6 @@
   border-color: var(--red);
 }
 
-.clues-saved {
-  margin: 0 0 0 auto;
-  font: 700 13px var(--font-ui);
-  color: #1b4326;
-  white-space: nowrap;
-}
 
 .clue-slot__box {
   display: block;
@@ -197,8 +198,8 @@
   cursor: not-allowed;
 }
 
-.clue-editor {
-  padding: 18px 20px;
+.clue-editor.paper {
+  padding: 24px 28px 28px;
   border-radius: 6px;
   color: var(--ink);
 }
@@ -216,6 +217,37 @@
   font-size: 1rem;
   box-shadow: var(--shadow-rest);
 }
+
+.clue-editor__legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ← → ✕ δεξιά στον τίτλο της καρτέλας (ΕΔ-17 · #106) */
+.clue-editor__tools {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 10px;
+}
+.clue-editor__tool {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgb(42 33 27 / .25);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font: 700 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+.clue-editor__tool:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.clue-editor__tool:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.clue-editor__tool:disabled { opacity: .35; cursor: default; }
+.clue-editor__remove:hover:not(:disabled) { background: var(--red); color: #fff; }
+.clue-editor__tool[hidden] { display: none; }
 
 .clue-year-banner[hidden] {
   display: none;
