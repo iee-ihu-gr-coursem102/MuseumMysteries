@@ -256,6 +256,17 @@ $hasPublish = is_file(APP_ROOT . '/backend/pages/scenario-publish.php');
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 <section class="scenario-editor">
+    <header class="scenario-editor__bar">
+    <h1 class="scenario-editor__title">
+      Επεξεργασία σεναρίου
+      <?php if ((string) ($scenario['title'] ?? '') !== ''): ?>
+        <span class="scenario-editor__name">· <?= e($scenario['title']) ?></span>
+      <?php endif; ?>
+    </h1>
+    <?php if ($savedAt !== null): ?>
+      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php endif; ?>
+  </header>
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
       <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος ✓</a></li>
