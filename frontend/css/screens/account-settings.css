@@ -20,7 +20,7 @@
 .acct-settings__head h1 {
   margin: 0 0 4px;
   font: 44px "IM Fell English", var(--font-title);
-  color: var(--red);
+  color: var(--paper);
 }
 
 .acct-settings__intro {
