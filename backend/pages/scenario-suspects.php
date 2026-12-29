@@ -72,11 +72,12 @@ $evidenceList = $evStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
 // Υπάρχοντες ύποπτοι
 $susStmt = $pdo->prepare(
-    'SELECT id, name, image_ref AS portrait, alibi, statement, is_culprit, position
+    'SELECT id, name, image_ref AS portrait, alibi, statement, is_culprit
      FROM suspects
      WHERE scenario_id = :sid
-     ORDER BY position ASC, id ASC'
+     ORDER BY id ASC'
 );
+
 $susStmt->execute([':sid' => $scenarioId]);
 $suspects = $susStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
@@ -201,9 +202,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $pdo->prepare('DELETE FROM suspects WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
 
             $susIns = $pdo->prepare(
-                'INSERT INTO suspects (scenario_id, name, portrait, alibi, statement, is_culprit, position)
-                 VALUES (:sid, :name, :portrait, :alibi, :statement, :culprit, :pos)'
+                'INSERT INTO suspects (scenario_id, name, image_ref, alibi, statement, is_culprit)
+                VALUES (:sid, :name, :portrait, :alibi, :statement, :culprit)'
             );
+
             $seIns = $hasSuspectEvidence
                 ? $pdo->prepare('INSERT INTO suspect_evidence (suspect_id, evidence_id) VALUES (:sus_id, :ev_id)')
                 : null;
@@ -216,7 +218,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ':alibi'     => $s['alibi'] !== '' ? $s['alibi'] : null,
                     ':statement' => $s['statement'] !== '' ? $s['statement'] : null,
                     ':culprit'   => $s['is_culprit'],
-                    ':pos'       => $idx + 1,
                 ]);
                 $suspectId = (int) $pdo->lastInsertId();
 
