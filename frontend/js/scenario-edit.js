@@ -37,7 +37,7 @@
   cover?.addEventListener('change', () => {
     const src = cover.value.trim() || sample;
     if ($('preview-cover')) $('preview-cover').src = src;
-+    if ($('cover-thumb')) $('cover-thumb').src = src;
+    if ($('cover-thumb')) $('cover-thumb').src = src;
   });
 
   form.addEventListener('input', update);
