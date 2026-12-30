@@ -135,18 +135,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     try {
         $pdo->beginTransaction();
 
-        $updSc = $pdo->prepare(
-            'UPDATE scenarios
-             SET duration = :duration
-             WHERE id = :id AND creator_id = :creator_id'
-        );
-        $updSc->execute([
-            ':duration'   => $durationParam,
-            ':id'         => $scenarioId,
-            ':creator_id' => $authorId,
-        ]);
-
+        
         if (empty($errors)) {
+            $updSc = $pdo->prepare(
+                'UPDATE scenarios
+                 SET duration = :duration
+                 WHERE id = :id AND creator_id = :creator_id'
+            );
+            $updSc->execute([
+                ':duration'   => $durationParam,
+                ':id'         => $scenarioId,
+                ':creator_id' => $authorId,
+            ]);
+
             $pdo->prepare('DELETE FROM locks WHERE scenario_id = :sid')
                 ->execute([':sid' => $scenarioId]);
 
