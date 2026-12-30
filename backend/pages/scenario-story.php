@@ -149,7 +149,6 @@ require APP_ROOT . '/backend/includes/header.php';
   <?php
     $stepsDone = ($scenarioId > 0 && function_exists('scenario_steps_done'))
     ? scenario_steps_done($scenarioId)
-    ? scenario_steps_done($sid)
     : [];
 ?>
   <nav aria-label="Βήματα οδηγού σεναρίου">
