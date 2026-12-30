@@ -67,7 +67,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="escaped-stat">
           <span class="escaped-stat__label">Πόντοι</span>
           <p class="escaped-stat__value escaped-stat__value--points">
-            <strong><?= $result['practice'] ? 'Δοκιμή' : '+' . $result['points'] ?></strong>
+            <strong><?= $result['practice'] ? e($result['practice_label']) : '+' . $result['points'] ?></strong>
             <span class="escaped-stat__sub">
               <?= $result['hints'] ?> <?= $result['hints'] === 1 ? 'hint' : 'hints' ?> · <?= $result['mistakes'] ?> <?= $result['mistakes'] === 1 ? 'λάθος' : 'λάθη' ?>
             </span>

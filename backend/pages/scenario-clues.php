@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 3 — Στοιχεία υπόθεσης & γρίφοι (Mockup 27)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 require_once __DIR__ . '/../europeana/client.php';
 require_once APP_ROOT . '/backend/includes/scenario_steps.php';
 
@@ -361,13 +362,6 @@ $isEscape  = $row['type'] === 'escape_room';
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<?php
-$step4File = $isEscape
-    ? 'backend/pages/scenario-locks.php'
-    : 'backend/pages/scenario-suspects.php';
-$step4Label  = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
-$step4Exists = is_file(APP_ROOT . '/' . $step4File);
-?>
 <section class="scenario-editor">
   <header class="scenario-editor__bar">
     <h1 class="scenario-editor__title">
@@ -381,42 +375,7 @@ $step4Exists = is_file(APP_ROOT . '/' . $step4File);
     <?php endif; ?>
   </header>
 
-<?php $stepsDone = function_exists('scenario_steps_done') ? scenario_steps_done((int) $row['id']) : []; ?>
-<nav aria-label="Βήματα οδηγού σεναρίου">
-  <ol class="tabs">
-    <li>
-      <a class="tabs__tab<?= !empty($stepsDone[1]) ? ' tabs__tab--done' : '' ?>"
-         href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">
-        1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?>
-      </a>
-    </li>
-    <li>
-      <a class="tabs__tab<?= !empty($stepsDone[2]) ? ' tabs__tab--done' : '' ?>"
-         href="<?= e(url('backend/pages/scenario-story.php?id=' . $row['id'])) ?>">
-        2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?>
-      </a>
-    </li>
-    <li>
-      <span class="tabs__tab<?= !empty($stepsDone[3]) ? ' tabs__tab--done' : '' ?>" aria-current="step">
-        3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?>
-      </span>
-    </li>
-    <li>
-      <?php $step4Done = !empty($stepsDone[4]); ?>
-      <?php if ($step4Exists): ?>
-        <a class="tabs__tab<?= $step4Done ? ' tabs__tab--done' : '' ?>"
-           href="<?= e(url($step4File . '?id=' . $row['id'])) ?>">
-          <?= e($step4Label) ?><?= $step4Done ? ' ✓' : '' ?>
-        </a>
-      <?php else: ?>
-        <span class="tabs__tab<?= $step4Done ? ' tabs__tab--done' : '' ?>">
-          <?= e($step4Label) ?><?= $step4Done ? ' ✓' : '' ?>
-        </span>
-      <?php endif; ?>
-    </li>
-    <li><span class="tabs__tab">5 Δημοσίευση</span></li>
-  </ol>
-</nav>
+  <?php scenario_tabs((int) $row['id'], $isEscape, 3); ?>
 
   <form class="tabs-panel scenario-form clues-form" method="post"
         action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
@@ -491,7 +450,12 @@ $step4Exists = is_file(APP_ROOT . '/' . $step4File);
             <fieldset class="clue-editor paper paper--white<?= $idx !== 0 ? ' is-hidden' : '' ?>" data-clue-panel="<?= $idx ?>">
               <legend class="clue-editor__legend">
                 Στοιχείο <?= ($idx + 1) ?><?php if ($clue['title'] !== 'Στοιχείο ' . ($idx + 1)): ?> · <span data-clue-heading-title="<?= $idx ?>"><?= e($clue['title']) ?></span><?php endif; ?>
-                <button type="button" class="clue-editor__remove" data-remove-clue="<?= $idx ?>" aria-label="Διαγραφή στοιχείου <?= ($idx + 1) ?>">✕</button>
+                <span class="clue-editor__tools">
+                  <!-- ΕΔ-17 (#106): αλλαγή σειράς· αποθηκεύεται με τη σειρά που φαίνεται -->
+                  <button type="button" class="clue-editor__tool" data-move-clue="-1" aria-label="Μετακίνηση αριστερά" title="Μετακίνηση αριστερά">←</button>
+                  <button type="button" class="clue-editor__tool" data-move-clue="1" aria-label="Μετακίνηση δεξιά" title="Μετακίνηση δεξιά">→</button>
+                  <button type="button" class="clue-editor__tool clue-editor__remove" data-remove-clue="<?= $idx ?>" aria-label="Διαγραφή στοιχείου <?= ($idx + 1) ?>" title="Διαγραφή">✕</button>
+                </span>
               </legend>
 
               <?php $hasMissingMeta = !empty($clue['missing_year']) || !empty($clue['missing_place']) || !empty($clue['missing_creator']); ?>

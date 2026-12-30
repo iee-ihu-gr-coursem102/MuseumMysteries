@@ -57,7 +57,7 @@ $time    = sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60);
   <!-- Πόντοι μέχρι στιγμής (ο δημιουργός βλέπει «Δοκιμή»: ΚΟ-05) -->
   <div class="game__points" data-points="<?= $game['points'] ?>">
     <?php if ($game['practice']): ?>
-      <span class="game__practice">Δοκιμή</span>
+      <span class="game__practice"><?= e($game['practice_label'] ?? 'Δοκιμή') ?></span>
     <?php else: ?>
       <span aria-hidden="true">★</span>
       <span class="game__points-value"><?= $game['points'] < 0 ? '−' . abs($game['points']) : $game['points'] ?></span>   <!-- «−20» με κανονικό σύμβολο πλην -->

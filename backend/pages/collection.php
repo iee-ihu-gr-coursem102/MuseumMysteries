@@ -53,38 +53,49 @@ foreach ($scenarios as $scenario) {
 $filters['unused'] = 'Δεν χρησιμοποιούνται';
 $filters['incomplete'] = 'Θέλουν διόρθωση';
 
+$artifactCount = count($artifacts);
+
+// Ποια εκθέματα δείχνει κάθε φίλτρο.
+$matchesFilter = function (array $artifact, string $filter) use ($scenarioMap): bool {
+
+    $scenarioIds =
+        $scenarioMap[(int) $artifact['id']] ?? [];
+
+    if ($filter === 'unused') {
+        return empty($scenarioIds);
+    }
+
+    if ($filter === 'incomplete') {
+        return trim((string) $artifact['date_text']) === ''
+            || trim((string) $artifact['place']) === '';
+    }
+
+    if (strpos($filter, 'scenario-') === 0) {
+        $scenarioId = (int) substr($filter, 9);
+
+        return in_array($scenarioId, $scenarioIds, true);
+    }
+
+    return true;
+};
+
+// Μένουν μόνο τα φίλτρα που δείχνουν κάτι (με το πλήθος τους): όχι σενάρια χωρίς εκθέματα της συλλογής,
+// ούτε φίλτρο που δείχνει ό,τι και το «Όλα». Με 0–1 εκθέματα δεν φαίνεται καθόλου η μπάρα φίλτρων.
+$filterCounts = [];
+foreach (array_keys($filters) as $key) {
+    $filterCounts[$key] = count(array_filter($artifacts, fn($artifact) => $matchesFilter($artifact, $key)));
+    if ($key !== 'all' && ($filterCounts[$key] === 0 || $filterCounts[$key] === $artifactCount)) {
+        unset($filters[$key]);
+    }
+}
+$showFilters = $artifactCount > 1 && count($filters) > 1;
+
 if (!array_key_exists($filter, $filters)) {
     $filter = 'all';
 }
 
-$artifactCount = count($artifacts);
-
 // Φιλτράρισμα της προσωπικής συλλογής.
-$visibleArtifacts = array_filter(
-    $artifacts,
-    function ($artifact) use ($filter, $scenarioMap) {
-
-        $scenarioIds =
-            $scenarioMap[(int) $artifact['id']] ?? [];
-
-        if ($filter === 'unused') {
-            return empty($scenarioIds);
-        }
-
-        if ($filter === 'incomplete') {
-            return trim((string) $artifact['date_text']) === ''
-                || trim((string) $artifact['place']) === '';
-        }
-
-        if (strpos($filter, 'scenario-') === 0) {
-            $scenarioId = (int) substr($filter, 9);
-
-            return in_array($scenarioId, $scenarioIds, true);
-        }
-
-        return true;
-    }
-);
+$visibleArtifacts = array_filter($artifacts, fn($artifact) => $matchesFilter($artifact, $filter));
 
 require APP_ROOT . '/backend/includes/header.php';
 ?>
@@ -104,7 +115,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <?php endif; ?>
     </div>
 
-    <?php if (!$loadError): ?>
+    <?php if (!$loadError && $showFilters): ?>
 
         <nav class="collection-filters"
              aria-label="Φίλτρα συλλογής">
@@ -119,6 +130,7 @@ require APP_ROOT . '/backend/includes/header.php';
                         ? 'aria-current="true"' : '' ?>
                 >
                     <?= e($label) ?>
+                    <span class="collection-filter__count"><?= $filterCounts[$key] ?></span>
                 </a>
 
             <?php endforeach; ?>
@@ -163,8 +175,17 @@ require APP_ROOT . '/backend/includes/header.php';
                     );
                     ?>
 
+                   <?php
+                   // Πάτημα στην κάρτα: ο φάκελος του εκθέματος στο Αρχείο (στοιχεία, εικόνα, πρόταση διόρθωσης)
+                   $openUrl = url('backend/pages/archive.php?' . http_build_query([
+                       'open' => (string) $artifact['europeana_id'],
+                       'from' => 'collection',
+                   ]));
+                   ?>
                    <figure class="paper paper--white polaroid collection-card">
                       <span class="pin" aria-hidden="true"></span>
+                      <a class="collection-card__open" href="<?= e($openUrl) ?>"
+                         aria-label="Άνοιγμα φακέλου: <?= e($artifact['title']) ?>"></a>
 
                        <div class="polaroid__photo collection-photo">
                             <?php

@@ -218,6 +218,37 @@
   box-shadow: var(--shadow-rest);
 }
 
+.clue-editor__legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ← → ✕ δεξιά στον τίτλο της καρτέλας (ΕΔ-17 · #106) */
+.clue-editor__tools {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 10px;
+}
+.clue-editor__tool {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgb(42 33 27 / .25);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font: 700 15px/1 var(--font-ui);
+  cursor: pointer;
+}
+.clue-editor__tool:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+.clue-editor__tool:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.clue-editor__tool:disabled { opacity: .35; cursor: default; }
+.clue-editor__remove:hover:not(:disabled) { background: var(--red); color: #fff; }
+.clue-editor__tool[hidden] { display: none; }
+
 .clue-year-banner[hidden] {
   display: none;
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Editor: νέο σενάριο, βασικά στοιχεία, πρόχειρο (#45)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
-require_once APP_ROOT . '/backend/includes/scenario_steps.php';
+require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 require_role('creator'); // μόνο Συγγραφείς (#44)
 $authorId = (int) current_user()['id'];
@@ -234,61 +234,8 @@ require APP_ROOT . '/backend/includes/header.php';
     <?php endif; ?>
   </header>
 
-  <?php
-  // Η scenario_steps_done() επιστρέφει αριθμητικά κλειδιά (1, 2, 3, 4)
-  $stepsDone = ($sid > 0 && function_exists('scenario_steps_done'))
-      ? scenario_steps_done($sid)
-      : [];
-  ?>
-  <nav aria-label="Βήματα οδηγού σεναρίου">
-    <ol class="tabs">
-      <li>
-        <span class="tabs__tab<?= !empty($stepsDone[1]) ? ' tabs__tab--done' : '' ?>" aria-current="step">
-          1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?>
-        </span>
-      </li>
-      <li>
-        <?php if ($sid > 0): ?>
-          <a class="tabs__tab<?= !empty($stepsDone[2]) ? ' tabs__tab--done' : '' ?>"
-             href="<?= e(url('backend/pages/scenario-story.php?id=' . $sid)) ?>">
-            2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?>
-          </a>
-        <?php else: ?>
-          <span class="tabs__tab">2 Ιστορία</span>
-        <?php endif; ?>
-      </li>
-      <li>
-        <?php if ($sid > 0): ?>
-          <a class="tabs__tab<?= !empty($stepsDone[3]) ? ' tabs__tab--done' : '' ?>"
-             href="<?= e(url('backend/pages/scenario-clues.php?id=' . $sid)) ?>">
-            3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?>
-          </a>
-        <?php else: ?>
-          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
-        <?php endif; ?>
-      </li>
-      <li>
-        <?php
-        $step4File  = $scenario['type'] === 'escape_room'
-            ? 'backend/pages/scenario-locks.php'
-            : 'backend/pages/scenario-suspects.php';
-        $step4Label = $scenario['type'] === 'escape_room' ? '4 Λουκέτα' : '4 Ύποπτοι';
-        $step4Done  = !empty($stepsDone[4]);
-        ?>
-        <?php if ($sid > 0 && is_file(APP_ROOT . '/' . $step4File)): ?>
-          <a class="tabs__tab<?= $step4Done ? ' tabs__tab--done' : '' ?>"
-             href="<?= e(url($step4File . '?id=' . $sid)) ?>">
-            <?= e($step4Label) ?><?= $step4Done ? ' ✓' : '' ?>
-          </a>
-        <?php else: ?>
-          <span id="step-4-tab" class="tabs__tab<?= $step4Done ? ' tabs__tab--done' : '' ?>">
-            <?= e($step4Label) ?><?= $step4Done ? ' ✓' : '' ?>
-          </span>
-        <?php endif; ?>
-      </li>
-      <li><span class="tabs__tab">5 Δημοσίευση</span></li>
-    </ol>
-  </nav>
+  
+  <?php scenario_tabs($sid, $scenario['type'] === 'escape_room', 1); ?>
 
   <form class="tabs-panel scenario-form" method="post"
         action="<?= e(url('backend/pages/scenario-edit.php' . ($isNew ? '' : '?id=' . $sid))) ?>"
