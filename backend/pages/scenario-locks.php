@@ -90,9 +90,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         if ($code === '' && $artId === 0 && $target === '') {
             continue;
         }
+        if ($code === '' || !isset($validArtIds[$artId])) {
+            $errors['locks'] = 'Το λουκέτο ' . ($idx + 1) . ' θέλει κωδικό και έκθεμα.';
+            continue;
+        }
         $parsedLocks[] = [
             'code'        => $code,
-            'artifact_id' => isset($validArtIds[$artId]) ? $artId : null,
+            'artifact_id' => $artId,
             'target'      => $target,
         ];
     }
