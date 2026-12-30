@@ -382,11 +382,15 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
       <aside class="clues-archive paper paper--white" aria-label="Αναζήτηση στο Europeana">
-        <h2 class="clues-archive__title">ΑΝΑΖΗΤΗΣΗ ΣΤΟ EUROPEANA</h2>
+        <div class="clues-archive__tabs" role="tablist" aria-label="Πηγή εκθεμάτων">
+          <button type="button" class="clues-archive__tab is-active" role="tab" aria-selected="true" data-source-tab="collection">Η συλλογή μου</button>
+          <button type="button" class="clues-archive__tab" role="tab" aria-selected="false" data-source-tab="europeana">Αναζήτηση Europeana</button>
+        </div>
 
-        <div class="field">
+        <div class="field clues-archive__search-row" data-europeana-controls hidden>
           <label for="archive-search" class="visually-hidden">Αναζήτηση</label>
           <input id="archive-search" type="search" class="input input--sm" value="Paris 1890" placeholder="π.χ. Paris 1890">
+          <button type="button" class="btn btn--secondary btn--sm" id="archive-search-btn">Αναζήτηση</button>
         </div>
 
         <div class="clues-archive__filters">
@@ -403,6 +407,12 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           </label>
         </div>
 
+        <div class="clues-archive__empty" id="collection-empty" hidden>
+          <p>Η συλλογή σου είναι άδεια.</p>
+          <a class="btn btn--secondary btn--sm" href="<?= e(url('backend/pages/archive.php')) ?>">Μετάβαση στο Αρχείο</a>
+        </div>
+
+
         <div class="clues-archive__grid" id="archive-presets" aria-live="polite"></div>
 
         <div class="field clues-archive__url">
@@ -411,6 +421,11 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
         </div>
 
       </aside>
+
+      <button type="button" class="btn btn--secondary clues-mobile-picker-btn" id="open-archive-drawer-btn">
+        Διάλεξε έκθεμα
+      </button>
+
 
       <!-- Δεξιά κύρια περιοχή: Στοιχεία υπόθεσης & φόρμα γρίφου -->
       <div class="clues-main">
