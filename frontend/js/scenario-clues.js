@@ -256,7 +256,7 @@
     if (emptyBox) emptyBox.hidden = true;
     const baseUrl = form?.dataset.searchUrl || '/MuseumMysteries/backend/europeana/search.php';
     const params = new URLSearchParams({
-      query: searchInput?.value.trim() || 'Paris 1890',
+      q: searchInput?.value.trim() || 'Paris 1890',
       type: document.getElementById('archive-type')?.value || 'images',
       era: document.getElementById('archive-era')?.value || 'all',
       full: document.getElementById('archive-full')?.checked ? '1' : '0',
