@@ -330,6 +330,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
+    if (isset($_POST['save_draft'])) {
+       flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
+       redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
+   }
+
+
     flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στη βάση δεδομένων.');
     redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
 }
@@ -377,17 +383,15 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 
   <form class="tabs-panel scenario-form clues-form" method="post"
         action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
-        data-search-url="<?= e(url('backend/europeana/search.php')) ?>">
+        data-search-url="<?= e(url('backend/europeana/search.php')) ?>"
+        data-collection-url="<?= e(url('backend/api/save-collection.php')) ?>">
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
       <aside class="clues-archive paper paper--white" aria-label="Αναζήτηση στο Europeana">
-        <div class="clues-archive__tabs" role="tablist" aria-label="Πηγή εκθεμάτων">
-          <button type="button" class="clues-archive__tab is-active" role="tab" aria-selected="true" data-source-tab="collection">Η συλλογή μου</button>
-          <button type="button" class="clues-archive__tab" role="tab" aria-selected="false" data-source-tab="europeana">Αναζήτηση Europeana</button>
-        </div>
+        <h2 class="clues-archive__title">ΑΝΑΖΗΤΗΣΗ ΣΤΟ EUROPEANA</h2>
 
-        <div class="field clues-archive__search-row" data-europeana-controls hidden>
+        <div class="field clues-archive__search-row">
           <label for="archive-search" class="visually-hidden">Αναζήτηση</label>
           <input id="archive-search" type="search" class="input input--sm" value="Paris 1890" placeholder="π.χ. Paris 1890">
           <button type="button" class="btn btn--secondary btn--sm" id="archive-search-btn">Αναζήτηση</button>
@@ -410,6 +414,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
         <div class="clues-archive__empty" id="collection-empty" hidden>
           <p>Η συλλογή σου είναι άδεια.</p>
           <a class="btn btn--secondary btn--sm" href="<?= e(url('backend/pages/archive.php')) ?>">Μετάβαση στο Αρχείο</a>
+          <button type="button" class="btn btn--secondary btn--sm" id="reload-collection-btn">Η συλλογή μου</button>
         </div>
 
 
