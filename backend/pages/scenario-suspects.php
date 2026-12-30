@@ -388,7 +388,7 @@ require APP_ROOT . '/backend/includes/header.php';
               <div class="field">
                 <label for="suspect-alibi-<?= $idx ?>">Άλλοθι</label>
                 <textarea id="suspect-alibi-<?= $idx ?>" name="suspects[<?= $idx ?>][alibi]"
-                          class="input input--sm suspect-card__field suspect-alibi-input" rows="2""
+                          class="input input--sm suspect-card__field suspect-alibi-input" rows="2"
                           placeholder="π.χ. Στην Όπερα, θεωρείο 12"><?= e((string) ($s['alibi'] ?? '')) ?></textarea>
               </div>
 
