@@ -382,6 +382,7 @@ require APP_ROOT . '/backend/includes/header.php';
         data-autosave-form
         data-autosave-url="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
         data-search-url="<?= e(url('backend/europeana/search.php')) ?>">
+        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>"
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
