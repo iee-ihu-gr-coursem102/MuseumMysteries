@@ -374,7 +374,5 @@ require APP_ROOT . '/backend/includes/header.php';
 <?php if (is_file(APP_ROOT . '/frontend/js/scenario-locks.js')): ?>
   <script src="<?= url('frontend/js/scenario-locks.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-locks.js')) ?>" defer></script>
 <?php endif; ?>
-<?php if (is_file(APP_ROOT . '/frontend/js/scenario-autosave.js')): ?>
-  <script src="<?= url('frontend/js/scenario-autosave.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js')) ?>" defer></script>
-<?php endif; ?>
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

@@ -536,7 +536,5 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 </section>
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
-<?php if (is_file(APP_ROOT . '/frontend/js/scenario-autosave.js')): ?>
-  <script src="<?= url('frontend/js/scenario-autosave.js?v=' . filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js')) ?>" defer></script>
-<?php endif; ?>
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
