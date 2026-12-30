@@ -7,7 +7,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 require_once __DIR__ . '/../europeana/client.php';
-require_once APP_ROOT . '/backend/includes/scenario_steps.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
