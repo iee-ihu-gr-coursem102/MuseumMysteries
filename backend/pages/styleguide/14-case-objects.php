@@ -9,10 +9,10 @@
   <p class="sg-label">Κορνίζα έργου Europeana (με πηγή) και χωρίς εικόνα</p>
   <div class="sg-row">
     <figure class="object-frame" style="width: 300px;">
-      <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland στον Έλβα, Αμβούργο">
+      <img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="Κίτρινα και λευκά κρίνα, Willem van Leen (Rijksmuseum)">
       <!-- Η Europeana ζητά να φαίνονται ο φορέας και η άδεια κάθε έργου -->
       <figcaption>
-        <strong>Το «Vaterland» στον Έλβα</strong>
+        <strong>Κίτρινα και λευκά κρίνα</strong>
         Πηγή: Europeana · Φορέας · Άδεια χρήσης
       </figcaption>
     </figure>
@@ -27,7 +27,7 @@
   <p class="sg-label">Polaroid: κανονική, άδεια (δεν βρέθηκε ακόμα), κλειδωμένη</p>
   <div class="corkboard sg-row">
     <figure class="paper paper--white polaroid paper--tilt-left">
-      <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Το υπερωκεάνιο Vaterland">
+      <img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="Κίτρινα και λευκά κρίνα (Rijksmuseum)">
       <figcaption>Βρέθηκε στο λιμάνι</figcaption>
     </figure>
 
@@ -40,7 +40,7 @@
     <!-- Κλειδωμένη: θολή εικόνα + λουκέτο. Το alt ΔΕΝ προδίδει τι δείχνει -->
     <figure class="paper paper--white polaroid polaroid--locked paper--tilt-right">
       <div class="polaroid__photo">
-        <img src="<?= url('frontend/img/sample.jpg') ?>" alt="Κλειδωμένο στοιχείο">
+        <img src="https://lh3.googleusercontent.com/UpsCzybdSkstc-BCe5sS-GSK-RH5SJLPsQVispqO_HYgrQ6SN9yIaUPfmYGvqHo6_SPMEpu8j-2n6Zelc6rxqvgywTY=s800" alt="Κλειδωμένο στοιχείο">
         <?= padlock() ?>
       </div>
       <figcaption>Λύσε τον γρίφο για να το δεις</figcaption>

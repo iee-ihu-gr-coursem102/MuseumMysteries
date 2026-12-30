@@ -314,7 +314,11 @@
       fieldset.innerHTML = `
         <legend class="clue-editor__legend">
           Στοιχείο ${idx + 1} · <span data-clue-heading-title="${idx}">${defaultTitle}</span>
-          <button type="button" class="clue-editor__remove" data-remove-clue="${idx}" aria-label="Διαγραφή στοιχείου ${idx + 1}">✕</button>
+          <span class="clue-editor__tools">
+            <button type="button" class="clue-editor__tool" data-move-clue="-1" aria-label="Μετακίνηση αριστερά" title="Μετακίνηση αριστερά">←</button>
+            <button type="button" class="clue-editor__tool" data-move-clue="1" aria-label="Μετακίνηση δεξιά" title="Μετακίνηση δεξιά">→</button>
+            <button type="button" class="clue-editor__tool clue-editor__remove" data-remove-clue="${idx}" aria-label="Διαγραφή στοιχείου ${idx + 1}" title="Διαγραφή">✕</button>
+          </span>
         </legend>
         <div class="clue-year-banner" hidden data-missing-banner="${idx}">
           <span class="clue-year-banner__text">
@@ -425,10 +429,177 @@
     selectClue(Math.min(idx, getClueCount() - 1));
   });
 
+  // ΕΔ-17 (#106): ← → αλλάζουν θέση με το διπλανό στοιχείο (καρτέλα + θέση πάνω).
+  // Ο γρίφος, η απάντηση και τα hints είναι μέσα στην ίδια καρτέλα, άρα ακολουθούν το στοιχείο.
+  // Η αποθήκευση κρατά τη σειρά της φόρμας (position = 1, 2, 3…).
+  const updateMoveButtons = () => {
+    const last = getClueCount() - 1;
+    editorsContainer.querySelectorAll('[data-clue-panel]').forEach((panel, i) => {
+      const left  = panel.querySelector('[data-move-clue="-1"]');
+      const right = panel.querySelector('[data-move-clue="1"]');
+      if (left) left.disabled = i === 0;
+      if (right) right.disabled = i === last;
+    });
+  };
+
+  editorsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-move-clue]');
+    if (!btn || btn.disabled) return;
+    const panel = btn.closest('[data-clue-panel]');
+    const from  = Number(panel.dataset.cluePanel);
+    const to    = from + Number(btn.dataset.moveClue);
+    if (to < 0 || to >= getClueCount()) return;
+
+    const otherPanel = editorsContainer.querySelector(`[data-clue-panel="${to}"]`);
+    const slot       = slotsContainer.querySelector(`[data-slot-wrap="${from}"]`);
+    const otherSlot  = slotsContainer.querySelector(`[data-slot-wrap="${to}"]`);
+    if (to < from) {
+      otherPanel.before(panel);
+      otherSlot.before(slot);
+    } else {
+      otherPanel.after(panel);
+      otherSlot.after(slot);
+    }
+    renumber();
+    updateMoveButtons();
+    selectClue(to);
+    editorsContainer.querySelector(`[data-clue-panel="${to}"] [data-move-clue="${btn.dataset.moveClue}"]`)?.focus();
+  });
+
   if (addBtn) addBtn.addEventListener('click', updateRemoveButtons);   // μετά την προσθήκη (ο πρώτος listener φτιάχνει το στοιχείο)
+  if (addBtn) addBtn.addEventListener('click', updateMoveButtons);
+  editorsContainer.addEventListener('click', (e) => {                  // μετά τη διαγραφή
+    if (e.target.closest('[data-remove-clue]')) updateMoveButtons();
+  });
 
   updateCountLabel();
   updateRemoveButtons();
+  updateMoveButtons();
   syncUrlBox();
 
-  })();
+})(); // <-- τέλος του υπάρχοντος κώδικα του scenario-clues.js
+
+// =========================================================================
+// #186 — Κουμπί «Δοκίμασε» δίπλα στη σωστή απάντηση (backend/api/check-answer.php)
+// =========================================================================
+(() => {
+  // Διαδρομή του endpoint ελέγχου απάντησης (ίδιος κανόνας με το game.php)
+  const CHECK_ANSWER_URL = document.querySelector('.clues-form')?.dataset.checkAnswerUrl || '';
+
+  const getTestBoxContext = (element) => {
+    const field = element.closest('.field');
+    const box = field?.querySelector('.answer-test') || element.closest('.answer-test');
+    return { field, box };
+  };
+
+  document.addEventListener('click', async (event) => {
+    // 1. Άνοιγμα / κλείσιμο του μικρού κουτιού δοκιμής
+    const openBtn = event.target.closest('[data-test-answer]');
+    if (openBtn) {
+      const { box } = getTestBoxContext(openBtn);
+      if (!box) return;
+
+      box.hidden = !box.hidden;
+      if (!box.hidden) {
+        box.querySelector('[data-test-given]')?.focus();
+      }
+      return;
+    }
+
+    // 2. Υποβολή δοκιμαστικής απάντησης στο API
+    const submitBtn = event.target.closest('[data-test-submit]');
+    if (!submitBtn) return;
+
+    const { field, box } = getTestBoxContext(submitBtn);
+    const givenInput = box?.querySelector('[data-test-given]');
+    const resultEl = box?.querySelector('.answer-test__result');
+    if (!givenInput || !resultEl) return;
+
+    const given = givenInput.value.trim();
+    if (!given) {
+      resultEl.textContent = 'Γράψε μια απάντηση για δοκιμή.';
+      givenInput.focus();
+      return;
+    }
+
+    if (!CHECK_ANSWER_URL) {
+      resultEl.textContent = 'Ο έλεγχος απάντησης δεν είναι διαθέσιμος.';
+      resultEl.classList.remove('answer-test__result--ok');
+      resultEl.classList.add('answer-test__result--err');
+      return;
+    }
+    
+    // Βρίσκουμε το container του γρίφου (fallback αν λείπει το id με index)
+    const card =
+      submitBtn.closest('[data-clue-panel], .clue-editor, fieldset, .scenario-form') ||
+      document;
+
+    // Εντοπίζουμε το πεδίο απάντησης (στο HTML είναι μέσα σε .field__inline)
+    const answerInput =
+      field?.querySelector('input[id^="clue-answer-"], input[name*="[answer]"]') ||
+      card.querySelector('input[id^="clue-answer-"], input[name*="[answer]"]') ||
+      document.querySelector('input[id^="clue-answer-"]');
+
+    // Αν το id είναι π.χ. "clue-answer-0", παίρνουμε το αντίστοιχο "clue-variants-0"
+    const idxMatch = answerInput?.id?.match(/^clue-answer-(\d+)$/);
+    const variantsInput = idxMatch
+      ? document.getElementById(`clue-variants-${idxMatch[1]}`)
+      : card.querySelector('input[id^="clue-variants-"], input[name*="[variants]"]');
+
+    const answerVal = answerInput?.value ?? '';
+    const variantsArr = (variantsInput?.value ?? '')
+      .split(/[\r\n,;]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    // Προειδοποίηση χωρίς κλείδωμα του κουμπιού αν δεν έχει συμπληρωθεί ούτε απάντηση ούτε παραλλαγή
+    if (!answerVal.trim() && variantsArr.length === 0) {
+      resultEl.textContent = 'Συμπλήρωσε πρώτα τη σωστή απάντηση (ή παραλλαγή) για να τη δοκιμάσεις.';
+      answerInput?.focus();
+      return;
+    }
+
+    resultEl.textContent = 'Έλεγχος…';
+    submitBtn.disabled = true;
+
+    try {
+      const res = await fetch(CHECK_ANSWER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          answer: answerVal,
+          variants: variantsArr,
+          given,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        resultEl.textContent = data.message || 'Σφάλμα ελέγχου απάντησης.';
+        return;
+      }
+
+      resultEl.textContent =
+        data.message || (data.matched ? '✓ Ταιριάζει' : '✕ Δεν ταιριάζει');
+    } catch {
+      resultEl.textContent = 'Αδυναμία σύνδεσης με τον έλεγχο απάντησης.';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  // Καθαρίζει το μήνυμα προειδοποίησης μόλις ο χρήστης αρχίσει να ξαναγράφει
+  document.addEventListener('input', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement)) return;
+    if (!target.matches('input[id^="clue-answer-"], input[id^="clue-variants-"], [data-test-given]')) {
+      return;
+    }
+
+    const { box } = getTestBoxContext(target);
+    const resultEl = box?.querySelector('.answer-test__result');
+    if (resultEl && resultEl.textContent.startsWith('Συμπλήρωσε')) {
+      resultEl.textContent = '';
+    }
+  });
+})();

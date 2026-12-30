@@ -175,3 +175,26 @@ document.addEventListener('click', (event) => {
   const dialog = document.getElementById('escape-story');
   if (dialog && !dialog.open) dialog.showModal();
 });
+
+
+/* Μεγέθυνση εκθέματος: το κουμπί «μεγέθυνση» (στη φωτογραφία του φόνου και στα κάδρα του escape room)
+   ανοίγει το #zoom-modal με την εικόνα μεγάλη. Ακροατής στο document, γιατί τα κάδρα ξαναφτιάχνονται */
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-zoom]');
+  if (!btn) return;
+  const dialog = document.getElementById('zoom-modal');
+  if (!dialog) return;
+  const img  = dialog.querySelector('.zoom-modal__img');
+  const link = dialog.querySelector('.zoom-modal__link');
+  img.src = btn.dataset.src;
+  img.alt = btn.dataset.title || '';
+  dialog.querySelector('.zoom-modal__title').textContent = btn.dataset.title || '';
+  link.hidden = !btn.dataset.href;
+  if (btn.dataset.href) link.href = btn.dataset.href;
+  dialog.showModal();
+});
+
+// Κλικ έξω από την εικόνα (στο σκοτάδι) κλείνει τη μεγέθυνση
+document.getElementById('zoom-modal')?.addEventListener('click', (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});

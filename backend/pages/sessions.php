@@ -89,7 +89,7 @@ require APP_ROOT . '/backend/includes/header.php';
                 <optgroup label="<?= e($group) ?>">
                   <?php foreach ($list as $s): ?>
                     <option value="<?= $s['id'] ?>" <?= $s['id'] === $preselect ? 'selected' : '' ?>>
-                      <?= e($s['title']) ?><?= $s['type'] === 'escape_room' ? ' · escape room' : '' ?>
+                      <?= e($s['title']) ?><?= $s['type'] === 'escape_room' ? ' · escape room' : '' ?><?= $s['in_review'] ? ' · σε έλεγχο' : '' ?>
                     </option>
                   <?php endforeach; ?>
                 </optgroup>

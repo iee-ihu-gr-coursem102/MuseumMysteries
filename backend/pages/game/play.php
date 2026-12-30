@@ -165,9 +165,10 @@ require APP_ROOT . '/backend/includes/header.php';
                 <div class="escape-frame__mat">
                   <?php if ($isSolved || $isCurrent): ?>
                     <img src="<?= url($evidence['image']) ?>" alt="<?= e($evidence['object']) ?>">
-                    <?php if (!empty($evidence['europeana'])): ?>
-                      <a class="escape-frame__credit" href="<?= e($evidence['europeana']) ?>" target="_blank" rel="noopener">αντικείμενο Europeana ↗</a>
-                    <?php endif; ?>
+                    <!-- Μεγέθυνση μέσα στην εφαρμογή (#zoom-modal), με τον σύνδεσμο της Europeana εκεί -->
+                    <button class="play__zoom escape-frame__zoom" type="button" data-zoom
+                            data-src="<?= e(url($evidence['image'])) ?>" data-title="<?= e($evidence['object']) ?>"
+                            data-href="<?= e((string) ($evidence['europeana'] ?? '')) ?>">μεγέθυνση</button>
                   <?php else: ?>
                     <img src="<?= url($evidence['image']) ?>" alt="Κλειδωμένο έκθεμα">
                     <div class="escape-frame__lock-overlay"><?= padlock() ?></div>
@@ -391,7 +392,9 @@ require APP_ROOT . '/backend/includes/header.php';
           <figure class="paper paper--white polaroid play__photo">
             <?= paperclip() ?>
             <img src="<?= url($current['image']) ?>" alt="<?= e($current['object']) ?>">
-            <a class="play__zoom" href="<?= e($current['europeana']) ?>" target="_blank" rel="noopener">μεγέθυνση ↗</a>
+            <button class="play__zoom" type="button" data-zoom
+                    data-src="<?= e(url($current['image'])) ?>" data-title="<?= e($current['object']) ?>"
+                    data-href="<?= e((string) ($current['europeana'] ?? '')) ?>">μεγέθυνση</button>
             <figcaption><?= e($current['object']) ?></figcaption>
           </figure>
 
@@ -454,6 +457,18 @@ require APP_ROOT . '/backend/includes/header.php';
     </section>
   </div>
 <?php endif; ?>
+
+<!-- Μεγέθυνση εκθέματος (φόνος και escape room): η εικόνα μεγάλη, με τίτλο και σύνδεσμο στην Europeana (play.js) -->
+<dialog class="zoom-modal" id="zoom-modal" aria-labelledby="zoom-title">
+  <figure class="zoom-modal__figure paper paper--white">
+    <img class="zoom-modal__img" src="" alt="">
+    <figcaption class="zoom-modal__caption">
+      <span class="zoom-modal__title" id="zoom-title"></span>
+      <a class="zoom-modal__link" href="" target="_blank" rel="noopener">Δες το στην Europeana ↗</a>
+    </figcaption>
+  </figure>
+  <form method="dialog"><button class="zoom-modal__close" aria-label="Κλείσιμο">✕</button></form>
+</dialog>
 
 <script src="<?= url('frontend/js/play.js?v=' . filemtime(APP_ROOT . '/frontend/js/play.js')) ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/notebook.php'; /* ΠΑ-21: έξω από το .play, για να μη χάνεται στο refreshBoard */ ?>
