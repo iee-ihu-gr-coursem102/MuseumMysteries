@@ -13,7 +13,8 @@
     const isEscape = data.get('type') === 'escape_room';
 
     $('preview-stamp').textContent = isEscape ? 'Escape room' : 'Φόνος';
-    $('step-4-tab').textContent = isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
+    const step4 = $('step-4-tab');                 // κρατάμε το ✓, αν το βήμα είναι συμπληρωμένο (data-done)
+    step4.textContent = (isEscape ? '4 Λουκέτα' : '4 Ύποπτοι') + ('done' in step4.dataset ? ' ✓' : '');
     $('preview-title').textContent = data.get('title').trim() || 'Τίτλος σεναρίου';
 
     const accusationsField = $('accusations-field');
