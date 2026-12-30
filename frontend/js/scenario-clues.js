@@ -137,7 +137,7 @@
     if (!btn) return;
     e.preventDefault();
     btn.classList.remove('is-drag-over');
-    cconst raw = e.dataTransfer ? e.dataTransfer.getData('application/json') : '';
+    const raw = e.dataTransfer ? e.dataTransfer.getData('application/json') : '';
     if (raw) {
       try {
         applyPresetToClue(Number(btn.dataset.clueIndex), JSON.parse(raw));
