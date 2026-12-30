@@ -68,6 +68,27 @@ try {
     $artifacts = [];
 }
 
+try {
+    $lkStmt = $pdo->prepare(
+        'SELECT l.correct_code AS code, l.clue AS target, e.artifact_id
+           FROM locks l
+           LEFT JOIN puzzle_unlocks pu ON pu.puzzle_id = l.puzzle_id
+           LEFT JOIN evidence e       ON e.id = pu.evidence_id
+          WHERE l.scenario_id = :sid
+          ORDER BY e.position, l.id'
+    );
+    $lkStmt->execute([':sid' => $scenarioId]);
+    $rows = $lkStmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    if ($rows !== []) {
+        $locks = array_map(static fn(array $r): array => [
+            'code'        => (string) ($r['code'] ?? ''),
+            'artifact_id' => (int) ($r['artifact_id'] ?? 0),
+            'target'      => (string) ($r['target'] ?? ''),
+        ], $rows);
+    }
+} catch (Throwable $e) {
+    error_log($e->getMessage());
+}
 
 
 
@@ -79,7 +100,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $parsedLocks = [];
     $validArtIds = array_flip(array_map(static fn(array $a): int => (int) $a['id'], $artifacts));
 
-    foreach (array_slice(array_values($rawLocks), 0, 6) as $item) {
+    foreach (array_slice(array_values($rawLocks), 0, 6) as $idx => $item) {
         if (!is_array($item)) {
             continue;
         }
@@ -125,53 +146,56 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             ':creator_id' => $authorId,
         ]);
 
-        $pdo->prepare('DELETE FROM locks WHERE scenario_id = :sid')
-            ->execute([':sid' => $scenarioId]);
+        if (empty($errors)) {
+            $pdo->prepare('DELETE FROM locks WHERE scenario_id = :sid')
+                ->execute([':sid' => $scenarioId]);
 
-        $findPuzzleStmt = $pdo->prepare(
-            'SELECT pu.puzzle_id
-               FROM puzzle_unlocks pu
-               JOIN evidence e ON e.id = pu.evidence_id
-              WHERE e.scenario_id = :sid AND e.artifact_id = :art_id
-              LIMIT 1'
-        );
-        $lkIns = $pdo->prepare(
-            'INSERT INTO locks (scenario_id, puzzle_id, clue, correct_code)
-             VALUES (:sid, :puzzle_id, :clue, :code)'
-        );
-        $updAnswer = $pdo->prepare(
-            'UPDATE puzzle_answers
-                SET answer_value = :code
-              WHERE puzzle_id = :puzzle_id AND is_primary = 1'
-        );
+            $findPuzzleStmt = $pdo->prepare(
+                'SELECT pu.puzzle_id
+                   FROM puzzle_unlocks pu
+                   JOIN evidence e ON e.id = pu.evidence_id
+                  WHERE e.scenario_id = :sid AND e.artifact_id = :art_id
+                  LIMIT 1'
+            );
+            $lkIns = $pdo->prepare(
+                'INSERT INTO locks (scenario_id, puzzle_id, clue, correct_code)
+                 VALUES (:sid, :puzzle_id, :clue, :code)'
+            );
+            $updAnswer = $pdo->prepare(
+                'UPDATE puzzle_answers
+                    SET answer_value = :code
+                  WHERE puzzle_id = :puzzle_id AND is_primary = 1'
+            );
 
-        foreach ($parsedLocks as $l) {
-            $puzzleId = null;
-            if ($l['artifact_id'] !== null) {
-                $findPuzzleStmt->execute([
-                    ':sid'    => $scenarioId,
-                    ':art_id' => $l['artifact_id'],
+            foreach ($parsedLocks as $l) {
+                $puzzleId = null;
+                if ($l['artifact_id'] !== null) {
+                    $findPuzzleStmt->execute([
+                        ':sid'    => $scenarioId,
+                        ':art_id' => $l['artifact_id'],
+                    ]);
+                    $found = $findPuzzleStmt->fetchColumn();
+                    if ($found !== false) {
+                        $puzzleId = (int) $found;
+                    }
+                }
+
+                $codeVal = $l['code'] !== '' ? $l['code'] : null;
+                $lkIns->execute([
+                    ':sid'       => $scenarioId,
+                    ':puzzle_id' => $puzzleId,
+                    ':clue'      => $l['target'] !== '' ? $l['target'] : null,
+                    ':code'      => $codeVal,
                 ]);
-                $found = $findPuzzleStmt->fetchColumn();
-                if ($found !== false) {
-                    $puzzleId = (int) $found;
+
+                if ($puzzleId !== null && $codeVal !== null) {
+                    $updAnswer->execute([
+                        ':code'      => $codeVal,
+                        ':puzzle_id' => $puzzleId,
+                    ]);
                 }
             }
-
-            $codeVal = $l['code'] !== '' ? $l['code'] : null;
-            $lkIns->execute([
-                ':sid'       => $scenarioId,
-                ':puzzle_id' => $puzzleId,
-                ':clue'      => $l['target'] !== '' ? $l['target'] : null,
-                ':code'      => $codeVal,
-            ]);
-
-            if ($puzzleId !== null && $codeVal !== null) {
-                $updAnswer->execute([
-                    ':code'      => $codeVal,
-                    ':puzzle_id' => $puzzleId,
-                ]);
-            }
+            
         }
 
         $pdo->commit();
