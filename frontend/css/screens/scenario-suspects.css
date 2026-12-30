@@ -136,11 +136,32 @@
 .suspect-card__culprit {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin-top: 2px;
   font-weight: 700;
   color: var(--red);
+  cursor: pointer;
 }
+
+/* «Δράστης»: δικός μας κύκλος με μελάνι αντί για το μπλε του browser· επιλεγμένος = κόκκινη βούλα */
+.suspect-card__culprit input[type="radio"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid rgb(42 33 27 / .55);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .6);
+  cursor: pointer;
+  transition: border-color var(--motion-fast, .15s), background var(--motion-fast, .15s);
+}
+.suspect-card__culprit input[type="radio"]:hover { border-color: var(--red); }
+.suspect-card__culprit input[type="radio"]:checked {
+  border-color: var(--red);
+  background: radial-gradient(circle, var(--red) 0 45%, rgb(255 255 255 / .6) 50%);
+}
+.suspect-card__culprit input[type="radio"]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 /* Απόσταση ανάμεσα στα chips ενοχής και τα όρια */
 .suspects-evidence {
   margin-bottom: 6px;
@@ -152,6 +173,47 @@
   gap: 8px;
   margin-bottom: 14px;
 }
+
+/* Στοιχεία ενοχής: όχι το μπλε checkbox του browser· όλο το chip γίνεται κόκκινο όταν επιλεγεί,
+   όπως τα πατημένα chips της εφαρμογής (chips.css, [aria-pressed="true"]), με ✓ μπροστά */
+.suspect-evidence-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.suspect-evidence-chip input[type="checkbox"] {
+  position: absolute;                           /* κρυφό αλλά προσβάσιμο από πληκτρολόγιο / screen reader */
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.suspect-evidence-chip::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgb(42 33 27 / .55);
+  border-radius: 3px;
+  background: rgb(255 255 255 / .45);
+}
+.suspect-evidence-chip:has(input:checked) {
+  color: #fff;
+  background: var(--red);
+  border-color: transparent;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25);
+}
+.suspect-evidence-chip:has(input:checked)::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  border-color: #fff;
+  background: none;
+  font-size: 11px;
+  line-height: 1;
+}
+.suspect-evidence-chip:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
 
 .suspects-limits.scenario-form__grid {
   display: grid;
