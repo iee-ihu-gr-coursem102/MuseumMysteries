@@ -379,9 +379,8 @@ require APP_ROOT . '/backend/includes/header.php';
   <form class="tabs-panel scenario-form clues-form" method="post"
         action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
         data-autosave-form
-        data-autosave-url="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
-        data-search-url="<?= e(url('backend/europeana/search.php')) ?>">
-        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>"
+        data-search-url="<?= e(url('backend/europeana/search.php')) ?>"
+        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>">
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
