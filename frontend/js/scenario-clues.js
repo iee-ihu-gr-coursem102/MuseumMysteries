@@ -377,6 +377,13 @@
       return;
     }
 
+    if (!CHECK_ANSWER_URL) {
+      resultEl.textContent = 'Ο έλεγχος απάντησης δεν είναι διαθέσιμος.';
+      resultEl.classList.remove('answer-test__result--ok');
+      resultEl.classList.add('answer-test__result--err');
+      return;
+    }
+    
     // Βρίσκουμε το container του γρίφου (fallback αν λείπει το id με index)
     const card =
       submitBtn.closest('[data-clue-panel], .clue-editor, fieldset, .scenario-form') ||
