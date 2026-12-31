@@ -9,6 +9,9 @@ require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 require_once __DIR__ . '/../europeana/client.php';
 
 require_role('creator');
+if (empty($_SESSION['collection_csrf_token'])) {
+    $_SESSION['collection_csrf_token'] = bin2hex(random_bytes(32));
+}
 $authorId   = (int) current_user()['id'];
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
