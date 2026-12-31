@@ -66,6 +66,7 @@ $missingYearsCount = (int) $missingYearStmt->fetchColumn();
 
 $suspectsCount = 0;
 $culpritCount  = 0;
+$locksCount     = 0;
 if (!$isEscape) {
     try {
         $suspStmt = $pdo->prepare(
@@ -81,6 +82,14 @@ if (!$isEscape) {
         $suspectsCount = 0;
         $culpritCount  = 0;
     }
+} else {
+    try {
+        $lockStmt = $pdo->prepare('SELECT COUNT(*) FROM locks WHERE scenario_id = :sid');
+        $lockStmt->execute([':sid' => $scenarioId]);
+        $locksCount = (int) $lockStmt->fetchColumn();
+    } catch (Throwable $e) {
+        $locksCount = 0;
+    }
 }
 
 $hasBasics   = trim((string) ($scenario['title'] ?? '')) !== '' && trim((string) ($scenario['era'] ?? '')) !== '';
@@ -88,8 +97,15 @@ $hasStory    = trim((string) ($scenario['story'] ?? '')) !== '';
 $hasSolution = trim((string) ($scenario['solution'] ?? '')) !== '';
 $hasClues    = $evidenceCount >= 3;
 $hasCulprit  = $isEscape || $culpritCount >= 1;
+$hasLocks    = !$isEscape || $locksCount >= 1;
 
 $missingReasons = [];
+if (!$hasBasics) {
+    $missingReasons[] = 'λείπουν βασικά στοιχεία (τίτλος ή εποχή)';
+}
+if (!$hasStory) {
+    $missingReasons[] = 'δεν έχει συμπληρωθεί ιστορία';
+}
 if (!$hasClues) {
     $missingReasons[] = 'λιγότερα από 3 στοιχεία (' . $evidenceCount . '/3)';
 }
@@ -99,10 +115,13 @@ if (!$hasSolution) {
 if (!$hasCulprit) {
     $missingReasons[] = 'δεν έχει οριστεί δράστης';
 }
+if (!$hasLocks) {
+    $missingReasons[] = 'δεν έχουν οριστεί λουκέτα';
+}
 
 $canSubmit  = empty($missingReasons);
 $visibility = (string) ($_POST['visibility'] ?? 'public');
-if (!in_array($visibility, ['public', 'groups'], true)) {
+if (!in_array($visibility, ['public', 'teams_only'], true)) {
     $visibility = 'public';
 }
 
@@ -152,7 +171,7 @@ $previewTypeLabel = $isEscape ? 'ESCAPE ROOM' : 'ΦΟΝΟΣ';
 $previewTitle     = trim((string) ($scenario['title'] ?? '')) !== '' ? (string) $scenario['title'] : 'Τίτλος σεναρίου';
 $previewCover     = trim((string) ($scenario['cover_image'] ?? '')) !== ''
     ? (string) $scenario['cover_image']
-    : url('frontend/img/sample.jpg');
+    : url('frontend/img/no-image.svg');
 
 $pageTitle = 'Επεξεργασία σεναρίου · Βήμα 5';
 $activeNav = 'scenarios';
@@ -216,6 +235,14 @@ require APP_ROOT . '/backend/includes/header.php';
               <?php if (!$hasCulprit): ?><strong>(δεν έχει οριστεί δράστης)</strong><?php endif; ?>
             </span>
           </li>
+        <?php else: ?>
+         <li class="publish-check <?= $hasLocks ? 'is-ok' : 'is-error' ?>">
+            <span class="publish-check__icon" aria-hidden="true"><?= $hasLocks ? '✓' : '✕' ?></span>
+            <span>
+              <?= $locksCount ?> λουκέτα
+              <?php if (!$hasLocks): ?><strong>(δεν έχουν οριστεί λουκέτα)</strong><?php endif; ?>
+            </span>
+         </li>
         <?php endif; ?>
         <li class="publish-check <?= $missingYearsCount === 0 ? 'is-ok' : 'is-warn' ?>">
           <span class="publish-check__icon" aria-hidden="true"><?= $missingYearsCount === 0 ? '✓' : '!' ?></span>
@@ -233,7 +260,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <legend class="publish-visibility__legend">Ποιος θα μπορεί να το παίξει;</legend>
         <div class="publish-visibility__grid">
           <label class="visibility-card">
-            <input type="radio" name="visibility" value="public" <?= $visibility === 'public' ? 'checked' : '' ?>>
+            <input type="radio" name="visibility" value="teams_only" <?= $visibility === 'teams_only' ? 'checked' : '' ?>>
             <span class="visibility-card__text">
               <strong class="visibility-card__title">Δημόσιο</strong>
               <small class="visibility-card__desc">Στον κατάλογο για όλους (μετά από έγκριση admin)</small>
