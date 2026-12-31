@@ -7,6 +7,8 @@
 return [
     'visitor' => [],
     'player' => [
+        // Πρώτο: εκεί πάει ο παίκτης μετά τη σύνδεση (login.php: το πρώτο στοιχείο του μενού)
+        'catalog'     => ['Κατάλογος', 'backend/pages/catalog.php'],
         'my-cases'    => ['Οι υποθέσεις μου', 'backend/pages/my-cases.php'],
     ],
     'creator' => [
