@@ -156,6 +156,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             ':creator_id' => $authorId,
         ]);
 
+        if ($upd->rowCount() === 0) {
+            flash('error', 'Το σενάριο έχει ήδη υποβληθεί ή δημοσιευτεί και δεν μπορεί να σταλεί ξανά σε έλεγχο.');
+            redirect('backend/pages/scenario-publish.php?id=' . $scenarioId);
+        }
+
+
         $msg = $visibility === 'groups'
             ? 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: μόνο οι ομάδες μου).'
             : 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: δημόσιο μετά από έγκριση admin).';
@@ -173,6 +179,10 @@ $previewCover     = trim((string) ($scenario['cover_image'] ?? '')) !== ''
     ? (string) $scenario['cover_image']
     : url('frontend/img/no-image.svg');
 
+$stepsDone = function_exists('scenario_steps_done')
+    ? scenario_steps_done($pdo, $scenarioId, $isEscape)
+    : [];
+
 $pageTitle = 'Επεξεργασία σεναρίου · Βήμα 5';
 $activeNav = 'scenarios';
 
@@ -182,12 +192,12 @@ require APP_ROOT . '/backend/includes/header.php';
 <section class="scenario-editor">
   <nav aria-label="Βήματα οδηγού σεναρίου">
     <ol class="tabs">
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος ✓</a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία ✓</a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι ✓</a></li>
+      <<li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?></a></li>
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?></a></li>
+      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?></a></li>
       <li>
         <?php if (is_file(APP_ROOT . '/' . $prevPage)): ?>
-          <a class="tabs__tab" href="<?= e(url($prevPage . '?id=' . $scenarioId)) ?>"><?= $isEscape ? '4 Λουκέτα ✓' : '4 Ύποπτοι ✓' ?></a>
+          <a class="tabs__tab" href="<?= e(url($prevPage . '?id=' . $scenarioId)) ?>"><?= ($isEscape ? '4 Λουκέτα' : '4 Ύποπτοι') . (!empty($stepsDone[4]) ? ' ✓' : '') ?></a>
         <?php else: ?>
           <span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span>
         <?php endif; ?>
