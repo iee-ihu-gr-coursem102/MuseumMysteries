@@ -7,6 +7,7 @@
   const searchInput = document.getElementById('archive-search');
   const searchBtn = document.getElementById('archive-search-btn');
   const presetsGrid = document.getElementById('archive-presets');
+  const statusEl = document.getElementById('archive-status');
   const emptyBox = document.getElementById('collection-empty');
   const collectionCountEl = document.getElementById('collection-count');
   const reloadCollectionBtn = document.getElementById('reload-collection-btn');
@@ -235,6 +236,14 @@
     e.dataTransfer.setData('application/json', JSON.stringify(payload));
   });
 
+  const setArchiveStatus = (msg, isError = false) => {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.hidden = !msg;
+    statusEl.classList.toggle('is-error', isError);
+  };
+
+
   const renderCards = (items) => {
     if (!presetsGrid) return;
     presetsGrid.innerHTML = '';
@@ -266,8 +275,9 @@
       const sourceUrl = String(item.source_url || item.url || '');
       const missingMeta = Boolean(id) && (!year || !place || !creator);
 
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement('div');
+      btn.setAttribute('role', 'button');
+      btn.tabIndex = 0;
       btn.className = 'archive-card';
       btn.draggable = true;
       btn.dataset.europeanaId = id;
@@ -277,6 +287,12 @@
       btn.dataset.year = year;
       btn.dataset.place = place;
       btn.dataset.creator = creator;
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          btn.click();
+        }
+      });
       if (thumb) {
         const img = document.createElement('img');
         img.className = 'archive-card__thumb';
@@ -301,7 +317,7 @@
       caption.className = 'archive-card__caption';
       caption.textContent = title + (missingMeta ? ' ⚠️' : '');
       btn.appendChild(caption);
-      
+
       if (!isCollection && id) {
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
@@ -340,10 +356,11 @@
 
             addBtn.textContent = '✓';
             addBtn.classList.add('is-saved');
+            setArchiveStatus(`Προστέθηκε «${title}» στη συλλογή.`);
           } catch (_) {
             addBtn.disabled = false;
             addBtn.textContent = '+';
-            window.alert('Δεν ήταν δυνατή η προσθήκη στη συλλογή.');
+            setArchiveStatus('Δεν ήταν δυνατή η προσθήκη στη συλλογή.', true);
           }
         });
 

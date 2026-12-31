@@ -423,6 +423,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
 
         <div class="clues-archive__grid" id="archive-presets" aria-live="polite"></div>
+        <p class="clues-archive__status" id="archive-status" role="status" aria-live="polite" hidden></p>
 
         <div class="field clues-archive__url">
           <label for="clue-europeana-url">Σύνδεσμος Europeana (URL)</label>
