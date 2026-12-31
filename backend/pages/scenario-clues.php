@@ -87,7 +87,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
     $evStmt = $pdo->prepare(
         'SELECT e.id, e.description, e.artifact_id, e.position,
                 a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url,
-                sa.in_mystery
+                a.image_url, sa.in_mystery
          FROM evidence e
          LEFT JOIN artifacts a ON a.id = e.artifact_id
          LEFT JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
@@ -145,6 +145,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
         $clues[] = [
             'title'           => (string) ($ev['description'] !== '' ? $ev['description'] : ($ev['artifact_title'] ?? ('Στοιχείο ' . ($i + 1)))),
             'europeana_url'   => (string) ($ev['source_url'] ?? $ev['europeana_id'] ?? ''),
+            'image_url'       => (string) ($ev['image_url'] ?? ''),
             'year'            => $year,
             'place'           => $place,
             'creator'         => $creator,
@@ -411,7 +412,7 @@ require APP_ROOT . '/backend/includes/header.php';
         </div>
 
         <div class="clues-archive__empty" id="collection-empty" hidden>
-          <p>Η συλλογή σου είναι άδεια.</p>
+          <p id="collection-count">Η συλλογή σου είναι άδεια.</p>
           <a class="btn btn--secondary btn--sm" href="<?= e(url('backend/pages/archive.php')) ?>">Μετάβαση στο Αρχείο</a>
           <button type="button" class="btn btn--secondary btn--sm" id="reload-collection-btn">Η συλλογή μου</button>
         </div>
@@ -441,7 +442,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="clues-slots-wrap">
           <div class="clues-slots" id="clues-slots" role="tablist" aria-label="Λίστα στοιχείων">
             <?php foreach ($clues as $idx => $clue): ?>
-              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>">
+              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>" data-thumb="<?= e((string) ($clue['image_url'] ?? '')) ?>">
                 <button type="button"
                         class="clue-slot<?= $idx === 0 ? ' is-active' : '' ?>"
                         data-clue-index="<?= $idx ?>"
@@ -568,5 +569,5 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
-<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
