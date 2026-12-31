@@ -209,7 +209,7 @@
       const id = String(item.europeana_id || item.id || '');
       const title = String(item.title || 'Αντικείμενο');
       const year = String(item.date_text || item.year || '');
-      const place = String(item.place || '');
+      const place = String(item.place || item.country || '');
       const creator = String(item.creator || '');
       const thumb = String(item.thumbnail_url || item.thumbnail || item.image_url || '');
       const sourceUrl = String(item.source_url || item.url || '');
