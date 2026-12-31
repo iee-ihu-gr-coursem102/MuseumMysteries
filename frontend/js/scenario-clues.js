@@ -211,7 +211,7 @@
       const year = String(item.date_text || item.year || '');
       const place = String(item.place || '');
       const creator = String(item.creator || '');
-      const thumb = String(item.thumbnail || item.image_url || '');
+      const thumb = String(item.thumbnail_url || item.thumbnail || item.image_url || '');
       const sourceUrl = String(item.source_url || item.url || '');
       const missingMeta = Boolean(id) && (!year || !place || !creator);
 
@@ -225,10 +225,31 @@
       btn.dataset.year = year;
       btn.dataset.place = place;
       btn.dataset.creator = creator;
-      btn.innerHTML = `
-        ${thumb ? `<img class="archive-card__thumb" src="${thumb}" alt="">` : '<span class="archive-card__thumb" aria-hidden="true"></span>'}
-        <span class="archive-card__caption">${title}${missingMeta ? ' ⚠️' : ''}</span>
-      `;
+      if (thumb) {
+        const img = document.createElement('img');
+        img.className = 'archive-card__thumb';
+        img.src = thumb;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.addEventListener('error', () => {
+          const placeholder = document.createElement('span');
+          placeholder.className = 'archive-card__thumb';
+          placeholder.setAttribute('aria-hidden', 'true');
+          img.replaceWith(placeholder);
+        }, { once: true });
+        btn.appendChild(img);
+      } else {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'archive-card__thumb';
+        placeholder.setAttribute('aria-hidden', 'true');
+        btn.appendChild(placeholder);
+      }
+
+      const caption = document.createElement('span');
+      caption.className = 'archive-card__caption';
+      caption.textContent = title + (missingMeta ? ' ⚠️' : '');
+      btn.appendChild(caption);
+
       presetsGrid.appendChild(btn);
     });
   };
