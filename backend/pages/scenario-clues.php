@@ -402,7 +402,9 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="clues-archive__filters">
           <select id="archive-type" class="input input--sm" aria-label="Τύπος μέσου">
             <option value="images" selected>Εικόνες</option>
-            <option value="all">Όλα</option>
+          <select id="archive-type" class="input input--sm" aria-label="Τύπος μέσου">
+            <option value="IMAGE" selected>Εικόνες</option>
+            <option value="">Όλα</option>
           </select>
           <select id="archive-era" class="input input--sm" aria-label="Χρονική περίοδος">
             <option value="1880-1900" selected>1880-1900</option>
