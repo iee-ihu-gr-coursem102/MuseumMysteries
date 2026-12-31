@@ -9,6 +9,9 @@ require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 require_once __DIR__ . '/../europeana/client.php';
 
 require_role('creator');
+if (empty($_SESSION['collection_csrf_token'])) {
+    $_SESSION['collection_csrf_token'] = bin2hex(random_bytes(32));
+}
 $authorId   = (int) current_user()['id'];
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
@@ -87,7 +90,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
     $evStmt = $pdo->prepare(
         'SELECT e.id, e.description, e.artifact_id, e.position,
                 a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url,
-                sa.in_mystery
+                a.image_url, sa.in_mystery
          FROM evidence e
          LEFT JOIN artifacts a ON a.id = e.artifact_id
          LEFT JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
@@ -145,6 +148,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
         $clues[] = [
             'title'           => (string) ($ev['description'] !== '' ? $ev['description'] : ($ev['artifact_title'] ?? ('Στοιχείο ' . ($i + 1)))),
             'europeana_url'   => (string) ($ev['source_url'] ?? $ev['europeana_id'] ?? ''),
+            'image_url'       => (string) ($ev['image_url'] ?? ''),
             'year'            => $year,
             'place'           => $place,
             'creator'         => $creator,
@@ -350,6 +354,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
     }
 
+    
+
     flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στη βάση δεδομένων.');
     redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
 }
@@ -380,22 +386,25 @@ require APP_ROOT . '/backend/includes/header.php';
         action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
         data-autosave-form
         data-search-url="<?= e(url('backend/europeana/search.php')) ?>"
-        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>">
+        data-collection-url="<?= e(url('backend/api/save-collection.php')) ?>"
+        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>"
+        data-collection-token="<?= e($_SESSION['collection_csrf_token']) ?>">
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
       <aside class="clues-archive paper paper--white" aria-label="Αναζήτηση στο Europeana">
         <h2 class="clues-archive__title">ΑΝΑΖΗΤΗΣΗ ΣΤΟ EUROPEANA</h2>
 
-        <div class="field">
+        <div class="field clues-archive__search-row">
           <label for="archive-search" class="visually-hidden">Αναζήτηση</label>
           <input id="archive-search" type="search" class="input input--sm" value="Paris 1890" placeholder="π.χ. Paris 1890">
+          <button type="button" class="btn btn--secondary btn--sm" id="archive-search-btn">Αναζήτηση</button>
         </div>
 
         <div class="clues-archive__filters">
           <select id="archive-type" class="input input--sm" aria-label="Τύπος μέσου">
-            <option value="images" selected>Εικόνες</option>
-            <option value="all">Όλα</option>
+            <option value="IMAGE" selected>Εικόνες</option>
+            <option value="">Όλα</option>
           </select>
           <select id="archive-era" class="input input--sm" aria-label="Χρονική περίοδος">
             <option value="1880-1900" selected>1880-1900</option>
@@ -406,13 +415,26 @@ require APP_ROOT . '/backend/includes/header.php';
           </label>
         </div>
 
+        <div class="clues-archive__empty" id="collection-empty" hidden>
+          <p id="collection-count">Η συλλογή σου είναι άδεια.</p>
+          <a class="btn btn--secondary btn--sm" href="<?= e(url('backend/pages/archive.php')) ?>">Μετάβαση στο Αρχείο</a>
+          <button type="button" class="btn btn--secondary btn--sm" id="reload-collection-btn">Η συλλογή μου</button>
+        </div>
+
+
         <div class="clues-archive__grid" id="archive-presets" aria-live="polite"></div>
+        <p class="clues-archive__status" id="archive-status" role="status" aria-live="polite" hidden></p>
 
         <div class="field clues-archive__url">
           <label for="clue-europeana-url">Σύνδεσμος Europeana (URL)</label>
           <input id="clue-europeana-url" type="url" class="input input--sm" placeholder="https://www.europeana.eu/...">
         </div>
       </aside>
+
+      <button type="button" class="btn btn--secondary clues-mobile-picker-btn" id="open-archive-drawer-btn">
+        Διάλεξε έκθεμα
+      </button>
+
 
       <!-- Δεξιά κύρια περιοχή: Στοιχεία υπόθεσης & φόρμα γρίφου -->
       <div class="clues-main">
@@ -425,7 +447,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <div class="clues-slots-wrap">
           <div class="clues-slots" id="clues-slots" role="tablist" aria-label="Λίστα στοιχείων">
             <?php foreach ($clues as $idx => $clue): ?>
-              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>">
+              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>" data-thumb="<?= e((string) ($clue['image_url'] ?? '')) ?>">
                 <button type="button"
                         class="clue-slot<?= $idx === 0 ? ' is-active' : '' ?>"
                         data-clue-index="<?= $idx ?>"
@@ -553,4 +575,5 @@ require APP_ROOT . '/backend/includes/header.php';
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
 <script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
