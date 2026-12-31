@@ -369,7 +369,7 @@ async function openArtifactDetails(recordId) {
             return;
         }
 
-        renderArtifactDetails(data.artifact);
+        renderArtifactDetails(data.artifact, data.corrected_fields || []);
 		artifactDialog.dispatchEvent(new CustomEvent('metadata:artifact', {
             detail: data.artifact
         }));
@@ -386,21 +386,32 @@ async function openArtifactDetails(recordId) {
 }
 
 // Εμφάνιση μεταδεδομένων του αντικειμένου.
-function renderArtifactDetails(artifact) {
+function renderArtifactDetails(artifact, correctedFields = []) {
 
+    // id στοιχείου → πεδίο του artifact (το ίδιο όνομα με το metadata_corrections.field_name)
     const fields = {
-        'artifact-title': artifact.title,
-        'artifact-creator': artifact.creator,
-        'artifact-date': artifact.date_text,
-        'artifact-museum': artifact.museum,
-        'artifact-place': artifact.place,
-        'artifact-type': artifact.object_type,
-        'artifact-description': artifact.description
+        'artifact-title': 'title',
+        'artifact-creator': 'creator',
+        'artifact-date': 'date_text',
+        'artifact-museum': 'museum',
+        'artifact-place': 'place',
+        'artifact-type': 'object_type',
+        'artifact-description': 'description'
     };
 
-    Object.entries(fields).forEach(function ([id, value]) {
-        document.getElementById(id).textContent =
-            value || 'Δεν υπάρχουν διαθέσιμα στοιχεία';
+    Object.entries(fields).forEach(function ([id, field]) {
+        const element = document.getElementById(id);
+        element.textContent =
+            artifact[field] || 'Δεν υπάρχουν διαθέσιμα στοιχεία';
+
+        // Εγκεκριμένη διόρθωση της κοινότητας: η ίδια ετικέτα με το «Τι έμαθες»
+        if (correctedFields.includes(field)) {
+            const tag = document.createElement('span');
+            tag.className = 'learned__tag learned__tag--fixed artifact-fixed-tag';
+            tag.title = 'Διόρθωση της κοινότητας, εγκεκριμένη από διαχειριστή';
+            tag.textContent = '✎ Διόρθωση';
+            element.append(' ', tag);
+        }
     });
 
     renderArtifactLink(
@@ -683,3 +694,23 @@ function formatArtifactRights(rights) {
 
     return rights;
 }
+
+// Άνοιγμα φακέλου από τη «Συλλογή μου» (?open=<europeana id>&from=collection):
+// ανοίγει κατευθείαν ο φάκελος, και με το κλείσιμο γυρνάμε στη συλλογή.
+(function openFromLink() {
+    const params = new URLSearchParams(window.location.search);
+    const recordId = params.get('open') || '';
+
+    if (!/^\/[0-9]+\/[a-zA-Z0-9_.-]+$/.test(recordId)) {
+        return;
+    }
+
+    if (params.get('from') === 'collection') {
+        savedArtifactIds.add(recordId);              // είναι ήδη στη συλλογή: «✓ Στη συλλογή μου»
+        artifactDialog.addEventListener('close', function () {
+            window.location.href = archiveForm.dataset.collectionPage;
+        }, { once: true });
+    }
+
+    openArtifactDetails(recordId);
+})();
