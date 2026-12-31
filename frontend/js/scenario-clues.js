@@ -322,7 +322,10 @@
           try {
             const res = await fetch(endpoint, {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': form?.dataset.collectionToken || '',
+              },
               body: JSON.stringify({
                 europeana_id: id,
                 title,
