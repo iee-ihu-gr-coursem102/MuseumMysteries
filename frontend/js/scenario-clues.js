@@ -301,6 +301,52 @@
       caption.className = 'archive-card__caption';
       caption.textContent = title + (missingMeta ? ' ⚠️' : '');
       btn.appendChild(caption);
+      
+      if (!isCollection && id) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'archive-card__save';
+        addBtn.textContent = '+';
+        addBtn.title = 'Προσθήκη στη συλλογή μου';
+        addBtn.setAttribute('aria-label', `Προσθήκη «${title}» στη συλλογή`);
+
+        addBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (addBtn.disabled) return;
+
+          const endpoint = form?.dataset.collectionUrl || '/MuseumMysteries/backend/api/save-collection.php';
+          addBtn.disabled = true;
+          addBtn.textContent = '…';
+
+          try {
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                europeana_id: id,
+                title,
+                date_text: year,
+                place,
+                creator,
+                source_url: sourceUrl,
+                image_url: thumb,
+              }),
+            });
+            if (!res.ok) throw new Error('Save failed');
+
+            addBtn.textContent = '✓';
+            addBtn.classList.add('is-saved');
+          } catch (_) {
+            addBtn.disabled = false;
+            addBtn.textContent = '+';
+            window.alert('Δεν ήταν δυνατή η προσθήκη στη συλλογή.');
+          }
+        });
+
+        btn.appendChild(addBtn);
+      }
+
 
       presetsGrid.appendChild(btn);
     });
