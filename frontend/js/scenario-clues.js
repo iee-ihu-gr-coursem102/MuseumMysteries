@@ -276,11 +276,14 @@
 
     if (emptyBox) emptyBox.hidden = true;
     const baseUrl = form?.dataset.searchUrl || '/MuseumMysteries/backend/europeana/search.php';
+    const era = document.getElementById('archive-era')?.value || 'all';
+    const [yearFrom, yearTo] = era === 'all' ? ['', ''] : era.split('-');
     const params = new URLSearchParams({
       q: searchInput?.value.trim() || 'Paris 1890',
-      type: document.getElementById('archive-type')?.value || 'images',
-      era: document.getElementById('archive-era')?.value || 'all',
-      full: document.getElementById('archive-full')?.checked ? '1' : '0',
+      type: document.getElementById('archive-type')?.value || '',
+      year_from: yearFrom,
+      year_to: yearTo,
+      complete: document.getElementById('archive-full')?.checked ? '1' : '0',
     });
     const res = await fetch(`${baseUrl}?${params.toString()}`);
     if (!res.ok) return;
