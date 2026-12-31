@@ -1,0 +1,132 @@
+/* my-cases.css — Οι υποθέσεις μου (#187).
+   Πάνω: όσες είναι σε εξέλιξη, ως κάρτες του καταλόγου με μπάρα προόδου.
+   Κάτω: οι ολοκληρωμένες σε λευκό φύλλο, με φίλτρα και πίνακα. */
+
+.my-cases {
+  width: min(100% - 48px, 1180px);
+  margin: 32px auto 48px;
+}
+
+/* Τίτλος σε σκούρα ταινία πάνω στο ξύλο, όπως η μπάρα του editor, για να διαβάζεται */
+.my-cases__head {
+  margin: 0 0 28px;
+  padding: 16px 22px;
+  border-radius: 8px;
+  background: rgb(28 25 23 / .85);
+  box-shadow: var(--shadow-rest);
+}
+.my-cases__head h1 {
+  margin: 0 0 4px;
+  font: 700 32px/1.2 var(--font-title);
+  color: var(--paper);
+}
+.my-cases__intro {
+  max-width: 70ch;
+  margin: 0;
+  color: rgb(245 239 230 / .92);
+}
+
+.my-cases__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font: 700 22px/1.2 var(--font-title);
+  color: var(--paper);
+  text-shadow: 0 1px 3px rgb(0 0 0 / .7);   /* «Σε εξέλιξη» πάνω στο ξύλο */
+}
+.my-cases__title--ink { margin: 0; color: var(--ink); }
+/* Πόσες είναι σε εξέλιξη: κόκκινο κυκλάκι με λευκό αριθμό */
+.my-cases__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: var(--red);
+  color: #fff;
+  font: 700 14px/1 var(--font-ui);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .4);
+}
+
+/* Σε εξέλιξη: οι κάρτες του καταλόγου, με πρόοδο και κουμπί αντί για βαθμολογία */
+.my-cases__open { justify-content: start; margin-bottom: 36px; }
+.my-cases__card { display: flex; flex-direction: column; gap: 14px; }
+.my-cases__card form { margin-top: auto; }
+.my-cases__progress { display: grid; gap: 8px; }
+.my-cases__progress .progress { --progress-track: rgb(42 33 27 / .22); }   /* πιο ορατό αυλάκι πάνω στο kraft */
+.my-cases__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.my-cases__meta span + span::before { content: "·"; margin-right: 10px; }
+
+/* Ολοκληρωμένες */
+.my-cases__done { padding: 24px; border-radius: 12px; }
+.my-cases__done-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.my-cases__filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.my-cases__filters .chip { text-decoration: none; }
+
+.my-cases__case { display: block; font-family: var(--font-title); font-size: 17px; }
+.my-cases__type {
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.my-cases__table .table__actions .btn { white-space: nowrap; }
+
+.my-cases__none { margin: 0; color: var(--muted); }
+
+/* Άδειος φάκελος */
+.my-cases__empty {
+  max-width: 560px;
+  padding: 32px;
+  border-radius: 12px;
+  text-align: center;
+}
+.my-cases__empty h2 { margin: 0 0 8px; font: 700 24px/1.2 var(--font-title); }
+.my-cases__empty p { margin: 0 0 20px; color: var(--muted); }
+
+/* Κινητό: ο πίνακας γίνεται κάρτες, με την ετικέτα κάθε στήλης από το data-label */
+@media (max-width: 720px) {
+  .my-cases { width: calc(100% - 24px); margin-top: 20px; }
+  .my-cases__done { padding: 16px; }
+  .my-cases__table thead { display: none; }
+  .my-cases__table,
+  .my-cases__table tbody,
+  .my-cases__table tr,
+  .my-cases__table td { display: block; }
+  .my-cases__table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid rgb(42 33 27 / .15);
+  }
+  .my-cases__table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border: 0;
+  }
+  .my-cases__table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .my-cases__table td[data-label="Υπόθεση"] { display: block; padding-bottom: 8px; }
+  .my-cases__table td[data-label="Υπόθεση"]::before { content: none; }
+  .my-cases__table td:last-child { display: block; padding-top: 10px; }
+  .my-cases__table .table__actions .btn { flex: 1; }
+}
