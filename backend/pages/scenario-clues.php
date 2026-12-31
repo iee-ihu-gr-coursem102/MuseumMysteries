@@ -350,11 +350,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
     }
 
-    if (isset($_POST['save_draft'])) {
-       flash('success', 'Το πρόχειρο αποθηκεύτηκε.');
-       redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
-   }
-
+    
 
     flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στη βάση δεδομένων.');
     redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
