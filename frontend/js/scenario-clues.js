@@ -8,7 +8,7 @@
   const searchBtn = document.getElementById('archive-search-btn');
   const presetsGrid = document.getElementById('archive-presets');
   const emptyBox = document.getElementById('collection-empty');
-  document.getElementById('reload-collection-btn')?.addEventListener('click', () => loadSource('collection'));
+  const sourceTabs = Array.from(document.querySelectorAll('[data-source-tab]'));
   const europeanaControls = Array.from(document.querySelectorAll('[data-europeana-controls]'));
   const drawerBtn = document.getElementById('open-archive-drawer-btn');
   const archiveAside = document.querySelector('.clues-archive');
