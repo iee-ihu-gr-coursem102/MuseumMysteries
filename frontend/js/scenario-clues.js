@@ -8,6 +8,8 @@
   const searchBtn = document.getElementById('archive-search-btn');
   const presetsGrid = document.getElementById('archive-presets');
   const emptyBox = document.getElementById('collection-empty');
+  const collectionCountEl = document.getElementById('collection-count');
+  const reloadCollectionBtn = document.getElementById('reload-collection-btn');
   const sourceTabs = Array.from(document.querySelectorAll('[data-source-tab]'));
   const europeanaControls = Array.from(document.querySelectorAll('[data-europeana-controls]'));
   const drawerBtn = document.getElementById('open-archive-drawer-btn');
@@ -20,6 +22,8 @@
 
   let activeIndex = 0;
   let activeSource = 'collection';
+  let collectionItems = [];
+  let collectionExpanded = false;
 
   const getClueCount = () => editorsContainer.querySelectorAll('[data-clue-panel]').length;
 
@@ -57,6 +61,28 @@
 
     syncUrlBox();
   };
+    
+    const syncSlotThumbnails = () => {
+      slotsContainer.querySelectorAll('[data-slot-wrap]').forEach((wrap) => {
+        const idx = Number(wrap.dataset.slotWrap);
+        const box = wrap.querySelector('.clue-slot__box');
+        const panel = editorsContainer.querySelector(`[data-clue-panel="${idx}"]`);
+        const thumb = (panel?.dataset.thumb || wrap.dataset.thumb || '').trim();
+        if (!box) return;
+
+        box.innerHTML = '';
+        if (!thumb) return;
+
+        const img = document.createElement('img');
+        img.src = thumb;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.className = 'clue-slot__thumb';
+        img.addEventListener('error', () => { box.innerHTML = ''; }, { once: true });
+        box.appendChild(img);
+      });
+    };
+
 
     const applyPresetToClue = (targetIdx, item) => {
     const payload = typeof item === 'string' ? { title: item } : (item || {});
@@ -81,6 +107,15 @@
     }
     if (panelUrl && payload.url) {
       panelUrl.value = payload.url;
+      if (targetIdx === activeIndex) {
+        syncUrlBox();
+      }
+    }
+    if (panel && typeof payload.thumb === 'string') {
+      panel.dataset.thumb = payload.thumb;
+      const slotWrap = slotsContainer.querySelector(`[data-slot-wrap="${targetIdx}"]`);
+      if (slotWrap) slotWrap.dataset.thumb = payload.thumb;
+      syncSlotThumbnails();
     }
 
     if (panel) {
@@ -176,6 +211,7 @@
     europeanaId: card.dataset.europeanaId || '',
     title: card.dataset.presetTitle || '',
     url: card.dataset.url || '',
+    thumb: card.dataset.thumb || '',
     year: card.dataset.year || '',
     place: card.dataset.place || '',
     creator: card.dataset.creator || '',
@@ -202,9 +238,24 @@
   const renderCards = (items) => {
     if (!presetsGrid) return;
     presetsGrid.innerHTML = '';
+    const isCollection = activeSource === 'collection';
+    const count = items.length;
+
     if (emptyBox) {
-      emptyBox.hidden = activeSource !== 'collection' || items.length > 0;
+      emptyBox.hidden = !isCollection;
     }
+    if (collectionCountEl && isCollection) {
+      collectionCountEl.textContent = count === 0
+        ? 'Η συλλογή σου είναι άδεια.'
+        : `Έχεις ${count} ${count === 1 ? 'στοιχείο' : 'στοιχεία'} στη συλλογή σου.`;
+    }
+    if (isCollection && !collectionExpanded) {
+      presetsGrid.hidden = true;
+      return;
+    }
+    presetsGrid.hidden = false;
+
+
     items.forEach((item) => {
       const id = String(item.europeana_id || item.id || '');
       const title = String(item.title || 'Αντικείμενο');
@@ -222,6 +273,7 @@
       btn.dataset.europeanaId = id;
       btn.dataset.presetTitle = title;
       btn.dataset.url = sourceUrl;
+      btn.dataset.thumb = thumb;
       btn.dataset.year = year;
       btn.dataset.place = place;
       btn.dataset.creator = creator;
@@ -270,11 +322,13 @@
       const res = await fetch(endpoint);
       if (!res.ok) return;
       const data = await res.json();
-      renderCards(Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []));
+      collectionItems = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+      renderCards(collectionItems);
       return;
     }
 
     if (emptyBox) emptyBox.hidden = true;
+    if (presetsGrid) presetsGrid.hidden = false;
     const baseUrl = form?.dataset.searchUrl || '/MuseumMysteries/backend/europeana/search.php';
     const era = document.getElementById('archive-era')?.value || 'all';
     const [yearFrom, yearTo] = era === 'all' ? ['', ''] : era.split('-');
@@ -305,7 +359,16 @@
     archiveAside?.classList.toggle('is-open');
   });
   loadSource('collection');
-  document.getElementById('reload-collection-btn')?.addEventListener('click', () => loadSource('collection'));
+  reloadCollectionBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    activeSource = 'collection';
+    collectionExpanded = !collectionExpanded;
+    if (collectionItems.length > 0) {
+      renderCards(collectionItems);
+    } else {
+      loadSource('collection');
+    }
+  });
 
   if (addBtn) {
     addBtn.addEventListener('click', () => {
@@ -432,6 +495,7 @@
       const num = wrap.querySelector('.clue-slot__num');
       if (num) num.textContent = `${i + 1}.`;
     });
+    syncSlotThumbnails();
   };
 
   // ✕ μόνο όταν υπάρχουν περισσότερα από 3 στοιχεία (το ελάχιστο)
@@ -501,6 +565,7 @@
   updateRemoveButtons();
   updateMoveButtons();
   syncUrlBox();
+  syncSlotThumbnails();
 
 })(); // <-- τέλος του υπάρχοντος κώδικα του scenario-clues.js
 
