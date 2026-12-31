@@ -398,8 +398,6 @@ require APP_ROOT . '/backend/includes/header.php';
 
         <div class="clues-archive__filters">
           <select id="archive-type" class="input input--sm" aria-label="Τύπος μέσου">
-            <option value="images" selected>Εικόνες</option>
-          <select id="archive-type" class="input input--sm" aria-label="Τύπος μέσου">
             <option value="IMAGE" selected>Εικόνες</option>
             <option value="">Όλα</option>
           </select>
