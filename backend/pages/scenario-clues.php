@@ -569,5 +569,6 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
+<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
 
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>
