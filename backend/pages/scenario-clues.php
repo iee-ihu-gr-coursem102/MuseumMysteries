@@ -387,7 +387,8 @@ require APP_ROOT . '/backend/includes/header.php';
         data-autosave-form
         data-search-url="<?= e(url('backend/europeana/search.php')) ?>"
         data-collection-url="<?= e(url('backend/api/save-collection.php')) ?>"
-        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>">
+        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>"
+        data-collection-token="<?= e($_SESSION['collection_csrf_token']) ?>">
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
