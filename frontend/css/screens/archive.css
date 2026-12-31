@@ -639,3 +639,10 @@
 #artifact-correction-message[data-state="error"] {
     color: #9c3022;
 }
+
+/* «✎ Διόρθωση» δίπλα σε πεδίο με εγκεκριμένη διόρθωση (ίδια ετικέτα με το «Τι έμαθες», learned.css) */
+.artifact-fixed-tag {
+    margin-left: 6px;
+    font-size: 10px;
+    vertical-align: 2px;
+}
