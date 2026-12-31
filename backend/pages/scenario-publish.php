@@ -127,10 +127,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         $upd = $pdo->prepare(
             "UPDATE scenarios
-             SET publication_status = 'in_review'
-             WHERE id = :id AND creator_id = :creator_id"
+             SET publication_status = 'in_review', visibility = :visibility
+             WHERE id = :id AND creator_id = :creator_id
+               AND publication_status IN ('draft', 'returned')"
         );
         $upd->execute([
+            ':visibility' => $visibility,
             ':id'         => $scenarioId,
             ':creator_id' => $authorId,
         ]);
