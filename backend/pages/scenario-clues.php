@@ -5,9 +5,13 @@ declare(strict_types=1);
  * Editor: Βήμα 3 — Στοιχεία υπόθεσης & γρίφοι (Mockup 27)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 require_once __DIR__ . '/../europeana/client.php';
 
 require_role('creator');
+if (empty($_SESSION['collection_csrf_token'])) {
+    $_SESSION['collection_csrf_token'] = bin2hex(random_bytes(32));
+}
 $authorId   = (int) current_user()['id'];
 $scenarioId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
@@ -46,19 +50,19 @@ if (!empty($row['updated_at'])) {
 
 $makeEmptyClue = static function (int $index): array {
     return [
-        'title'         => 'Στοιχείο ' . $index,
-        'europeana_url' => '',
-        'year'          => '',
+        'title'           => 'Στοιχείο ' . $index,
+        'europeana_url'   => '',
+        'year'            => '',
         'place'           => '',
         'creator'         => '',
         'missing_year'    => false,
         'missing_place'   => false,
         'missing_creator' => false,
-        'riddle'        => '',
-        'answer'        => '',
-        'variants'      => '',
-        'hints'         => ['', '', ''],
-        'in_mystery'    => '',
+        'riddle'          => '',
+        'answer'          => '',
+        'variants'        => '',
+        'hints'           => ['', '', ''],
+        'in_mystery'      => '',
     ];
 };
 
@@ -86,7 +90,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
     $evStmt = $pdo->prepare(
         'SELECT e.id, e.description, e.artifact_id, e.position,
                 a.europeana_id, a.title AS artifact_title, a.date_text, a.place, a.creator, a.source_url,
-                sa.in_mystery
+                a.image_url, sa.in_mystery
          FROM evidence e
          LEFT JOIN artifacts a ON a.id = e.artifact_id
          LEFT JOIN scenario_artifacts sa ON sa.scenario_id = e.scenario_id AND sa.artifact_id = e.artifact_id
@@ -144,6 +148,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
         $clues[] = [
             'title'           => (string) ($ev['description'] !== '' ? $ev['description'] : ($ev['artifact_title'] ?? ('Στοιχείο ' . ($i + 1)))),
             'europeana_url'   => (string) ($ev['source_url'] ?? $ev['europeana_id'] ?? ''),
+            'image_url'       => (string) ($ev['image_url'] ?? ''),
             'year'            => $year,
             'place'           => $place,
             'creator'         => $creator,
@@ -168,6 +173,7 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
 $clues = $loadCluesFromDb($pdo, $scenarioId);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $isAutosave = !empty($_POST['autosave']);
     $rawClues   = $_POST['clues'] ?? [];
     $parsed     = [];
 
@@ -197,21 +203,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
     }
 
-
     while (count($parsed) < 3) {
         $parsed[] = $makeEmptyClue(count($parsed) + 1);
     }
 
     // Το πρόχειρο αποθηκεύεται πάντα, ακόμα και μισό: στοιχείο χωρίς έκθεμα μένει με artifact_id NULL
     // (migration 005). Το αν λείπει έκθεμα ελέγχεται στη Δημοσίευση (βήμα 5, #78).
-
     try {
         $pdo->beginTransaction();
         $pdo->prepare('DELETE FROM evidence WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
         $pdo->prepare('DELETE FROM puzzles WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
         // Και τα εκθέματα του σεναρίου: αλλιώς ένα έκθεμα που άλλαξε μένει συνδεδεμένο με το σενάριο
         $pdo->prepare('DELETE FROM scenario_artifacts WHERE scenario_id = :sid')->execute([':sid' => $scenarioId]);
-    
+
         $artUpsert = $pdo->prepare(
             'INSERT INTO artifacts (europeana_id, title, date_text, place, creator, source_url, image_url)
              VALUES (:europeana_id, :title, :date_text, :place, :creator, :source_url, :image_url)
@@ -228,10 +232,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'INSERT INTO scenario_artifacts (scenario_id, artifact_id, in_mystery) VALUES (:sid, :aid, :im)
              ON DUPLICATE KEY UPDATE in_mystery = VALUES(in_mystery)'
         );
-        $evIns    = $pdo->prepare('INSERT INTO evidence (scenario_id, description, artifact_id, position) VALUES (:sid, :desc, :aid, :pos)');
-        $pzIns    = $pdo->prepare('INSERT INTO puzzles (scenario_id, type, prompt, position, points) VALUES (:sid, :type, :prompt, :pos, 100)');
-        $ansIns   = $pdo->prepare('INSERT INTO puzzle_answers (puzzle_id, answer_value, is_primary) VALUES (:pid, :ans, :primary)');
-        $hintIns  = $pdo->prepare('INSERT INTO hints (puzzle_id, hint_text, point_cost, position) VALUES (:pid, :hint, :cost, :pos)');
+        $evIns     = $pdo->prepare('INSERT INTO evidence (scenario_id, description, artifact_id, position) VALUES (:sid, :desc, :aid, :pos)');
+        $pzIns     = $pdo->prepare('INSERT INTO puzzles (scenario_id, type, prompt, position, points) VALUES (:sid, :type, :prompt, :pos, 100)');
+        $ansIns    = $pdo->prepare('INSERT INTO puzzle_answers (puzzle_id, answer_value, is_primary) VALUES (:pid, :ans, :primary)');
+        $hintIns   = $pdo->prepare('INSERT INTO hints (puzzle_id, hint_text, point_cost, position) VALUES (:pid, :hint, :cost, :pos)');
         $unlockIns = $pdo->prepare('INSERT INTO puzzle_unlocks (puzzle_id, evidence_id) VALUES (:pid, :eid)');
 
         foreach ($parsed as $idx => $clue) {
@@ -309,13 +313,28 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
         $pdo->commit();
     } catch (Throwable $e) {
-        if ($pdo->inTransaction()) { $pdo->rollBack(); }
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log($e->getMessage());
+
+        // Στο autosave επιστρέφουμε JSON σφάλματος χωρίς flash/redirect
+        if ($isAutosave) {
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'error' => 'Η αποθήκευση δεν έγινε.'], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+
         flash('error', 'Η αποθήκευση δεν έγινε. Δοκίμασε ξανά.');
         redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
     }
 
-
+    // Στο autosave δεν βάζουμε flash() ούτε κάνουμε redirect για να μη μαζεύονται μηνύματα
+    if ($isAutosave) {
+        http_response_code(204);
+        exit;
+    }
 
     if (isset($_POST['prev_step'])) {
         redirect('backend/pages/scenario-story.php?id=' . $row['id']);
@@ -325,10 +344,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $nextPage = $row['type'] === 'escape_room'
             ? 'backend/pages/scenario-locks.php'
             : 'backend/pages/scenario-suspects.php';
+
+        // Guard μέχρι να υλοποιηθούν οι σελίδες του Βήματος 4 (#166 / locks) ώστε να μην προκύπτει 404
         if (is_file(APP_ROOT . '/' . $nextPage)) {
             redirect($nextPage . '?id=' . $row['id']);
         }
+
+        flash('info', 'Το Βήμα 4 δεν είναι ακόμη διαθέσιμο.');
+        redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
     }
+
+    
 
     flash('success', 'Τα στοιχεία και οι γρίφοι αποθηκεύτηκαν στη βάση δεδομένων.');
     redirect('backend/pages/scenario-clues.php?id=' . $row['id']);
@@ -338,16 +364,9 @@ $pageTitle = 'Επεξεργασία σεναρίου · Βήμα 3';
 $activeNav = 'scenarios';
 $isEscape  = $row['type'] === 'escape_room';
 
-
 require APP_ROOT . '/backend/includes/header.php';
 ?>
 
-<?php
-$step4File = $isEscape
-    ? 'backend/pages/scenario-locks.php'
-    : 'backend/pages/scenario-suspects.php';
-$step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
-?>
 <section class="scenario-editor">
   <header class="scenario-editor__bar">
     <h1 class="scenario-editor__title">
@@ -355,44 +374,37 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
       <?php if ((string) $row['title'] !== ''): ?><span class="scenario-editor__name">· <?= e((string) $row['title']) ?></span><?php endif; ?>
     </h1>
     <?php if ($savedAt !== null): ?>
-      <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+      <p class="scenario-editor__saved" data-autosave-status>✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
+    <?php else: ?>
+      <p class="scenario-editor__saved" data-autosave-status hidden></p>
     <?php endif; ?>
   </header>
 
-<nav aria-label="Βήματα οδηγού σεναρίου">
-  <ol class="tabs">
-    <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $row['id'])) ?>">1 Τύπος ✓</a></li>
-    <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $row['id'])) ?>">2 Ιστορία ✓</a></li>
-    <li><span class="tabs__tab" aria-current="step">3 Στοιχεία &amp; γρίφοι</span></li>
-    <li>
-      <?php if (is_file(APP_ROOT . '/' . $step4File)): ?>
-        <a class="tabs__tab" href="<?= e(url($step4File . '?id=' . $row['id'])) ?>"><?= $step4Label ?></a>
-      <?php else: ?>
-        <span class="tabs__tab"><?= $step4Label ?></span>
-      <?php endif; ?>
-    </li>
-    <li><span class="tabs__tab">5 Δημοσίευση</span></li>
-  </ol>
-</nav>
+  <?php scenario_tabs((int) $row['id'], $isEscape, 3); ?>
 
   <form class="tabs-panel scenario-form clues-form" method="post"
         action="<?= e(url('backend/pages/scenario-clues.php?id=' . $row['id'])) ?>"
-        data-search-url="<?= e(url('backend/europeana/search.php')) ?>">
+        data-autosave-form
+        data-search-url="<?= e(url('backend/europeana/search.php')) ?>"
+        data-collection-url="<?= e(url('backend/api/save-collection.php')) ?>"
+        data-check-answer-url="<?= e(url('backend/api/check-answer.php')) ?>"
+        data-collection-token="<?= e($_SESSION['collection_csrf_token']) ?>">
 
     <div class="clues-layout">
       <!-- Αριστερή στήλη: Αναζήτηση στο Europeana -->
       <aside class="clues-archive paper paper--white" aria-label="Αναζήτηση στο Europeana">
         <h2 class="clues-archive__title">ΑΝΑΖΗΤΗΣΗ ΣΤΟ EUROPEANA</h2>
 
-        <div class="field">
+        <div class="field clues-archive__search-row">
           <label for="archive-search" class="visually-hidden">Αναζήτηση</label>
           <input id="archive-search" type="search" class="input input--sm" value="Paris 1890" placeholder="π.χ. Paris 1890">
+          <button type="button" class="btn btn--secondary btn--sm" id="archive-search-btn">Αναζήτηση</button>
         </div>
 
         <div class="clues-archive__filters">
           <select id="archive-type" class="input input--sm" aria-label="Τύπος μέσου">
-            <option value="images" selected>Εικόνες</option>
-            <option value="all">Όλα</option>
+            <option value="IMAGE" selected>Εικόνες</option>
+            <option value="">Όλα</option>
           </select>
           <select id="archive-era" class="input input--sm" aria-label="Χρονική περίοδος">
             <option value="1880-1900" selected>1880-1900</option>
@@ -403,14 +415,26 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
           </label>
         </div>
 
+        <div class="clues-archive__empty" id="collection-empty" hidden>
+          <p id="collection-count">Η συλλογή σου είναι άδεια.</p>
+          <a class="btn btn--secondary btn--sm" href="<?= e(url('backend/pages/archive.php')) ?>">Μετάβαση στο Αρχείο</a>
+          <button type="button" class="btn btn--secondary btn--sm" id="reload-collection-btn">Η συλλογή μου</button>
+        </div>
+
+
         <div class="clues-archive__grid" id="archive-presets" aria-live="polite"></div>
+        <p class="clues-archive__status" id="archive-status" role="status" aria-live="polite" hidden></p>
 
         <div class="field clues-archive__url">
           <label for="clue-europeana-url">Σύνδεσμος Europeana (URL)</label>
           <input id="clue-europeana-url" type="url" class="input input--sm" placeholder="https://www.europeana.eu/...">
         </div>
-
       </aside>
+
+      <button type="button" class="btn btn--secondary clues-mobile-picker-btn" id="open-archive-drawer-btn">
+        Διάλεξε έκθεμα
+      </button>
+
 
       <!-- Δεξιά κύρια περιοχή: Στοιχεία υπόθεσης & φόρμα γρίφου -->
       <div class="clues-main">
@@ -423,7 +447,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
         <div class="clues-slots-wrap">
           <div class="clues-slots" id="clues-slots" role="tablist" aria-label="Λίστα στοιχείων">
             <?php foreach ($clues as $idx => $clue): ?>
-              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>">
+              <div class="clue-slot-item" data-slot-wrap="<?= $idx ?>" data-thumb="<?= e((string) ($clue['image_url'] ?? '')) ?>">
                 <button type="button"
                         class="clue-slot<?= $idx === 0 ? ' is-active' : '' ?>"
                         data-clue-index="<?= $idx ?>"
@@ -470,7 +494,7 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 
               <div class="scenario-form__grid">
                 <div class="field">
-                  <label for="clue-title-<?= $idx ?>">Τίτλος αντικειμένου</label>
+                  <label for="clue-title-<?= $idx ?>">Τίτλος αντικειμένου <span class="req" aria-hidden="true">*</span></label>
                   <input id="clue-title-<?= $idx ?>" name="clues[<?= $idx ?>][title]" type="text"
                          class="input clue-title-input" data-clue-idx="<?= $idx ?>"
                          value="<?= e($clue['title']) ?>" placeholder="π.χ. Χάρτης του Παρισιού">
@@ -484,15 +508,31 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
                 </div>
 
                 <div class="field scenario-form__full">
-                  <label for="clue-riddle-<?= $idx ?>">Γρίφος (ερώτηση)</label>
+                  <label for="clue-riddle-<?= $idx ?>">Γρίφος (ερώτηση) <span class="req" aria-hidden="true">*</span></label>
                   <input id="clue-riddle-<?= $idx ?>" name="clues[<?= $idx ?>][riddle]" type="text"
                          class="input" value="<?= e($clue['riddle']) ?>" placeholder="Σε ποια συνοικία βρίσκεται το ατελιέ στον χάρτη;">
                 </div>
 
                 <div class="field">
-                  <label for="clue-answer-<?= $idx ?>">Σωστή απάντηση</label>
-                  <input id="clue-answer-<?= $idx ?>" name="clues[<?= $idx ?>][answer]" type="text"
-                         class="input" value="<?= e($clue['answer']) ?>" placeholder="Μονμάρτρη">
+                  <label for="clue-answer-<?= $idx ?>">Σωστή απάντηση <span class="req" aria-hidden="true">*</span></label>
+
+                  <!-- Μικρός wrapper ώστε το input και το κουμπί να κάθονται δίπλα-δίπλα -->
+                  <div class="field__inline">
+                    <input id="clue-answer-<?= $idx ?>" name="clues[<?= $idx ?>][answer]" type="text"
+                          class="input" value="<?= e($clue['answer']) ?>" placeholder="Μονμάρτρη">
+
+                    <!-- Κουμπί δοκιμής: type="button" για να μην κάνει submit τη φόρμα του σεναρίου -->
+                    <button type="button" class="btn btn--secondary btn--sm" data-test-answer>
+                      Δοκίμασε
+                    </button>
+                  </div>
+
+                  <!-- Κρυφό κουτί δοκιμής: ανοίγει μόνο όταν πατηθεί το «Δοκίμασε» -->
+                  <div class="answer-test" hidden>
+                    <input type="text" class="input" placeholder="Γράψε δοκιμαστική απάντηση…" data-test-given>
+                    <button type="button" class="btn btn--primary btn--sm" data-test-submit>Έλεγχος</button>
+                    <span class="answer-test__result" role="status" aria-live="polite"></span>
+                  </div>
                 </div>
 
                 <div class="field scenario-form__wide">
@@ -522,8 +562,6 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
             </fieldset>
           <?php endforeach; ?>
         </div>
-
-        
       </div>
     </div>
 
@@ -536,4 +574,6 @@ $step4Label = $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι';
 </section>
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
+<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
+
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

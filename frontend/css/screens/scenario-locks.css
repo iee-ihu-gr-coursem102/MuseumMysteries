@@ -1,0 +1,199 @@
+/* scenario-locks.css — Βήμα 4 (escape room): λουκέτα, χρονολογική σειρά & προεπισκόπηση πόρτας */
+
+.locks-form.tabs-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas:
+    "main preview"
+    "foot foot";
+  gap: 24px 28px;
+}
+
+.locks-main {
+  grid-area: main;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.locks-board,
+.locks-chronology {
+   padding: 20px 22px;
+}
+
+.locks-board__head {
+   display: flex;
+   align-items: flex-start;
+   justify-content: space-between;
+   gap: 14px;
+   margin-bottom: 16px;
+}
+
+.locks-board__hint {
+   margin: 4px 0 0;
+   font-size: 0.9rem;
+   color: var(--muted);
+}
+
+.locks-list {
+   display: grid;
+   gap: 12px;
+}
+
+.lock-row {
+   display: grid;
+   grid-template-columns: 44px repeat(3, minmax(0, 1fr)) 32px;
+   gap: 12px;
+   align-items: end;
+   padding: 12px 14px;
+}
+
+.lock-row__icon {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   justify-content: center;
+   gap: 2px;
+   align-self: center;
+}
+
+.lock-row__icon svg {
+   width: 34px;
+   height: auto;
+   display: block;
+}
+
+.lock-row__num {
+   font-size: 0.78rem;
+   font-weight: 700;
+   color: var(--ink);
+   line-height: 1;
+}
+
+
+.lock-row__remove {
+   width: 28px;
+   height: 28px;
+   border: 1px solid rgb(42 33 27 / .25);
+   border-radius: 999px;
+   background: var(--paper);
+   color: var(--ink);
+   cursor: pointer;
+   align-self: end;
+  margin-bottom: 4px;
+}
+
+.locks-chrono-grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+   gap: 12px;
+   margin-top: 12px;
+}
+
+.locks-duration {
+   max-width: 200px;
+   margin-top: 14px;
+}
+
+/* Προεπισκόπηση πόρτας «ΑΡΧΕΙΟ» */
+.door-preview {
+   display: grid;
+   gap: 10px;
+}
+
+.door-preview__timer {
+   justify-self: flex-start;
+   padding: 4px 10px;
+   border-radius: 4px;
+   background: #1b1715;
+   color: #f5efe6;
+   font: 700 0.85rem/1.2 var(--font-ui);
+}
+
+.door-preview__panel {
+   padding: 18px 14px 24px;
+   border-radius: 6px;
+   background: linear-gradient(180deg, #523522 0%, #3b2416 100%);
+   border: 6px solid #2b1a10;
+   color: #f5efe6;
+   text-align: center;
+}
+
+.door-preview__title {
+   margin: 0 0 14px;
+   font-weight: 700;
+   letter-spacing: 0.08em;
+   color: #d7a64a;
+}
+
+.door-preview__locks {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(76px, 1fr));
+   gap: 12px 14px;
+   justify-items: center;
+}
+
+.door-lock-chip {
+   display: grid;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 2px;
+   width: 100%;
+   max-width: 86px;
+   overflow: hidden;
+   padding: 10px 8px;
+   border-radius: 6px;
+   background: rgb(255 255 255 / .09);
+   font-size: 0.78rem;
+}
+
+.door-lock-chip:last-child:nth-child(odd) {
+   grid-column: 1 / -1;
+}
+
+
+.door-lock-chip svg {
+   width: 28px;
+   height: auto;
+   display: block;
+}
+
+.door-lock-chip__num {
+   font-size: 0.76rem;
+   font-weight: 700;
+   color: #f5efe6;
+   line-height: 1;
+   margin-top: 2px;
+}
+
+
+.door-lock-chip strong {
+   overflow: hidden;
+   text-overflow: ellipsis;
+   white-space: nowrap;
+   font-size: 0.76rem;
+   font-weight: 600;
+   color: rgb(245 239 230 / .85);
+   line-height: 1.1;
+}
+
+@media (max-width: 900px) {
+.locks-form.tabs-panel {
+     grid-template-columns: 1fr;
+     grid-template-areas:
+       "main"
+       "preview"
+       "foot";
+   }
+
+.lock-row {
+     grid-template-columns: 1fr;
+     align-items: stretch;
+   }
+}
+
+.locks-form .scenario-form__step {
+   color: var(--ink);
+   font-weight: 600;
+}
