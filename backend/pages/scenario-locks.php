@@ -255,7 +255,7 @@ require APP_ROOT . '/backend/includes/header.php';
  $step3Done = !empty($artifacts);
   ?>
 
- 
+<?= scenario_tabs($scenarioId, true, 4) ?>
  <nav aria-label="Βήματα οδηγού σεναρίου">
    <ol class="tabs">
      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος<?= $step1Done ? ' ✓' : '' ?></a></li>
