@@ -261,3 +261,43 @@
     transform: none;
   }
 }
+
+/* Κινητό οριζόντια: το πλάτος περισσεύει, το ύψος λείπει.
+   Polaroid και σημείωμα δίπλα δίπλα, πιο σφιχτά, ώστε ο φάκελος να χωράει στην οθόνη χωρίς κύλιση,
+   και τα 3 βήματα του «Πώς λειτουργεί» σε τρεις στήλες. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .landing { gap: 14px; padding: 6px 0 14px; }
+
+  .landing__dossier { margin-top: 24px; padding: 20px 22px 22px; }
+  .landing__dossier .landing__tab-label { top: -24px; padding: 4px 22px 6px; font-size: .95rem; }
+
+  .landing__board { grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+
+  .landing__polaroid-wrap .paperclip { top: -34px; left: -4px; transform: rotate(-12deg) scale(.75); }   /* στη γωνία, όχι πάνω στο κείμενο */
+  .landing__polaroid { height: 100%; padding: 10px 10px 18px; transform: rotate(-1.5deg); }
+  .landing__polaroid-screen { height: 100%; padding: 14px 18px; gap: 6px; justify-content: center; }
+  .landing__polaroid-heading { margin: 0 0 2px; font-size: 1.05rem; }
+  .landing__polaroid-sub { margin: 4px 0 0; font-size: .88rem; }
+  .landing__polaroid .btn { padding-block: 7px; }
+
+  .landing__note { min-height: 0; padding: 16px 20px 18px 38px; gap: 8px; }
+  .landing__case-row { gap: 10px; flex-wrap: nowrap; }
+  .landing__case-label { font-size: 1.15rem; white-space: nowrap; }
+  .landing__case-input { min-width: 0; }
+  .landing__case-hint { margin: -2px 0 2px; font-size: .85rem; }
+  .landing__case-submit { min-width: 0; padding-block: 7px; }
+  .landing__stamp {
+    position: absolute;                          /* πάλι πάνω στη γωνία, όπως στον υπολογιστή, όχι σε δική του γραμμή */
+    right: -8px;
+    bottom: -14px;
+    margin: 0;
+    font-size: .85rem;
+    padding: 4px 10px;
+    transform: rotate(-8deg);
+  }
+
+  .landing__how { padding: 14px 20px; }
+  .landing__how h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .landing__steps { grid-template-columns: repeat(3, 1fr); gap: 18px; padding-left: 18px; font-size: .88rem; }
+}
+
