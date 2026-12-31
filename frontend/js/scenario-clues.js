@@ -305,6 +305,7 @@
     archiveAside?.classList.toggle('is-open');
   });
   loadSource('collection');
+  document.getElementById('reload-collection-btn')?.addEventListener('click', () => loadSource('collection'));
 
   if (addBtn) {
     addBtn.addEventListener('click', () => {
