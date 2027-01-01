@@ -28,7 +28,7 @@ $enteredCode = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!session_csrf_ok()) {
         flash('error', 'Μη έγκυρο αίτημα ασφαλείας (CSRF). Δοκιμάστε ξανά.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     $enteredCode = trim((string) ($_POST['join_code'] ?? ''));
