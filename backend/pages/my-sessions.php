@@ -62,10 +62,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // [ΧΡ-37] Έλεγχος αν ο παίκτης είναι ήδη εγγεγραμμένος στη συνεδρία
     $checkStmt = db()->prepare(
-        'SELECT id FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
-    );
-    $checkStmt->execute([$sessionId, $userId]);
-    $checkStmt = db()->prepare(
         'SELECT id, nickname FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
     );
     $checkStmt->execute([$sessionId, $userId]);
