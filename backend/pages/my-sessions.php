@@ -25,6 +25,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('backend/pages/my-sessions.php');
     }
 
+    // «Συνέχεια» / «Κατάταξη» από τη λίστα: μόνο για δική του συμμετοχή
+    if (isset($_POST['continue'])) {
+        $stmt = db()->prepare(
+            'SELECT p.id, p.nickname, gs.status FROM participants p
+               JOIN game_sessions gs ON gs.id = p.session_id
+              WHERE p.id = ? AND p.user_id = ? LIMIT 1'
+        );
+        $stmt->execute([(int) $_POST['continue'], $userId]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            flash('error', 'Δεν βρέθηκε η συμμετοχή.');
+            redirect('backend/pages/my-sessions.php');
+        }
+        $_SESSION['guest'] = ['participant_id' => (int) $row['id'], 'nickname' => $row['nickname']];
+        redirect($row['status'] === 'finished' ? 'backend/pages/session-ranking.php' : 'index.php');
+    }
+
     $enteredCode = trim((string) ($_POST['join_code'] ?? ''));
     $code        = normalize_join_code($enteredCode);
 
