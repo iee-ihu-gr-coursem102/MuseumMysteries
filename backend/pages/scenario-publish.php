@@ -191,21 +191,7 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <nav aria-label="Βήματα οδηγού σεναρίου">
-    <ol class="tabs">
-      <<li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">1 Τύπος<?= !empty($stepsDone[1]) ? ' ✓' : '' ?></a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-story.php?id=' . $scenarioId)) ?>">2 Ιστορία<?= !empty($stepsDone[2]) ? ' ✓' : '' ?></a></li>
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenarioId)) ?>">3 Στοιχεία &amp; γρίφοι<?= !empty($stepsDone[3]) ? ' ✓' : '' ?></a></li>
-      <li>
-        <?php if (is_file(APP_ROOT . '/' . $prevPage)): ?>
-          <a class="tabs__tab" href="<?= e(url($prevPage . '?id=' . $scenarioId)) ?>"><?= ($isEscape ? '4 Λουκέτα' : '4 Ύποπτοι') . (!empty($stepsDone[4]) ? ' ✓' : '') ?></a>
-        <?php else: ?>
-          <span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span>
-        <?php endif; ?>
-      </li>
-      <li><span class="tabs__tab" aria-current="step">5 Δημοσίευση</span></li>
-    </ol>
-  </nav>
+  <?php scenario_tabs($scenarioId, $isEscape, 5); ?>
 
   <form class="tabs-panel scenario-form publish-form" method="post"
         action="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">
