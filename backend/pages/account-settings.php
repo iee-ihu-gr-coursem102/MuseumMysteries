@@ -90,7 +90,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <div class="flash flash--error" role="alert"><?= e($error) ?></div>
   <?php endif; ?>
 
-    <section class="paper paper--white acct-panel acct-panel--wide" aria-labelledby="sec-password">
+  <section class="paper paper--white acct-panel acct-panel--wide" aria-labelledby="sec-password">
     <h2 id="sec-password">Αλλαγή κωδικού πρόσβασης</h2>
     <p class="acct-panel__desc">
       Επιλέξτε νέο κωδικό τουλάχιστον 8 χαρακτήρων. Μετά την αλλαγή ανανεώνεται η συνεδρία.
