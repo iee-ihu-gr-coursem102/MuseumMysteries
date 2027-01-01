@@ -348,7 +348,7 @@ require_once __DIR__ . '/../../includes/header.php';
           $sourceUrl = (string) ($correction['source_url'] ?? '');
 
           if (!preg_match('~^https?://~i', $imageUrl)) {
-              $imageUrl = url('frontend/img/sample.jpg');
+              $imageUrl = url('frontend/img/no-image.svg');
           }
           ?>
 
@@ -439,9 +439,9 @@ require_once __DIR__ . '/../../includes/header.php';
       <ul class="admin-reports__list">
         <?php foreach ($reports as $report): ?>
           <?php
-            // Ασφαλής εικόνα σεναρίου με fallback σε υπαρκτό asset του repo
+            // Ασφαλής εικόνα σεναρίου· χωρίς εικόνα → no-image.svg (#184)
             $rawCover    = trim((string) ($report['cover_image'] ?? ''));
-            $fallbackUrl = url('frontend/img/sample.jpg');
+            $fallbackUrl = url('frontend/img/no-image.svg');
             $coverUrl    = $rawCover !== ''
                 ? (preg_match('#^(https?://|/)#i', $rawCover) ? $rawCover : url($rawCover))
                 : $fallbackUrl;

@@ -27,13 +27,6 @@
 }
 .scenario-editor__name { font: 400 15px var(--font-ui); color: var(--paper); }
 .scenario-editor__saved { margin: 0; font: 13px var(--font-ui); color: #8fcf94; }
-.scenario-editor__mode {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--red);
-  color: #fff;
-  font: 600 12px var(--font-ui);
-}
 
 /* ---- Ο φάκελος: φόρμα αριστερά, προεπισκόπηση δεξιά, κουμπιά κάτω ---- */
 .scenario-form.tabs-panel {
@@ -182,6 +175,40 @@
   border-top: 1px solid rgb(42 33 27 / .18);
 }
 .scenario-form__step { margin-right: auto; font: 13px var(--font-ui); color: var(--muted); }
+
+/* #186 — Αστεράκι υποχρεωτικών πεδίων */
+.req {
+  color: var(--color-danger, #b42318);
+  margin-left: 3px;
+  font-weight: 700;
+}
+
+/* Κρατά την ετικέτα «Η ΛΥΣΗ» και το αστεράκι (*) στην ίδια γραμμή, χωρίς να σπάει το * σε νέα σειρά */
+.story-sheet__label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* Κρατά το αστεράκι (*) στην ίδια γραμμή με τα labels του Βήματος 3 (π.χ. «Σωστή απάντηση») */
+.scenario-form label:has(.req) {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.scenario-form label .req {
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+/* Κλειδώνει το μέγεθος του αστεριού ώστε να μην συμπιέζεται ή μετακινείται κάτω από το κείμενο */
+.story-sheet__label .req {
+  flex: 0 0 auto;
+  line-height: 1;
+}
 
 /* ---- Tablet / κινητό ---- */
 @media (max-width: 900px) {

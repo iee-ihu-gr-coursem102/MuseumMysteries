@@ -71,7 +71,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="newspaper__box-title">Ο ντετέκτιβ <span class="newspaper__detective"><?= e($detective) ?></span></p>
       <dl class="newspaper__stats">
         <div><dt>Χρόνος</dt><dd><?= $formatTime($result['seconds']) ?></dd></div>
-        <div><dt>Πόντοι</dt><dd class="newspaper__points"><?= $result['practice'] ? 'Δοκιμή' : $result['points'] ?></dd></div>
+        <div><dt>Πόντοι</dt><dd class="newspaper__points"><?= $result['practice'] ? e($result['practice_label']) : $result['points'] ?></dd></div>
         <div><dt>Hints</dt><dd><?= $result['hints'] ?></dd></div>
         <div><dt>Θέση</dt><dd><?= $result['rank'] !== null ? $result['rank'] . 'η <small>από ' . $result['players'] . '</small>' : '—' ?></dd></div>
       </dl>

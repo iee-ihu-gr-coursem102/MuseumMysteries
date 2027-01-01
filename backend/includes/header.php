@@ -108,6 +108,9 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
       <!-- ΕΜ-25: ξανανοίγει τον οδηγό αυτής της οθόνης (guide.js). Χάρτης, γιατί το «?» είναι η σελίδα Βοήθεια (#105) -->
       <button class="help-btn" type="button" data-guide-open aria-label="Οδηγός αυτής της οθόνης" title="Οδηγός αυτής της οθόνης"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></button>
     <?php endif; ?>
+    <?php /* Βοήθεια σε κάθε σελίδα, όχι μόνο στο footer (#105) */ ?>
+    <a class="navbar__help" href="<?= url('backend/pages/help.php') ?>" aria-label="Βοήθεια" title="Βοήθεια"
+       <?= str_ends_with(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?: '', '/help.php') ? 'aria-current="page"' : '' ?>>?</a>
     <?php if (current_mode() === 'visitor'): ?>
       <a class="link-flicker" href="<?= url('backend/pages/login.php') ?>">Σύνδεση</a>
       <a class="btn btn--candle" href="<?= url('backend/pages/register.php') ?>">Γίνε ντετέκτιβ</a>
@@ -121,6 +124,10 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
         <div class="account__menu paper">
           <p class="account__name"><?= e($user['name']) ?></p>
           <a class="account__item" href="<?= url('backend/pages/profile.php') ?>">Προφίλ</a>
+          <a class="account__item" href="<?= url('backend/pages/account-settings.php') ?>">Ρυθμίσεις λογαριασμού</a>
+          <?php if (!has_role('creator') && !$inAdmin): ?>
+             <a class="account__item" href="<?= url('backend/pages/become-creator.php') ?>">Γίνε Συγγραφέας</a>
+          <?php endif; ?>
           <?php if (has_role('admin') && !$inAdmin): ?>
             <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
               <button class="account__item" name="mode" value="admin">Διαχείριση</button>

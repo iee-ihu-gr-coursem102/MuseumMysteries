@@ -27,8 +27,9 @@
   --review-crimson-dark: #7f1d1d;
 
   position: relative;
-  max-width: 1280px;
-  margin: 1rem auto;
+  width: calc(100% - 48px);
+  max-width: 1180px;
+  margin: 24px auto;
   padding: clamp(0.85rem, 2.2vw, 1.5rem);
   background: var(--review-sidebar-bg);
   border: 1px solid var(--review-sidebar-border);
@@ -62,8 +63,7 @@
 .admin-review__title {
   margin: 0;
   color: var(--review-sidebar-ink);
-  font-size: clamp(1.3rem, 2.8vw, 1.95rem);
-  line-height: 1.2;
+  font: 700 clamp(1.6rem, 2.8vw, 2rem)/1.2 var(--font-title);
 }
 
 .admin-review__subtitle,
@@ -475,7 +475,8 @@
 
 @media (max-width: 600px) {
   .admin-review {
-    margin: 0.5rem;
+    width: calc(100% - 1rem);
+    margin: 0.5rem auto;
     border-radius: 10px;
   }
 
@@ -497,14 +498,20 @@
   }
 }
 .admin-export {
-  max-width: 1600px;
-  margin: 24px auto;
+  width: calc(100% - 48px);
+  max-width: 1180px;
+  margin: 0 auto 48px;
   padding: 16px 24px;
+  border-radius: 12px;
 }
 
 .admin-export summary {
   cursor: pointer;
-  font-weight: 600;
+  font: 700 1.1rem var(--font-title);
+}
+
+@media (max-width: 600px) {
+  .admin-export { width: calc(100% - 1rem); }
 }
 
 .admin-export__list {
