@@ -309,7 +309,7 @@ require APP_ROOT . '/backend/includes/header.php';
       </article>
 
       <p class="scenario-preview__note">
-        Μετά τη δημοσίευση μπορείς να ξεκινήσεις συνεδρία με την ομάδα σου.
+        Μετά τη δημοσίευση μπορείς να ξεκινήσεις συνεδρία με κωδικό.
       </p>
     </aside>
 
