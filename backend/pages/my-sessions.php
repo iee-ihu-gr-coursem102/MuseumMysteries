@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // [ΧΡ-34 & ΧΡ-36] Έλεγχος εγκυρότητας μορφής κωδικού
     if (strlen($code) !== JOIN_CODE_LENGTH) {
         flash('error', 'Λανθασμένος κωδικός. Ο κωδικός συνεδρίας πρέπει να έχει ' . JOIN_CODE_LENGTH . ' χαρακτήρες.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     // [ΧΡ-34 & ΧΡ-36] Έλεγχος ύπαρξης συνεδρίας
