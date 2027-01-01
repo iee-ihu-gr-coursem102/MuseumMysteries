@@ -1,0 +1,208 @@
+/* frontend/screens/my-sessions.css — Οθόνη «Οι συνεδρίες μου» (ΧΡ-32 – ΧΡ-38) */
+
+.my-sessions {
+  max-width: 980px;
+  margin: 32px auto 72px;
+  padding: 0 16px;
+}
+
+.my-sessions__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+
+.my-sessions__title {
+  margin: 0;
+  font: 38px/1.1 var(--font-title);
+  color: var(--red);
+}
+
+.my-sessions__subtitle {
+  margin: 0;
+  font: 14px/1.4 var(--font-ui);
+  color: var(--muted);
+}
+
+/* Φόρμα εισαγωγής κωδικού συμμετοχής (ΧΡ-33) */
+.my-sessions__join {
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+}
+
+.my-sessions__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.my-sessions__field {
+  flex: 1 1 240px;
+  min-width: 200px;
+}
+
+.my-sessions__field label {
+  display: block;
+  margin-bottom: 6px;
+  font: 600 13px/1.2 var(--font-ui);
+  letter-spacing: 0.02em;
+  color: var(--dark);
+}
+
+.my-sessions__code-input {
+  width: 100%;
+  padding: 10px 12px;
+  font: 700 18px/1.2 var(--font-type);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1px solid rgb(24 22 20 / 0.28);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--dark);
+}
+
+.my-sessions__code-input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Μηνύματα κατάστασης (ΧΡ-36 / flash) */
+.my-sessions__flash-list {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.my-sessions__flash {
+  padding: 12px 14px;
+  border-radius: 4px;
+  border-left: 4px solid var(--dark);
+  font: 14px/1.45 var(--font-ui);
+}
+
+.my-sessions__flash--success {
+  border-left-color: #1f6f43;
+  background: #eaf6ef;
+  color: #14492c;
+}
+
+.my-sessions__flash--error {
+  border-left-color: var(--red);
+  background: #fbeaea;
+  color: #7c1818;
+}
+
+.my-sessions__flash--info {
+  border-left-color: var(--gold);
+  background: #fbf5e6;
+  color: #5c4309;
+}
+
+/* Λίστα / πίνακας «Οι συνεδρίες μου» (ΧΡ-38) */
+.my-sessions__card {
+  padding: 16px 18px;
+  border-radius: 6px;
+}
+
+.my-sessions__empty {
+  margin: 0;
+  padding: 12px 4px;
+  font: 15px/1.5 var(--font-ui);
+  color: var(--muted);
+}
+
+.my-sessions__code {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgb(24 22 20 / 0.07);
+  font: 700 13px/1.3 var(--font-type);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* Ετικέτες κατάστασης (συντονισμένες με #85 & #96) */
+.my-sessions__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font: 600 12px/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+.my-sessions__status--waiting {
+  background: rgb(24 22 20 / 0.09);
+  color: var(--dark);
+}
+
+.my-sessions__status--active,
+.my-sessions__status--locked {
+  background: #e6f4ec;
+  color: #165b36;
+}
+
+.my-sessions__status--finished {
+  background: rgb(24 22 20 / 0.06);
+  color: var(--muted);
+}
+
+.my-sessions__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  text-decoration: none;
+  font: 600 13px/1.2 var(--font-ui);
+  white-space: nowrap;
+}
+
+/* Responsive διάταξη σε μικρές οθόνες */
+@media (max-width: 720px) {
+  .my-sessions__title {
+    font-size: 30px;
+  }
+
+  .my-sessions__form .btn {
+    width: 100%;
+  }
+
+  .my-sessions__table thead {
+    display: none;
+  }
+
+  .my-sessions__table,
+  .my-sessions__table tbody,
+  .my-sessions__table tr,
+  .my-sessions__table td {
+    display: block;
+    width: 100%;
+  }
+
+  .my-sessions__table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid rgb(24 22 20 / 0.14);
+  }
+
+  .my-sessions__table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+  }
+
+  .my-sessions__table td::before {
+    content: attr(data-label);
+    font: 600 12px/1.2 var(--font-ui);
+    color: var(--muted);
+  }
+}
