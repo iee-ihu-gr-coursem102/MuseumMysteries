@@ -4,7 +4,7 @@
  * Εξαρτάται από: #85 (game_sessions, participants, sessions.php) · Σχετίζεται με: #96 (session-live.php).
  */
 
-require_once __DIR__ . '/../bootstrap.php'; // προσαρμόστε αν το bootstrap είναι αλλού
+require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/sessions.php';
 require_once __DIR__ . '/../includes/session-live.php';
 
