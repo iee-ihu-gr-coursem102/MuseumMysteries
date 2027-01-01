@@ -163,8 +163,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         }
 
 
-        $msg = $visibility === 'groups'
-            ? 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: μόνο οι ομάδες μου).'
+        $msg = $visibility === 'teams_only'
+            ? 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: μόνο για τις συνεδρίες μου).'
             : 'Το σενάριο υποβλήθηκε σε έλεγχο (ορατότητα: δημόσιο μετά από έγκριση admin).';
         flash('success', $msg);
         redirect('backend/pages/scenario-publish.php?id=' . $scenarioId);
