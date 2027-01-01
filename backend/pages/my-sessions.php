@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $session = find_session_by_code($code);
     if (!$session) {
         flash('error', 'Δεν βρέθηκε συνεδρία με αυτόν τον κωδικό.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     $sessionId = (int) $session['id'];
