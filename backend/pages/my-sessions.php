@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/session-live.php';
 
 require_role('player');
 
+$user     = current_user();
 $userId   = (int) $user['id'];
 $nickname = trim((string) ($user['nickname'] ?? $user['name'] ?? $user['username'] ?? ('Παίκτης #' . $userId)));
 
@@ -24,13 +25,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('backend/pages/my-sessions.php');
     }
 
+    // «Συνέχεια» / «Κατάταξη» από τη λίστα: μόνο για δική του συμμετοχή
+    if (isset($_POST['continue'])) {
+        $stmt = db()->prepare(
+            'SELECT p.id, p.nickname, gs.status FROM participants p
+               JOIN game_sessions gs ON gs.id = p.session_id
+              WHERE p.id = ? AND p.user_id = ? LIMIT 1'
+        );
+        $stmt->execute([(int) $_POST['continue'], $userId]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            flash('error', 'Δεν βρέθηκε η συμμετοχή.');
+            redirect('backend/pages/my-sessions.php');
+        }
+        $_SESSION['guest'] = ['participant_id' => (int) $row['id'], 'nickname' => $row['nickname']];
+        redirect($row['status'] === 'finished' ? 'backend/pages/session-ranking.php' : 'index.php');
+    }
+
     $enteredCode = trim((string) ($_POST['join_code'] ?? ''));
     $code        = normalize_join_code($enteredCode);
 
     // [ΧΡ-34 & ΧΡ-36] Έλεγχος εγκυρότητας μορφής κωδικού
     if (strlen($code) !== JOIN_CODE_LENGTH) {
         flash('error', 'Λανθασμένος κωδικός. Ο κωδικός συνεδρίας πρέπει να έχει ' . JOIN_CODE_LENGTH . ' χαρακτήρες.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     // [ΧΡ-34 & ΧΡ-36] Έλεγχος ύπαρξης συνεδρίας
@@ -47,12 +65,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'SELECT id FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
     );
     $checkStmt->execute([$sessionId, $userId]);
-    $existingId = (int) $checkStmt->fetchColumn();
-    if ($existingId > 0) {
-        $_SESSION['guest'] = ['participant_id' => $existingId, 'nickname' => $nickname];
+    $checkStmt = db()->prepare(
+        'SELECT id, nickname FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
+    );
+    $checkStmt->execute([$sessionId, $userId]);
+    $existing = $checkStmt->fetch();
+    if ($existing) {
+        $_SESSION['guest'] = ['participant_id' => (int) $existing['id'], 'nickname' => $existing['nickname']];
         redirect('index.php');
     }
-
     // Έλεγχος κατάστασης συνεδρίας
     if ($session['status'] === 'locked') {
         flash('error', 'Η είσοδος σε αυτή τη συνεδρία είναι κλειδωμένη.');
@@ -75,7 +96,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     session_regenerate_id(true);
     $_SESSION['guest'] = ['participant_id' => $participantId, 'nickname' => $nickname];
     redirect('index.php');
-}
 }
 
 // ---------------------------------------------------------------------------
