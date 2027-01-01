@@ -65,12 +65,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'SELECT id FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
     );
     $checkStmt->execute([$sessionId, $userId]);
-    $existingId = (int) $checkStmt->fetchColumn();
-    if ($existingId > 0) {
-        $_SESSION['guest'] = ['participant_id' => $existingId, 'nickname' => $nickname];
+    $checkStmt = db()->prepare(
+        'SELECT id, nickname FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
+    );
+    $checkStmt->execute([$sessionId, $userId]);
+    $existing = $checkStmt->fetch();
+    if ($existing) {
+        $_SESSION['guest'] = ['participant_id' => (int) $existing['id'], 'nickname' => $existing['nickname']];
         redirect('index.php');
     }
-
     // Έλεγχος κατάστασης συνεδρίας
     if ($session['status'] === 'locked') {
         flash('error', 'Η είσοδος σε αυτή τη συνεδρία είναι κλειδωμένη.');
