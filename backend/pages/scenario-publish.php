@@ -257,7 +257,7 @@ require APP_ROOT . '/backend/includes/header.php';
         <legend class="publish-visibility__legend">Ποιος θα μπορεί να το παίξει;</legend>
         <div class="publish-visibility__grid">
           <label class="visibility-card">
-            <input type="radio" name="visibility" value="teams_only" <?= $visibility === 'teams_only' ? 'checked' : '' ?>>
+            <input type="radio" name="visibility" value="public" <?= $visibility === 'public' ? 'checked' : '' ?>>
             <span class="visibility-card__text">
               <strong class="visibility-card__title">Δημόσιο</strong>
               <small class="visibility-card__desc">Στον κατάλογο για όλους (μετά από έγκριση admin)</small>
