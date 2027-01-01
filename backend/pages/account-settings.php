@@ -40,59 +40,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     if (!is_string($postedToken) || $postedToken === '' || !hash_equals($csrfToken, $postedToken)) {
         $error = 'Η συνεδρία της φόρμας έληξε. Ανανέωσε τη σελίδα και δοκίμασε ξανά.';
-    } elseif ($action === 'update_nickname') {
-        // ΧΡ-19: Αν προσθέσεις στήλη nickname στο users, κάνε UPDATE εκεί (όχι στο username αν το θες για login)
-        $nickname = trim((string) ($_POST['nickname'] ?? ''));
-        if ($nickname !== '' && !preg_match('/^[\p{L}\p{N} _.-]{3,50}$/u', $nickname)) {
-            $error = 'Το ψευδώνυμο θέλει 3–50 χαρακτήρες (γράμματα, αριθμούς, _ . -).';
-        } else {
-            $_SESSION['user']['display_name'] = $nickname !== '' ? $nickname : (string) $dbUser['username'];
-            unset($_SESSION['csrf_token']);
-            flash('success', 'Το όνομα εμφάνισης ενημερώθηκε.');
-            redirect('backend/pages/account-settings.php');
-        }
-    } elseif ($action === 'update_avatar') {
-        // ΧΡ-20: Αλλαγή εικόνας προφίλ (απαιτεί στήλη avatar_path στο users αν θέλεις persistence στη DB)
-        if (empty($_FILES['avatar']) || ($_FILES['avatar']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            $error = 'Επιλέξτε έγκυρη εικόνα προφίλ.';
-        } else {
-            $file = $_FILES['avatar'];
-            $maxBytes = 2 * 1024 * 1024;
-
-            if ((int) $file['size'] > $maxBytes) {
-                $error = 'Η εικόνα πρέπει να είναι έως 2 MB.';
-            } else {
-                $finfo = new finfo(FILEINFO_MIME_TYPE);
-                $mime = $finfo->file($file['tmp_name']);
-                $allowed = [
-                    'image/jpeg' => 'jpg',
-                    'image/png'  => 'png',
-                    'image/webp' => 'webp',
-                ];
-
-                if (!isset($allowed[$mime])) {
-                    $error = 'Επιτρέπονται μόνο αρχεία JPG, PNG ή WEBP.';
-                } else {
-                    $uploadDir = APP_ROOT . '/frontend/uploads/avatars';
-                    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
-                        $error = 'Αποτυχία δημιουργίας φακέλου μεταφόρτωσης.';
-                    } else {
-                        $filename = sprintf('u_%d_%s.%s', $userId, bin2hex(random_bytes(8)), $allowed[$mime]);
-                        $destPath = $uploadDir . '/' . $filename;
-                        $relPath  = 'frontend/uploads/avatars/' . $filename;
-
-                        if (!move_uploaded_file($file['tmp_name'], $destPath)) {
-                            $error = 'Αποτυχία αποθήκευσης της εικόνας.';
-                        } else {
-                            $_SESSION['user']['avatar_path'] = $relPath;
-                            unset($_SESSION['csrf_token']);
-                            flash('success', 'Η εικόνα προφίλ ενημερώθηκε.');
-                            redirect('backend/pages/account-settings.php');
-                        }
-                    }
-                }
-            }
-        }
+    
     } elseif ($action === 'change_password') {
         // ΧΡ-21: Αλλαγή κωδικού πρόσβασης
         $currentPassword = (string) ($_POST['current_password'] ?? '');
@@ -121,8 +69,6 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-$shownName = (string) ($_SESSION['user']['display_name'] ?? $dbUser['username']);
-$avatarRel = (string) ($_SESSION['user']['avatar_path'] ?? '');
 
 $pageTitle = 'Ρυθμίσεις λογαριασμού';
 $activeNav = 'profile';
@@ -144,65 +90,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <div class="flash flash--error" role="alert"><?= e($error) ?></div>
   <?php endif; ?>
 
-  <div class="acct-settings__grid">
-    <section class="paper paper--white acct-panel" aria-labelledby="sec-nickname">
-      <h2 id="sec-nickname">Όνομα εμφάνισης</h2>
-      <p class="acct-panel__desc">
-        Αφήστε το κενό για να εμφανίζεται το όνομα χρήστη (<?= e((string) $dbUser['username']) ?>).
-      </p>
-      <form method="post" action="" novalidate>
-        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-        <input type="hidden" name="action" value="update_nickname">
-
-        <div class="field">
-          <label for="nickname">Ψευδώνυμο</label>
-          <input
-            class="input"
-            id="nickname"
-            name="nickname"
-            type="text"
-            minlength="3"
-            maxlength="50"
-            value="<?= e($shownName !== (string) $dbUser['username'] ? $shownName : '') ?>"
-          >
-        </div>
-
-        <div class="acct-actions">
-          <button type="submit" class="btn btn--primary">Αποθήκευση ψευδώνυμου</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="paper paper--white acct-panel" aria-labelledby="sec-avatar">
-      <h2 id="sec-avatar">Εικόνα προφίλ</h2>
-      <div class="acct-avatar-row">
-        <?php if ($avatarRel !== ''): ?>
-          <img class="acct-avatar-preview" src="<?= e(url($avatarRel)) ?>" alt="<?= e($shownName) ?>">
-        <?php else: ?>
-          <div class="acct-avatar-preview acct-avatar-preview--initials" aria-hidden="true">
-            <?= e(initials($shownName)) ?>
-          </div>
-        <?php endif; ?>
-        <span class="acct-avatar-note">JPG, PNG ή WEBP, έως 2 MB.</span>
-      </div>
-
-      <form method="post" action="" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
-        <input type="hidden" name="action" value="update_avatar">
-
-        <div class="field">
-          <label for="avatar">Νέα εικόνα</label>
-          <input class="input" id="avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" required>
-        </div>
-
-        <div class="acct-actions">
-          <button type="submit" class="btn btn--primary">Ενημέρωση εικόνας</button>
-        </div>
-      </form>
-    </section>
-  </div>
-
-  <section class="paper paper--white acct-panel acct-panel--wide" aria-labelledby="sec-password">
+    <section class="paper paper--white acct-panel acct-panel--wide" aria-labelledby="sec-password">
     <h2 id="sec-password">Αλλαγή κωδικού πρόσβασης</h2>
     <p class="acct-panel__desc">
       Επιλέξτε νέο κωδικό τουλάχιστον 8 χαρακτήρων. Μετά την αλλαγή ανανεώνεται η συνεδρία.
