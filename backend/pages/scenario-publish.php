@@ -183,7 +183,7 @@ $previewCover     = trim((string) ($scenario['cover_image'] ?? '')) !== ''
 
 $stepsDone = function_exists('scenario_steps_done')
     ? scenario_steps_done($pdo, $scenarioId, $isEscape)
-    : [];
+    : [1 => true, 2 => true, 3 => true, 4 => true, 5 => false];
 
 $pageTitle = 'Επεξεργασία σεναρίου · Βήμα 5';
 $activeNav = 'scenarios';
@@ -192,7 +192,7 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <?php scenario_tabs($scenarioId, $isEscape, 5); ?>
+  <?php scenario_tabs($scenarioId, $isEscape, 5, $stepsDone); ?>
 
   <form class="tabs-panel scenario-form publish-form" method="post"
         action="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">
