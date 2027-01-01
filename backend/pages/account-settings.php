@@ -80,7 +80,7 @@ require APP_ROOT . '/backend/includes/header.php';
     <div>
       <h1 class="acct-settings__title"><?= e($pageTitle) ?></h1>
       <p class="acct-settings__intro">
-        Διαχείριση ονόματος εμφάνισης, εικόνας προφίλ και ασφάλειας σύνδεσης.
+        Αλλαγή του κωδικού πρόσβασης του λογαριασμού σου.
       </p>
     </div>
     <a class="btn btn--secondary" href="<?= e(url('backend/pages/profile.php')) ?>">Προβολή προφίλ</a>
