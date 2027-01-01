@@ -264,9 +264,9 @@ require APP_ROOT . '/backend/includes/header.php';
             </span>
           </label>
           <label class="visibility-card">
-            <input type="radio" name="visibility" value="groups" <?= $visibility === 'groups' ? 'checked' : '' ?>>
+            <input type="radio" name="visibility" value="teams_only" <?= $visibility === 'teams_only' ? 'checked' : '' ?>>
             <span class="visibility-card__text">
-              <strong class="visibility-card__title">Μόνο οι ομάδες μου</strong>
+              <strong class="visibility-card__title">Μόνο για τις συνεδρίες μου</strong>
               <small class="visibility-card__desc">Μόνο με κωδικό συνεδρίας</small>
             </span>
           </label>
