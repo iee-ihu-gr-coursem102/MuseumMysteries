@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!session_is_open($session)) {
         flash('error', 'Η συνεδρία έχει ολοκληρωθεί.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     // [ΧΡ-35 & ΧΡ-37] Προσθήκη στη συνεδρία χωρίς διπλή εγγραφή
