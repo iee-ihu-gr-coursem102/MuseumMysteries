@@ -120,7 +120,8 @@ if (!$hasLocks) {
     $missingReasons[] = 'δεν έχουν οριστεί λουκέτα';
 }
 
-$canSubmit  = empty($missingReasons);
+$canSubmit  = empty($missingReasons)
+    && in_array($scenario['publication_status'] ?? '', ['draft', 'returned'], true);
 $visibility = (string) ($_POST['visibility'] ?? 'public');
 if (!in_array($visibility, ['public', 'teams_only'], true)) {
     $visibility = 'public';
