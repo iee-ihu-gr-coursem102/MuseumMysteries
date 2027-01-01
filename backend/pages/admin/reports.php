@@ -513,8 +513,8 @@ require_once __DIR__ . '/../../includes/header.php';
                   <!-- Κουμπί απόσυρσης δημοσιευμένου σεναρίου -->
                   <form method="post"
                         action="<?= e(url('backend/pages/admin/reports.php?tab=reports')) ?>"
-                        class="inline-form"
-                        onsubmit="return confirm('Είστε σίγουροι ότι θέλετε να αποσύρετε αυτό το σενάριο;');">
+                        class="inline-form js-unpublish-form"
+                        data-scenario-title="<?= e($scenarioTitle) ?>">
                     <?php if (function_exists('csrf_field')): ?>
                       <?= csrf_field() ?>
                     <?php endif; ?>
@@ -531,4 +531,54 @@ require_once __DIR__ . '/../../includes/header.php';
     <?php endif; ?>
   <?php endif; ?>
 </div>
+
+<!-- #189: κοινό modal επιβεβαίωσης απόσυρσης (styleguide 11) αντί για το confirm() του browser -->
+<dialog class="modal paper paper--aged" id="unpublish-modal" aria-labelledby="unpublish-title" aria-describedby="unpublish-desc">
+  <h2 id="unpublish-title">Απόσυρση σεναρίου</h2>
+  <p id="unpublish-desc">Να αποσυρθεί το σενάριο από τον κατάλογο;</p>
+  <div class="modal__actions">
+    <button class="btn btn--secondary" type="button" data-modal-cancel autofocus>Ακύρωση</button>
+    <button class="btn btn--primary" type="button" id="unpublish-confirm">Απόσυρση</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const modal = document.getElementById('unpublish-modal');
+  const desc = document.getElementById('unpublish-desc');
+  const confirmBtn = document.getElementById('unpublish-confirm');
+  if (!modal || typeof modal.showModal !== 'function') return;   // χωρίς <dialog>: η φόρμα στέλνεται κανονικά
+
+  let pendingForm = null;
+  let trigger = null;
+
+  document.querySelectorAll('.js-unpublish-form').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = form.dataset.scenarioTitle || '';
+      desc.textContent = title
+        ? `Να αποσυρθεί το «${title}» από τον κατάλογο; Οι παίκτες δεν θα μπορούν πια να το βρουν.`
+        : 'Να αποσυρθεί το σενάριο από τον κατάλογο;';
+      pendingForm = form;
+      trigger = e.submitter || form.querySelector('button[type="submit"]');
+      modal.showModal();
+    });
+  });
+
+  modal.querySelector('[data-modal-cancel]')?.addEventListener('click', () => modal.close());
+  confirmBtn?.addEventListener('click', () => {
+    const form = pendingForm;
+    pendingForm = null;
+    trigger = null;
+    modal.close();
+    form?.submit();   // το submit() δεν ξαναπυροδοτεί το event, άρα δεν ξανανοίγει το modal
+  });
+  // Escape ή «Ακύρωση»: η εστίαση γυρνά στο κουμπί που το άνοιξε
+  modal.addEventListener('close', () => {
+    trigger?.focus();
+    pendingForm = null;
+    trigger = null;
+  });
+})();
+</script>
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>

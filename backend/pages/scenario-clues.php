@@ -571,6 +571,16 @@ require APP_ROOT . '/backend/includes/header.php';
       <button type="submit" name="next_step" value="1" class="btn btn--primary">Επόμενο →</button>
     </footer>
   </form>
+
+  <!-- #189: κοινό modal επιβεβαίωσης διαγραφής στοιχείου (styleguide 11), το κείμενο το γράφει το scenario-clues.js -->
+  <dialog class="modal paper paper--aged" id="remove-clue-modal" aria-labelledby="remove-clue-title" aria-describedby="remove-clue-desc">
+    <h2 id="remove-clue-title">Διαγραφή στοιχείου</h2>
+    <p id="remove-clue-desc">Να διαγραφεί το στοιχείο;</p>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="button" data-modal-cancel autofocus>Ακύρωση</button>
+      <button class="btn btn--primary" type="button" id="remove-clue-confirm">Διαγραφή</button>
+    </div>
+  </dialog>
 </section>
 
 <script src="<?= url('frontend/js/scenario-clues.js') ?>" defer></script>
