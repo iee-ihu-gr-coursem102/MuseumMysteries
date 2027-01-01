@@ -8,13 +8,6 @@ require_once __DIR__ . '/../bootstrap.php'; // προσαρμόστε αν το 
 require_once __DIR__ . '/../includes/sessions.php';
 require_once __DIR__ . '/../includes/session-live.php';
 
-$user = current_user();
-if (!$user) {
-    flash('info', 'Πρέπει να συνδεθείτε για να δείτε τις συνεδρίες σας.');
-    redirect('backend/pages/login.php');
-}
-
-// [ΧΡ-32] Μόνο χρήστες με ρόλο παίκτη
 require_role('player');
 
 $userId   = (int) $user['id'];
@@ -99,83 +92,63 @@ $stmt->execute([$userId]);
 $mySessions = $stmt->fetchAll();
 
 $pageTitle = 'Οι συνεδρίες μου';
+$activeNav = 'profile';
+$statusLabels = ['waiting' => 'Σε αναμονή', 'active' => 'Σε εξέλιξη', 'locked' => 'Σε εξέλιξη', 'finished' => 'Ολοκληρώθηκε'];
+require APP_ROOT . '/backend/includes/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="el">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($pageTitle) ?></title>
-    <?= css_links() ?>
-</head>
-<body class="screen-sessions">
-    <main class="container">
-        <h1><?= e($pageTitle) ?></h1>
+<section class="sessions">
+  <header class="sessions__head">
+    <h1><?= e($pageTitle) ?></h1>
+    <p class="sessions__intro">Μπες σε συνεδρία με τον κωδικό που σου έδωσε ο δημιουργός και συνέχισε όποτε θέλεις από εδώ.</p>
+  </header>
 
-        <?php foreach (flash_messages() as $msg): ?>
-            <div class="flash flash--<?= e($msg['type']) ?>" role="alert">
-                <?= e($msg['msg']) ?>
-            </div>
-        <?php endforeach; ?>
+  <div class="sessions__layout">
+    <form class="sessions__new paper paper--white" method="post" autocomplete="off">
+      <h2>Μπες σε συνεδρία</h2>
+      <input type="hidden" name="csrf_token" value="<?= e(session_csrf_token()) ?>">
+      <div class="field">
+        <label for="join_code">Κωδικός συνεδρίας</label>
+        <input class="input" id="join_code" name="join_code" type="text" maxlength="7"
+               placeholder="π.χ. K7M 42Q" value="<?= e($enteredCode) ?>" required>
+      </div>
+      <p class="sessions__hint">Ο κωδικός έχει 6 χαρακτήρες.</p>
+      <button class="btn btn--primary btn--block" type="submit">Συμμετοχή</button>
+    </form>
 
-        <!-- [ΧΡ-33] Πεδίο εισαγωγής κωδικού -->
-        <form method="post" class="session-join-form" autocomplete="off">
-            <input type="hidden" name="csrf_token" value="<?= e(session_csrf_token()) ?>">
-            <label for="join_code">Κωδικός συνεδρίας</label>
-            <input
-                id="join_code"
-                name="join_code"
-                type="text"
-                maxlength="7"
-                placeholder="π.χ. K7M 42Q"
-                value="<?= e($enteredCode) ?>"
-                required
-            >
-            <button type="submit" class="btn btn--primary">Συμμετοχή</button>
-        </form>
-
-        <!-- [ΧΡ-38] Συνεδρίες στις οποίες συμμετέχει ο παίκτης -->
-        <?php if (!$mySessions): ?>
-            <p>Δεν συμμετέχετε σε καμία συνεδρία ακόμη.</p>
-        <?php else: ?>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Συνεδρία</th>
-                        <th>Σενάριο</th>
-                        <th>Κωδικός</th>
-                        <th>Κατάσταση</th>
-                        <th>Συμμετέχοντες</th>
-                        <th>Ενέργεια</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($mySessions as $s): ?>
-                        <?php $status = (string) $s['status']; ?>
-                        <tr>
-                            <td><?= e($s['name']) ?></td>
-                            <td><?= e($s['scenario_title']) ?></td>
-                            <td><code><?= e(format_join_code((string) $s['join_code'])) ?></code></td>
-                            <td><?= e(SESSION_STATUS_LABELS[$status] ?? $status) ?></td>
-                            <td><?= (int) $s['participants_count'] ?></td>
-                            <td>
-                                <?php if (in_array($status, ['active', 'locked'], true)): ?>
-                                    <a href="<?= e(url('backend/pages/session.php?id=' . (int) $s['id'] . '&me=' . (int) $s['participant_id'])) ?>">
-                                        Παρακολούθηση
-                                    </a>
-                                <?php elseif ($status === 'waiting'): ?>
-                                    <span>Αναμονή έναρξης</span>
-                                <?php else: ?>
-                                    <a href="<?= e(url('backend/pages/session.php?id=' . (int) $s['id'] . '&me=' . (int) $s['participant_id'])) ?>">
-                                        Κατάταξη
-                                    </a>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
-    </main>
-</body>
-</html>
+    <div class="sessions__list paper paper--kraft">
+      <h2>Οι συνεδρίες μου</h2>
+      <?php if (!$mySessions): ?>
+        <p class="sessions__empty">Δεν συμμετέχεις ακόμα σε καμία συνεδρία.</p>
+      <?php else: ?>
+        <div class="table-wrap">
+          <table class="table sessions__table">
+            <thead>
+              <tr><th>Όνομα</th><th>Σενάριο</th><th>Κωδικός</th><th class="table__num">Ντετέκτιβ</th><th>Κατάσταση</th><th></th></tr>
+            </thead>
+            <tbody>
+              <?php foreach ($mySessions as $s): ?>
+                <tr>
+                  <td data-label="Όνομα"><strong><?= e($s['name']) ?></strong></td>
+                  <td data-label="Σενάριο"><?= e($s['scenario_title']) ?></td>
+                  <td data-label="Κωδικός"><code class="sessions__code"><?= e(format_join_code((string) $s['join_code'])) ?></code></td>
+                  <td data-label="Ντετέκτιβ" class="table__num"><?= (int) $s['participants_count'] ?></td>
+                  <td data-label="Κατάσταση"><?= e($statusLabels[$s['status']] ?? $s['status']) ?></td>
+                  <td class="sessions__actions">
+                    <form method="post">
+                      <input type="hidden" name="csrf_token" value="<?= e(session_csrf_token()) ?>">
+                      <input type="hidden" name="continue" value="<?= (int) $s['participant_id'] ?>">
+                      <button class="btn btn--secondary btn--sm" type="submit">
+                        <?= $s['status'] === 'finished' ? 'Κατάταξη' : 'Συνέχεια' ?>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+<?php require APP_ROOT . '/backend/includes/footer.php'; ?>
