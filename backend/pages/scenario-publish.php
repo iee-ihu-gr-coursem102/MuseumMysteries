@@ -20,7 +20,7 @@ if ($scenarioId <= 0) {
 $pdo  = db();
 $stmt = $pdo->prepare(
     'SELECT id, creator_id, title, type, difficulty, duration, era, story, solution,
-            cover_image, publication_status, updated_at
+            cover_image, publication_status, visibility, updated_at
      FROM scenarios
      WHERE id = :id
      LIMIT 1'
