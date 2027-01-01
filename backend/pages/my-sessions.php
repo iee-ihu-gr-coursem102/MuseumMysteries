@@ -73,13 +73,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // [ΧΡ-35 & ΧΡ-37] Προσθήκη στη συνεδρία χωρίς διπλή εγγραφή
     try {
-        join_session($sessionId, $nickname, $userId);
-        flash('success', 'Εγγραφήκατε στη συνεδρία «' . $session['name'] . '».');
+        $participantId = join_session($sessionId, $nickname, $userId);
     } catch (InvalidArgumentException $e) {
         flash('error', 'Υπάρχει ήδη συμμετέχων με το ίδιο ψευδώνυμο σε αυτή τη συνεδρία.');
+        redirect('backend/pages/my-sessions.php');
     }
 
-    redirect('backend/pages/my_sessions.php');
+    session_regenerate_id(true);
+    $_SESSION['guest'] = ['participant_id' => $participantId, 'nickname' => $nickname];
+    redirect('index.php');
+}
 }
 
 // ---------------------------------------------------------------------------
