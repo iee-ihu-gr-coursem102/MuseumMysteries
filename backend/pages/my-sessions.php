@@ -55,16 +55,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $session = find_session_by_code($code);
     if (!$session) {
         flash('error', 'Δεν βρέθηκε συνεδρία με αυτόν τον κωδικό.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     $sessionId = (int) $session['id'];
 
     // [ΧΡ-37] Έλεγχος αν ο παίκτης είναι ήδη εγγεγραμμένος στη συνεδρία
-    $checkStmt = db()->prepare(
-        'SELECT id FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
-    );
-    $checkStmt->execute([$sessionId, $userId]);
     $checkStmt = db()->prepare(
         'SELECT id, nickname FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
     );
@@ -77,12 +73,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Έλεγχος κατάστασης συνεδρίας
     if ($session['status'] === 'locked') {
         flash('error', 'Η είσοδος σε αυτή τη συνεδρία είναι κλειδωμένη.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     if (!session_is_open($session)) {
         flash('error', 'Η συνεδρία έχει ολοκληρωθεί.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     // [ΧΡ-35 & ΧΡ-37] Προσθήκη στη συνεδρία χωρίς διπλή εγγραφή
