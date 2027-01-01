@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Έλεγχος κατάστασης συνεδρίας
     if ($session['status'] === 'locked') {
         flash('error', 'Η είσοδος σε αυτή τη συνεδρία είναι κλειδωμένη.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     if (!session_is_open($session)) {
