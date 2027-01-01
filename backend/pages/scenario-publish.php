@@ -122,7 +122,7 @@ if (!$hasLocks) {
 
 $canSubmit  = empty($missingReasons)
     && in_array($scenario['publication_status'] ?? '', ['draft', 'returned'], true);
-$visibility = (string) ($_POST['visibility'] ?? 'public');
+$visibility = (string) ($_POST['visibility'] ?? $scenario['visibility'] ?? 'public');
 if (!in_array($visibility, ['public', 'teams_only'], true)) {
     $visibility = 'public';
 }
