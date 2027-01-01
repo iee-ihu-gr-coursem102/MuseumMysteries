@@ -121,8 +121,8 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
           <p class="account__name"><?= e($user['name']) ?></p>
           <a class="account__item" href="<?= url('backend/pages/profile.php') ?>">Προφίλ</a>
           <?php if (!has_role('creator') && !$inAdmin): ?>
-  <a class="account__item" href="<?= url('backend/pages/become-creator.php') ?>">Γίνε Συγγραφέας</a>
-<?php endif; ?>
+             <a class="account__item" href="<?= url('backend/pages/become-creator.php') ?>">Γίνε Συγγραφέας</a>
+          <?php endif; ?>
           <?php if (has_role('admin') && !$inAdmin): ?>
             <form action="<?= url('backend/actions/switch-mode.php') ?>" method="post">
               <button class="account__item" name="mode" value="admin">Διαχείριση</button>
