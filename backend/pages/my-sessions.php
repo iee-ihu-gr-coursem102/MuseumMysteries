@@ -97,7 +97,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['guest'] = ['participant_id' => $participantId, 'nickname' => $nickname];
     redirect('index.php');
 }
-}
 
 // ---------------------------------------------------------------------------
 // [ΧΡ-38] Λίστα «Οι συνεδρίες μου» (με participant_id για το $me στο #96)
