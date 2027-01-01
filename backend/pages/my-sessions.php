@@ -10,6 +10,7 @@ require_once __DIR__ . '/../includes/session-live.php';
 
 require_role('player');
 
+$user     = current_user();
 $userId   = (int) $user['id'];
 $nickname = trim((string) ($user['nickname'] ?? $user['name'] ?? $user['username'] ?? ('Παίκτης #' . $userId)));
 
