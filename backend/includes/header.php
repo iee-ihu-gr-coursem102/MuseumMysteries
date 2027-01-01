@@ -120,6 +120,7 @@ $game = $game ?? [ // ψεύτικα, για το styleguide και το layout-
         <div class="account__menu paper">
           <p class="account__name"><?= e($user['name']) ?></p>
           <a class="account__item" href="<?= url('backend/pages/profile.php') ?>">Προφίλ</a>
+          <a class="account__item" href="<?= url('backend/pages/my-sessions.php') ?>">Οι συνεδρίες μου</a>
           <?php if (!has_role('creator') && !$inAdmin): ?>
              <a class="account__item" href="<?= url('backend/pages/become-creator.php') ?>">Γίνε Συγγραφέας</a>
           <?php endif; ?>
