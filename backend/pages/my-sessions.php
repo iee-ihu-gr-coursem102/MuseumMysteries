@@ -4,7 +4,7 @@
  * Εξαρτάται από: #85 (game_sessions, participants, sessions.php) · Σχετίζεται με: #96 (session-live.php).
  */
 
-require_once __DIR__ . '/../bootstrap.php'; // προσαρμόστε αν το bootstrap είναι αλλού
+require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/sessions.php';
 require_once __DIR__ . '/../includes/session-live.php';
 
@@ -21,7 +21,7 @@ $enteredCode = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!session_csrf_ok()) {
         flash('error', 'Μη έγκυρο αίτημα ασφαλείας (CSRF). Δοκιμάστε ξανά.');
-        redirect('backend/pages/my_sessions.php');
+        redirect('backend/pages/my-sessions.php');
     }
 
     $enteredCode = trim((string) ($_POST['join_code'] ?? ''));
@@ -47,9 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'SELECT id FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
     );
     $checkStmt->execute([$sessionId, $userId]);
-    if ($checkStmt->fetchColumn()) {
-        flash('info', 'Συμμετέχετε ήδη στη συνεδρία «' . $session['name'] . '».');
-        redirect('backend/pages/my_sessions.php');
+    $existingId = (int) $checkStmt->fetchColumn();
+    if ($existingId > 0) {
+        $_SESSION['guest'] = ['participant_id' => $existingId, 'nickname' => $nickname];
+        redirect('index.php');
     }
 
     // Έλεγχος κατάστασης συνεδρίας
@@ -65,13 +66,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // [ΧΡ-35 & ΧΡ-37] Προσθήκη στη συνεδρία χωρίς διπλή εγγραφή
     try {
-        join_session($sessionId, $nickname, $userId);
-        flash('success', 'Εγγραφήκατε στη συνεδρία «' . $session['name'] . '».');
+        $participantId = join_session($sessionId, $nickname, $userId);
     } catch (InvalidArgumentException $e) {
         flash('error', 'Υπάρχει ήδη συμμετέχων με το ίδιο ψευδώνυμο σε αυτή τη συνεδρία.');
+        redirect('backend/pages/my-sessions.php');
     }
 
-    redirect('backend/pages/my_sessions.php');
+    session_regenerate_id(true);
+    $_SESSION['guest'] = ['participant_id' => $participantId, 'nickname' => $nickname];
+    redirect('index.php');
+}
 }
 
 // ---------------------------------------------------------------------------
