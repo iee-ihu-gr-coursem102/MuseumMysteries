@@ -54,9 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'SELECT id FROM participants WHERE session_id = ? AND user_id = ? LIMIT 1'
     );
     $checkStmt->execute([$sessionId, $userId]);
-    if ($checkStmt->fetchColumn()) {
-        flash('info', 'Συμμετέχετε ήδη στη συνεδρία «' . $session['name'] . '».');
-        redirect('backend/pages/my_sessions.php');
+    $existingId = (int) $checkStmt->fetchColumn();
+    if ($existingId > 0) {
+        $_SESSION['guest'] = ['participant_id' => $existingId, 'nickname' => $nickname];
+        redirect('index.php');
     }
 
     // Έλεγχος κατάστασης συνεδρίας
