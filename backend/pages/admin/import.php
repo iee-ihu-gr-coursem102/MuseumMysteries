@@ -105,3 +105,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 redirect('backend/pages/admin/scenarios.php');
+redirect('backend/pages/admin/scenarios.php');
