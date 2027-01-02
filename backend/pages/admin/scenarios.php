@@ -8,6 +8,7 @@
  * - Ουρά σεναρίων σε κατάσταση 'in_review'.
  * - Προβολή ολόκληρου του επιλεγμένου σεναρίου (στοιχεία, γρίφοι/απαντήσεις, ύποπτοι, λύση).
  * - Ενέργειες POST (PRG): Έγκριση ('published'), Επιστροφή ('returned'), Απόρριψη ('returned' με log).
+ * - Απόσυρση δημοσιευμένου σεναρίου χωρίς αναφορά ('returned' με αιτιολογία προς τον συγγραφέα).
  * - Καταγραφή ενεργειών στο admin_action_log.
  */
 
@@ -62,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         array_map('strval', (array) ($_POST['checklist'] ?? []))
     ));
 
-    $allowedDecisions = ['approve', 'return', 'reject'];
+    $allowedDecisions = ['approve', 'return', 'reject', 'unpublish'];
     if (!$scenarioId || !in_array($decision, $allowedDecisions, true)) {
         flash('error', 'Μη έγκυρο αίτημα ελέγχου σεναρίου.');
         redirect('backend/pages/admin/scenarios.php');
@@ -72,6 +73,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($decision === 'return' || $decision === 'reject') && $feedback === '') {
         flash('error', 'Απαιτείται σχόλιο προς τον δημιουργό κατά την επιστροφή ή απόρριψη.');
         redirect('backend/pages/admin/scenarios.php?id=' . $scenarioId);
+    }
+    // Και στην απόσυρση, ώστε ο συγγραφέας να ξέρει γιατί αποσύρθηκε.
+    if ($decision === 'unpublish' && $feedback === '') {
+        flash('error', 'Γράψε την αιτία της απόσυρσης, ώστε να τη δει ο συγγραφέας.');
+        redirect('backend/pages/admin/scenarios.php');
     }
 
     try {
@@ -92,9 +98,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('error', 'Το σενάριο δεν βρέθηκε.');
             redirect('backend/pages/admin/scenarios.php');
         }
-        if ($target['publication_status'] !== 'in_review') {
+        // Η απόσυρση αφορά μόνο δημοσιευμένα σενάρια· οι υπόλοιπες αποφάσεις μόνο σενάρια σε έλεγχο.
+        $expectedStatus = $decision === 'unpublish' ? 'published' : 'in_review';
+        if ($target['publication_status'] !== $expectedStatus) {
             $pdo->rollBack();
-            flash('error', 'Το σενάριο δεν είναι σε κατάσταση ελέγχου.');
+            flash('error', $decision === 'unpublish'
+                ? 'Το σενάριο δεν είναι δημοσιευμένο.'
+                : 'Το σενάριο δεν είναι σε κατάσταση ελέγχου.');
             redirect('backend/pages/admin/scenarios.php');
         }
 
@@ -141,7 +151,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':id'          => $scenarioId,
         ]);
 
-        $logAction = $decision === 'reject' ? 'scenario_rejected' : 'scenario_returned';
+        $logAction = match ($decision) {
+            'reject'    => 'scenario_rejected',
+            'unpublish' => 'scenario_unpublished',   // ίδια ενέργεια με την απόσυρση από αναφορά, χωρίς report_id
+            default     => 'scenario_returned',
+        };
         log_admin_scenario_action($pdo, $adminId, $logAction, [
             'scenario_id' => $scenarioId,
             'creator_id'  => (int) $target['creator_id'],
@@ -153,9 +167,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         flash(
             'info',
-            $decision === 'reject'
-                ? 'Το σενάριο απορρίφθηκε και καταγράφηκε το σχόλιο για τον δημιουργό.'
-                : 'Το σενάριο επιστράφηκε στον συγγραφέα με σχόλιο διόρθωσης.'
+            match ($decision) {
+                'reject'    => 'Το σενάριο απορρίφθηκε και καταγράφηκε το σχόλιο για τον δημιουργό.',
+                'unpublish' => 'Το σενάριο αποσύρθηκε από τον κατάλογο και επέστρεψε στον συγγραφέα με την αιτία.',
+                default     => 'Το σενάριο επιστράφηκε στον συγγραφέα με σχόλιο διόρθωσης.',
+            }
         );
         redirect('backend/pages/admin/scenarios.php');
     } catch (Throwable $e) {
@@ -595,7 +611,7 @@ try {
   </p>
 <?php elseif ($exportScenarios): ?>
   <details class="paper paper--white admin-export">
-    <summary>Εξαγωγή δημοσιευμένων (<?= count($exportScenarios) ?>)</summary>
+    <summary>Δημοσιευμένα σενάρια (<?= count($exportScenarios) ?>)</summary>
 
     <ul class="admin-export__list">
       <?php foreach ($exportScenarios as $item): ?>
@@ -603,14 +619,83 @@ try {
           <span>
             <?= e($item['title']) ?> · <?= $item['type'] === 'escape_room' ? 'Escape room' : 'Μυστήριο' ?>
           </span>
-          <a class="btn btn--secondary btn--sm"
-             href="<?= e(url('backend/actions/scenario-export.php?id=' . (int) $item['id'])) ?>">
-            Λήψη JSON
-          </a>
+          <span class="admin-export__actions">
+            <a class="btn btn--secondary btn--sm"
+               href="<?= e(url('backend/actions/scenario-export.php?id=' . (int) $item['id'])) ?>">
+              Λήψη JSON
+            </a>
+            <form method="post" action="<?= e(url('backend/pages/admin/scenarios.php')) ?>"
+                  class="inline-form js-unpublish-form"
+                  data-scenario-title="<?= e($item['title']) ?>">
+              <input type="hidden" name="scenario_id" value="<?= (int) $item['id'] ?>">
+              <input type="hidden" name="decision" value="unpublish">
+              <input type="hidden" name="admin_feedback" value="">
+              <button type="submit" class="btn btn--outline-red btn--sm">Απόσυρση</button>
+            </form>
+          </span>
         </li>
       <?php endforeach; ?>
     </ul>
   </details>
+
+  <!-- Απόσυρση χωρίς αναφορά: το ίδιο modal με τις αναφορές (#189), με αιτιολογία για τον συγγραφέα -->
+  <dialog class="modal paper paper--aged" id="unpublish-modal" aria-labelledby="unpublish-title" aria-describedby="unpublish-desc">
+    <h2 id="unpublish-title">Απόσυρση σεναρίου</h2>
+    <p id="unpublish-desc">Να αποσυρθεί το σενάριο από τον κατάλογο;</p>
+    <div class="field">
+      <label for="unpublish-reason">Αιτία (τη βλέπει ο συγγραφέας)</label>
+      <textarea id="unpublish-reason" class="input" rows="3" required
+                placeholder="π.χ. Λάθος στοιχεία σε ένα έκθεμα· διόρθωσέ το και υπόβαλέ το ξανά."></textarea>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="button" data-modal-cancel>Ακύρωση</button>
+      <button class="btn btn--primary" type="button" id="unpublish-confirm">Απόσυρση</button>
+    </div>
+  </dialog>
+
+  <script>
+  (() => {
+    const modal = document.getElementById('unpublish-modal');
+    const desc = document.getElementById('unpublish-desc');
+    const reason = document.getElementById('unpublish-reason');
+    const confirmBtn = document.getElementById('unpublish-confirm');
+    if (!modal || typeof modal.showModal !== 'function') return;
+
+    let pendingForm = null;
+    let trigger = null;
+
+    document.querySelectorAll('.js-unpublish-form').forEach((form) => {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = form.dataset.scenarioTitle || '';
+        desc.textContent = title
+          ? `Να αποσυρθεί το «${title}» από τον κατάλογο; Θα επιστρέψει στον συγγραφέα για διόρθωση.`
+          : 'Να αποσυρθεί το σενάριο από τον κατάλογο;';
+        reason.value = '';
+        pendingForm = form;
+        trigger = e.submitter || form.querySelector('button[type="submit"]');
+        modal.showModal();
+        reason.focus();
+      });
+    });
+
+    modal.querySelector('[data-modal-cancel]')?.addEventListener('click', () => modal.close());
+    confirmBtn?.addEventListener('click', () => {
+      if (!reason.value.trim()) { reason.reportValidity(); return; }   // χωρίς αιτία δεν στέλνεται
+      const form = pendingForm;
+      form.querySelector('input[name="admin_feedback"]').value = reason.value.trim();
+      pendingForm = null;
+      trigger = null;
+      modal.close();
+      form?.submit();
+    });
+    modal.addEventListener('close', () => {
+      trigger?.focus();
+      pendingForm = null;
+      trigger = null;
+    });
+  })();
+  </script>
 <?php endif; ?>
 
 <?php

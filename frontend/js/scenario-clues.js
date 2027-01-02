@@ -97,7 +97,8 @@
         (inp, i) => i !== targetIdx && (inp.dataset.europeanaId || inp.value.trim()) === payload.europeanaId
       );
       if (isDuplicate) {
-        window.alert('Προσοχή: το ίδιο έκθεμα χρησιμοποιείται ήδη σε άλλο στοιχείο.');
+        // #189: μήνυμα κάτω από τις κάρτες αντί για το alert() του browser
+        setArchiveStatus('Προσοχή: το ίδιο έκθεμα χρησιμοποιείται ήδη σε άλλο στοιχείο.', true);
       }
       panelUrl.dataset.europeanaId = payload.europeanaId;
     }
@@ -570,18 +571,51 @@
     editorsContainer.querySelectorAll('[data-remove-clue]').forEach((btn) => { btn.hidden = !canRemove; });
   };
 
-  editorsContainer.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-remove-clue]');
-    if (!btn || getClueCount() <= 3) return;
-    const idx = Number(btn.dataset.removeClue);
-    const title = editorsContainer.querySelector(`#clue-title-${idx}`)?.value.trim() || `Στοιχείο ${idx + 1}`;
-    if (!window.confirm(`Διαγραφή του «${title}»; Θα χαθεί μόλις αποθηκεύσεις.`)) return;
+  const removeClue = (idx) => {
     editorsContainer.querySelector(`[data-clue-panel="${idx}"]`)?.remove();
     slotsContainer.querySelector(`[data-slot-wrap="${idx}"]`)?.remove();
     renumber();
     updateCountLabel();
     updateRemoveButtons();
     selectClue(Math.min(idx, getClueCount() - 1));
+  };
+
+  // #189: επιβεβαίωση με το modal της εφαρμογής (styleguide 11) αντί για το confirm() του browser.
+  // Ένα κοινό <dialog> για όλα τα στοιχεία, το κείμενο αλλάζει από εδώ.
+  const removeModal   = document.getElementById('remove-clue-modal');
+  const removeDesc    = document.getElementById('remove-clue-desc');
+  const removeConfirm = document.getElementById('remove-clue-confirm');
+  let pendingRemove = null;   // { idx, trigger }
+
+  if (removeModal) {
+    removeModal.querySelector('[data-modal-cancel]')?.addEventListener('click', () => removeModal.close());
+    removeConfirm?.addEventListener('click', () => {
+      const pending = pendingRemove;
+      pendingRemove = null;
+      removeModal.close();
+      if (pending) removeClue(pending.idx);
+    });
+    // Escape ή «Ακύρωση»: η εστίαση γυρνά στο ✕ που το άνοιξε
+    removeModal.addEventListener('close', () => {
+      if (pendingRemove?.trigger?.isConnected) pendingRemove.trigger.focus();
+      pendingRemove = null;
+    });
+  }
+
+  editorsContainer.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-remove-clue]');
+    if (!btn || getClueCount() <= 3) return;
+    const idx = Number(btn.dataset.removeClue);
+    const title = editorsContainer.querySelector(`#clue-title-${idx}`)?.value.trim() || `Στοιχείο ${idx + 1}`;
+    const question = `Διαγραφή του «${title}»; Θα χαθεί μόλις αποθηκεύσεις.`;
+
+    if (!removeModal || typeof removeModal.showModal !== 'function') {
+      if (window.confirm(question)) removeClue(idx);   // παλιός browser χωρίς <dialog>
+      return;
+    }
+    removeDesc.textContent = question;
+    pendingRemove = { idx, trigger: btn };
+    removeModal.showModal();
   });
 
   // ΕΔ-17 (#106): ← → αλλάζουν θέση με το διπλανό στοιχείο (καρτέλα + θέση πάνω).
