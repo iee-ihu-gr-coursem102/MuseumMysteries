@@ -189,7 +189,7 @@ require APP_ROOT . '/backend/includes/header.php';
 ?>
 
 <section class="scenario-editor">
-  <?php scenario_tabs($scenarioId, $isEscape, 5, $stepsDone); ?>
+  <?php scenario_tabs($scenarioId, $isEscape, 5); ?>
 
   <form class="tabs-panel scenario-form publish-form" method="post"
         action="<?= e(url('backend/pages/scenario-publish.php?id=' . $scenarioId)) ?>">
