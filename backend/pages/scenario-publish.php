@@ -120,12 +120,19 @@ if (!$hasLocks) {
     $missingReasons[] = 'δεν έχουν οριστεί λουκέτα';
 }
 
-$canSubmit  = empty($missingReasons)
-    && in_array($scenario['publication_status'] ?? '', ['draft', 'returned'], true);
+$currentStatus = (string) ($scenario['publication_status'] ?? 'draft');
+$currentVis    = (string) ($scenario['visibility'] ?? 'public');
+
 $visibility = (string) ($_POST['visibility'] ?? $scenario['visibility'] ?? 'public');
 if (!in_array($visibility, ['public', 'teams_only'], true)) {
     $visibility = 'public';
 }
+
+$isPublished     = $currentStatus === 'published';
+$isTeamsDirect   = $isPublished && $visibility === 'teams_only';
+$needsReReview   = $isPublished && $visibility === 'public'; // περιλαμβάνει και teams_only -> public
+$canSubmit       = empty($missingReasons)
+    && (in_array($currentStatus, ['draft', 'returned'], true) || $isPublished);
 
 $prevPage = $isEscape
     ? 'backend/pages/scenario-locks.php'
