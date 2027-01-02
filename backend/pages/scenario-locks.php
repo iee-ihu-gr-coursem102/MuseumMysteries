@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 4 (escape room) — Λουκέτα, κωδικοί & χρονολογική σειρά (Mockup 29)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/review-feedback.php';
 require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 
@@ -250,6 +251,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <span class="badge badge--author">Λειτουργία: Συγγραφέας</span>
     </div>
   </header>
+
+  <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
 
 <?php scenario_tabs($scenarioId, true, 4); ?>
 
