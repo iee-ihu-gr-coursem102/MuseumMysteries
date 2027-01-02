@@ -153,16 +153,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             redirect('backend/pages/scenario-publish.php?id=' . $scenarioId);
         }
 
+        $nextStatus = $isTeamsDirect ? 'published' : 'in_review';
+
         $upd = $pdo->prepare(
-            "UPDATE scenarios
-             SET publication_status = 'in_review', visibility = :visibility
+            'UPDATE scenarios
+             SET publication_status = :next_status, visibility = :visibility
              WHERE id = :id AND creator_id = :creator_id
-               AND publication_status IN ('draft', 'returned')"
+               AND publication_status IN (\'draft\', \'returned\', \'published\')'
         );
         $upd->execute([
-            ':visibility' => $visibility,
-            ':id'         => $scenarioId,
-            ':creator_id' => $authorId,
+            ':next_status' => $nextStatus,
+            ':visibility'  => $visibility,
+            ':id'          => $scenarioId,
+            ':creator_id'  => $authorId,
         ]);
 
         if ($upd->rowCount() === 0) {
