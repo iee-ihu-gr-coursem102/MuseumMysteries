@@ -62,7 +62,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $isAutosave = !empty($_POST['autosave']);
 
     $scenario['story']        = trim((string) ($_POST['story'] ?? ''));
-    $scenario['question']     = trim((string) ($_POST['question'] ?? ''));
+    // Η ερώτηση υπάρχει μόνο στα σενάρια φόνου· στο escape room κρατάμε ό,τι υπήρχε
+    if (!$isEscape) {
+        $scenario['question'] = trim((string) ($_POST['question'] ?? ''));
+    }
     $scenario['did_you_know'] = trim((string) ($_POST['did_you_know'] ?? ''));
     $scenario['solution']     = trim((string) ($_POST['solution'] ?? ''));
 
@@ -165,7 +168,8 @@ require APP_ROOT . '/backend/includes/header.php';
         <textarea id="story-intro" name="story" class="story-sheet__textarea" rows="5"
                   placeholder="Παρίσι, Μάρτιος 1890. Ο έμπορος τέχνης Ζακ Μπερνάρ βρέθηκε νεκρός στο ατελιέ ενός νεαρού ζωγράφου στη Μονμάρτρη..."><?= e($scenario['story']) ?></textarea>
       </section>
-      <div class="field<?= isset($errors['question']) ? ' field--error' : '' ?>" <?= $isEscape ? 'hidden' : '' ?>>
+      <?php if (!$isEscape): /* το .field έχει display:grid και αγνοεί το hidden, γι' αυτό δεν το βγάζουμε καθόλου */ ?>
+      <div class="field<?= isset($errors['question']) ? ' field--error' : '' ?>">
         <label for="story-question">Ερώτηση της υπόθεσης</label>
         <input id="story-question" name="question" type="text" class="input" maxlength="255"
               value="<?= e($scenario['question']) ?>" placeholder="π.χ. Ποιος σκότωσε τον Ζακ Μπερνάρ;">
@@ -173,6 +177,7 @@ require APP_ROOT . '/backend/includes/header.php';
           <p class="field__error"><?= e($errors['question']) ?></p>
         <?php endif; ?>
       </div>
+      <?php endif; ?>
 
       <!-- Κάρτα 2: Η Λύση -->
       <section class="story-sheet paper paper--white">
