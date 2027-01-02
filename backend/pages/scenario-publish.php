@@ -180,7 +180,7 @@ $previewTitle     = trim((string) ($scenario['title'] ?? '')) !== '' ? (string) 
 $previewCover     = trim((string) ($scenario['cover_image'] ?? '')) !== ''
     ? (string) $scenario['cover_image']
     : url('frontend/img/no-image.svg');
-    : [1 => true, 2 => true, 3 => true, 4 => true, 5 => false];
+    
 
 $pageTitle = 'Επεξεργασία σεναρίου · Βήμα 5';
 $activeNav = 'scenarios';
