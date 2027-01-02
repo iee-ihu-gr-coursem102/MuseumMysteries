@@ -51,7 +51,7 @@
   cursor: pointer;
 }
 
-.suspect-card__photo {
+.suspect-card.polaroid .suspect-card__photo {
   position: relative;  
   margin: 0;
   width: 100%;
@@ -62,7 +62,7 @@
 }
 
 
-.suspect-card__photo.is-empty {
+.suspect-card.polaroid .suspect-card__photo.is-empty {
   display: none;
 }
 
@@ -78,7 +78,7 @@
 
 
 
-.suspect-card__photo img {
+.suspect-card.polaroid .suspect-card__photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
