@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: νέο σενάριο, βασικά στοιχεία, πρόχειρο (#45)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/review-feedback.php';
 require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 require_role('creator'); // μόνο Συγγραφείς (#44)
@@ -233,6 +234,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="scenario-editor__saved" data-autosave-status hidden></p>
     <?php endif; ?>
   </header>
+
+  <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
 
   
   <?php scenario_tabs($sid, $scenario['type'] === 'escape_room', 1); ?>

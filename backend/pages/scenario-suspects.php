@@ -5,6 +5,7 @@ declare(strict_types=1);
  * Editor: Βήμα 4 — Ύποπτοι, δράστης & στοιχεία ενοχής (Mockup 28)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/review-feedback.php';
 require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 require_role('creator');
@@ -317,6 +318,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="scenario-editor__saved">✓ Αποθηκεύτηκε <?= e($savedAt) ?></p>
     <?php endif; ?>
   </header>
+  <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
+
   <?php scenario_tabs($scenarioId, $isEscape, 4); ?>
 
   <form class="tabs-panel scenario-form suspects-form" method="post"

@@ -5,8 +5,10 @@ declare(strict_types=1);
  * Editor: Βήμα 3 — Στοιχεία υπόθεσης & γρίφοι (Mockup 27)
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
+require_once __DIR__ . '/../includes/review-feedback.php';
 require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 require_once __DIR__ . '/../europeana/client.php';
+require_once APP_ROOT . '/backend/includes/metadata-corrections.php';
 
 require_role('creator');
 if (empty($_SESSION['collection_csrf_token'])) {
@@ -84,8 +86,16 @@ $extractEuropeanaId = static function (string $url): string {
     return $path;
 };
 
-$loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyClue): array {
+$loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyClue, $authorId): array {
     $clues = [];
+
+    // Οι δικές του προτάσεις που περιμένουν έγκριση: φαίνονται στο πεδίο, αλλά δεν έχουν μπει ακόμα στο έκθεμα
+    $pendingStmt = $pdo->prepare(
+        "SELECT field_name, proposed_value FROM metadata_corrections
+          WHERE artifact_id = :aid AND proposed_by = :uid AND status = 'pending'
+            AND field_name IN ('date_text', 'place', 'creator')
+          ORDER BY id"
+    );
 
     $evStmt = $pdo->prepare(
         'SELECT e.id, e.description, e.artifact_id, e.position,
@@ -144,17 +154,34 @@ $loadCluesFromDb = static function (PDO $pdo, int $scenarioId) use ($makeEmptyCl
         $year    = (string) ($ev['date_text'] ?? '');
         $place   = (string) ($ev['place'] ?? '');
         $creator = (string) ($ev['creator'] ?? '');
+        $missingYear    = $hasId && $year === '';
+        $missingPlace   = $hasId && $place === '';
+        $missingCreator = $hasId && $creator === '';
+
+        $pending = [];
+        if (!empty($ev['artifact_id'])) {
+            $pendingStmt->execute([':aid' => (int) $ev['artifact_id'], ':uid' => $authorId]);
+            foreach ($pendingStmt->fetchAll(PDO::FETCH_ASSOC) ?: [] as $p) {
+                $pending[$p['field_name']] = (string) $p['proposed_value'];
+            }
+        }
+        if ($missingYear && isset($pending['date_text'])) { $year = $pending['date_text']; }
+        if ($missingPlace && isset($pending['place'])) { $place = $pending['place']; }
+        if ($missingCreator && isset($pending['creator'])) { $creator = $pending['creator']; }
 
         $clues[] = [
             'title'           => (string) ($ev['description'] !== '' ? $ev['description'] : ($ev['artifact_title'] ?? ('Στοιχείο ' . ($i + 1)))),
-            'europeana_url'   => (string) ($ev['source_url'] ?? $ev['europeana_id'] ?? ''),
+            // Σύνδεσμος Europeana από το europeana_id· το source_url είναι σελίδα του μουσείου και έδινε άλλο id,
+            // οπότε κάθε αποθήκευση έφτιαχνε νέο (διπλό) έκθεμα χωρίς τις διορθώσεις του
+            'europeana_url'   => $hasId ? 'https://www.europeana.eu/item' . $ev['europeana_id'] : (string) ($ev['source_url'] ?? ''),
             'image_url'       => (string) ($ev['image_url'] ?? ''),
             'year'            => $year,
             'place'           => $place,
             'creator'         => $creator,
-            'missing_year'    => $hasId && $year === '',
-            'missing_place'   => $hasId && $place === '',
-            'missing_creator' => $hasId && $creator === '',
+            'missing_year'    => $missingYear,
+            'missing_place'   => $missingPlace,
+            'missing_creator' => $missingCreator,
+            'pending_meta'    => $pending !== [],
             'riddle'          => $pz['riddle'],
             'answer'          => $pz['answer'],
             'variants'        => $pz['variants'],
@@ -220,14 +247,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             'INSERT INTO artifacts (europeana_id, title, date_text, place, creator, source_url, image_url)
              VALUES (:europeana_id, :title, :date_text, :place, :creator, :source_url, :image_url)
              ON DUPLICATE KEY UPDATE
-               title = VALUES(title),
-               date_text = COALESCE(NULLIF(VALUES(date_text), ""), date_text),
-               place = COALESCE(NULLIF(VALUES(place), ""), place),
-               creator = COALESCE(NULLIF(VALUES(creator), ""), creator),
-               source_url = VALUES(source_url),
-               image_url = COALESCE(NULLIF(VALUES(image_url), ""), image_url),
+               title = COALESCE(NULLIF(title, ""), VALUES(title)),
+               date_text = COALESCE(NULLIF(date_text, ""), VALUES(date_text)),
+               place = COALESCE(NULLIF(place, ""), VALUES(place)),
+               creator = COALESCE(NULLIF(creator, ""), VALUES(creator)),
+               source_url = COALESCE(NULLIF(source_url, ""), VALUES(source_url)),
+               image_url = COALESCE(NULLIF(image_url, ""), VALUES(image_url)),
                id = LAST_INSERT_ID(id)'
         );
+        // Το έκθεμα είναι κοινό για όλα τα σενάρια: γεμίζει μόνο από την Europeana και δεν αλλάζει τιμές που υπάρχουν.
+        // Ό,τι συμπληρώνει ο Συγγραφέας (χρονιά, τόπος, δημιουργός) γίνεται πρόταση διόρθωσης για τον admin.
+        $artCurrent = $pdo->prepare('SELECT date_text, place, creator FROM artifacts WHERE id = :id');
+        $proposals  = [];
         $scArtIns = $pdo->prepare(
             'INSERT INTO scenario_artifacts (scenario_id, artifact_id, in_mystery) VALUES (:sid, :aid, :im)
              ON DUPLICATE KEY UPDATE in_mystery = VALUES(in_mystery)'
@@ -251,9 +282,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     error_log($e->getMessage());   // χωρίς Europeana κρατάμε ό,τι έγραψε ο συγγραφέας
                 }
                 $recTitle   = (string) ($record['title'] ?? '') !== '' ? (string) $record['title'] : $clue['title'];
-                $recYear    = $clue['year'] !== '' ? $clue['year'] : (string) ($record['date_text'] ?? '');
-                $recPlace   = $clue['place'] !== '' ? $clue['place'] : (string) ($record['place'] ?? '');
-                $recCreator = $clue['creator'] !== '' ? $clue['creator'] : (string) ($record['creator'] ?? '');
+                $recYear    = (string) ($record['date_text'] ?? '');
+                $recPlace   = (string) ($record['place'] ?? '');
+                $recCreator = (string) ($record['creator'] ?? '');
                 $recImage   = (string) ($record['image_url'] ?? '');
 
                 $artUpsert->execute([
@@ -266,6 +297,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                     ':image_url'    => $recImage !== '' ? $recImage : null,
                 ]);
                 $artifactId = (int) $pdo->lastInsertId();
+
+                $artCurrent->execute([':id' => $artifactId]);
+                $current = $artCurrent->fetch(PDO::FETCH_ASSOC) ?: [];
+                foreach (['date_text' => 'year', 'place' => 'place', 'creator' => 'creator'] as $field => $key) {
+                    if ($clue[$key] !== '' && trim((string) ($current[$field] ?? '')) === '') {
+                        $proposals[] = ['artifact_id' => $artifactId, 'europeana_id' => $recordId, 'field' => $field, 'value' => $clue[$key]];
+                    }
+                }
 
                 $scArtIns->execute([':sid' => $scenarioId, ':aid' => $artifactId, ':im' => $clue['in_mystery'] !== '' ? $clue['in_mystery'] : null]);
             }
@@ -330,10 +369,46 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         redirect('backend/pages/scenario-clues.php?id=' . $scenarioId);
     }
 
-    // Στο autosave δεν βάζουμε flash() ούτε κάνουμε redirect για να μη μαζεύονται μηνύματα
+    // Στο autosave δεν βάζουμε flash() ούτε κάνουμε redirect για να μη μαζεύονται μηνύματα.
+    // Ούτε στέλνουμε προτάσεις διόρθωσης: θα έφευγαν μισογραμμένες τιμές καθώς πληκτρολογεί.
     if ($isAutosave) {
         http_response_code(204);
         exit;
+    }
+
+    // Προτάσεις διόρθωσης για ό,τι έλειπε από την Europeana: περνούν στο έκθεμα μόνο με έγκριση του admin
+    $sentProposals = 0;
+    $samePending = $pdo->prepare(
+        "SELECT id, proposed_value FROM metadata_corrections
+          WHERE artifact_id = :aid AND proposed_by = :uid AND field_name = :field AND status = 'pending'
+          ORDER BY id DESC LIMIT 1"
+    );
+    $updPending = $pdo->prepare('UPDATE metadata_corrections SET proposed_value = :val WHERE id = :id');
+    foreach ($proposals as $prop) {
+        try {
+            $value = metadata_validate_correction($prop['field'], $prop['value']);
+            $samePending->execute([':aid' => $prop['artifact_id'], ':uid' => $authorId, ':field' => $prop['field']]);
+            $existing = $samePending->fetch(PDO::FETCH_ASSOC);
+            if ($existing) {
+                // Άλλαξε την πρότασή του πριν την ελέγξει ο admin: ενημερώνουμε την ίδια, όχι νέα
+                if ((string) $existing['proposed_value'] !== $value) {
+                    $updPending->execute([':val' => $value, ':id' => (int) $existing['id']]);
+                    $sentProposals++;
+                }
+                continue;
+            }
+            metadata_submit_correction($authorId, $prop['europeana_id'], $prop['field'], $value);
+            $sentProposals++;
+        } catch (InvalidArgumentException $e) {
+            // ίδια τιμή με την υπάρχουσα ή μη έγκυρη: δεν στέλνεται
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+        }
+    }
+    if ($sentProposals > 0) {
+        flash('info', $sentProposals === 1
+            ? 'Η συμπλήρωση στάλθηκε στον διαχειριστή για έγκριση. Θα εμφανιστεί στο έκθεμα μόλις εγκριθεί.'
+            : "Οι {$sentProposals} συμπληρώσεις στάλθηκαν στον διαχειριστή για έγκριση. Θα εμφανιστούν στο έκθεμα μόλις εγκριθούν.");
     }
 
     if (isset($_POST['prev_step'])) {
@@ -379,6 +454,8 @@ require APP_ROOT . '/backend/includes/header.php';
       <p class="scenario-editor__saved" data-autosave-status hidden></p>
     <?php endif; ?>
   </header>
+
+  <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
 
   <?php scenario_tabs((int) $row['id'], $isEscape, 3); ?>
 
@@ -483,6 +560,7 @@ require APP_ROOT . '/backend/includes/header.php';
               <div class="clue-year-banner" <?= !$hasMissingMeta ? 'hidden' : '' ?> data-missing-banner="<?= $idx ?>">
                 <span class="clue-year-banner__text">
                   <span aria-hidden="true">⚠</span> Λείπουν στοιχεία από τη Europeana. Συμπλήρωσέ τα:
+                  <small class="clue-year-banner__note"><?= !empty($clue['pending_meta']) ? 'Σε αναμονή έγκρισης από τον διαχειριστή.' : 'Θα σταλούν για έγκριση στον διαχειριστή.' ?></small>
                 </span>
                 <input id="clue-year-<?= $idx ?>" name="clues[<?= $idx ?>][year]" type="text"
                        class="input input--sm clue-year-input" value="<?= e($clue['year']) ?>" placeholder="Χρονιά" <?= empty($clue['missing_year']) ? 'hidden' : '' ?>>
