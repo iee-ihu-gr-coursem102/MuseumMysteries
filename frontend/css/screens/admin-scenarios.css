@@ -530,6 +530,18 @@
   border-top: 1px solid rgba(0, 0, 0, .1);
 }
 
+/* «Λήψη JSON» και «Απόσυρση» δίπλα-δίπλα */
+.admin-export__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-export__actions .inline-form { margin: 0; }
+
+/* Modal απόσυρσης: το πεδίο αιτίας πιάνει όλο το πλάτος */
+#unpublish-modal .field { margin: 12px 0 4px; }
+#unpublish-modal textarea { width: 100%; box-sizing: border-box; }
+
 /* Επιλογή αρχείου JSON: πλαίσιο με διακεκομμένο περίγραμμα αντί για το «Choose File» του browser */
 .field .import-file {
   display: flex;
