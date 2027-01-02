@@ -35,6 +35,16 @@
     align-items: start;
 }
 
+.collection-card__open {                        /* όλη η κάρτα ανοίγει τον φάκελο του εκθέματος */
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+.collection-card:has(.collection-card__open) { cursor: pointer; transition: translate .15s; }
+.collection-card:has(.collection-card__open:hover) { translate: 0 -3px; }
+.collection-card__open:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+
 .collection-card {
     position: relative;
     width: 100%;
@@ -221,3 +231,13 @@
   width: auto;
   margin: 0 0 14px;
 }
+
+/* Το πλήθος δίπλα σε κάθε φίλτρο */
+.collection-filter__count {
+    margin-left: 6px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .12);
+    font-size: .85em;
+}
+.collection-filter.is-active .collection-filter__count { background: rgb(255 255 255 / .25); }

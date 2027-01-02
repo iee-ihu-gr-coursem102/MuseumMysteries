@@ -90,15 +90,26 @@
   box-shadow: var(--shadow-rest);
 }
 
-/* Κινητό: τα αυτιά σε μία σειρά που «σέρνεται» οριζόντια */
+/* Κινητό: τα αυτιά σε μία σειρά που «σέρνεται» οριζόντια χωρίς να κόβονται απότομα */
 @media (max-width: 768px) {
   .tabs {
+    display: flex;
+    flex-wrap: nowrap;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     padding-top: 8px;                                     /* χώρος για τις σκιές πάνω */
     scrollbar-width: none;
   }
   .tabs::-webkit-scrollbar { display: none; }
-  .tabs__tab { padding-inline: 20px; }
+  .tabs > li {
+    flex: 0 0 auto;
+    flex-shrink: 0;
+  }
+  .tabs__tab {
+    padding-inline: 12px;
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
 }
 
 /* Πλέγμα καρτών υπόθεσης (κατάλογος, προφίλ): όσες στήλες χωράνε, η καθεμία 240-300px */

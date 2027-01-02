@@ -6,6 +6,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/../includes/bootstrap.php';
 require_once __DIR__ . '/../includes/review-feedback.php';
+require_once APP_ROOT . '/backend/includes/scenario-tabs.php';
 
 require_role('creator');
 $authorId   = (int) current_user()['id'];
@@ -59,6 +60,8 @@ $errors   = [];
 $isEscape = $scenario['type'] === 'escape_room';
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    $isAutosave = !empty($_POST['autosave']);
+
     $scenario['story']        = trim((string) ($_POST['story'] ?? ''));
     $scenario['question']     = trim((string) ($_POST['question'] ?? ''));
     $scenario['did_you_know'] = trim((string) ($_POST['did_you_know'] ?? ''));
@@ -68,37 +71,56 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $errors['question'] = 'Η ερώτηση της υπόθεσης είναι υποχρεωτική για σενάρια φόνου.';
     }
 
-    if (empty($errors)) {
-        $upd = db()->prepare(
-            'UPDATE scenarios
-             SET story = :story,
-                 question = :question,
-                 did_you_know = :did_you_know,
-                 solution = :solution
-             WHERE id = :id AND creator_id = :creator_id'
-        );
-        $upd->execute([
-            ':story'        => $scenario['story'],
-            ':question'     => $scenario['question'] !== '' ? $scenario['question'] : null,
-            ':did_you_know' => $scenario['did_you_know'] !== '' ? $scenario['did_you_know'] : null,
-            ':solution'     => $scenario['solution'] !== '' ? $scenario['solution'] : null,
-            ':id'           => $scenario['id'],
-            ':creator_id'   => $authorId,
-        ]);
+    // Αποθηκεύουμε τα έγκυρα πεδία του προχείρου ακόμη κι αν υπάρχει σφάλμα επικύρωσης
+    $upd = db()->prepare(
+        'UPDATE scenarios
+         SET story = :story,
+             question = :question,
+             did_you_know = :did_you_know,
+             solution = :solution
+         WHERE id = :id AND creator_id = :creator_id'
+    );
+    $upd->execute([
+        ':story'        => $scenario['story'],
+        ':question'     => $scenario['question'] !== '' ? $scenario['question'] : null,
+        ':did_you_know' => $scenario['did_you_know'] !== '' ? $scenario['did_you_know'] : null,
+        ':solution'     => $scenario['solution'] !== '' ? $scenario['solution'] : null,
+        ':id'           => $scenario['id'],
+        ':creator_id'   => $authorId,
+    ]);
 
-        if (isset($_POST['prev_step'])) {
-            redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
+    // Στο autosave δεν βάζουμε flash() ούτε κάνουμε redirect για να μη μαζεύονται μηνύματα
+    if ($isAutosave) {
+        if (!empty($errors)) {
+            http_response_code(422);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'errors' => $errors], JSON_UNESCAPED_UNICODE);
+            exit;
         }
 
-        if (isset($_POST['next_step']) && is_file(APP_ROOT . '/backend/pages/scenario-clues.php')) {
-            redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
-        }
-
-        flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
-        redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+        http_response_code(204);
+        exit;
     }
-}
 
+    // Σε κανονικό POST: κρατάμε το μήνυμα σφάλματος για την επανείσοδο χωρίς να κόβουμε τη μετάβαση
+    if (!empty($errors)) {
+        flash('error', implode(' ', $errors));
+    }
+
+    if (isset($_POST['prev_step'])) {
+        redirect('backend/pages/scenario-edit.php?id=' . $scenario['id']);
+    }
+
+    if (isset($_POST['next_step'])) {
+        redirect('backend/pages/scenario-clues.php?id=' . $scenario['id']);
+    }
+
+    if (empty($errors)) {
+        flash('success', 'Η ιστορία και η λύση αποθηκεύτηκαν.');
+    }
+
+    redirect('backend/pages/scenario-story.php?id=' . $scenario['id']);
+}
 $pageTitle        = 'Επεξεργασία σεναρίου · Βήμα 2';
 $activeNav        = 'scenarios';
 $difficultyLabels = ['easy' => 'Εύκολη', 'medium' => 'Μέτρια', 'hard' => 'Δύσκολη'];
@@ -127,21 +149,7 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <?= review_feedback($scenarioId) ?>   <!-- #180: σχόλιο ελέγχου όταν το σενάριο επιστράφηκε -->
 
-  <nav aria-label="Βήματα οδηγού σεναρίου">
-    <ol class="tabs">
-      <li><a class="tabs__tab" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenario['id'])) ?>">1 Τύπος ✓</a></li>
-      <li><span class="tabs__tab" aria-current="step">2 Ιστορία</span></li>
-      <li>
-        <?php if (is_file(APP_ROOT . '/backend/pages/scenario-clues.php')): ?>
-          <a class="tabs__tab" href="<?= e(url('backend/pages/scenario-clues.php?id=' . $scenario['id'])) ?>">3 Στοιχεία &amp; γρίφοι</a>
-        <?php else: ?>
-          <span class="tabs__tab">3 Στοιχεία &amp; γρίφοι</span>
-        <?php endif; ?>
-      </li>
-      <li><span class="tabs__tab"><?= $isEscape ? '4 Λουκέτα' : '4 Ύποπτοι' ?></span></li>
-      <li><span class="tabs__tab">5 Δημοσίευση</span></li>
-    </ol>
-  </nav>
+  <?php scenario_tabs((int) $scenario['id'], $isEscape, 2); ?>
 
   <form class="tabs-panel scenario-form scenario-story-form" method="post"
         action="<?= e(url('backend/pages/scenario-story.php?id=' . $scenario['id'])) ?>">
@@ -154,7 +162,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <!-- Κάρτα 1: Η Υπόθεση -->
       <section class="story-sheet paper paper--white">
         <header class="story-sheet__head">
-          <label for="story-intro" class="story-sheet__label">Η ΥΠΟΘΕΣΗ</label>
+          <label for="story-intro" class="story-sheet__label">Η ΥΠΟΘΕΣΗ <span class="req" aria-hidden="true">*</span></label>
           <span class="story-sheet__hint">Τη διαβάζει ο παίκτης στην αρχή</span>
         </header>
         <textarea id="story-intro" name="story" class="story-sheet__textarea" rows="5"
@@ -172,7 +180,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <!-- Κάρτα 2: Η Λύση -->
       <section class="story-sheet paper paper--white">
         <header class="story-sheet__head">
-          <label for="story-solution" class="story-sheet__label">Η ΛΥΣΗ</label>
+          <label for="story-solution" class="story-sheet__label">Η ΛΥΣΗ <span class="req" aria-hidden="true">*</span></label>
           <span class="story-sheet__hint">Κρυφή · εμφανίζεται στο τέλος</span>
         </header>
         <textarea id="story-solution" name="solution" class="story-sheet__textarea" rows="4"
@@ -237,4 +245,5 @@ require APP_ROOT . '/backend/includes/header.php';
 </section>
 
 <script src="<?= url('frontend/js/scenario-story.js') ?>" defer></script>
+<script src="<?= e(url('frontend/js/scenario-autosave.js')) ?>?v=<?= filemtime(APP_ROOT . '/frontend/js/scenario-autosave.js') ?>" defer></script>
 <?php require APP_ROOT . '/backend/includes/footer.php'; ?>

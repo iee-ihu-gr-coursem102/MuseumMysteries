@@ -1,0 +1,305 @@
+.suspects-board__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px; /* χώρος και για τους συνδετήρες που εξέχουν πάνω από τις κάρτες */
+}
+
+.suspects-board__head .scenario-form__heading {
+  margin: 0;
+}
+
+.suspects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.suspect-card.polaroid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: auto;
+  max-width: none;
+  padding: 14px 12px 12px;
+  transform: none;
+  overflow: visible;
+}
+
+.suspect-card .paperclip {
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  z-index: 4;
+}
+
+.suspect-card__remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 24px;
+  height: 24px;
+  border: 1px solid rgb(42 33 27 / .25);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 13px/1 var(--font-ui);
+  cursor: pointer;
+}
+
+.suspect-card__photo {
+  position: relative;  
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #2b241f;
+}
+
+
+.suspect-card__photo.is-empty {
+  display: none;
+}
+
+.suspect-card__stamp {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  z-index: 4;
+  transform: translate(-50%, -50%) rotate(-10deg);
+  pointer-events: none;
+}
+
+
+
+
+.suspect-card__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.suspect-card .field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.suspect-card .input--sm {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+/* Πεδία φακέλου με χειρόγραφη γραμμή */
+.suspect-card .suspect-card__field {
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 1.5px dashed rgb(42 33 27 / .45);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font: 17px/1.35 var(--font-hand);
+  color: var(--pen);
+}
+
+.suspect-card .suspect-card__field:focus {
+  outline: none;
+  border-bottom-color: var(--red);
+  background: transparent;
+}
+
+.suspect-card .suspect-card__field::placeholder {
+  font-family: var(--font-hand);
+  color: rgb(42 33 27 / .55);
+}
+
+.suspect-card textarea.suspect-card__field {
+  resize: vertical;
+  min-height: 3.2em;
+}
+
+.suspect-card .suspect-name-input {
+  font-size: 20px;
+  text-align: center;
+}
+
+
+.suspect-card__culprit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-weight: 700;
+  color: var(--red);
+  cursor: pointer;
+}
+
+/* «Δράστης»: δικός μας κύκλος με μελάνι αντί για το μπλε του browser· επιλεγμένος = κόκκινη βούλα */
+.suspect-card__culprit input[type="radio"] {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid rgb(42 33 27 / .55);
+  border-radius: 50%;
+  background: rgb(255 255 255 / .6);
+  cursor: pointer;
+  transition: border-color var(--motion-fast, .15s), background var(--motion-fast, .15s);
+}
+.suspect-card__culprit input[type="radio"]:hover { border-color: var(--red); }
+.suspect-card__culprit input[type="radio"]:checked {
+  border-color: var(--red);
+  background: radial-gradient(circle, var(--red) 0 45%, rgb(255 255 255 / .6) 50%);
+}
+.suspect-card__culprit input[type="radio"]:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* Απόσταση ανάμεσα στα chips ενοχής και τα όρια */
+.suspects-evidence {
+  margin-bottom: 6px;
+}
+
+.suspects-evidence__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* Στοιχεία ενοχής: όχι το μπλε checkbox του browser· όλο το chip γίνεται κόκκινο όταν επιλεγεί,
+   όπως τα πατημένα chips της εφαρμογής (chips.css, [aria-pressed="true"]), με ✓ μπροστά */
+.suspect-evidence-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
+}
+.suspect-evidence-chip input[type="checkbox"] {
+  position: absolute;                           /* κρυφό αλλά προσβάσιμο από πληκτρολόγιο / screen reader */
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.suspect-evidence-chip::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid rgb(42 33 27 / .55);
+  border-radius: 3px;
+  background: rgb(255 255 255 / .45);
+}
+.suspect-evidence-chip:has(input:checked) {
+  color: #fff;
+  background: var(--red);
+  border-color: transparent;
+  box-shadow: inset 0 2px 4px rgb(0 0 0 / .25);
+}
+.suspect-evidence-chip:has(input:checked)::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  border-color: #fff;
+  background: none;
+  font-size: 11px;
+  line-height: 1;
+}
+.suspect-evidence-chip:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.suspects-limits.scenario-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+/* Προεπισκόπηση δεξιά: ορατό timestamp & ύψος σκηνής */
+.scenario-preview__saved {
+  color: #1b4326;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+
+.suspects-form.tabs-panel {
+  grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas:
+    "main preview"
+    "foot foot";
+}
+
+.suspects-form .suspects-main {
+  grid-area: main;
+}
+
+.suspects-form .scenario-preview {
+  grid-area: preview;
+  min-width: 0;
+}
+
+.suspects-form .scenario-form__foot {
+  grid-area: foot;
+}
+
+
+@media (max-width: 900px) {
+  .suspects-form.tabs-panel {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "main"
+      "preview"
+      "foot";
+  }
+}
+
+.suspects-board__title-wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.suspects-board__rule {
+  font-size: 0.85rem;
+  color: rgb(42 33 27 / .72);
+  font-family: var(--font-ui);
+}
+/* Προεπισκόπηση: η ΙΔΙΑ παράταξη με το παιχνίδι (screens/lineup.css), απλώς μικρότερη.
+    Όλα κλιμακώνονται από το --fig-h· το βάζει το JS ανάλογα με το πόσοι ύποπτοι χωράνε */
+.lineup--preview {
+   --fig-h: 150px;
+   --name-h: 26px;
+   padding: 40px 10px 0;
+   border-radius: 6px;
+   overflow: hidden;
+}
+ .lineup--preview .lineup__plate { top: 10px; padding: 3px 14px; font-size: 12px; white-space: nowrap; }
+ .lineup--preview .lineup__ruler li { left: 3px; right: 3px; font-size: 9px; }
+ .lineup--preview.lineup--small .lineup__ruler { display: none; }
+ .lineup--preview .lineup__list { gap: 6px; }
+ .lineup--preview .lineup__list > li { flex: none; min-width: 0; }
+ .lineup--preview .lineup__suspect { width: calc(var(--fig-h) * 120 / 300 + var(--name-pad, 14px)); cursor: default; }
+ .lineup--preview .lineup__name {
+   display: block;
+   padding-inline: 2px;
+   font-size: 11px;
+   line-height: var(--name-h);
+   text-align: center;
+   overflow: hidden;
+   text-overflow: ellipsis;
+}
+
+ /* Ο δράστης: όπως ο επιλεγμένος ύποπτος στο παιχνίδι */
+.lineup--preview .lineup__suspect.is-culprit { outline: 2px solid var(--red); outline-offset: -2px; }
+.lineup--preview .lineup__suspect.is-culprit .lineup__figure {
+   background: radial-gradient(ellipse 50% 45% at 50% 45%, rgb(255 240 200 / .35), transparent 70%);
+}
+.lineup--preview .lineup__suspect.is-culprit .lineup__name { color: #fff; }

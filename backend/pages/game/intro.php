@@ -103,16 +103,29 @@ require APP_ROOT . '/backend/includes/header.php';
 
   <!-- Στήλη 3: ύποπτοι, κορυφαίοι, κουμπί -->
   <div class="case-file__col">
-    <div class="case-file__suspects">
-      <h2 class="case-file__heading">Οι ύποπτοι</h2>
-      <!-- ένα «?» για κάθε ύποπτο: τα ονόματα δεν φαίνονται πριν το παιχνίδι -->
-      <ul class="suspect-row">
-        <?php foreach ($case['suspects'] as $suspect): ?>
-          <li class="suspect-unknown" aria-label="Άγνωστος ύποπτος"><span aria-hidden="true">?</span></li>
-        <?php endforeach; ?>
-      </ul>
-      <p class="case-file__meta">τα ονόματα αποκαλύπτονται στο παιχνίδι</p>
-    </div>
+    <?php if ($case['escape']): ?>
+      <!-- Escape room: δεν έχει υπόπτους· ένα κλειστό λουκέτο για κάθε έκθεμα -->
+      <div class="case-file__suspects">
+        <h2 class="case-file__heading">Τα λουκέτα</h2>
+        <ul class="lock-row">
+          <?php foreach ($case['evidence'] as $evidence): ?>
+            <li class="lock-row__lock" aria-label="Κλειστό λουκέτο"><?= padlock() ?></li>
+          <?php endforeach; ?>
+        </ul>
+        <p class="case-file__meta">οι κωδικοί κρύβονται στα εκθέματα</p>
+      </div>
+    <?php else: ?>
+      <div class="case-file__suspects">
+        <h2 class="case-file__heading">Οι ύποπτοι</h2>
+        <!-- ένα «?» για κάθε ύποπτο: τα ονόματα δεν φαίνονται πριν το παιχνίδι -->
+        <ul class="suspect-row">
+          <?php foreach ($case['suspects'] as $suspect): ?>
+            <li class="suspect-unknown" aria-label="Άγνωστος ύποπτος"><span aria-hidden="true">?</span></li>
+          <?php endforeach; ?>
+        </ul>
+        <p class="case-file__meta">τα ονόματα αποκαλύπτονται στο παιχνίδι</p>
+      </div>
+    <?php endif; ?>
 
     <details class="leaderboard paper paper--white case-file__more case-file__leaders" open data-mobile-closed>
       <summary class="leaderboard__title">Κορυφαίοι ντετέκτιβ</summary>
@@ -157,7 +170,9 @@ require APP_ROOT . '/backend/includes/header.php';
           <!-- ΠΑ-18: νέα προσπάθεια από την αρχή (το #restart-case ρωτά πρώτα) -->
           <button class="case-file__restart" type="button" data-open="restart-case">ξεκίνα από την αρχή</button>
         <?php elseif ($history['played']): ?>
-          νέα προσπάθεια από την αρχή · στην κατάταξη μετράει η καλύτερη
+          <!-- #196: μετράει μόνο η πρώτη φορά· η επανάληψη παίζεται χωρίς πόντους -->
+          <strong>Επανάληψη:</strong> την έχεις ήδη παίξει, οπότε αυτή τη φορά δεν παίρνεις πόντους
+          και δεν αλλάζει η θέση σου στην κατάταξη<?= $history['best'] ? ' (μετράνε οι ' . $history['best']['score'] . ' π. της πρώτης φοράς)' : '' ?>
         <?php else: ?>
           ο χρόνος ξεκινά μόλις πατήσεις
         <?php endif; ?>
