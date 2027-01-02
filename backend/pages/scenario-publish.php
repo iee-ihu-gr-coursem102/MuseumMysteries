@@ -216,8 +216,17 @@ require APP_ROOT . '/backend/includes/header.php';
       <h2 class="scenario-form__heading">ΈΛΕΓΧΟΣ ΥΠΌΘΕΣΗΣ</h2>
 
       <?php if (($scenario['publication_status'] ?? '') === 'in_review'): ?>
+        <?php if ($currentStatus === 'in_review'): ?>
         <p class="publish-status-banner" role="status">
           ✓ Το σενάριο βρίσκεται σε κατάσταση <strong>«σε έλεγχο»</strong>.
+        </p>
+        <?php elseif ($currentStatus === 'returned'): ?>
+        <div class="publish-alert" role="alert">
+          Το σενάριο επιστράφηκε από τον admin για διορθώσεις.
+        </div>
+      <?php elseif ($isPublished): ?>
+        <p class="publish-status-banner" role="status">
+          Το σενάριο είναι δημοσιευμένο (<?= $currentVis === 'teams_only' ? 'μόνο για τις συνεδρίες μου' : 'δημόσιο' ?>).
         </p>
       <?php endif; ?>
 
@@ -338,7 +347,7 @@ require APP_ROOT . '/backend/includes/header.php';
       <a class="btn btn--secondary" href="<?= e(url('backend/pages/scenario-edit.php?id=' . $scenarioId)) ?>">Δοκίμασέ το</a>
       <button type="submit" name="submit_scenario" value="1" class="btn btn--primary"
               <?= !$canSubmit ? 'disabled aria-disabled="true"' : '' ?>>
-        Δημοσίευση
+        <?= $isTeamsDirect ? 'Αποθήκευση αλλαγών' : ($isPublished ? 'Υποβολή σε έλεγχο' : 'Δημοσίευση') ?>
       </button>
     </footer>
   </form>
