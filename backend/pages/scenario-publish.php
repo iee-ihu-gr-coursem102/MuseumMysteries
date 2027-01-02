@@ -245,9 +245,13 @@ require APP_ROOT . '/backend/includes/header.php';
         </li>
       </ul>
 
-      <?php if (!$canSubmit): ?>
+      <?php if ($missingReasons): ?>
         <div class="publish-alert" role="alert">
           Δεν επιτρέπεται η υποβολή ακόμα. Λείπουν: <strong><?= e(implode(', ', $missingReasons)) ?></strong>.
+        </div>
+      <?php elseif (!$canSubmit): ?>
+        <div class="publish-alert" role="status">
+          Το σενάριο έχει ήδη υποβληθεί ή δημοσιευτεί.
         </div>
       <?php endif; ?>
 
